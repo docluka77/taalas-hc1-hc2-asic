@@ -412,10 +412,23 @@ module taalas_hc2_multichip_cluster_top #(
     assign sram_port_ded_err_o      = die_sram_ded[0];
     assign sram_kv_compress_ratio_o = die_sram_comp_rat[0];
 
-    assign cluster_out_valid_o = die_c2c_rx_valid[NUM_CHIPS-1];
-    assign cluster_out_flit_o  = die_c2c_rx_data[NUM_CHIPS-1];
-    assign cluster_out_seq_o   = die_c2c_rx_seq[NUM_CHIPS-1];
-    assign cluster_out_fp32_o  = die_mac_fp32[NUM_CHIPS-1][31:0];
+    // On a clean link the payload arrives one edge before the final MAC
+    // result. A replay delays the payload; the single-outstanding link keeps
+    // this token's MAC result until the next token can complete.
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            cluster_out_valid_o <= 1'b0;
+            cluster_out_flit_o  <= '0;
+            cluster_out_seq_o   <= '0;
+        end else begin
+            cluster_out_valid_o <= die_c2c_rx_valid[NUM_CHIPS-1];
+            if (die_c2c_rx_valid[NUM_CHIPS-1]) begin
+                cluster_out_flit_o <= die_c2c_rx_data[NUM_CHIPS-1];
+                cluster_out_seq_o  <= die_c2c_rx_seq[NUM_CHIPS-1];
+            end
+        end
+    end
+    assign cluster_out_fp32_o = die_mac_fp32[NUM_CHIPS-1][31:0];
 
     logic unused_sub_telemetry_q;
     always_ff @(posedge clk or negedge rst_n) begin
