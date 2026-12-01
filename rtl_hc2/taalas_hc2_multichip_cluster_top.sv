@@ -92,6 +92,14 @@ module taalas_hc2_multichip_cluster_top #(
     // -------------------------------------------------------------------------
     // 1. Inter-Die Pipeline Signals & Hardwired Via-ROM Weight Constants
     // -------------------------------------------------------------------------
+    // Each link permits one outstanding new flit. Keep its token context through
+    // ACK/replay, and enqueue that context with the flit on the receiving die.
+    typedef struct packed {
+        logic [3:0] user_id;
+        logic [7:0] position, token_id, exponent;
+        logic [DIM_GATE*4-1:0] activation;
+    } token_context_t;
+    token_context_t inflight_ctx [0:NUM_CHIPS-1];
     logic                  die_in_valid      [0:NUM_CHIPS-1];
     logic [63:0]           die_in_flit       [0:NUM_CHIPS-1];
     logic [7:0]            die_in_seq        [0:NUM_CHIPS-1];
@@ -166,17 +174,23 @@ module taalas_hc2_multichip_cluster_top #(
         for (c = 0; c < NUM_CHIPS; c++) begin : gen_hc2_dies
             // Per-Die Elastic Ingress FIFO (8-deep) to absorb downstream C2C LLR replays
             logic [63:0] hop_fifo_mem [0:7];
+            token_context_t context_fifo [0:7];
+            token_context_t incoming_ctx, issued_ctx;
             logic [2:0]  hop_wr_ptr_q, hop_rd_ptr_q;
             logic [3:0]  hop_cnt_q;
             logic        hop_push_comb, hop_pop_comb;
 
+            assign issued_ctx = context_fifo[hop_rd_ptr_q];
             assign die_fifo_ready[c] = (hop_cnt_q < 4'd2);
 
             if (c == 0) begin : gen_die0_in
+                assign incoming_ctx = {cluster_user_id_i, cluster_tok_pos_i, cluster_tok_id_i,
+                                       cluster_act_e8m0_i, cluster_act_mxfp4_i};
                 assign die_in_valid[0] = cluster_tok_valid_i && cluster_tok_ready_o;
                 assign die_in_flit[0]  = cluster_tok_latent_i;
                 assign die_in_seq[0]   = cluster_tok_id_i;
             end else begin : gen_dieN_in
+                assign incoming_ctx = inflight_ctx[c-1];
                 assign die_in_valid[c] = die_c2c_rx_valid[c-1];
                 assign die_in_flit[c]  = die_c2c_rx_data[c-1];
                 assign die_in_seq[c]   = die_c2c_rx_seq[c-1];
@@ -190,12 +204,15 @@ module taalas_hc2_multichip_cluster_top #(
                     hop_wr_ptr_q <= 3'd0;
                     hop_rd_ptr_q <= 3'd0;
                     hop_cnt_q    <= 4'd0;
+                    inflight_ctx[c] <= '0;
                 end else begin
                     if (hop_push_comb) begin
+                        context_fifo[hop_wr_ptr_q] <= incoming_ctx;
                         hop_fifo_mem[hop_wr_ptr_q] <= die_in_flit[c];
                         hop_wr_ptr_q               <= hop_wr_ptr_q + 3'd1;
                     end
                     if (hop_pop_comb) begin
+                        inflight_ctx[c] <= issued_ctx;
                         hop_rd_ptr_q <= hop_rd_ptr_q + 3'd1;
                     end
                     case ({hop_push_comb, hop_pop_comb})
@@ -220,8 +237,8 @@ module taalas_hc2_multichip_cluster_top #(
 
             assign loc_sram_val  = (c == 0 && sram_diag_en_i) ? sram_port_req_valid_i : {3'b000, hop_pop_comb};
             assign loc_sram_we   = (c == 0 && sram_diag_en_i) ? sram_port_req_we_i    : 4'b0001;
-            assign loc_sram_usr  = (c == 0 && sram_diag_en_i) ? sram_port_user_id_i   : {4{cluster_user_id_i}};
-            assign loc_sram_pos  = (c == 0 && sram_diag_en_i) ? sram_port_token_pos_i : {4{cluster_tok_pos_i}};
+            assign loc_sram_usr  = (c == 0 && sram_diag_en_i) ? sram_port_user_id_i   : {NUM_PORTS{issued_ctx.user_id}};
+            assign loc_sram_pos  = (c == 0 && sram_diag_en_i) ? sram_port_token_pos_i : {NUM_PORTS{issued_ctx.position}};
             assign loc_sram_head = (c == 0 && sram_diag_en_i) ? sram_port_head_sub_i  : 16'h3210;
             assign loc_sram_wdat = (c == 0 && sram_diag_en_i) ? sram_port_wdata_i     : {4{hop_fifo_mem[hop_rd_ptr_q]}};
             assign loc_err_en    = (c == 0 && sram_diag_en_i) ? sram_err_inj_en_i     : 1'b0;
@@ -283,12 +300,12 @@ module taalas_hc2_multichip_cluster_top #(
             ) u_moe_router (
                 .clk                      (clk),
                 .rst_n                    (rst_n),
-                .valid_i                  (hop_pop_comb || cluster_tok_valid_i),
+                .valid_i                  (hop_pop_comb),
                 .topk_mode_i              (topk_mode_i),
                 .shared_expert_en_i       (shared_expert_en_i),
-                .token_id_i               (cluster_tok_id_i ^ 8'(c)),
-                .act_mxfp4_i              (cluster_act_mxfp4_i),
-                .act_e8m0_i               (cluster_act_e8m0_i),
+                .token_id_i               (issued_ctx.token_id ^ 8'(c)),
+                .act_mxfp4_i              (issued_ctx.activation),
+                .act_e8m0_i               (issued_ctx.exponent),
                 .gate_w_mxfp4_i           (rom_gate_w_mxfp4),
                 .gate_w_e8m0_i            (rom_gate_w_e8m0),
                 .expert_bias_i            ('0),
@@ -314,9 +331,9 @@ module taalas_hc2_multichip_cluster_top #(
             ) u_mxfp4_mac (
                 .clk        (clk),
                 .rst_n      (rst_n),
-                .valid_i    (hop_pop_comb || cluster_tok_valid_i),
-                .act_mxfp4_i(cluster_act_mxfp4_i[BLOCK_SIZE*4-1:0]),
-                .act_e8m0_i (cluster_act_e8m0_i),
+                .valid_i    (hop_pop_comb),
+                .act_mxfp4_i(issued_ctx.activation[BLOCK_SIZE*4-1:0]),
+                .act_e8m0_i (issued_ctx.exponent),
                 .w_mxfp4_i  (rom_gate_w_mxfp4[NUM_LANES*BLOCK_SIZE*4-1:0]),
                 .w_e8m0_i   (rom_gate_w_e8m0[NUM_LANES*8-1:0]),
                 .valid_o    (die_mac_valid[c]),
