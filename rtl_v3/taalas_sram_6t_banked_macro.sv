@@ -302,7 +302,8 @@ module taalas_sram_6t_banked_macro #(
     logic [15:0]           sec_err_cnt_q;
     logic [15:0]           ded_err_cnt_q;
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    // Simulation initializes this memory before its clocked writes.
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             resp_valid_q        <= 1'b0;
             resp_rdata_q        <= '0;

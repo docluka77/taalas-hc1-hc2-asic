@@ -198,7 +198,8 @@ module taalas_hc2_c2c_llr_serdes_ctrl #(
     end
 
     // Sequential State Update for TX Replay Buffer, Credits, and RX Delivery
-    always_ff @(posedge clk or negedge rst_n) begin
+    // Simulation initializes this memory before its clocked writes.
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             head_ptr_q       <= '0;
             tail_ptr_q       <= '0;

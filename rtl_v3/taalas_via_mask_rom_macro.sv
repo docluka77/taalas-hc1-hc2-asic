@@ -113,7 +113,8 @@ module taalas_via_mask_rom_macro #(
 `endif
 
     // Silicon Compiler / Testbench Runtime Mask Programming Port
-    always_ff @(posedge clk) begin
+    // Simulation initializes this memory before its clocked writes.
+    always @(posedge clk) begin
         if (prog_en_i) begin
             via_rom_array[{prog_bank_i, prog_row_i}] <= prog_wdata_i;
         end
@@ -140,6 +141,7 @@ module taalas_via_mask_rom_macro #(
     // precharge pull-up (pchg_pullup_active) and NMOS wordline evaluation (wl_eval_safe).
     logic [BANK_W-1:0]   mux_bank_sel;
     logic [ROW_W-1:0]    mux_row_addr;
+    logic                 bl_precharged_q;
     logic                pchg_pullup_active;
     logic                wl_eval_safe;
     logic                mux_read_fire;
@@ -193,7 +195,6 @@ module taalas_via_mask_rom_macro #(
     logic                 rvalid_q;
     logic [VIA_W-1:0]     active_vias_q;
     logic [NUM_BANKS-1:0] bank_active_q;
-    logic                 bl_precharged_q;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin

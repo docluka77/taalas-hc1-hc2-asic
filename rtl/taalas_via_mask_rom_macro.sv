@@ -110,7 +110,8 @@ module taalas_via_mask_rom_macro #(
 `endif
 
     // Silicon Compiler / Testbench Runtime Mask Programming Port
-    always_ff @(posedge clk) begin
+    // Simulation initializes this memory before its clocked writes.
+    always @(posedge clk) begin
         if (prog_en_i) begin
             via_rom_array[{prog_bank_i, prog_row_i}] <= prog_wdata_i;
         end

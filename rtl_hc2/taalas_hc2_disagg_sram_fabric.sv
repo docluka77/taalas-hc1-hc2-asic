@@ -260,7 +260,8 @@ module taalas_hc2_disagg_sram_fabric #(
     end
 
     // Synchronous 3D-SRAM Write, Read Response Latch & Telemetry Counters
-    always_ff @(posedge clk or negedge rst_n) begin
+    // Simulation initializes this memory before its clocked writes.
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             user_active_bitmap_q <= '0;
             port_resp_valid_o    <= '0;
