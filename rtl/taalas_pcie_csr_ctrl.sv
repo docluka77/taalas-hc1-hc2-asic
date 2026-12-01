@@ -185,6 +185,9 @@ module taalas_pcie_csr_ctrl #(
     logic        dma_done_sticky_q;
     // -------------------------------------------------------------------------
     // AXI4-Lite Slave Handshake & Read/Write Decode
+    // [STAGE-28 FIX AUDIT-FINDING-012]: Independent AW & W holding registers per
+    // ARM AMBA AXI4-Lite Specification (ARM IHI 0022E Section A3.3.1 [S91]) so
+    // simultaneous AW+W, AW-before-W, and W-before-AW masters all complete without deadlock!
     // -------------------------------------------------------------------------
     logic        axi_wr_fire;
     logic        axi_rd_fire;
@@ -193,11 +196,36 @@ module taalas_pcie_csr_ctrl #(
     logic        bvalid_q, rvalid_q;
     logic [31:0] rdata_q;
     logic        kv_clear_pulse_q;
+    logic        aw_latched_q, w_latched_q;
+    logic [7:0]  awaddr_latched_q;
+    logic [31:0] wdata_latched_q;
+    logic [31:0] eff_wdata, write_mask, masked_write, merged_write, prior_value;
+    logic [3:0]  eff_wstrb, wstrb_latched_q;
+    assign eff_wstrb = w_latched_q ? wstrb_latched_q : s_axi_wstrb;
+    for (genvar lane = 0; lane < 4; lane++) begin : gen_write_mask
+        assign write_mask[lane*8 +: 8] = {8{eff_wstrb[lane]}};
+    end
+    assign masked_write = eff_wdata & write_mask;
+    always_comb begin
+        case (wr_offset)
+            CSR_CHIP_CTRL:     prior_value = ctrl_reg_q;
+            CSR_USER_SLOT_CFG: prior_value = user_slot_cfg_q;
+            CSR_LORA_CFG:      prior_value = lora_cfg_q;
+            CSR_DMA_SRC_LO:    prior_value = dma_src_lo_q;
+            CSR_DMA_DST_SRAM:  prior_value = dma_dst_sram_q;
+            CSR_DMA_LEN_TRIG:  prior_value = {16'd0, dma_len_q};
+            CSR_LAYER_CG_MASK: prior_value = layer_cg_mask_q;
+            default:           prior_value = '0;
+        endcase
+    end
+    assign merged_write = (prior_value & ~write_mask) | masked_write;
 
-    assign s_axi_awready = !bvalid_q && s_axi_wvalid;
-    assign s_axi_wready  = !bvalid_q && s_axi_awvalid;
-    assign axi_wr_fire   = s_axi_awvalid && s_axi_wvalid && !bvalid_q;
-    assign wr_offset     = {s_axi_awaddr[7:2], 2'b00};
+    assign s_axi_awready = !bvalid_q && !aw_latched_q;
+    assign s_axi_wready  = !bvalid_q && !w_latched_q;
+    assign axi_wr_fire   = !bvalid_q && ((s_axi_awvalid && s_axi_awready) || aw_latched_q) &&
+                                        ((s_axi_wvalid  && s_axi_wready)  || w_latched_q);
+    assign wr_offset     = aw_latched_q ? {awaddr_latched_q[7:2], 2'b00} : {s_axi_awaddr[7:2], 2'b00};
+    assign eff_wdata     = w_latched_q  ? wdata_latched_q : s_axi_wdata;
 
     assign s_axi_bresp   = 2'b00; // OKAY
     assign s_axi_bvalid  = bvalid_q;
@@ -210,7 +238,7 @@ module taalas_pcie_csr_ctrl #(
     assign s_axi_rvalid  = rvalid_q;
     assign s_axi_rdata   = rdata_q;
 
-    assign ing_push_en   = axi_wr_fire && (wr_offset == CSR_TOKEN_INGRESS) && !ing_fifo_full;
+    assign ing_push_en   = axi_wr_fire && (wr_offset == CSR_TOKEN_INGRESS) && (|eff_wstrb[2:0]) && !ing_fifo_full;
     assign egr_pop_en    = axi_rd_fire && (rd_offset == CSR_TOKEN_EGRESS)  && !egr_fifo_empty;
 
     // Status Word Assembly
@@ -249,30 +277,37 @@ module taalas_pcie_csr_ctrl #(
             dma_start_pulse_q <= 1'b0;
             dma_done_sticky_q <= 1'b0;
             kv_clear_pulse_q  <= 1'b0;
+            aw_latched_q      <= 1'b0;
+            w_latched_q       <= 1'b0;
+            awaddr_latched_q  <= 8'd0;
+            wdata_latched_q   <= 32'd0;
+            wstrb_latched_q   <= 4'd0;
         end else begin
             dma_start_pulse_q <= 1'b0;
             kv_clear_pulse_q  <= 1'b0;
 
-            // Write Response Channel
+            // Decoupled AW / W Capture & Write Response Channel
             if (axi_wr_fire) begin
-                bvalid_q <= 1'b1;
+                aw_latched_q <= 1'b0;
+                w_latched_q  <= 1'b0;
+                bvalid_q     <= 1'b1;
                 unique case (wr_offset)
-                    CSR_CHIP_CTRL:     ctrl_reg_q      <= s_axi_wdata;
+                    CSR_CHIP_CTRL:     ctrl_reg_q      <= merged_write;
                     CSR_USER_SLOT_CFG: begin
-                        user_slot_cfg_q  <= s_axi_wdata;
-                        kv_clear_pulse_q <= s_axi_wdata[16];
+                        user_slot_cfg_q  <= merged_write;
+                        kv_clear_pulse_q <= masked_write[16];
                     end
-                    CSR_LORA_CFG:      lora_cfg_q      <= s_axi_wdata;
-                    CSR_DMA_SRC_LO:    dma_src_lo_q    <= s_axi_wdata;
-                    CSR_DMA_DST_SRAM:  dma_dst_sram_q  <= s_axi_wdata;
+                    CSR_LORA_CFG:      lora_cfg_q      <= merged_write;
+                    CSR_DMA_SRC_LO:    dma_src_lo_q    <= merged_write;
+                    CSR_DMA_DST_SRAM:  dma_dst_sram_q  <= merged_write;
                     CSR_DMA_LEN_TRIG: begin
-                        dma_len_q <= s_axi_wdata[15:0];
-                        if (s_axi_wdata[31] && (dma_state_q != DMA_RUN)) begin
+                        dma_len_q <= merged_write[15:0];
+                        if (masked_write[31] && (dma_state_q != DMA_RUN)) begin
                             dma_start_pulse_q <= 1'b1;
                             dma_done_sticky_q <= 1'b0;
-                            if (s_axi_wdata[15:0] != 16'd0) begin
+                            if (merged_write[15:0] != 16'd0) begin
                                 dma_state_q     <= DMA_RUN;
-                                dma_rem_words_q <= s_axi_wdata[15:0];
+                                dma_rem_words_q <= merged_write[15:0];
                                 dma_curr_row_q  <= dma_dst_sram_q[11:0];
                             end else begin
                                 dma_state_q       <= DMA_DONE;
@@ -280,11 +315,22 @@ module taalas_pcie_csr_ctrl #(
                             end
                         end
                     end
-                    CSR_LAYER_CG_MASK: layer_cg_mask_q <= s_axi_wdata;
+                    CSR_LAYER_CG_MASK: layer_cg_mask_q <= merged_write;
                     default: ; // Read-only or FIFO registers ignored here
                 endcase
-            end else if (bvalid_q && s_axi_bready) begin
-                bvalid_q <= 1'b0;
+            end else begin
+                if (s_axi_awvalid && s_axi_awready) begin
+                    aw_latched_q     <= 1'b1;
+                    awaddr_latched_q <= s_axi_awaddr[7:0];
+                end
+                if (s_axi_wvalid && s_axi_wready) begin
+                    w_latched_q     <= 1'b1;
+                    wdata_latched_q <= s_axi_wdata;
+                    wstrb_latched_q <= s_axi_wstrb;
+                end
+                if (bvalid_q && s_axi_bready) begin
+                    bvalid_q <= 1'b0;
+                end
             end
             // Read Data Channel
             if (axi_rd_fire) begin
@@ -356,7 +402,7 @@ module taalas_pcie_csr_ctrl #(
         end else begin
             // Ingress FIFO
             if (ing_push_en) begin
-                ing_fifo_mem_q[ing_wr_ptr_q] <= s_axi_wdata[19:0];
+                ing_fifo_mem_q[ing_wr_ptr_q] <= masked_write[19:0];
                 ing_wr_ptr_q                 <= next_token_ptr(ing_wr_ptr_q);
             end
             if (ing_pop_en) begin
