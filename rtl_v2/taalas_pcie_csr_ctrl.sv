@@ -118,7 +118,10 @@ module taalas_pcie_csr_ctrl #(
     localparam logic [7:0] CSR_PERF_ROM_READS     = 8'h44;
     localparam logic [7:0] CSR_PERF_SRAM_CONFLICTS= 8'h48;
 
-    localparam int FIFO_PTR_W = $clog2(TOKEN_FIFO_DEPTH);
+    localparam int FIFO_PTR_W = (TOKEN_FIFO_DEPTH > 1) ? $clog2(TOKEN_FIFO_DEPTH) : 1;
+    function automatic logic [FIFO_PTR_W-1:0] next_token_ptr(input logic [FIFO_PTR_W-1:0] ptr);
+        return (ptr == FIFO_PTR_W'(TOKEN_FIFO_DEPTH-1)) ? '0 : ptr + 1'b1;
+    endfunction
     localparam int FIFO_CNT_W = $clog2(TOKEN_FIFO_DEPTH + 1);
 
     // -------------------------------------------------------------------------
@@ -355,10 +358,10 @@ module taalas_pcie_csr_ctrl #(
             // Ingress FIFO
             if (ing_push_en) begin
                 ing_fifo_mem_q[ing_wr_ptr_q] <= s_axi_wdata[19:0];
-                ing_wr_ptr_q                 <= ing_wr_ptr_q + 1'b1;
+                ing_wr_ptr_q                 <= next_token_ptr(ing_wr_ptr_q);
             end
             if (ing_pop_en) begin
-                ing_rd_ptr_q <= ing_rd_ptr_q + 1'b1;
+                ing_rd_ptr_q <= next_token_ptr(ing_rd_ptr_q);
             end
             unique case ({ing_push_en, ing_pop_en})
                 2'b10: if (ing_cnt_q < FIFO_CNT_W'(TOKEN_FIFO_DEPTH)) ing_cnt_q <= ing_cnt_q + 1'b1;
@@ -369,11 +372,11 @@ module taalas_pcie_csr_ctrl #(
             // Egress FIFO
             if (egr_push_en) begin
                 egr_fifo_mem_q[egr_wr_ptr_q] <= tok_out_id_i;
-                egr_wr_ptr_q                 <= egr_wr_ptr_q + 1'b1;
+                egr_wr_ptr_q                 <= next_token_ptr(egr_wr_ptr_q);
                 perf_token_cnt_q             <= perf_token_cnt_q + 32'd1;
             end
             if (egr_pop_en) begin
-                egr_rd_ptr_q <= egr_rd_ptr_q + 1'b1;
+                egr_rd_ptr_q <= next_token_ptr(egr_rd_ptr_q);
             end
             unique case ({egr_push_en, egr_pop_en})
                 2'b10: if (egr_cnt_q < FIFO_CNT_W'(TOKEN_FIFO_DEPTH)) egr_cnt_q <= egr_cnt_q + 1'b1;
