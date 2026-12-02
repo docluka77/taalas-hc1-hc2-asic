@@ -3,7 +3,11 @@
 interface hc2_if(input logic clk);
  bit rst_n, valid, diag, mla; bit [3:0] fault,user_id; bit [7:0] id,pos; bit [63:0] word;
  bit [31:0] act; bit [7:0] exponent; bit [3:0] req,we; bit [15:0] users; bit [31:0] positions;
- logic [3:0] moe,mac;
+ logic [3:0] moe,mac, result_valid;
+ logic [3:0][1:0][31:0] fp_lane;
+ logic [3:0][1:0][15:0] dot_lane;
+ logic [3:0][1:0][9:0] exp_lane;
+ logic [3:0][1:0] nan_lane;
  logic [3:0][7:0] moe_id,exponents;
  logic [3:0][31:0] activations,mac_activations;
  logic [3:0][3:0] kv_user;
@@ -17,7 +21,7 @@ package hc2_tests;
   `uvm_component_utils(hc2_test)
   virtual hc2_if v; logic [63:0] gold[$];int sent,received,ticks;
   typedef struct packed {bit [7:0] id,position,exponent; bit [3:0] user_id; bit [31:0] act;} sent_token_t;
-  sent_token_t history[$]; int issue_count[4];bit check_context;
+  sent_token_t history[$]; int issue_count[4];bit check_context,all_lanes; int results[4]; int flip_die, flip_lane; bit [255:0] exponent_seen;
   function new(string name,uvm_component parent);super.new(name,parent);endfunction
   function automatic int mag2(bit [2:0] code);
    case(code) 0:return 0;1:return 1;2:return 2;3:return 3;4:return 4;5:return 6;6:return 8;7:return 12;endcase
@@ -29,12 +33,40 @@ package hc2_tests;
     total+=act[k*4+3] ? -mult : mult;
    end
    // Die 3 uses E8M0 weight scale 130. Divide by four for the two doubled E2M1 inputs.
+   if(exponent==255) return 32'h7fc00000;
    answer=total*(2.0**(exponent-126));return $shortrealtobits(answer);
   endfunction
+  task check_die(int die);
+   sent_token_t item;
+   if($isunknown(v.result_valid[die])) `uvm_fatal("VALID_X","MAC result valid unknown")
+   if(!v.result_valid[die]) return;
+   if(results[die]>=history.size()) `uvm_fatal("EXTRA_MAC","unsolicited output")
+   item=history[results[die]];
+   for(int lane=0;lane<2;lane++) begin
+    int dot=0; int exponent=int'(item.exponent)+127+((die+lane)%8)-256;
+    shortreal single_value;
+    bit [31:0] fp;
+    for(int k=0;k<8;k++) begin
+     int w=mag2(3'(3*lane+k+die+1));
+     int x=mag2(item.act[4*k+:3]);
+     dot+=(item.act[4*k+3]?-x:x)*w;
+    end
+    single_value=dot*(2.0**exponent);
+    fp=(item.exponent==255)?32'h7fc00000:$shortrealtobits(single_value);
+    if(die==flip_die && lane==flip_lane && results[die]==0) fp[23]=~fp[23];
+    if({v.fp_lane[die][lane],v.dot_lane[die][lane],v.exp_lane[die][lane],v.nan_lane[die][lane]}
+       !=={fp,16'(dot),10'(exponent),(item.exponent==255)})
+      `uvm_fatal("MAC_LANE",$sformatf("die=%0d lane=%0d token=%0d exp=%h/%h dot=%h/%h fp=%h/%h nan=%b",die,lane,results[die],10'(exponent),v.exp_lane[die][lane],16'(dot),v.dot_lane[die][lane],fp,v.fp_lane[die][lane],v.nan_lane[die][lane]))
+   end
+   if($test$plusargs("PAIRED")) $display("MAC%0d %0d %h %h %h %h",die,results[die],v.fp_lane[die],v.dot_lane[die],v.exp_lane[die],v.nan_lane[die]);
+   results[die]++;
+  endtask
   task tick();
    logic [63:0] expected;
    @(posedge v.clk);
-   if(v.valid && v.ready) begin gold.push_back(v.word);history.push_back({v.id,v.pos,v.exponent,v.user_id,v.act});sent++;end
+   if(v.valid && v.ready) begin gold.push_back(v.word);history.push_back({v.id,v.pos,v.exponent,v.user_id,v.act});exponent_seen[v.exponent]=1;sent++;
+    if($test$plusargs("PAIRED")) $display("ACCEPT %0d %h %h %h %h %h %h",sent-1,v.word,v.id,v.pos,v.user_id,v.act,v.exponent);
+   end
    if(check_context) for(int die=0;die<4;die++) begin
     if($isunknown({v.moe[die],v.mac[die]}) || v.moe[die]!==v.mac[die]) `uvm_fatal("ISSUE","invalid issue")
     if(v.moe[die]) begin
@@ -46,6 +78,7 @@ package hc2_tests;
      issue_count[die]++;
     end
    end
+   if(all_lanes) for(int d=0;d<4;d++) check_die(d);
    if(v.outvalid===1) begin
     if(gold.size()==0) `uvm_fatal("DUPLICATE","unexpected cluster output")
     expected=gold.pop_front();
@@ -53,6 +86,7 @@ package hc2_tests;
       `uvm_fatal("TOKEN_DATA",$sformatf("n=%0d expected=%h got=%h seq=%h",received,expected,v.outword,v.seqno))
     if((check_context || $test$plusargs("FP")) && v.fp!==last_die_result(history[received].act,history[received].exponent))
       `uvm_fatal("RESULT_FP32",$sformatf("token=%d expected=%h got=%h",received,last_die_result(history[received].act,history[received].exponent),v.fp))
+    if($test$plusargs("PAIRED")) $display("RETIRE %0d %h %h %h",received,v.seqno,v.outword,v.fp);
     received++;
    end
    if(++ticks>12000) `uvm_fatal("DRAIN",$sformatf("%0d accepted %0d delivered",sent,received))
@@ -60,6 +94,10 @@ package hc2_tests;
   endtask
   task submit(bit [63:0] data,int n);
    int start_count; start_count=sent;v.valid=1;v.word=data;v.id=n;v.user_id=4'(n+3);v.pos=n;v.act=$urandom;v.exponent=125+n%5;
+   if(all_lanes) begin
+    v.exponent=8'(n);
+    if(n<16) v.act={8{4'(n)}};
+   end
    do tick(); while(sent==start_count);
    v.valid=0;v.word=~data;v.pos=8'hb4;v.user_id=4'hd;v.id='1;v.act='1;v.exponent='1;
   endtask
@@ -68,7 +106,10 @@ package hc2_tests;
    phase.raise_objection(this);
    if(!uvm_config_db#(virtual hc2_if)::get(this,"","vif",v) || !$value$plusargs("MODE=%s",mode)) `uvm_fatal("CFG","vif/mode")
    repeat(4) @(negedge v.clk);v.rst_n=1;tick();
-   check_context=(mode=="issue" || mode=="fault" || mode=="fp");
+   all_lanes=(mode=="lanes" || $test$plusargs("ALL_LANES"));
+   if(!$value$plusargs("CHECK_DIE=%d",flip_die)) flip_die=-1;
+   if(!$value$plusargs("CHECK_LANE=%d",flip_lane)) flip_lane=-1;
+   check_context=(all_lanes || mode=="issue" || mode=="fault" || mode=="fp");
    count=(mode=="smoke" || mode=="context")?1:288;
    for(int i=0;i<count;i++) begin
     if(mode=="fault" && i%27==0) begin v.fault=4'b0001;end
@@ -83,6 +124,11 @@ package hc2_tests;
    if((mode=="fault" || mode=="fp") && (v.replay===0 || v.crc===0 || $isunknown({v.replay,v.crc}))) `uvm_fatal("REPLAY","no CRC/replay")
    if(check_context) foreach(issue_count[die])
     if(issue_count[die]!=count) `uvm_fatal("ISSUE_COUNT",$sformatf("die=%d count=%d expected=%d",die,issue_count[die],count))
+   if(all_lanes && exponent_seen!=={256{1'b1}}) `uvm_fatal("EXP_COVERAGE","missing E8M0 encoding")
+   if(all_lanes) foreach(results[d]) begin
+    if(results[d]!=count) `uvm_fatal("MAC_COUNT","missing MAC result")
+    for(int l=0;l<2;l++) `uvm_info("LANE_COUNT",$sformatf("die=%0d lane=%0d results=%0d",d,l,results[d]),UVM_LOW)
+   end
    if(mode=="context") begin
     v.diag=1;v.req=1;v.users=16'd3;v.positions=0;#1;
     if(v.grant[0]!==1) `uvm_fatal("DIAG","grant")
@@ -105,6 +151,11 @@ module tb_hc2_system;
  .sram_port_grant_o(v.grant),.sram_port_resp_valid_o(v.rv),.sram_port_resp_rdata_o(v.dout),.cluster_out_valid_o(v.outvalid),
  .cluster_out_flit_o(v.outword),.cluster_out_seq_o(v.seqno),.cluster_out_fp32_o(v.fp),.cluster_rx_good_o(v.good),.cluster_crc_errors_o(v.crc),.cluster_llr_replays_o(v.replay),.cluster_tx_frames_o(v.tx));
  for(genvar d=0;d<4;d++) begin
+  assign v.result_valid[d]=dut.die_mac_valid[d];
+  assign v.dot_lane[d]=dut.die_mac_dot16[d];
+  assign v.exp_lane[d]=dut.die_mac_exp10[d];
+  assign v.fp_lane[d]=dut.die_mac_fp32[d];
+  assign v.nan_lane[d]=dut.gen_hc2_dies[d].u_mxfp4_mac.nan_flag_o;
   assign v.moe[d]=dut.gen_hc2_dies[d].u_moe_router.valid_i;
   assign v.mac[d]=dut.gen_hc2_dies[d].u_mxfp4_mac.valid_i;
   assign v.moe_id[d]=dut.gen_hc2_dies[d].u_moe_router.token_id_i;

@@ -1,0 +1,16 @@
+layer_test	1500	+GOLD={work}/embedding_00.hex
+layer_test	1501	+GOLD={work}/embedding_01.hex
+layer_test	1502	+GOLD={work}/embedding_02.hex
+layer_test	1503	+GOLD={work}/embedding_03.hex
+layer_test	1504	+GOLD={work}/embedding_04.hex
+layer_test	1505	+GOLD={work}/embedding_05.hex
+layer_test	1506	+GOLD={work}/embedding_06.hex
+layer_test	1507	+GOLD={work}/embedding_07.hex
+layer_test	1508	+GOLD={work}/embedding_08.hex
+layer_test	1509	+GOLD={work}/embedding_09.hex
+layer_test	1510	+GOLD={work}/embedding_10.hex
+layer_test	1511	+GOLD={work}/embedding_11.hex
+layer_test	1512	+GOLD={work}/embedding_12.hex
+layer_test	1513	+GOLD={work}/embedding_13.hex
+layer_test	1514	+GOLD={work}/embedding_14.hex
+layer_test	1515	+GOLD={work}/embedding_15.hex

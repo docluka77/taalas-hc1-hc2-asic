@@ -166,7 +166,7 @@ module taalas_rmsnorm_engine #(
             end
             if (m_q14 < 16'd8192)  m_q14 = 16'd8192;
             if (m_q14 > 16'd32767) m_q14 = 16'd32767;
-            r0_q14   = rsqrt_seed_lut_q14(m_q14[14], m_q14[13:11]);
+            r0_q14   = rsqrt_seed_lut_q14(m_q14[14], m_q14[14] ? m_q14[13:11] : m_q14[12:10]);
             k_signed = 6'(half_k);
             normalize_var_even_exp = {k_signed, m_q14, r0_q14};
         end

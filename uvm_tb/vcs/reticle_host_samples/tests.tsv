@@ -1,0 +1,3 @@
+layer_test	1602	+GOLD={work}/wave.hex +WARM +WAVE +SAMPLES={work}/wave-samples.hex
+layer_test	1603	+GOLD={work}/serial.hex +WARM +SAMPLES={work}/serial-samples.hex
+layer_test	1606	+GOLD={work}/serial.hex +WARM +CHECKER_FLIP +TRIALS=1	EXPECTED_FAIL	LAYER_VALUE

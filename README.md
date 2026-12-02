@@ -184,3 +184,7 @@ make paper
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## VCS/UVM regression
+
+[HC1 layer and HC2 multi-die VCS/UVM regression](uvm_tb/vcs/README.md)

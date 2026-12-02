@@ -459,8 +459,9 @@ module taalas_hc1_layer_tile #(
     logic         kv_valid, kv_last, kv_seq_done;
     logic [2:0]   kv_fsm_state;
 
-    assign kv_append_en = (state_q == TILE_ROPE_KV_APPEND) && (step_cnt_q == 4'd0);
-    assign kv_read_en   = (state_q == TILE_FLASH_DECODE)   && (step_cnt_q == 4'd0);
+    // Commit the current token's rotated key, then stream the updated slot.
+    assign kv_append_en = (state_q == TILE_ROPE_KV_APPEND) && rope_out_valid;
+    assign kv_read_en   = kv_append_en; // KV manager supports read-after-append
 
     taalas_kv_cache_manager #(
         .MAX_USERS    (8),
@@ -478,7 +479,7 @@ module taalas_hc1_layer_tile #(
         .clear_slot_i       (kv_clear_slot_i),
         .sliding_win_en_i   (1'b1),
         .sink_tokens_cfg_i  (4'd4),
-        .k_vec_in_i         ((rope_vec_q[63:0] != 64'd0) ? rope_vec_q[63:0] : qkv_vec_q[63:0]),
+        .k_vec_in_i         (rope_out_vec[63:0]),
         .v_vec_in_i         (qkv_vec_q[127:64]),
         .k_scale_in_i       (16'h0100),
         .v_scale_in_i       (16'h0100),
@@ -685,7 +686,7 @@ module taalas_hc1_layer_tile #(
             TILE_IDLE:           if (noc_loc_rx_valid && !tile_cg_en_i) state_d = TILE_PRE_ATTN_NORM;
             TILE_PRE_ATTN_NORM:  if (norm1_done)                        state_d = TILE_QKV_PROJ;
             TILE_QKV_PROJ:       if (deq_out_valid)                     state_d = TILE_ROPE_KV_APPEND;
-            TILE_ROPE_KV_APPEND: if (step_cnt_q >= 4'd3)                state_d = TILE_FLASH_DECODE;
+            TILE_ROPE_KV_APPEND: if (rope_out_valid)                    state_d = TILE_FLASH_DECODE;
             TILE_FLASH_DECODE:   if (flash_out_valid)                   state_d = TILE_O_PROJ_RES1;
             TILE_O_PROJ_RES1:    if (deq_out_valid)                     state_d = TILE_PRE_FFN_NORM;
             TILE_PRE_FFN_NORM:   if (norm2_done)                        state_d = TILE_SWIGLU_FFN;

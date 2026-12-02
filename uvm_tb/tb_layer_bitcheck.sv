@@ -1,0 +1,198 @@
+`include "uvm_macros.svh"
+`ifdef RETICLE
+  `define NLAYERS 32
+`else
+  `define NLAYERS 4
+`endif
+interface layer_if(input bit clk);
+ bit rst,awvalid,wvalid;bit[15:0] addr;bit[31:0] data;logic awready,wready,bvalid;
+ bit[7:0] users;logic[7:0] ready;bit[159:0] ids;
+ bit arvalid;bit [15:0] araddr;logic arready,rvalid;logic [31:0] rdata;logic [19:0] sample_id;logic [2:0] sample_slot;logic [11:0] sample_pos;
+ logic[`NLAYERS-1:0] done,wire_fire;logic sampled;
+ logic[`NLAYERS-1:0][127:0] packet;
+ logic[`NLAYERS-1:0][255:0] vec,x,n1,qkv,att,res,n2,had;
+endinterface
+package layer_tests;
+ import uvm_pkg::*;
+ class layer_test extends uvm_test;
+  `uvm_component_utils(layer_test)
+  virtual layer_if v;
+  integer fd, trials;
+  int token_id[16], slot_id[16], vec_count[`NLAYERS], wire_count[`NLAYERS];
+  int accepted, retired, peak_inflight;
+  logic [255:0] refval[16][`NLAYERS][9];
+  logic [127:0] refwire[16][`NLAYERS];
+  bit perturb, wave, warm, check_sampler;
+  logic [19:0] expected_id[16];
+  int expected_pos[16];
+  task read_egress(logic [31:0] expected);
+    v.araddr='h24;v.arvalid=1;
+    @(posedge v.clk);
+    if(v.arready!==1) `uvm_fatal("AR","read address not accepted")
+    @(negedge v.clk);v.arvalid=0;
+    if(v.rvalid!==1 || v.rdata!==expected)
+      `uvm_fatal("FIFO_DATA",$sformatf("expected=%h observed=%h",expected,v.rdata))
+    @(negedge v.clk);
+  endtask
+  function new(string n, uvm_component p); super.new(n,p); endfunction
+  task load_cases();
+   int tok, slot, index;
+   for(int t=0;t<trials;t++) begin
+    for(int l=0;l<`NLAYERS;l++) begin
+     if($fscanf(fd,"%d %d %d",tok,slot,index)!=3 || index!=l)
+      `uvm_fatal("VECTOR_FILE","missing layer header")
+     if(l==0) begin token_id[t]=tok; slot_id[t]=slot; end
+     if(slot!=slot_id[t] || tok!=token_id[t] || slot<0 || slot>7)
+      `uvm_fatal("VECTOR_FILE","inconsistent token metadata")
+     for(int j=0;j<9;j++)
+      if($fscanf(fd,"%h",refval[t][l][j])!=1) `uvm_fatal("VECTOR_FILE","short vector")
+     if($fscanf(fd,"%h",refwire[t][l])!=1) `uvm_fatal("VECTOR_FILE","short flit")
+    end
+   end
+  endtask
+  task write_word(int a,int d);
+   @(negedge v.clk);v.awvalid=1;v.wvalid=1;v.addr=a;v.data=d;
+   @(posedge v.clk);if({v.awready,v.wready}!==2'b11) `uvm_fatal("AXI_ACCEPT","write not accepted")
+   @(negedge v.clk);v.awvalid=0;v.wvalid=0;
+   if(v.bvalid!==1) `uvm_fatal("AXI_B","missing response")
+   @(negedge v.clk);
+  endtask
+  task reset_chip();
+   v.users='0;
+   v.rst=0; repeat(4) @(negedge v.clk); v.rst=1;
+  endtask
+
+  // Read all committed events before driving the next falling edge.
+  task tick();
+   int t, slot;
+   logic [255:0] expected;
+   logic [7:0] grants;
+   @(posedge v.clk);
+   if($isunknown({v.sampled,v.done,v.wire_fire})) `uvm_fatal("VALID_X","unknown control")
+   `ifdef RETICLE
+   grants=v.users & v.ready;
+   if($isunknown(grants) || !$onehot0(grants)) `uvm_fatal("GRANT","invalid grant")
+   if(|grants) begin
+    if(accepted>=trials) `uvm_fatal("GRANT","too many grants")
+    slot=slot_id[accepted];
+    if(!grants[slot] || v.ids[20*slot+:20]!==20'(token_id[accepted]))
+     `uvm_fatal("ORDER","grant/ID differs from expected FIFO order")
+    accepted++;
+   end
+   `endif
+   if(accepted-retired>peak_inflight) peak_inflight=accepted-retired;
+   for(int l=0;l<`NLAYERS;l++) begin
+    if(v.done[l]) begin
+     t=vec_count[l];
+     if(t>=accepted) `uvm_fatal("DUP_VEC","unexpected layer completion")
+     expected=refval[t][l][8];
+     if(perturb && l==`NLAYERS-1 && t==0) expected[217]=~expected[217];
+     if(v.vec[l]!==expected) begin
+      $display("DETAIL t=%0d layer=%0d x=%h/%h n1=%h/%h qkv=%h/%h att=%h/%h res=%h/%h n2=%h/%h had=%h/%h",t,l,v.x[l],refval[t][l][0],v.n1[l],refval[t][l][1],v.qkv[l],refval[t][l][2],v.att[l],refval[t][l][3],v.res[l],refval[t][l][4],v.n2[l],refval[t][l][5],v.had[l],refval[t][l][7]);
+      `uvm_fatal("LAYER_VALUE",$sformatf("token=%0d layer=%0d expected=%h observed=%h",token_id[t],l,expected,v.vec[l]))
+     end
+     vec_count[l]++;
+    end
+    if(v.wire_fire[l]) begin
+     t=wire_count[l];
+     if(t>=accepted || v.packet[l]!==refwire[t][l])
+      `uvm_fatal("LAYER_FLIT",$sformatf("ordinal=%0d layer=%0d expected=%h observed=%h",t,l,refwire[t][l],v.packet[l]))
+     wire_count[l]++;
+    end
+   end
+   if(v.sampled) begin
+    if(retired>=accepted) `uvm_fatal("RETIRE","unexpected retirement")
+    if(check_sampler && v.sample_id!==expected_id[retired])
+     `uvm_fatal("SAMPLE",$sformatf("ordinal=%0d expected=%h observed=%h",retired,expected_id[retired],v.sample_id))
+    `ifdef RETICLE
+    if(check_sampler && {v.sample_slot,v.sample_pos}!=={3'(slot_id[retired]),12'(expected_pos[retired])})
+     `uvm_fatal("OWNER","sampled user or token position mismatch")
+    `endif
+    retired++;
+   end
+   @(negedge v.clk);
+   `ifdef RETICLE
+   v.users &= ~grants;
+   `endif
+  endtask
+
+  task run_phase(uvm_phase phase);
+   string path;
+   int group_size,stop,slot;
+   int next_position[8];
+   phase.raise_objection(this);
+   if(!uvm_config_db#(virtual layer_if)::get(this,"","vif",v) || !$value$plusargs("GOLD=%s",path))
+    `uvm_fatal("CFG","missing interface or reference path")
+   fd=$fopen(path,"r"); if(!fd) `uvm_fatal("CFG","cannot open reference")
+   if(!$value$plusargs("TRIALS=%d",trials)) trials=16;
+   if(trials<1 || trials>16) `uvm_fatal("CFG","unsupported trial count")
+   perturb=$test$plusargs("CHECKER_FLIP"); wave=$test$plusargs("WAVE"); warm=$test$plusargs("WARM");
+   load_cases();
+   if($value$plusargs("SAMPLES=%s",path)) begin
+    integer sf;sf=$fopen(path,"r");if(!sf) `uvm_fatal("FILE","missing sampler vectors")
+    check_sampler=1;
+    foreach(expected_id[i]) if(i<trials && $fscanf(sf,"%h %d",expected_id[i],expected_pos[i])!=2)
+     `uvm_fatal("FILE","short sampler vectors")
+    $fclose(sf);
+   end
+   group_size=wave ? 8 : 1;
+   for(int start=0;start<trials;start+=group_size) begin
+    if(start==0 || !warm) reset_chip();
+    stop=start+group_size>trials ? trials : start+group_size;
+    `ifdef RETICLE
+    for(int t=start;t<stop;t++) begin
+     slot=slot_id[t];
+     if(v.users[slot]) `uvm_fatal("CFG","duplicate user within a simultaneous burst")
+     v.ids[20*slot+:20]=token_id[t]; v.users[slot]=1;
+    end
+    for(int cyc=0;cyc<16000 && retired<stop;cyc++) tick();
+    `else
+    for(int t=start;t<stop;t++) begin
+     write_word('h0c,slot_id[t] | (warm ? (next_position[slot_id[t]]<<4) : 0));
+     write_word('h20,token_id[t]); accepted++; next_position[slot_id[t]]++;
+     for(int cyc=0;cyc<9000 && retired<=t;cyc++) tick();
+     if(retired!=t+1) `uvm_fatal("TIMEOUT","missing output token")
+    end
+    `endif
+    if(retired!=stop || accepted!=stop) `uvm_fatal("TIMEOUT","burst not drained")
+    repeat(3) tick();
+    if(check_sampler) begin
+     for(int t=start;t<stop;t++) read_egress({12'b0,expected_id[t]});
+     read_egress(0);
+    end
+    foreach(vec_count[l])
+     if(vec_count[l]!=stop || wire_count[l]!=stop) `uvm_fatal("MISSING","layer did not finish")
+   end
+   `ifdef RETICLE
+   if(wave && peak_inflight<2) `uvm_fatal("OVERLAP","no overlapping tokens")
+   `endif
+   `uvm_info("TRAFFIC",$sformatf("accepted=%0d retired=%0d peak_inflight=%0d",accepted,retired,peak_inflight),UVM_LOW)
+   foreach(vec_count[l]) `uvm_info("LAYER_COUNT",$sformatf("layer=%0d vec256=%0d flit128=%0d",l,vec_count[l],wire_count[l]),UVM_LOW)
+   `uvm_info("NEW_UVM_PASS",$sformatf("layers=%0d tokens=%0d vector_bits=%0d flit_bits=%0d",`NLAYERS,trials,256*`NLAYERS*trials,128*`NLAYERS*trials),UVM_NONE)
+   $fclose(fd);phase.drop_objection(this);
+  endtask
+ endclass
+endpackage
+module tb_layers;
+ import uvm_pkg::*;import layer_tests::*;bit clk;always #5 clk=~clk;layer_if v(clk);
+ `ifdef RETICLE
+ taalas_hc1_32layer_reticle_top dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),.usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),.usr_req_valid_i(v.users),.usr_req_ready_o(v.ready),.usr_req_tok_id_i(v.ids),.inter_token_cooldown_i('0),
+ `else
+ taalas_hc1_chip_top dut(
+ `endif
+ .clk(clk),.rst_n(v.rst),.s_axi_awaddr(v.addr),.s_axi_awvalid(v.awvalid),.s_axi_awready(v.awready),.s_axi_wdata(v.data),.s_axi_wstrb(4'hf),.s_axi_wvalid(v.wvalid),.s_axi_wready(v.wready),.s_axi_bready(1'b1),.s_axi_bvalid(v.bvalid),.last_sampled_token_o(v.sample_id),.s_axi_araddr(v.araddr),.s_axi_arvalid(v.arvalid),.s_axi_arready(v.arready),.s_axi_rvalid(v.rvalid),.s_axi_rdata(v.rdata),.s_axi_rready(1'b1),
+ .c2c_ext_en_i(1'b0),.c2c_tx_ready_i(1'b1),.c2c_rx_valid_i(1'b0),.c2c_rx_flit_i('0),.token_sampled_pulse_o(v.sampled));
+ for(genvar l=0;l<`NLAYERS;l++) begin: probe
+  assign v.done[l]=dut.tile_done_pulse[l];assign v.vec[l]=dut.tile_out_vec[l];
+  assign v.wire_fire[l]=dut.gen_layer_tiles[l].u_layer_tile.noc_out_valid_o && dut.gen_layer_tiles[l].u_layer_tile.noc_out_ready_i;
+  assign v.packet[l]=dut.gen_layer_tiles[l].u_layer_tile.noc_out_flit_o;
+  assign v.x[l]=dut.gen_layer_tiles[l].u_layer_tile.res1_buf_q;
+  assign v.n1[l]=dut.gen_layer_tiles[l].u_layer_tile.norm1_vec_q;
+  assign v.qkv[l]=dut.gen_layer_tiles[l].u_layer_tile.qkv_vec_q;
+  assign v.att[l]=dut.gen_layer_tiles[l].u_layer_tile.attn_vec_q;
+  assign v.res[l]=dut.gen_layer_tiles[l].u_layer_tile.res2_buf_q;
+  assign v.n2[l]=dut.gen_layer_tiles[l].u_layer_tile.norm2_vec_q;
+  assign v.had[l]=dut.gen_layer_tiles[l].u_layer_tile.swiglu_had_vec;
+ end
+ initial begin uvm_config_db#(virtual layer_if)::set(null,"*","vif",v);run_test();end
+endmodule
