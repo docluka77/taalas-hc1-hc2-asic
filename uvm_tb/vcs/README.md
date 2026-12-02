@@ -35,3 +35,5 @@ for seed in 41021 41023 41025; do
   OPLIB_SEED="$seed" python3 -B uvm_tb/vcs/run.py torch_rmsnorm --out "build/torch_rmsnorm-$seed" --jobs 1
 done
 ```
+
+The companion `torch_mxfp4` suite checks the full-sized HC2 eight-lane, 32-element MAC. For each software seed, PyTorch independently decodes the E2M1 nibbles, evaluates batched matrix products in float64, applies the two shared exponents with ldexp, and converts the result to binary32. The checker compares the integer dots, unbiased exponents, all FP32 bits and reserved-scale NaN flags over all 65,536 ordered scale-byte combinations. It uses the same VCS checker as the pure-Python MAC regression. Pass both suite names to run.py to verify normalization and the MAC in one invocation.
