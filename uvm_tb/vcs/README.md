@@ -20,3 +20,18 @@ python3 -B uvm_tb/vcs/run.py hc1_embeddings reticle_embeddings --out build/vcs_e
 ```sh
 python3 -B uvm_tb/vcs/run.py group_dequant_modes hc2_mx_scale_space --out build/operator_checks
 ```
+
+## External operator library regression
+
+The CPU oracle runs PyTorch 2.4.1 functional RMSNorm in float64 and checks the Q16.16 floor mean of squares plus epsilon exactly at the DUT. Two instantiated engines process 48 or 64 signed Q8.8 channels in 16-lane chunks with input bubbles. Stimuli include small values, signed extrema, fixed patterns, random amplitudes, four epsilons and signed external gamma.
+
+For every completed chunk the UVM checker verifies chunk framing, the reciprocal gain within one code of the clipped software floor, and each output bit given the validated gain. A separate comparison to the full floating-point PyTorch result uses the explicit bound for integer-mean truncation, reciprocal quantization and the two rounding stages. These dimensions are multiples of the hardware vector width.
+
+The tested Python dependencies are listed in `uvm_tb/vcs/torch_rmsnorm/requirements.txt`. The following example runs three reproducible batches from the repository root. Each batch uses two different CPU seeds. Use an unused output directory for each run. The build directory retains the generated vectors and software seed/version receipt alongside the VCS logs.
+
+```sh
+set -e
+for seed in 41021 41023 41025; do
+  OPLIB_SEED="$seed" python3 -B uvm_tb/vcs/run.py torch_rmsnorm --out "build/torch_rmsnorm-$seed" --jobs 1
+done
+```

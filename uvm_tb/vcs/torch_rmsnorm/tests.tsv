@@ -1,0 +1,2 @@
+torch_rmsnorm_test	41021	+VECTORS={work}/vectors0.txt
+torch_rmsnorm_test	41022	+VECTORS={work}/vectors1.txt

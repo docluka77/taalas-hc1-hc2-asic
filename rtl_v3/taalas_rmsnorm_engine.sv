@@ -50,7 +50,6 @@ module taalas_rmsnorm_engine #(
 
     localparam int N_CHUNKS = (HIDDEN_DIM / VEC_W > 0) ? (HIDDEN_DIM / VEC_W) : 1;
     localparam int CHUNK_W  = (N_CHUNKS > 1) ? $clog2(N_CHUNKS) : 1;
-    localparam int LOG2_DIM = $clog2(HIDDEN_DIM);
 
     typedef enum logic [2:0] {
         RMS_IDLE      = 3'b000,
@@ -223,7 +222,7 @@ module taalas_rmsnorm_engine #(
         end
         begin
             logic [32:0] raw_var_sum;
-            raw_var_sum = 33'(sum_sq_q >> LOG2_DIM) + 33'(eff_eps_q16_comb);
+            raw_var_sum = 33'(sum_sq_q / 48'(HIDDEN_DIM)) + 33'(eff_eps_q16_comb);
             if (raw_var_sum > 33'hFFFF_FFFF) begin
                 calc_var_eps_comb = 32'hFFFF_FFFF;
             end else if (raw_var_sum == 33'd0) begin
