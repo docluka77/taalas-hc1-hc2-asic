@@ -112,6 +112,7 @@ module taalas_group_dequant_scale_unit #(
     logic               first_group_s1_q;
     logic               last_group_s1_q;
     logic               lora_en_s1_q;
+    logic               rne_s1_q;
     logic signed [27:0] zp_comp_s1_q    [0:OUT_CHANNELS-1];
     logic signed [31:0] comb_scale_s1_q [0:OUT_CHANNELS-1];
     logic signed [15:0] lora_delta_s1_q [0:OUT_CHANNELS-1];
@@ -122,6 +123,7 @@ module taalas_group_dequant_scale_unit #(
             first_group_s1_q <= 1'b0;
             last_group_s1_q  <= 1'b0;
             lora_en_s1_q     <= 1'b0;
+            rne_s1_q        <= 1'b0;
             for (int j = 0; j < OUT_CHANNELS; j++) begin
                 zp_comp_s1_q[j]    <= 28'sd0;
                 comb_scale_s1_q[j] <= 32'sd0;
@@ -133,6 +135,7 @@ module taalas_group_dequant_scale_unit #(
                 first_group_s1_q <= first_group_i;
                 last_group_s1_q  <= last_group_i;
                 lora_en_s1_q     <= lora_en_i;
+                rne_s1_q        <= rne_round_en_i;
                 for (int j = 0; j < OUT_CHANNELS; j++) begin
                     zp_comp_s1_q[j]    <= zp_comp_comb[j];
                     comb_scale_s1_q[j] <= comb_scale_comb[j];
@@ -148,6 +151,7 @@ module taalas_group_dequant_scale_unit #(
     logic               valid_s2_q;
     logic               last_group_s2_q;
     logic               lora_en_s2_q;
+    logic               rne_s2_q;
     (* keep *) logic signed [55:0] grp_prod_comb   [0:OUT_CHANNELS-1];
     logic signed [55:0] ch_acc_q        [0:OUT_CHANNELS-1];
     logic signed [15:0] lora_delta_s2_q [0:OUT_CHANNELS-1];
@@ -163,6 +167,7 @@ module taalas_group_dequant_scale_unit #(
             valid_s2_q      <= 1'b0;
             last_group_s2_q <= 1'b0;
             lora_en_s2_q    <= 1'b0;
+            rne_s2_q        <= 1'b0;
             for (int j = 0; j < OUT_CHANNELS; j++) begin
                 ch_acc_q[j]        <= 56'sd0;
                 lora_delta_s2_q[j] <= 16'sd0;
@@ -172,6 +177,7 @@ module taalas_group_dequant_scale_unit #(
             if (valid_s1_q) begin
                 last_group_s2_q <= last_group_s1_q;
                 lora_en_s2_q    <= lora_en_s1_q;
+                rne_s2_q        <= rne_s1_q;
                 for (int j = 0; j < OUT_CHANNELS; j++) begin
                     if (first_group_s1_q) begin
                         ch_acc_q[j] <= grp_prod_comb[j];
@@ -200,7 +206,7 @@ module taalas_group_dequant_scale_unit #(
             logic               ch_sat;
 
             // [STAGE-28 FIX AUDIT-FINDING-008]: IEEE-754 Round-to-Nearest-Even (RNE) when rne_round_en_i=1
-            round_inc   = ch_acc_q[j][15] && !(rne_round_en_i && (ch_acc_q[j][14:0] == 15'd0) && !ch_acc_q[j][16]);
+            round_inc   = ch_acc_q[j][15] && !(rne_s2_q && (ch_acc_q[j][14:0] == 15'd0) && !ch_acc_q[j][16]);
             shifted_val = $signed(ch_acc_q[j][55:16]) + $signed({39'd0, round_inc});
             if (lora_en_s2_q) begin
                 fused_val = shifted_val + 40'(lora_delta_s2_q[j]);

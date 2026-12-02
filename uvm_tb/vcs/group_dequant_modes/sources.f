@@ -1,0 +1,2 @@
+rtl_v3/taalas_group_dequant_scale_unit.sv
+uvm_tb/vcs/group_dequant_modes/tb.sv

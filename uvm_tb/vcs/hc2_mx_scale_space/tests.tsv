@@ -1,0 +1,2 @@
+hc2_mx_scale_space_test	50932	+VECTORS={work}/vectors.txt
+hc2_mx_scale_space_test	50933	+VECTORS={work}/vectors.txt +FLIP	EXPECTED_FAIL	MX_VALUE

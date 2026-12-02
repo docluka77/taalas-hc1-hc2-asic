@@ -10,3 +10,13 @@ Run from the repository root with Synopsys VCS and its bundled UVM 1.2 configure
 python3 -B uvm_tb/vcs/run.py hc1_host_samples reticle_host_samples hc2_host_replay --out build/vcs_directed --jobs 2
 python3 -B uvm_tb/vcs/run.py hc1_embeddings reticle_embeddings --out build/vcs_extended --jobs 2 --coverage
 ```
+
+## Operator regressions
+
+`group_dequant_modes` compares the 16-channel dequantizer with a Python integer model through 520 cycles. It checks result validity at each clock, all 16 rounded values, all 16 raw accumulator slices and the shared saturation flag at each group completion. Half-integer ties switch rounding mode in flight. Subsequent groups vary zero-point width, signed scales, LoRA, stalls and saturation.
+
+`hc2_mx_scale_space` runs the 32-element, eight-lane MAC configuration. A Python oracle decodes E2M1 values, computes exact binary dot products and converts the scaled values to IEEE binary32 with `struct.pack`. The 8,192 blocks sweep all 65,536 pairs of raw E8M0 scale bytes across the eight lanes. The suite checks integer dots, combined exponents, NaN flags and binary32 results, including cancellation, signed underflow and overflow. Its negative case corrupts one expected bit of lane seven.
+
+```sh
+python3 -B uvm_tb/vcs/run.py group_dequant_modes hc2_mx_scale_space --out build/operator_checks
+```
