@@ -1,0 +1,7 @@
+rtl_v3/taalas_mxfp4_hc2_mac_lane.sv
+rtl_hc2/taalas_hc2_c2c_llr_serdes_ctrl.sv
+rtl_hc2/taalas_hc2_disagg_sram_fabric.sv
+rtl_hc2/taalas_hc2_moe_mla_router.sv
+rtl_hc2/taalas_hc2_multichip_cluster_top.sv
+uvm_tb/tb_taalas_hc2_system.sv
+uvm_tb/vcs/hc2_digit_features/digits_test.sv

@@ -1,0 +1,3 @@
+# HC2 row features for handwritten digits
+
+Run `python3 -B uvm_tb/vcs/run.py hc2_digit_features --out build/hc2_digits` with NumPy, scikit-learn and VCS available. The official [UCI handwritten digits data](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits) by E. Alpaydin and C. Kaynak supplies the images. The fixed four-die RTL computes an eight-pixel dot product per transaction. The host collects eight responses per image and applies a linear readout trained on 270 other images. The test checks FP32 result bits, transaction IDs, ordering, frame counts and the final signed scores for the 90 held-out examples. The classifier uses digits 0 and 1.
