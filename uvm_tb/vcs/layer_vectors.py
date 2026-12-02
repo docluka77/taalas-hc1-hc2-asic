@@ -17,6 +17,11 @@ def main():
             path = output / (name + ".hex")
             write(path, depth, 16, warm=True, users=users)
             write_samples(path, depth, depth == 32, output / (name + "-samples.hex"))
+        for seed in (53, 91):
+            name = "feedback_%d" % seed
+            path = output / (name + ".hex")
+            write(path, depth, 8, warm=True, users=1, feedback_seed=seed)
+            write_samples(path, depth, depth == 32, output / (name + "-samples.hex"))
     else:
         raise ValueError(mode)
 

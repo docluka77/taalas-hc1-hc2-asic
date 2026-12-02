@@ -1,7 +1,7 @@
 """Derive output tokens from independent last-layer vectors (first lane wins ties)."""
 import argparse
 from pathlib import Path
-from hc1_layer_reference import norm, signed
+from hc1_layer_reference import sample_token
 
 def write_samples(layers, depth, reticle, output):
     positions = [0]*8
@@ -12,9 +12,7 @@ def write_samples(layers, depth, reticle, output):
             if int(index) != depth-1:
                 continue
             packed = int(fields[-2], 16)
-            scores = norm([signed(packed >> (16*i),16) for i in range(16)])
-            winner = max(range(16),key=scores.__getitem__)
-            token = (((slot if reticle else 0)<<16) | ((scores[winner]&4095)<<4) | winner)^256
+            token = sample_token(packed, slot if reticle else 0)
             print('%05x %d'%(token,positions[slot]),file=out)
             positions[slot] += 1
 

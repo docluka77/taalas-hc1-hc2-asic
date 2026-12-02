@@ -19,6 +19,7 @@ package layer_tests;
   virtual layer_if v;
   integer fd, trials;
   int token_id[16], slot_id[16], vec_count[`NLAYERS], wire_count[`NLAYERS];
+  bit feedback; logic [19:0] previous_token;
   int accepted, retired, peak_inflight;
   logic [255:0] refval[16][`NLAYERS][9];
   logic [127:0] refwire[16][`NLAYERS];
@@ -108,6 +109,10 @@ package layer_tests;
     if(check_sampler && {v.sample_slot,v.sample_pos}!=={3'(slot_id[retired]),12'(expected_pos[retired])})
      `uvm_fatal("OWNER","sampled user or token position mismatch")
     `endif
+    if(feedback) begin
+     previous_token=v.sample_id;
+     `uvm_info("MODEL_TOKEN",$sformatf("position=%0d token=%05h",retired,previous_token),UVM_LOW)
+    end
     retired++;
    end
    @(negedge v.clk);
@@ -127,6 +132,8 @@ package layer_tests;
    if(!$value$plusargs("TRIALS=%d",trials)) trials=16;
    if(trials<1 || trials>16) `uvm_fatal("CFG","unsupported trial count")
    perturb=$test$plusargs("CHECKER_FLIP"); wave=$test$plusargs("WAVE"); warm=$test$plusargs("WARM");
+   feedback=$test$plusargs("FEEDBACK");
+   if(feedback && (wave || !warm)) `uvm_fatal("CFG","feedback requires serial warm execution")
    load_cases();
    if($value$plusargs("SAMPLES=%s",path)) begin
     integer sf;sf=$fopen(path,"r");if(!sf) `uvm_fatal("FILE","missing sampler vectors")
@@ -143,13 +150,13 @@ package layer_tests;
     for(int t=start;t<stop;t++) begin
      slot=slot_id[t];
      if(v.users[slot]) `uvm_fatal("CFG","duplicate user within a simultaneous burst")
-     v.ids[20*slot+:20]=token_id[t]; v.users[slot]=1;
+     v.ids[20*slot+:20]=(feedback && t>0) ? previous_token : token_id[t]; v.users[slot]=1;
     end
     for(int cyc=0;cyc<16000 && retired<stop;cyc++) tick();
     `else
     for(int t=start;t<stop;t++) begin
      write_word('h0c,slot_id[t] | (warm ? (next_position[slot_id[t]]<<4) : 0));
-     write_word('h20,token_id[t]); accepted++; next_position[slot_id[t]]++;
+     write_word('h20,(feedback && t>0) ? previous_token : token_id[t]); accepted++; next_position[slot_id[t]]++;
      for(int cyc=0;cyc<9000 && retired<=t;cyc++) tick();
      if(retired!=t+1) `uvm_fatal("TIMEOUT","missing output token")
     end

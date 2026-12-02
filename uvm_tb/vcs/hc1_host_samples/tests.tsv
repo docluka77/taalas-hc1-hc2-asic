@@ -1,3 +1,5 @@
 layer_test	1602	+GOLD={work}/wave.hex +WARM +WAVE +SAMPLES={work}/wave-samples.hex
 layer_test	1603	+GOLD={work}/serial.hex +WARM +SAMPLES={work}/serial-samples.hex
 layer_test	1606	+GOLD={work}/serial.hex +WARM +CHECKER_FLIP +TRIALS=1	EXPECTED_FAIL	LAYER_VALUE
+layer_test	1754	+GOLD={work}/feedback_53.hex +TRIALS=8 +WARM +FEEDBACK +SAMPLES={work}/feedback_53-samples.hex
+layer_test	1792	+GOLD={work}/feedback_91.hex +TRIALS=8 +WARM +FEEDBACK +SAMPLES={work}/feedback_91-samples.hex

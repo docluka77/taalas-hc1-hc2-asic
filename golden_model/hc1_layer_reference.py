@@ -151,13 +151,24 @@ def layer(payload,index,history=None):
         out.append(clip(residual[lane]+clip(down)))
     return [pack(v) for v in (x,n1,qkv,att,residual,n2,gate,had,out)]
 
-def write(path,depth,count,offset=0,warm=False,users=8):
+def sample_token(packed, slot):
+    scores = norm([signed(packed >> (16*i),16) for i in range(16)])
+    winner = max(range(16), key=scores.__getitem__)
+    return ((slot << 16) | ((scores[winner] & 4095) << 4) | winner) ^ 256
+
+
+def write(path,depth,count,offset=0,warm=False,users=8,feedback_seed=None):
     if users<1 or users>8: raise ValueError("users must be in 1..8")
+    if feedback_seed is not None and (not warm or users != 1):
+        raise ValueError("feedback requires a single warm context")
+    token = feedback_seed
     histories = [[[] for slot in range(8)] for index in range(depth)]
     with path.open('w') as f:
         for t in range(offset,offset+count):
-            token=(0x35+t*73)%256;slot=t%users
-            data=rom(0x5441e000,token//64,token%64) % (1<<96)
+            if feedback_seed is None:
+                token = (0x35+t*73)%256
+            slot=t%users
+            data=rom(0x5441e000,(token>>6)&3,token%64) % (1<<96)
             for l in range(depth):
                 stages=layer(data,l,histories[l][slot] if warm else None)
                 header=(0x20<<18)|(l<<12)|((l+1)<<6)|slot
@@ -165,6 +176,8 @@ def write(path,depth,count,offset=0,warm=False,users=8):
                 data=stages[-1] % (1<<96)
                 packet=(header<<104)|(crc<<96)|data
                 print(token,slot,l,*('%064x'%v for v in stages),'%032x'%packet,file=f)
+            if feedback_seed is not None:
+                token = sample_token(stages[-1], slot)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
