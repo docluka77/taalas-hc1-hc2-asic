@@ -12,7 +12,8 @@
 module taalas_flash_decode_attention #(
     parameter int HEAD_DIM  = 16,
     parameter int GQA_RATIO = 4,
-    parameter int DATA_W    = 16
+    parameter int DATA_W    = 16,
+    parameter bit ISOLATE_SCORE_INPUTS = 1'b1
 ) (
     input  logic                                    clk,
     input  logic                                    rst_n,
@@ -90,6 +91,10 @@ module taalas_flash_decode_attention #(
     localparam int DOT_W = 2*DATA_W + $clog2(HEAD_DIM);
     localparam int SCORE_W = DOT_W+1;
     logic signed [SCORE_W-1:0] score_s1_d [0:GQA_RATIO-1];
+    // With a registered KV boundary the timing configuration leaves the
+    // multiply operands live. Valid still enables the score register below.
+    logic score_operands_on;
+    assign score_operands_on = !ISOLATE_SCORE_INPUTS || kv_valid_i;
     always_comb begin
         for (int h=0; h<GQA_RATIO; h++) begin
             logic signed [DOT_W-1:0] dot;
@@ -98,8 +103,8 @@ module taalas_flash_decode_attention #(
             logic signed [DOT_W+26:0] scaled;
             dot = '0;
             for (int d=0; d<HEAD_DIM; d++) begin
-                q_word = kv_valid_i ? $signed(q_heads_i[(h*HEAD_DIM+d)*DATA_W+:DATA_W]) : '0;
-                k_word = kv_valid_i ? $signed(k_shared_i[d*DATA_W+:DATA_W]) : '0;
+                q_word = score_operands_on ? $signed(q_heads_i[(h*HEAD_DIM+d)*DATA_W+:DATA_W]) : '0;
+                k_word = score_operands_on ? $signed(k_shared_i[d*DATA_W+:DATA_W]) : '0;
                 dot = dot + q_word*k_word;
             end
             scale = $signed({1'b0, scale_log2e_q8_8_i == 0 ? 16'd46 : scale_log2e_q8_8_i});

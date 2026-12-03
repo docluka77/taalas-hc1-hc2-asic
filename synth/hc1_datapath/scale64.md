@@ -126,10 +126,14 @@ entries each across 4-, 16- and 64-bit formats. This capacity describes
 the behavioral RTL, including its eight declared KV-head banks and the
 separate storage arrays. It does not establish physical memory area.
 
-The current tile dequantizes K/V from the cache manager's inferred arrays.
-The SRAM response data port is unconsumed. Complete chip P&R and
-sign-off power require binding the actual K/V read path to characterized
-memory views and supplying the SRAM and mask-ROM geometry and timing.
-The separate Flash detailed-routing experiment remains in progress.
-Its 61,835 violations at the 40% first-iteration checkpoint are not a
-final DRC count.
+The integrated netlists in this section predate the paired-SRAM RTL.
+That revision reads from the cache manager's inferred arrays. Current
+HC1 RTL consumes the two ECC-protected banks. The whole chip needs
+characterized SRAM and mask-ROM geometry and timing for physical sign-off.
+
+The standalone Flash detailed-routing run completed with 0 router DRC
+violations. After OpenRCX extraction, the 5 ns run reports +0.3586 ns setup
+WNS and -0.2457 ns hold WNS on an externally driven value input. Its
+standard-cell area is 348,776 µm². Power is 68.7 mW under the same 10%
+toggle and 50% duty reference assumptions. The receiving-clock latency
+and source-input delay assumptions are part of the hold result.

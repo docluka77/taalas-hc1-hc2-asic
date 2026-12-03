@@ -100,3 +100,7 @@ With `integrated.py --memory-netlist`, Yosys retains the inferred raw bank
 memories and the hierarchy. Physical results need timing, area and power
 views for the SRAM and ROM instances. The historical comparisons on this
 page predate this storage integration.
+
+The [SRAM22 KV ingress experiment](kv_macro/README.md) measures the actual
+macro launch, the ECC boundary and the first Flash score and value
+registers using a matched set of SKY130 views.

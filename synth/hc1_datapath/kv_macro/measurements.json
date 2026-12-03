@@ -1,0 +1,456 @@
+{
+  "scope": "1024 rows per K and V bank, SKY130HD and SRAM22 TT 1.8 V 25 C, signal global routing",
+  "clock_period_ns": 20.0,
+  "vendor_revisions": {
+    "SRAM22": "de0a9a7cdabf941c807a5ab35864f80d97fccfea",
+    "ORFS": "58710a4b342a6f8b3e4b1a87b51def0e2121bcc6"
+  },
+  "macro_lef_area_mm2": 1.377198,
+  "reticle_64slot_macro_count": 8192,
+  "reticle_64slot_macro_area_mm2": 2820.502,
+  "boundary_vcs_pairs": 2211,
+  "boundary_vcs_sequences": 8,
+  "variants": {
+    "base": {
+      "prelayout": {
+        "one_cycle_added": false,
+        "isolate_score_inputs": true,
+        "min_reported_setup_slack_ns": -3.10131,
+        "min_reported_hold_slack_ns": 0.467553,
+        "paths": {
+          "macro_input_max": {
+            "startpoint": "_23977_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 15.469223
+          },
+          "macro_input_min": {
+            "startpoint": "_23826_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 0.467553
+          },
+          "key_to_score_max": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24010_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": -3.10131
+          },
+          "key_to_score_min": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24010_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 6.031497
+          },
+          "value_to_score_max": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24010_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": -3.041194
+          },
+          "value_to_score_min": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24010_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 6.282871
+          },
+          "key_to_value_max": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24013_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.579556
+          },
+          "key_to_value_min": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24065_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 6.158382
+          },
+          "value_to_value_max": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24013_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.639671
+          },
+          "value_to_value_min": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_24071_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.521613
+          }
+        }
+      },
+      "global": {
+        "area_um2": 1553650,
+        "wirelength_um": 1340877,
+        "global_route_overflow": 0,
+        "setup_wns_ns": -9.0788,
+        "hold_wns_ns": -0.038,
+        "paths": {
+          "macro_input_max": {
+            "launch": "_23976_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "u_pair.u_value_bank.gen_depth[0].u_ecc",
+            "slack_ns": 14.165
+          },
+          "macro_input_min": {
+            "launch": "_23900_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "slack_ns": 0.1388
+          },
+          "key_to_score_max": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_24010_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": -8.951
+          },
+          "key_to_score_min": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_24011_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 7.8698
+          },
+          "key_to_value_max": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_24038_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 2.2363
+          },
+          "key_to_value_min": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_ecc",
+            "capture": "_24053_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 9.1334
+          },
+          "value_to_score_max": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_24010_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": -9.0788
+          },
+          "value_to_score_min": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_ecc",
+            "capture": "_24011_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 9.3602
+          },
+          "value_to_value_max": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_24038_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 2.1085
+          },
+          "value_to_value_min": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_23981_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.9452
+          }
+        }
+      }
+    },
+    "pipe": {
+      "prelayout": {
+        "one_cycle_added": true,
+        "isolate_score_inputs": true,
+        "min_reported_setup_slack_ns": 5.56521,
+        "min_reported_hold_slack_ns": 0.467067,
+        "paths": {
+          "macro_input_max": {
+            "startpoint": "_25569_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 15.297231
+          },
+          "macro_input_min": {
+            "startpoint": "_25418_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 0.467553
+          },
+          "key_to_ecc_key_max": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25700_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.312994
+          },
+          "key_to_ecc_key_min": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25674_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.425855
+          },
+          "value_to_ecc_key_max": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25700_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.290948
+          },
+          "value_to_ecc_key_min": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25672_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.746208
+          },
+          "key_to_ecc_value_max": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25632_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.312994
+          },
+          "key_to_ecc_value_min": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25584_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.065543
+          },
+          "value_to_ecc_value_max": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25632_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.290948
+          },
+          "value_to_ecc_value_min": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25630_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.385059
+          },
+          "ecc_key_to_score_max": {
+            "startpoint": "_25644_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25734_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.56521
+          },
+          "ecc_key_to_score_min": {
+            "startpoint": "_25641_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25735_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 2.127543
+          },
+          "ecc_value_to_value_max": {
+            "startpoint": "_25576_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25571_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 19.288034
+          },
+          "ecc_value_to_value_min": {
+            "startpoint": "_25576_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_25571_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 0.467067
+          }
+        }
+      },
+      "global": {
+        "area_um2": 1579960,
+        "wirelength_um": 1673946,
+        "global_route_overflow": 0,
+        "setup_wns_ns": -2.5172,
+        "hold_wns_ns": 0.1148,
+        "paths": {
+          "macro_input_max": {
+            "launch": "_25568_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "u_pair.u_key_bank.gen_depth[0].u_ecc",
+            "slack_ns": 13.0768
+          },
+          "macro_input_min": {
+            "launch": "_25483_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "slack_ns": 0.1987
+          },
+          "key_to_ecc_key_max": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_25683_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 8.7569
+          },
+          "key_to_ecc_key_min": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_25703_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.0647
+          },
+          "key_to_ecc_value_max": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_25634_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 7.743
+          },
+          "key_to_ecc_value_min": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_25588_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 6.8885
+          },
+          "value_to_ecc_key_max": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_25683_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 7.6838
+          },
+          "value_to_ecc_key_min": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_ecc",
+            "capture": "_25660_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 7.2437
+          },
+          "value_to_ecc_value_max": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_25634_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 6.67
+          },
+          "value_to_ecc_value_min": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_25584_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.7857
+          },
+          "ecc_key_to_score_max": {
+            "launch": "_25680_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_25733_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 2.3783
+          },
+          "ecc_key_to_score_min": {
+            "launch": "_25641_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_25734_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 3.1532
+          },
+          "ecc_value_to_value_max": {
+            "launch": "_25608_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_25761_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 17.9237
+          },
+          "ecc_value_to_value_min": {
+            "launch": "_25619_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_25708_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 0.1726
+          }
+        }
+      }
+    },
+    "live": {
+      "prelayout": {
+        "one_cycle_added": true,
+        "isolate_score_inputs": false,
+        "min_reported_setup_slack_ns": 4.701106,
+        "min_reported_hold_slack_ns": 0.467066,
+        "paths": {
+          "macro_input_max": {
+            "startpoint": "_22111_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 15.461162
+          },
+          "macro_input_min": {
+            "startpoint": "_21896_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 0.467553
+          },
+          "key_to_ecc_key_max": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_21916_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.280546
+          },
+          "key_to_ecc_key_min": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_21942_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.413491
+          },
+          "value_to_ecc_key_max": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_21906_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.272313
+          },
+          "value_to_ecc_key_min": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_21905_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.762627
+          },
+          "key_to_ecc_value_max": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22127_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.305558
+          },
+          "key_to_ecc_value_min": {
+            "startpoint": "u_pair.u_key_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22126_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.651909
+          },
+          "value_to_ecc_value_max": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_data (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22121_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 11.247078
+          },
+          "value_to_ecc_value_min": {
+            "startpoint": "u_pair.u_value_bank.gen_depth[0].u_ecc (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22153_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.45909
+          },
+          "ecc_key_to_score_max": {
+            "startpoint": "_21909_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22211_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.701106
+          },
+          "ecc_key_to_score_min": {
+            "startpoint": "_21957_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22187_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 1.960191
+          },
+          "ecc_value_to_value_max": {
+            "startpoint": "_22118_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22113_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 19.288027
+          },
+          "ecc_value_to_value_min": {
+            "startpoint": "_22118_ (rising edge-triggered flip-flop clocked by core)",
+            "endpoint": "_22113_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 0.467066
+          }
+        }
+      },
+      "global": {
+        "area_um2": 1530465,
+        "wirelength_um": 1136547,
+        "global_route_overflow": 0,
+        "setup_wns_ns": 2.169,
+        "hold_wns_ns": 0.1273,
+        "paths": {
+          "macro_input_max": {
+            "launch": "_22110_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "u_pair.u_key_bank.gen_depth[0].u_ecc",
+            "slack_ns": 14.3091
+          },
+          "macro_input_min": {
+            "launch": "_22109_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "slack_ns": 0.1513
+          },
+          "key_to_ecc_key_max": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_21920_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 8.5484
+          },
+          "key_to_ecc_key_min": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_21941_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 4.8844
+          },
+          "key_to_ecc_value_max": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_22135_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 8.0092
+          },
+          "key_to_ecc_value_min": {
+            "launch": "u_pair.u_key_bank.gen_depth[0].u_data",
+            "capture": "_22126_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.7812
+          },
+          "value_to_ecc_key_max": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_21920_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 8.508
+          },
+          "value_to_ecc_key_min": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_ecc",
+            "capture": "_21941_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.6629
+          },
+          "value_to_ecc_value_max": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_22146_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 7.9088
+          },
+          "value_to_ecc_value_min": {
+            "launch": "u_pair.u_value_bank.gen_depth[0].u_data",
+            "capture": "_22127_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 5.191
+          },
+          "ecc_key_to_score_max": {
+            "launch": "_21933_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_22214_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 2.169
+          },
+          "ecc_key_to_score_min": {
+            "launch": "_21958_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_22211_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 2.9333
+          },
+          "ecc_value_to_value_max": {
+            "launch": "_22136_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_22225_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 17.5237
+          },
+          "ecc_value_to_value_min": {
+            "launch": "_22158_ (rising edge-triggered flip-flop clocked by core)",
+            "capture": "_22183_ (rising edge-triggered flip-flop clocked by core)",
+            "slack_ns": 0.4454
+          }
+        }
+      }
+    }
+  },
+  "pipe_25ns_same_geometry": {
+    "setup_wns_ns": 2.4828,
+    "hold_wns_ns": 0.1148
+  }
+}

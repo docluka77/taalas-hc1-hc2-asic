@@ -213,5 +213,15 @@
     "completed_percent": 40,
     "intermediate_rule_violations": 61835,
     "final_drc": null
+  },
+  "detailed_route_result": {
+    "scope": "standalone HC1-bound Flash operator after parallel first-pair normalization",
+    "process": "Nangate45 typical",
+    "period_ns": 5.0,
+    "detailed_route_drc": 0,
+    "rcx_setup_wns_ns": 0.3586,
+    "rcx_hold_wns_ns": -0.2457,
+    "power_w_at_10pct_toggles": 0.0687,
+    "cell_area_um2": 348776
   }
 }
