@@ -15,7 +15,8 @@ module taalas_pcie_csr_ctrl #(
     parameter int          DATA_WIDTH       = 32,
     parameter int          TOKEN_FIFO_DEPTH = 16,
     parameter logic [31:0] CHIP_ID_VAL      = 32'h5441_0100,
-    parameter int SLOT_W = 3
+    parameter int SLOT_W = 3,
+    parameter bit KV_ECC_STATUS = 1'b0
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -97,7 +98,10 @@ module taalas_pcie_csr_ctrl #(
     output logic [31:0]             perf_zero_skip_cnt_o,
     output logic [SLOT_W-1:0]              tok_in_slot_o,
     output logic [11:0]             tok_in_pos_o,
-    input logic [SLOT_W-1:0] tok_out_slot_i
+    input logic [SLOT_W-1:0] tok_out_slot_i,
+    input logic              tok_out_ded_i,
+    input logic [11:0]       tok_out_pos_i,
+    input logic              kv_clear_busy_i
 );
     // -------------------------------------------------------------------------
     // CSR Address Offset Constants (Section 3.13.1 of Microarch Spec)
@@ -159,7 +163,7 @@ module taalas_pcie_csr_ctrl #(
     logic              ing_push_en, ing_pop_en;
 
     // Token Egress FIFO (LM-Head -> Host)
-    logic [25:0]       egr_fifo_mem_q [0:TOKEN_FIFO_DEPTH-1];
+    logic [31:0]       egr_fifo_mem_q [0:TOKEN_FIFO_DEPTH-1];
     logic [FIFO_PTR_W-1:0] egr_wr_ptr_q, egr_rd_ptr_q;
     logic [FIFO_CNT_W-1:0] egr_cnt_q;
     logic              egr_fifo_empty, egr_fifo_full;
@@ -251,11 +255,13 @@ module taalas_pcie_csr_ctrl #(
 
     // Status Word Assembly
     logic [31:0] status_word_comb;
-    logic        chip_busy_comb;
+    logic        chip_busy_comb, clear_busy;
+    assign clear_busy = KV_ECC_STATUS && kv_clear_busy_i;
 
-    assign chip_busy_comb   = (|tiles_busy_mask_i) || !ing_fifo_empty || (dma_state_q == DMA_RUN);
+    assign chip_busy_comb   = clear_busy || (|tiles_busy_mask_i) || !ing_fifo_empty || (dma_state_q == DMA_RUN);
     assign status_word_comb = {
-        22'd0,
+        21'd0,
+        clear_busy,
         (perf_ecc_ded_cnt_q != 16'd0),
         (perf_ecc_sec_cnt_q != 16'd0),
         2'b00,
@@ -352,7 +358,7 @@ module taalas_pcie_csr_ctrl #(
                     CSR_DMA_SRC_LO:         rdata_q <= dma_src_lo_q;
                     CSR_DMA_DST_SRAM:       rdata_q <= dma_dst_sram_q;
                     CSR_DMA_LEN_TRIG:       rdata_q <= {16'd0, dma_len_q};
-                    CSR_TOKEN_EGRESS:       rdata_q <= egr_fifo_empty ? 32'd0 : {6'd0, egr_fifo_mem_q[egr_rd_ptr_q]};
+                    CSR_TOKEN_EGRESS:       rdata_q <= egr_fifo_empty ? 32'd0 : egr_fifo_mem_q[egr_rd_ptr_q];
                     CSR_PERF_CYCLES_LO:     rdata_q <= perf_cycle_cnt_q[31:0];
                     CSR_PERF_CYCLES_HI:     rdata_q <= perf_cycle_cnt_q[63:32];
                     CSR_PERF_TOKENS:        rdata_q <= perf_token_cnt_q;
@@ -405,7 +411,7 @@ module taalas_pcie_csr_ctrl #(
             perf_noc_stall_cnt_q  <= 32'd0;
             for (int i = 0; i < TOKEN_FIFO_DEPTH; i++) begin
                 ing_fifo_mem_q[i] <= 20'd0;
-                egr_fifo_mem_q[i] <= 20'd0;
+                egr_fifo_mem_q[i] <= '0;
             end
         end else if (soft_rst_o) begin
             // Drop both queued requests and unread results at an epoch
@@ -434,7 +440,10 @@ module taalas_pcie_csr_ctrl #(
 
             // Egress FIFO
             if (egr_push_en) begin
-                egr_fifo_mem_q[egr_wr_ptr_q] <= {(SLOT_W>3 ? 6'(tok_out_slot_i) : 6'd0),tok_out_id_i};
+                if (KV_ECC_STATUS && tok_out_ded_i)
+                    egr_fifo_mem_q[egr_wr_ptr_q] <= {1'b1, 5'd0, 6'(tok_out_slot_i), 8'd0, tok_out_pos_i};
+                else
+                    egr_fifo_mem_q[egr_wr_ptr_q] <= {6'd0, (SLOT_W>3 ? 6'(tok_out_slot_i) : 6'd0), tok_out_id_i};
                 egr_wr_ptr_q                 <= next_token_ptr(egr_wr_ptr_q);
                 perf_token_cnt_q             <= perf_token_cnt_q + 32'd1;
             end

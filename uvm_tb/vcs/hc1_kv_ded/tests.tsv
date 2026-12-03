@@ -1,0 +1,3 @@
+kv_ded_test	40217	+GOLD={work}/ded.hex +FAULT_LAYER=0
+kv_ded_test	40218	+GOLD={work}/ded.hex +FAULT_LAYER=2 +FAULT_VALUE
+kv_ded_test	40219	+GOLD={work}/ded.hex +FAULT_LAYER=3

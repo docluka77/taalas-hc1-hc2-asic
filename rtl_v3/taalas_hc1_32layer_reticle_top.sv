@@ -88,6 +88,8 @@ module taalas_hc1_32layer_reticle_top #(
     output logic                    token_sampled_pulse_o,
     output logic [SLOT_W-1:0]              sampled_user_slot_o,
     output logic [11:0]             sampled_user_tok_pos_o,
+    output logic                    sampled_ecc_ded_o,
+    output logic                    kv_clear_busy_o,
     output logic [NUM_USERS*12-1:0]         user_token_pos_flat_o,
     output logic [NUM_USERS*16-1:0]         user_completed_cnt_flat_o,
     output logic [63:0]             perf_cycle_cnt_o,
@@ -108,7 +110,9 @@ module taalas_hc1_32layer_reticle_top #(
     logic [31:0]        layer_cg_mask;
     logic [SLOT_W-1:0]         slot_id;
     logic [11:0]        token_pos;
-    logic               kv_clear_slot;
+    logic               kv_clear_slot, clear_apply;
+    logic [SLOT_W-1:0]  clear_slot;
+    logic               clear_idle;
     logic [7:0]         lora_rank;
     logic signed [15:0] lora_alpha_q8_8;
 
@@ -147,6 +151,7 @@ module taalas_hc1_32layer_reticle_top #(
         .DATA_WIDTH       (32),
         .SLOT_W(SLOT_W),
         .TOKEN_FIFO_DEPTH (16),
+        .KV_ECC_STATUS    (1'b1),
         .CHIP_ID_VAL      (32'h5441_3200)
     ) u_pcie_csr_ctrl (
         .clk                   (clk),
@@ -202,6 +207,9 @@ module taalas_hc1_32layer_reticle_top #(
         .tok_out_ready_o       (tok_out_ready),
         .tok_out_slot_i(sampled_user_slot_o),
         .tok_out_id_i          (tok_out_id),
+        .tok_out_ded_i         (sampled_ecc_ded_o),
+        .tok_out_pos_i         (sampled_user_tok_pos_o),
+        .kv_clear_busy_i       (kv_clear_busy_o),
         .tiles_busy_mask_i     (tiles_busy_mask),
         .inc_rom_reads_i       (sum_rom_reads_inc),
         .inc_sram_conflicts_i  (sum_sram_conflicts_inc),
@@ -254,7 +262,7 @@ module taalas_hc1_32layer_reticle_top #(
     logic [NUM_LAYERS_PARAM-1:0] tile_out_ready;
 
     // Strict backpressure & cooldown gate for token injection
-    assign can_launch_tok = core_rst_n && !c2c_ext_en_i && chip_en && (!embed_rom_valid) && (cooldown_cnt_q == 12'd0) &&
+    assign can_launch_tok = core_rst_n && !kv_clear_busy_o && !c2c_ext_en_i && chip_en && (!embed_rom_valid) && (cooldown_cnt_q == 12'd0) &&
                             (!embed_flit_valid_q || (link_ready[0] && !tile_busy[0]));
 
     // An enqueue handshake and a dispatch are separate events in queued
@@ -350,12 +358,8 @@ module taalas_hc1_32layer_reticle_top #(
                 user_lora_rank_q[usr_cfg_slot_i]  <= usr_cfg_lora_rank_i;
                 user_lora_alpha_q[usr_cfg_slot_i] <= usr_cfg_lora_alpha_i;
                 user_hc2_mode_q[usr_cfg_slot_i]   <= usr_cfg_hc2_mode_i;
-                if (usr_cfg_kv_clear_i) begin
-                    user_token_pos_q[usr_cfg_slot_i] <= 12'd0;
-                end
-            end else if (kv_clear_slot) begin
-                user_token_pos_q[slot_id] <= 12'd0;
             end
+            if (clear_apply) user_token_pos_q[clear_slot] <= 12'd0;
 
             if (launch_fire) begin
                 embed_slot_q       <= launch_slot;
@@ -469,9 +473,9 @@ module taalas_hc1_32layer_reticle_top #(
     logic [31:0]           tile_launch_cyc_q [0:NUM_LAYERS_PARAM-1];
     logic [15:0]           tile_busy_cyc_q   [0:NUM_LAYERS_PARAM-1];
 
-    assign link_valid[0]  = core_rst_n && (c2c_ext_en_i ? c2c_rx_valid_i : embed_flit_valid_q);
+    assign link_valid[0]  = core_rst_n && (c2c_ext_en_i ? (c2c_rx_valid_i && !kv_clear_busy_o) : embed_flit_valid_q);
     assign link_flit[0]   = c2c_ext_en_i ? c2c_rx_flit_i  : embed_flit_q;
-    assign c2c_rx_ready_o = core_rst_n && c2c_ext_en_i && link_ready[0] && !tile_busy[0];
+    assign c2c_rx_ready_o = core_rst_n && !kv_clear_busy_o && c2c_ext_en_i && link_ready[0] && !tile_busy[0];
 
     always_comb begin
         for (int l = 0; l < NUM_LAYERS_PARAM; l++) begin
@@ -539,17 +543,11 @@ module taalas_hc1_32layer_reticle_top #(
                 .out_valid(incoming[l]), .out_ready(consume[l]),
                 .out_data({incoming_cycle[l],incoming_pos[l],incoming_flit[l]})
             );
-            logic [SLOT_W-1:0]         eff_tile_slot;
-            logic               eff_tile_kv_clr;
             logic               eff_tile_lora_en;
             logic [7:0]         eff_tile_lora_rank;
             logic signed [15:0] eff_tile_lora_alpha;
             logic               eff_tile_hc2_mode;
 
-            assign eff_tile_slot       = (!tile_busy[l] && usr_cfg_we_i && usr_cfg_kv_clear_i) ? usr_cfg_slot_i :
-                                         (!tile_busy[l] && kv_clear_slot) ? slot_id : tile_slot_q[l];
-            assign eff_tile_kv_clr     = (!tile_busy[l] && usr_cfg_we_i && usr_cfg_kv_clear_i) ||
-                                         (!tile_busy[l] && kv_clear_slot);
             assign eff_tile_lora_en    = lora_en || (user_lora_rank_q[tile_slot_q[l]] != 8'd0);
             assign eff_tile_lora_rank  = (user_lora_rank_q[tile_slot_q[l]] != 8'd0) ?
                                          user_lora_rank_q[tile_slot_q[l]] : lora_rank;
@@ -580,9 +578,9 @@ module taalas_hc1_32layer_reticle_top #(
                 .lora_alpha_q8_8_i   (eff_tile_lora_alpha),
                 .ntk_rope_en_i       (ntk_rope_en),
                 .bcast_en_i          (bcast_en),
-                .slot_id_i           (eff_tile_slot),
+                .slot_id_i           (clear_apply ? clear_slot : tile_slot_q[l]),
                 .token_pos_i         (tile_tok_pos_q[l]),
-                .kv_clear_slot_i     (eff_tile_kv_clr),
+                .kv_clear_slot_i     (clear_apply),
                 .dma_sram_we_i       (dma_sram_we),
                 .dma_sram_layer_i    (dma_sram_layer),
                 .dma_sram_row_i      (dma_sram_row),
@@ -613,12 +611,31 @@ module taalas_hc1_32layer_reticle_top #(
     // 5. Final RMSNorm (M10) + Hardwired LM-Head Tournament ArgMax Sampler
     // -------------------------------------------------------------------------
     logic         final_norm_start, final_norm_busy, final_norm_valid, final_norm_done;
+    localparam logic [3:0] FLIT_KV_DED = 4'b1001;
+    logic         final_accept, final_error_retire;
+
+    assign clear_idle = (&tile_rst_n) && !(|tiles_busy_mask) && !(|held) &&
+                        !embed_rom_valid && !embed_flit_valid_q &&
+                        !link_valid[NUM_LAYERS_PARAM] && !final_norm_busy && !tok_out_valid;
+    taalas_kv_clear_fence #(.SLOTS(NUM_USERS)) u_kv_clear (
+        .clk(clk), .rst_n(core_rst_n), .pipeline_idle_i(clear_idle),
+        .csr_clear_i(kv_clear_slot), .csr_slot_i(slot_id),
+        .user_clear_i(usr_cfg_we_i && usr_cfg_kv_clear_i), .user_slot_i(usr_cfg_slot_i),
+        .busy_o(kv_clear_busy_o), .clear_o(clear_apply), .slot_o(clear_slot)
+    );
     logic [255:0] final_norm_vec;
     logic [255:0] final_in_vec_q;
     logic         final_credit_ret_q;
     logic [SLOT_W-1:0]   final_slot_q;
     logic [11:0]  final_tok_pos_q;
     logic [31:0]  final_launch_cyc_q;
+    logic [SLOT_W-1:0] retire_slot;
+    logic [11:0]       retire_pos;
+    logic [31:0]       retire_launch_cycle;
+
+    assign retire_slot = final_error_retire ? SLOT_W'(link_flit[NUM_LAYERS_PARAM][FLIT_WIDTH-19 -: 6]) : final_slot_q;
+    assign retire_pos = final_error_retire ? tile_tok_pos_q[NUM_LAYERS_PARAM-1] : final_tok_pos_q;
+    assign retire_launch_cycle = final_error_retire ? tile_launch_cyc_q[NUM_LAYERS_PARAM-1] : final_launch_cyc_q;
 
     // Reserve a host FIFO entry before consuming the last flit. Only one
     // final normalization can run, and a pending sample uses its reservation
@@ -628,7 +645,9 @@ module taalas_hc1_32layer_reticle_top #(
     assign link_credit_ret[NUM_LAYERS_PARAM] = final_credit_ret_q;
     assign c2c_tx_valid_o                    = core_rst_n && c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM];
     assign c2c_tx_flit_o                     = link_flit[NUM_LAYERS_PARAM];
-    assign final_norm_start                  = (!c2c_ext_en_i) && tile_in_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
+    assign final_accept = !c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
+    assign final_error_retire = final_accept && link_flit[NUM_LAYERS_PARAM][FLIT_WIDTH-1 -: 4] == FLIT_KV_DED;
+    assign final_norm_start = final_accept && !final_error_retire;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -644,7 +663,7 @@ module taalas_hc1_32layer_reticle_top #(
             final_tok_pos_q    <= 12'd0;
             final_launch_cyc_q <= 32'd0;
         end else begin
-            final_credit_ret_q <= final_norm_start || (c2c_ext_en_i && c2c_tx_valid_o && c2c_tx_ready_i);
+            final_credit_ret_q <= final_accept || (c2c_ext_en_i && c2c_tx_valid_o && c2c_tx_ready_i);
             if (final_norm_start) begin
                 final_in_vec_q     <= tile_out_vec[NUM_LAYERS_PARAM-1];
                 final_slot_q       <= tile_slot_q[NUM_LAYERS_PARAM-1];
@@ -734,6 +753,7 @@ module taalas_hc1_32layer_reticle_top #(
         if (!rst_n) begin
             sampled_tok_q           <= 20'd0;
             sampled_valid_q         <= 1'b0;
+            sampled_ecc_ded_o       <= 1'b0;
             sampled_user_slot_o     <= 3'd0;
             sampled_user_tok_pos_o  <= 12'd0;
             last_token_e2e_cycles_o <= 32'd0;
@@ -743,6 +763,7 @@ module taalas_hc1_32layer_reticle_top #(
         end else if (!core_rst_n) begin
             sampled_tok_q           <= 20'd0;
             sampled_valid_q         <= 1'b0;
+            sampled_ecc_ded_o       <= 1'b0;
             sampled_user_slot_o     <= 3'd0;
             sampled_user_tok_pos_o  <= 12'd0;
             last_token_e2e_cycles_o <= 32'd0;
@@ -750,15 +771,18 @@ module taalas_hc1_32layer_reticle_top #(
                 user_completed_cnt_q[u] <= 16'd0;
             end
         end else begin
-            sampled_valid_q <= final_norm_done;
-            if (final_norm_valid) begin
+            sampled_valid_q <= final_norm_done || final_error_retire;
+            sampled_ecc_ded_o <= final_error_retire;
+            if (final_error_retire) begin
+                sampled_tok_q <= '0;
+            end else if (final_norm_valid) begin
                 sampled_tok_q <= {1'b0, final_slot_q[2:0], best_val_comb[11:0], best_idx_comb} ^ 20'h00100;
             end
-            if (final_norm_done) begin
-                sampled_user_slot_o     <= final_slot_q;
-                sampled_user_tok_pos_o  <= final_tok_pos_q;
-                last_token_e2e_cycles_o <= perf_cycle_cnt_o[31:0] - final_launch_cyc_q;
-                user_completed_cnt_q[final_slot_q] <= user_completed_cnt_q[final_slot_q] + 16'd1;
+            if (final_norm_done || final_error_retire) begin
+                sampled_user_slot_o     <= retire_slot;
+                sampled_user_tok_pos_o  <= retire_pos;
+                last_token_e2e_cycles_o <= perf_cycle_cnt_o[31:0] - retire_launch_cycle;
+                user_completed_cnt_q[retire_slot] <= user_completed_cnt_q[retire_slot] + 16'd1;
             end
         end
     end
@@ -809,7 +833,7 @@ module taalas_hc1_32layer_reticle_top #(
     assign wavefront_tile_busy_o    = tiles_busy_mask;
     assign reticle_active_row_mask_o = {|tiles_busy_mask[31:24], |tiles_busy_mask[23:16],
                                         |tiles_busy_mask[15:8],  |tiles_busy_mask[7:0]};
-    assign chip_busy_o              = (QUEUED_USERS && (|pending)) || (|tiles_busy_mask) || (|held) || embed_flit_valid_q || final_norm_busy || dma_busy;
+    assign chip_busy_o              = kv_clear_busy_o || (QUEUED_USERS && (|pending)) || (|tiles_busy_mask) || (|held) || embed_flit_valid_q || final_norm_busy || dma_busy;
 
     // -------------------------------------------------------------------------
     // 7. Inline SVA Formal Properties for 32-Layer Reticle & Multi-user Switcher

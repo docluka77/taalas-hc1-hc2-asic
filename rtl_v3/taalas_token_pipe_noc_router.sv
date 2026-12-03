@@ -81,7 +81,7 @@ module taalas_token_pipe_noc_router #(
     localparam int CRED_W = $clog2(MAX_CREDITS + 1);
 
     // Flit Header Bitfield Extraction (Top 32 bits of FLIT_WIDTH)
-    // [FLIT_WIDTH-1 -: 4]  = flit_type (4'b0001=HEAD, 0010=BODY, 0100=TAIL, 1000=SINGLE)
+    // [FLIT_WIDTH-1 -: 4]  = flit_type (4'b0001=HEAD, 0010=BODY, 0100=TAIL, 1000=SINGLE, 1001=SINGLE_KV_DED)
     // [FLIT_WIDTH-5 -: 2]  = vc_id
     // [FLIT_WIDTH-7 -: 6]  = src_tile_id
     // [FLIT_WIDTH-13 -: 6] = dst_tile_id

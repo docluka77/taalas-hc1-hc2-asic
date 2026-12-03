@@ -94,9 +94,8 @@ The bank test uses three slots with seven positions per slot. It checks
 both wrap and slot clear, response cadence, lane dequantization, reset
 with retained SRAM contents, all 144 individual codeword-bit faults, and
 all 5,112 two-bit faults within one bank. An uncorrectable bank word zeros
-both members of its pair and increments the DED telemetry. The current
-host result has no per-token error field, so software must consult the ECC
-counter at CSR offset `0x38` when evaluating an affected run.
+both members of its pair and increments the DED row counter at CSR
+offset `0x38`.
 
 The real HC1 test injects one correctable data fault into K and one parity
 fault into V while the LoRA overlay receives a DMA write. All four layers,
@@ -104,6 +103,50 @@ Flash inputs and outputs, and host outputs must still match, and the
 corrected-row count must increase. Two negative tests replace a different
 physical key or value with an ECC-valid word. Both must reach the independent
 Flash input scoreboard and fail with `LONG_KV`.
+
+### Uncorrectable KV ECC retirement and slot recovery
+
+A layer that sees a DED quarantines the affected slot and drains its active
+Flash sequence. It forwards a CRC-protected DED single flit. Downstream
+layers propagate the error, quarantine that slot locally, and skip KV writes
+for the failed request. Later requests for the same slot receive failed
+retirements at the first quarantined layer. The DED row counter measures
+physical read failures, so one bad row can produce several failed tokens.
+
+The sampled-token pulse carries `sampled_ecc_ded_o`, the user slot and the
+12-bit token position. A failed retirement uses a zero placeholder on the
+sampled-token data port. The AXI egress read at `0x24` uses this layout for a
+failed retirement:
+
+| Bits | Meaning |
+| --- | --- |
+| 31 | Uncorrectable KV ECC or quarantined slot |
+| 25:20 | Full user slot, including on eight-slot HC1 |
+| 11:0 | Failed token position |
+| 30:26, 19:12 | Zero |
+
+When bit 31 is clear, the original sample encoding applies. An empty egress
+FIFO still reads as zero.
+
+To recover, select the slot in `USER_SLOT_CFG` at `0x0c` and write bit 16, or
+pulse the reticle's native slot clear command. `CHIP_STATUS[10]` at `0x08` and
+`kv_clear_busy_o` indicate a pending clear. Keep draining the egress FIFO
+while waiting. The pipeline finishes already dispatched work, pauses new
+dispatch, then clears just the selected slot in every layer. The reticle
+restarts its automatic token position for that slot; an HC1 host supplies
+position zero. Queued requests remain in their FIFOs. Software should
+enqueue recovered work with the restarted positions.
+
+```sh
+python3 -B uvm_tb/vcs/run.py hc1_kv_ded reticle_kv_ded --out /path/to/new-run --jobs 2
+```
+
+These tests corrupt a physical key or value codeword in the first, middle,
+or last layer. They fill the 16-entry host FIFO, check stable error metadata
+under AXI read backpressure, then queue a recovery request behind a clear
+while another user finishes. They compare the other user's flits and 256-bit
+layer outputs, and check two successful requests in the restored slot.
+The reticle tests use slot 63 and cover both CSR and native clear.
 
 ### 513-token HC1 and reticle regression
 

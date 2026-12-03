@@ -93,6 +93,7 @@ module taalas_hc1_layer_tile #(
         TILE_NOC_EGRESS     = 4'd8
     } tile_state_e;
 
+    localparam logic [3:0] FLIT_KV_DED = 4'b1001;
     tile_state_e state_q, state_d;
     logic [3:0]  step_cnt_q;
     logic        eff_hc2_mode;
@@ -112,6 +113,8 @@ module taalas_hc1_layer_tile #(
     logic [255:0]           norm2_vec_q;
     logic [255:0]           final_vec_q;
     logic [31:0]            rx_hdr_q;
+    logic                   token_ded_q, reject_input;
+    logic [MAX_USERS-1:0]   quarantined_slots_q;
 
     // -------------------------------------------------------------------------
     // 3. Sub-Module M12: Credit-Based Wormhole Token-Pipe NoC Router
@@ -144,9 +147,14 @@ module taalas_hc1_layer_tile #(
     // Format egress flit with destination = next tile (TILE_ID + 1)
     logic [23:0] tx_hdr_base;
     logic [7:0]  tx_hdr_crc8;
-    assign tx_hdr_base = {rx_hdr_q[31:26], 6'(TILE_ID), 6'(TILE_ID + 1), 6'(slot_id_i)};
+    assign tx_hdr_base = {token_ded_q ? FLIT_KV_DED : rx_hdr_q[31:28], rx_hdr_q[27:26],
+                          6'(TILE_ID), 6'(TILE_ID + 1), 6'(slot_id_i)};
     assign tx_hdr_crc8 = tx_hdr_base[7:0] ^ tx_hdr_base[15:8] ^ tx_hdr_base[23:16] ^ 8'h5A;
-    assign noc_loc_tx_flit = {tx_hdr_base, tx_hdr_crc8, final_vec_q[FLIT_WIDTH-33:0]};
+    assign noc_loc_tx_flit = {tx_hdr_base, tx_hdr_crc8, layer_out_vec_o[FLIT_WIDTH-33:0]};
+    // Quarantine this history until the host clears the slot. Treat a DED
+    // flit as a retirement message even when it arrived from another die.
+    assign reject_input = noc_loc_rx_flit[FLIT_WIDTH-1 -: 4] == FLIT_KV_DED ||
+                          quarantined_slots_q[slot_id_i];
 
     taalas_token_pipe_noc_router #(
         .FLIT_WIDTH  (FLIT_WIDTH),
@@ -203,7 +211,8 @@ module taalas_hc1_layer_tile #(
     logic [255:0] norm1_input;
     assign preview_start = MANAGED_INPUT && INTERLEAVE && have_owner_q &&
         !tile_cg_en_i && !bcast_en_i && !preview_pending_q && !norm1_busy &&
-        noc_in_valid_i && (noc_in_flit_i[FLIT_WIDTH-13 -: 6] == 6'(TILE_ID)) &&
+        noc_in_valid_i && (noc_in_flit_i[FLIT_WIDTH-1 -: 4] != FLIT_KV_DED) &&
+        (noc_in_flit_i[FLIT_WIDTH-13 -: 6] == 6'(TILE_ID)) &&
         (noc_in_flit_i[FLIT_WIDTH-19 -: 6] != rx_hdr_q[13:8]) &&
         (tail_q[2] || !tile_busy_o);
     assign noc_loc_rx_ready = (state_q == TILE_IDLE) && !tile_cg_en_i &&
@@ -702,13 +711,15 @@ module taalas_hc1_layer_tile #(
         state_d = state_q;
         unique case (state_q)
             TILE_IDLE:           if (noc_loc_rx_valid && noc_loc_rx_ready) begin
-                if (preview_hit) state_d = TILE_QKV_PROJ;
+                if (reject_input) state_d = TILE_NOC_EGRESS;
+                else if (preview_hit) state_d = TILE_QKV_PROJ;
                 else state_d = TILE_PRE_ATTN_NORM;
             end
             TILE_PRE_ATTN_NORM:  if (norm1_done)                        state_d = TILE_QKV_PROJ;
             TILE_QKV_PROJ:       if (deq_out_valid)                     state_d = TILE_ROPE_KV_APPEND;
             TILE_ROPE_KV_APPEND: if (rope_out_valid)                    state_d = TILE_FLASH_DECODE;
-            TILE_FLASH_DECODE:   if (flash_out_valid)                   state_d = TILE_O_PROJ_RES1;
+            TILE_FLASH_DECODE:   if (flash_out_valid)
+                state_d = token_ded_q ? TILE_NOC_EGRESS : TILE_O_PROJ_RES1;
             TILE_O_PROJ_RES1:    if (deq_out_valid)                     state_d = TILE_PRE_FFN_NORM;
             TILE_PRE_FFN_NORM:   if (norm2_done)                        state_d = TILE_SWIGLU_FFN;
             TILE_SWIGLU_FFN:     if (swiglu_down_done)                  state_d = TILE_NOC_EGRESS;
@@ -722,6 +733,8 @@ module taalas_hc1_layer_tile #(
             state_q     <= TILE_IDLE;
             step_cnt_q  <= 4'd0;
             rx_hdr_q    <= 32'd0;
+            token_ded_q <= 1'b0;
+            quarantined_slots_q <= '0;
             res1_buf_q  <= 256'd0;
             norm1_vec_q <= 256'd0;
             qkv_vec_q   <= 256'd0;
@@ -740,7 +753,16 @@ module taalas_hc1_layer_tile #(
 
             if (noc_loc_rx_valid && noc_loc_rx_ready) begin
                 rx_hdr_q   <= noc_loc_rx_flit[FLIT_WIDTH-1 -: 32];
+                token_ded_q <= reject_input;
                 res1_buf_q <= {{(256 - (FLIT_WIDTH - 32)){1'b0}}, noc_loc_rx_flit[FLIT_WIDTH-33:0]};
+            end
+            if (kv_clear_slot_i) quarantined_slots_q[slot_id_i] <= 1'b0;
+            if (noc_loc_rx_valid && noc_loc_rx_ready && reject_input)
+                quarantined_slots_q[slot_id_i] <= 1'b1;
+            if (kv_valid && sram_ded_err) begin
+                // Let the active Flash sequence drain before reporting DED.
+                token_ded_q <= 1'b1;
+                quarantined_slots_q[slot_id_i] <= 1'b1;
             end
             if (norm1_out_valid)                         norm1_vec_q <= norm1_y_vec;
             if (state_q == TILE_QKV_PROJ && deq_out_valid) qkv_vec_q <= deq_out_vec;
@@ -755,7 +777,7 @@ module taalas_hc1_layer_tile #(
     assign tile_busy_o         = (state_q != TILE_IDLE) || (noc_skid_occ != 2'd0) || (noc_fifo_occ != 4'd0);
     assign tile_done_pulse_o   = (state_q == TILE_NOC_EGRESS) && noc_loc_tx_ready;
     assign tile_fsm_state_o    = state_q;
-    assign layer_out_vec_o     = final_vec_q;
+    assign layer_out_vec_o     = token_ded_q ? '0 : final_vec_q;
     assign rom_reads_inc_o     = rom_rvalid ? {6'd0, rom_active_vias} : 16'd0;
     assign sram_conflict_inc_o = 8'd0; // K and V use separate banks.
     assign ecc_sec_pulse_o     = sram_sec_err;
@@ -853,5 +875,44 @@ module taalas_reset_domains #(parameter int TILES=4) (
                 else leaf_n <= row_n;
             assign tile_rst_n[row*4+col] = leaf_n;
         end
+    end
+endmodule
+
+
+// Serialize slot clears at a pipeline boundary. Requests can arrive while
+// tiles are busy, and both host control interfaces can request on one edge.
+module taalas_kv_clear_fence #(
+    parameter int SLOTS = 8,
+    localparam int SLOT_W = $clog2(SLOTS)
+) (
+    input  logic              clk,
+    input  logic              rst_n,
+    input  logic              pipeline_idle_i,
+    input  logic              csr_clear_i,
+    input  logic [SLOT_W-1:0] csr_slot_i,
+    input  logic              user_clear_i,
+    input  logic [SLOT_W-1:0] user_slot_i,
+    output logic              busy_o,
+    output logic              clear_o,
+    output logic [SLOT_W-1:0] slot_o
+);
+    logic [SLOTS-1:0] pending_q, requests, selected;
+    assign requests = ((csr_clear_i ? SLOTS'(1) : '0) << csr_slot_i) |
+                      ((user_clear_i ? SLOTS'(1) : '0) << user_slot_i);
+    assign selected = pending_q & (~pending_q + SLOTS'(1));
+    assign busy_o = rst_n && (|pending_q || |requests);
+    assign clear_o = rst_n && pipeline_idle_i && |pending_q;
+
+    always_comb begin
+        slot_o = '0;
+        for (int slot = 0; slot < SLOTS; slot++)
+            slot_o |= selected[slot] ? SLOT_W'(slot) : '0;
+    end
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            pending_q <= '0;
+        else
+            pending_q <= (pending_q & ~(clear_o ? selected : '0)) | requests;
     end
 endmodule
