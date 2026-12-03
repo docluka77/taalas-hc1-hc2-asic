@@ -37,3 +37,41 @@ done
 ```
 
 The companion `torch_mxfp4` suite checks the full-sized HC2 eight-lane, 32-element MAC. For each software seed, PyTorch independently decodes the E2M1 nibbles, evaluates batched matrix products in float64, applies their combined binary exponent in float64, and converts the result to binary32. The checker compares the integer dots, unbiased exponents, all FP32 bits and reserved-scale NaN flags over all 65,536 ordered scale-byte combinations. It uses the same VCS checker as the pure-Python MAC regression. Pass both suite names to run.py to verify normalization and the MAC in one invocation.
+
+### HC1 rotary embedding and Flash Decode
+
+Run the integrated suites with CPU PyTorch installed in the Python environment
+used by the VCS runner. Use a fresh output directory for each invocation.
+
+```sh
+python3 -B uvm_tb/vcs/run.py hc1_torch_stages reticle_torch_stages torch_rope_stream torch_flash_stream --out /path/to/new-run --jobs 2
+```
+
+The integrated tests drive the 4-layer HC1 and the 32-layer reticle through
+their host ports. Each generated tile records its own M8/M9 input transactions.
+CPU PyTorch calculates RoPE with complex rotation and attention with a float64
+dot product, softmax and weighted sum. A second oracle computes the native
+fixed-point encoding and uses integer division for final normalization. VCS
+replays the same host stimulus, comparing every 16-bit stage output against
+both references. The fixed-point result must match exactly. The mathematical
+comparison accounts for the sine interpolation error and quantized softmax
+weights. For equal weights the final average uses nearest rounding with ties
+toward positive infinity. The score and denominator monitor ports saturate
+independently of the internal accumulator.
+
+Each case writes its per-layer measurements to `torch-lanes.json`. The suite
+also writes `torch-results.tsv` for the clean replay and deliberate one-bit
+scoreboard mutations at the final physical layer. Sixteen serial tokens and
+eight generated feedback tokens exercise multistep KV histories. The tile
+drives four copies of the same query. The streaming Flash test also drives
+four distinct query heads, consecutive sequences, input bubbles, scores
+outside the monitor range and 65- and 513-token equal-weight contexts. The
+streaming RoPE test covers all 32 base-frequency pairs, positions through
+131071, query/key tags, bypass and signed extreme inputs. The integrated
+traces use the default HC1 frequency mode.
+
+For the default serial and feedback vectors (VCS seeds 3117 and 3153), HC1
+checks 1,536 RoPE and 6,144 Flash results, and the reticle checks 12,288 and
+49,152 respectively. Both configurations matched every fixed-point result.
+The maximum observed differences from the float64 oracle were 3 output codes
+for RoPE and 1 for Flash Decode.

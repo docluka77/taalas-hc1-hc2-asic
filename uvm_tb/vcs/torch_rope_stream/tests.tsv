@@ -1,0 +1,2 @@
+torch_rope_stream_test	1009	+VECTORS={work}/rope_1009.hex
+torch_rope_stream_test	1877	+VECTORS={work}/rope_1877.hex

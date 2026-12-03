@@ -63,6 +63,46 @@ module taalas_rope_cordic_unit #(
     // Phase representation: 16-bit unsigned angle where 65536 = 2*pi radians.
     // omega_step(i) = round(65536 / (2*pi) * 500000^(-2i/64))
     // -------------------------------------------------------------------------
+    // Unscaled 64-dimensional base frequencies in turns/token, Q0.32.
+    // Keep the fractional step until after position multiplication.
+    function automatic logic [31:0] base_turns_q32(input logic [4:0] band);
+        case (band)
+            5'd0: base_turns_q32 = 32'd683565276;
+            5'd1: base_turns_q32 = 32'd453614763;
+            5'd2: base_turns_q32 = 32'd301019318;
+            5'd3: base_turns_q32 = 32'd199756792;
+            5'd4: base_turns_q32 = 32'd132558854;
+            5'd5: base_turns_q32 = 32'd87966220;
+            5'd6: base_turns_q32 = 32'd58374492;
+            5'd7: base_turns_q32 = 32'd38737385;
+            5'd8: base_turns_q32 = 32'd25706177;
+            5'd9: base_turns_q32 = 32'd17058651;
+            5'd10: base_turns_q32 = 32'd11320142;
+            5'd11: base_turns_q32 = 32'd7512060;
+            5'd12: base_turns_q32 = 32'd4985012;
+            5'd13: base_turns_q32 = 32'd3308060;
+            5'd14: base_turns_q32 = 32'd2195233;
+            5'd15: base_turns_q32 = 32'd1456759;
+            5'd16: base_turns_q32 = 32'd966707;
+            5'd17: base_turns_q32 = 32'd641508;
+            5'd18: base_turns_q32 = 32'd425706;
+            5'd19: base_turns_q32 = 32'd282499;
+            5'd20: base_turns_q32 = 32'd187467;
+            5'd21: base_turns_q32 = 32'd124403;
+            5'd22: base_turns_q32 = 32'd82554;
+            5'd23: base_turns_q32 = 32'd54783;
+            5'd24: base_turns_q32 = 32'd36354;
+            5'd25: base_turns_q32 = 32'd24125;
+            5'd26: base_turns_q32 = 32'd16009;
+            5'd27: base_turns_q32 = 32'd10624;
+            5'd28: base_turns_q32 = 32'd7050;
+            5'd29: base_turns_q32 = 32'd4678;
+            5'd30: base_turns_q32 = 32'd3105;
+            5'd31: base_turns_q32 = 32'd2060;
+            default: base_turns_q32 = 'x;
+        endcase
+    endfunction
+
     function automatic logic [15:0] rom_omega_base(input logic [4:0] band_idx);
         begin
             unique case (band_idx)
@@ -239,6 +279,7 @@ module taalas_rope_cordic_unit #(
             logic [15:0] omega_step;
             logic [23:0] omega_u24;
             logic [15:0] raw_phase_prod;
+            logic [31:0] phase_turns;
             band_id6   = {pair_chunk_idx_i[2:0], 3'(p)};
             omega_step = ntk_scale_en_i ? rom_omega_ntk_scaled(band_id6[4:0]) : rom_omega_base(band_id6[4:0]);
             omega_u24  = rom_omega_llama31_q8(band_id6, ntk_scale_en_i || (llama31_scale_mode_i == 2'b01));
@@ -249,6 +290,9 @@ module taalas_rope_cordic_unit #(
             end
             s1_prod_u40_comb[p*40 +: 40] = 40'(token_pos_i) * 40'(s1_omega_u24_comb[p*24 +: 24]);
             raw_phase_prod = s1_prod_u40_comb[p*40 + 8 +: 16];
+            phase_turns = token_pos_i * base_turns_q32(band_id6[4:0]) + 32'h8000;
+            if (!ntk_scale_en_i && llama31_scale_mode_i == 0 && !band_id6[5])
+                raw_phase_prod = phase_turns[31:16];
             phase_s1_d[p]  = zero_pos_s1_d ? 16'd0 : raw_phase_prod;
         end
     end

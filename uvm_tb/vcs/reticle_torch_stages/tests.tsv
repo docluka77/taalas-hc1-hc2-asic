@@ -1,0 +1,2 @@
+layer_test	3117	+GOLD={work}/serial.hex +WARM +SAMPLES={work}/serial-samples.hex
+layer_test	3153	+GOLD={work}/feedback_53.hex +TRIALS=8 +WARM +FEEDBACK +SAMPLES={work}/feedback_53-samples.hex

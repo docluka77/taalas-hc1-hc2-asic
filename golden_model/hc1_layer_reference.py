@@ -73,7 +73,8 @@ def silu(x):
 def rotate(vector, position):
     if not position:
         return list(vector)
-    frequencies = (10430, 6923, 4595, 3050, 2025, 1344, 892, 592)
+    import math
+    frequencies = [round(2**32 / math.tau * 500000**(-i/32)) for i in range(8)]
     quarter_wave = (0,3212,6393,9512,12539,15446,18204,20787,23170,
                     25329,27245,28898,30273,31356,32137,32609,32768)
     def sine(phase):
@@ -86,7 +87,7 @@ def rotate(vector, position):
         return -value if quadrant>=2 else value
     result = []
     for i,freq in enumerate(frequencies):
-        phase=position*freq
+        phase=(position*freq+32768)>>16
         si,co=sine(phase),sine(phase+16384)
         a,b=vector[2*i:2*i+2]
         result.extend([clip((a*co-b*si+16384)//32768),clip((a*si+b*co+16384)//32768)])
@@ -102,35 +103,24 @@ def exp2_q15(score):
     idx,delta=divmod(frac,16)
     return (base[idx]+delta*slope[idx]) >> -octave
 
-def reciprocal_q15(denominator):
-    if denominator<=32768: return 32768
-    base=(32768,30840,29127,27594,26214,24966,23831,22795,
-          21845,20972,20165,19418,18725,18079,17476,16913)
-    slope=(120,107,96,86,78,71,65,59,55,50,47,43,40,38,35,33)
-    octave=denominator.bit_length()-16
-    m=denominator>>octave
-    idx,delta=field(m,11,4),field(m,7,4)
-    return (base[idx]-slope[idx]*delta)>>octave
-
 def attention(qkv, history):
     def unpack_quant(word):
         return [min(127,16*field(word,4*i,4))*16 for i in range(16)]
     q=rotate(qkv,len(history))
     history.append((unpack_quant(pack(q)),unpack_quant(pack(qkv)>>64)))
     for i,(key,value) in enumerate(history):
-        dot=signed(sum(signed(x>>3,9)*signed(y>>3,9) for x,y in zip(q,key)),20)
-        score=(signed(dot>>2,14)*92)>>8
+        dot=sum(x*y for x,y in zip(q,key))
+        score=(dot*92)//65536
         if i==0:
-            maximum,den,acc=score,32768,list(value)
+            maximum,den,acc=score,32768,[v*32768 for v in value]
             continue
         new_max=max(maximum,score)
-        alpha=exp2_q15(maximum-new_max)>>9
+        alpha=exp2_q15(maximum-new_max)
         beta=exp2_q15(score-new_max)
-        den=max(32768,min(0xffffff,((den*alpha+32)>>6)+beta))
-        acc=[clip(((a*alpha+32)>>6)+((v*(beta>>9)+32)>>6)) for a,v in zip(acc,value)]
+        den=((den*alpha+16384)//32768)+beta
+        acc=[(a*alpha+16384)//32768+v*beta for a,v in zip(acc,value)]
         maximum=new_max
-    scale=reciprocal_q15(den)>>9
-    return [clip((v*scale+32)>>6) for v in acc]
+    return [clip((a+den//2)//den) for a in acc]
 
 def layer(payload,index,history=None):
     x=[signed(field(payload,16*i,16),16) for i in range(16)]

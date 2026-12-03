@@ -190,6 +190,68 @@ module tb_layers;
  .clk(clk),.rst_n(v.rst),.s_axi_awaddr(v.addr),.s_axi_awvalid(v.awvalid),.s_axi_awready(v.awready),.s_axi_wdata(v.data),.s_axi_wstrb(4'hf),.s_axi_wvalid(v.wvalid),.s_axi_wready(v.wready),.s_axi_bready(1'b1),.s_axi_bvalid(v.bvalid),.last_sampled_token_o(v.sample_id),.s_axi_araddr(v.araddr),.s_axi_arvalid(v.arvalid),.s_axi_arready(v.arready),.s_axi_rvalid(v.rvalid),.s_axi_rdata(v.rdata),.s_axi_rready(1'b1),
  .c2c_ext_en_i(1'b0),.c2c_tx_ready_i(1'b1),.c2c_rx_valid_i(1'b0),.c2c_rx_flit_i('0),.token_sampled_pulse_o(v.sampled));
  for(genvar l=0;l<`NLAYERS;l++) begin: probe
+  `ifdef TORCH_STAGE_PROBE
+  `define TILE_ROPE dut.gen_layer_tiles[l].u_layer_tile.u_rope_cordic
+  `define TILE_FLASH dut.gen_layer_tiles[l].u_layer_tile.u_flash_attn
+  // The trace contains only module boundary transactions, sampled before NBA.
+  integer trace_fd, expected_fd, fixed_fd, exact_code, n_rope, n_flash, op, ordinal, code, allowance;
+  integer signed actual;
+  logic [1023:0] observed;
+  bit replay;
+  initial begin
+    replay=$test$plusargs("TORCH_REPLAY");
+    if (replay) begin
+      expected_fd=$fopen($sformatf("expected_%02d.txt",l),"r");
+      fixed_fd=$fopen($sformatf("fixed_%02d.txt",l),"r");
+      if (!expected_fd || !fixed_fd) $fatal(1,"missing PyTorch results at layer %0d",l);
+    end else begin
+      trace_fd=$fopen($sformatf("stage_%02d.txt",l),"w");
+      if (!trace_fd) $fatal(1,"cannot open stage trace");
+    end
+  end
+  task automatic compare_stage(input int kind, seq_no, lanes, input logic [1023:0] word);
+    if ($fscanf(expected_fd,"%d %d",op,ordinal)!=2 || op!=kind || ordinal!=seq_no)
+      `uvm_fatal("TORCH_ORDER",$sformatf("layer=%0d kind=%0d event=%0d",l,kind,seq_no))
+    for(int lane=0;lane<lanes;lane++) begin
+      if ($fscanf(expected_fd,"%d %d",code,allowance)!=2)
+        `uvm_fatal("TORCH_VECTOR","truncated lane row")
+      if ($fscanf(fixed_fd,"%d",exact_code)!=1)
+        `uvm_fatal("TORCH_VECTOR","truncated fixed-point row")
+      actual=$signed(word[lane*16+:16]);
+      if ($isunknown(word[lane*16+:16]) || actual!=exact_code || actual<code-allowance || actual>code+allowance)
+        `uvm_fatal("TORCH_LANE",$sformatf("layer=%0d kind=%0d event=%0d lane=%0d ideal=%0d observed=%0d exact=%0d tolerance=%0d",l,kind,seq_no,lane,code,actual,exact_code,allowance))
+    end
+  endtask
+  always @(posedge clk) if(v.rst) begin
+    if(!replay) begin
+      if (`TILE_ROPE.valid_i)
+        $fdisplay(trace_fd,"R %0d %0d %0d %0d %0d %h",
+          `TILE_ROPE.token_pos_i,`TILE_ROPE.pair_chunk_idx_i,`TILE_ROPE.ntk_scale_en_i,`TILE_ROPE.llama31_scale_mode_i,`TILE_ROPE.bypass_en_i,`TILE_ROPE.vec_in_i);
+      if (`TILE_FLASH.kv_valid_i)
+        $fdisplay(trace_fd,"F %0d %0d %0d %h %h %h",
+          `TILE_FLASH.kv_last_i,`TILE_FLASH.scale_log2e_q8_8_i,`TILE_FLASH.log2e_scale_en_i,`TILE_FLASH.q_heads_i,`TILE_FLASH.k_shared_i,`TILE_FLASH.v_shared_i);
+    end
+    if(`TILE_ROPE.valid_o) begin
+      observed=`TILE_ROPE.vec_out_o;
+      if ($test$plusargs("ROPE_MUTATE") && l==`NLAYERS-1 && n_rope==0)
+        observed[240]=~observed[240];
+      if(replay) compare_stage(0,n_rope,16,observed);
+      else $fdisplay(trace_fd,"O 0 %0d %h",n_rope,`TILE_ROPE.vec_out_o);
+      n_rope++;
+    end
+    if(`TILE_FLASH.out_valid_o) begin
+      observed=`TILE_FLASH.attn_out_o;
+      if($test$plusargs("TORCH_MUTATE") && l==`NLAYERS-1 && n_flash==0) observed[1008]=~observed[1008];
+      if(replay) compare_stage(1,n_flash,64,observed);
+      else $fdisplay(trace_fd,"O 1 %0d %h",n_flash,observed);
+      n_flash++;
+    end
+  end
+  initial begin n_rope=0; n_flash=0; end
+  final if (replay) $display("TORCH_COUNTS %0d %0d %0d",l,n_rope,n_flash);
+  `undef TILE_FLASH
+  `undef TILE_ROPE
+  `endif
   assign v.done[l]=dut.tile_done_pulse[l];assign v.vec[l]=dut.tile_out_vec[l];
   assign v.wire_fire[l]=dut.gen_layer_tiles[l].u_layer_tile.noc_out_valid_o && dut.gen_layer_tiles[l].u_layer_tile.noc_out_ready_i;
   assign v.packet[l]=dut.gen_layer_tiles[l].u_layer_tile.noc_out_flit_o;

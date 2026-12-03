@@ -5,21 +5,8 @@
 // =============================================================================
 // Module:      taalas_flash_decode_attention (M9 - Stage 12 rtl_v3 Optimized)
 // Project:     Taalas HC1/HC2 Hardwired LLM Inference ASIC
-// Description: Streaming Single-Pass Online Softmax (Milakov-Gimelshein Dynamic
-//              Max-Rescaling) & Grouped-Query Attention (GQA 4:1) Score-Value
-//              Engine with Base-2 16-Segment PWL Exponential, PWL Reciprocal
-//              Unit, and Stage-2/Stage-3 Shared Multiplier Array.
-//
-// Stage 12 PPA & Timing Closure Optimizations (rtl_v3):
-//   1. Replaced 32x32 2-stage Newton-Raphson divider/multiplier chain in
-//      compute_recip_q30 with a single-cycle 16-segment PWL Reciprocal LUT +
-//      linear slope interpolator (1x 8x4 multiplier instead of 2x 32x32).
-//   2. Exploited strict mutual exclusion between Stage-2 accumulator rescaling
-//      (valid_s1_q && !first_tok_s1_q) and Stage-3 final normalization
-//      (last_s2_q) to share a single Q1.11 multiplier array across both stages.
-//   3. Eliminated 48x48 and 40x40 pre-cast multiplier widths and added dynamic
-//      operand isolation on inactive cycles, cutting M09 cell count by >90%
-//      and reducing critical path from 2,903.22 ps to < 450 ps in ASAP7 7nm.
+// Description: Streaming base-2 softmax over Q8.8 queries, keys and values.
+// Retains Q15 guard bits in the numerator through final normalization.
 // =============================================================================
 
 module taalas_flash_decode_attention #(
@@ -99,121 +86,34 @@ module taalas_flash_decode_attention #(
         end
     endfunction
     // -------------------------------------------------------------------------
-    // Helper 2: 16-Segment PWL Reciprocal Unit (compute_recip_q30)
-    // Given denom_q15 >= 32768 (1.0 in Q9.15), returns round(2^30 / denom_q15)
-    // in Q1.15 ([0..32768]) using CLZ normalization into [32768..65535] and
-    // 16-segment PWL base - slope*delta interpolation (zero 32x32 multipliers).
-    // -------------------------------------------------------------------------
-    function automatic logic [31:0] compute_recip_q30(input logic [23:0] denom_q15);
-        logic [3:0]  norm_shift;
-        logic [15:0] m_q15;
-        logic [3:0]  seg;
-        logic [3:0]  delta;
-        logic [15:0] base_q15;
-        logic [7:0]  slope_u8;
-        logic [15:0] r1_q15;
-        begin
-            if (denom_q15 <= 24'd32768) begin
-                compute_recip_q30 = 32'd32768;
-            end else begin
-                if      (denom_q15[23]) norm_shift = 4'd8;
-                else if (denom_q15[22]) norm_shift = 4'd7;
-                else if (denom_q15[21]) norm_shift = 4'd6;
-                else if (denom_q15[20]) norm_shift = 4'd5;
-                else if (denom_q15[19]) norm_shift = 4'd4;
-                else if (denom_q15[18]) norm_shift = 4'd3;
-                else if (denom_q15[17]) norm_shift = 4'd2;
-                else if (denom_q15[16]) norm_shift = 4'd1;
-                else                    norm_shift = 4'd0;
-
-                m_q15 = 16'(denom_q15 >> norm_shift);
-                seg   = m_q15[14:11];
-                delta = m_q15[10:7];
-                unique case (seg)
-                    4'd0:  begin base_q15 = 16'd32768; slope_u8 = 8'd120; end
-                    4'd1:  begin base_q15 = 16'd30840; slope_u8 = 8'd107; end
-                    4'd2:  begin base_q15 = 16'd29127; slope_u8 = 8'd96;  end
-                    4'd3:  begin base_q15 = 16'd27594; slope_u8 = 8'd86;  end
-                    4'd4:  begin base_q15 = 16'd26214; slope_u8 = 8'd78;  end
-                    4'd5:  begin base_q15 = 16'd24966; slope_u8 = 8'd71;  end
-                    4'd6:  begin base_q15 = 16'd23831; slope_u8 = 8'd65;  end
-                    4'd7:  begin base_q15 = 16'd22795; slope_u8 = 8'd59;  end
-                    4'd8:  begin base_q15 = 16'd21845; slope_u8 = 8'd55;  end
-                    4'd9:  begin base_q15 = 16'd20972; slope_u8 = 8'd50;  end
-                    4'd10: begin base_q15 = 16'd20165; slope_u8 = 8'd47;  end
-                    4'd11: begin base_q15 = 16'd19418; slope_u8 = 8'd43;  end
-                    4'd12: begin base_q15 = 16'd18725; slope_u8 = 8'd40;  end
-                    4'd13: begin base_q15 = 16'd18079; slope_u8 = 8'd38;  end
-                    4'd14: begin base_q15 = 16'd17476; slope_u8 = 8'd35;  end
-                    default: begin base_q15 = 16'd16913; slope_u8 = 8'd33; end
-                endcase
-                r1_q15 = base_q15 - 16'(12'(slope_u8) * 12'(delta));
-                compute_recip_q30 = {16'd0, r1_q15} >> norm_shift;
-            end
-        end
-    endfunction
-
-    // =========================================================================
-    // Helper 3: Multiplierless CSD Base-e to Base-2 Scaling (scale_log2e_csd)
-    // [STAGE-23 FIX AUDIT-FINDING-005]: Implements log2(e) ~= 1 + 2^-1 - 2^-4 + 2^-8
-    // = 369/256 = 1.44140625 (< 0.09% error vs 1.442695) and fixes the 9-bit
-    // signed slice bug that previously inverted scale_log2e_q8_8_i = 369 into -143.
-    // =========================================================================
-    function automatic logic signed [17:0] scale_log2e_csd(input logic signed [15:0] x_in);
-        logic signed [17:0] x_ext;
-        begin
-            x_ext = {{2{x_in[15]}}, x_in};
-            scale_log2e_csd = x_ext + (x_ext >>> 1) - (x_ext >>> 4) + (x_ext >>> 8);
-        end
-    endfunction
-
-    // =========================================================================
-    // Stage 1: GQA 4:1 Scaled Dot-Product Engine (s_t,h = (q_h . k_t) * scale)
-    // Operand-isolated on kv_valid_i with compact 12x12 Q6.6 partial products
-    // =========================================================================
-    logic signed [15:0] score_s1_d [0:GQA_RATIO-1];
-
+    // Apply the configurable Q8.8 scale before rounding the full dot product.
+    localparam int DOT_W = 2*DATA_W + $clog2(HEAD_DIM);
+    localparam int SCORE_W = DOT_W+1;
+    logic signed [SCORE_W-1:0] score_s1_d [0:GQA_RATIO-1];
     always_comb begin
-        for (int h = 0; h < GQA_RATIO; h++) begin
-            logic signed [19:0] dot_acc_q10;
-            logic signed [13:0] dot_q8_8;
-            logic signed [15:0] dot_csd;
-            logic signed [11:0] eff_scale_s12;
-            logic signed [25:0] scaled_prod;
-            dot_acc_q10 = 20'sd0;
-            for (int d = 0; d < HEAD_DIM; d++) begin
-                logic signed [15:0] q_raw, k_raw;
-                logic signed [8:0]  q_s9, k_s9;
-                q_raw = kv_valid_i ? $signed(q_heads_i[(h*HEAD_DIM + d)*DATA_W +: DATA_W]) : 16'sd0;
-                k_raw = kv_valid_i ? $signed(k_shared_i[d*DATA_W +: DATA_W])               : 16'sd0;
-                q_s9  = 9'(q_raw >>> 3);
-                k_s9  = 9'(k_raw >>> 3);
-                dot_acc_q10 = dot_acc_q10 + 20'(q_s9 * k_s9);
+        for (int h=0; h<GQA_RATIO; h++) begin
+            logic signed [DOT_W-1:0] dot;
+            logic signed [15:0] q_word, k_word;
+            logic signed [16:0] scale;
+            logic signed [DOT_W+26:0] scaled;
+            dot = '0;
+            for (int d=0; d<HEAD_DIM; d++) begin
+                q_word = kv_valid_i ? $signed(q_heads_i[(h*HEAD_DIM+d)*DATA_W+:DATA_W]) : '0;
+                k_word = kv_valid_i ? $signed(k_shared_i[d*DATA_W+:DATA_W]) : '0;
+                dot = dot + q_word*k_word;
             end
-            dot_q8_8      = 14'(dot_acc_q10 >>> 2);
-            dot_csd       = 16'(scale_log2e_csd({{2{dot_q8_8[13]}}, dot_q8_8}));
-            eff_scale_s12 = (scale_log2e_q8_8_i == 16'd0) ? 12'sd46 : $signed({1'b0, scale_log2e_q8_8_i[10:0]});
-            if (log2e_scale_en_i) begin
-                scaled_prod = (26'(dot_csd) * 26'(eff_scale_s12)) >>> 8;
-            end else if (scale_log2e_q8_8_i == 16'd369) begin
-                scaled_prod = 26'(dot_csd);
-            end else begin
-                scaled_prod = (26'(dot_q8_8) * 26'(eff_scale_s12)) >>> 8;
-            end
-            if (scaled_prod > 26'sd32767) begin
-                score_s1_d[h] = 16'sd32767;
-            end else if (scaled_prod < -26'sd32767) begin
-                score_s1_d[h] = -16'sd32767;
-            end else begin
-                score_s1_d[h] = scaled_prod[15:0];
-            end
+            scale = $signed({1'b0, scale_log2e_q8_8_i == 0 ? 16'd46 : scale_log2e_q8_8_i});
+            scaled = dot * scale;
+            if (log2e_scale_en_i) scaled = (scaled * 10'sd369) >>> 24;
+            else scaled = scaled >>> 16;
+            score_s1_d[h] = scaled[SCORE_W-1:0];
         end
     end
     logic               valid_s1_q;
     logic               last_s1_q;
     logic               first_tok_s1_q;
     logic               seq_active_q;
-    logic signed [15:0] score_s1_q [0:GQA_RATIO-1];
+    logic signed [SCORE_W-1:0] score_s1_q [0:GQA_RATIO-1];
     logic signed [15:0] v_vec_s1_q [0:HEAD_DIM-1];
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -247,104 +147,58 @@ module taalas_flash_decode_attention #(
     end
 
     // =========================================================================
-    // Stage 2 & Stage 3: Online Softmax Running Max, Base-2 Rescale, Value
-    // Update & Shared-Multiplier Final Reciprocal Normalization
-    //   Because last_s2_q (Stage 3 normalization) only asserts on the cycle
-    //   after last_s1_q (when either !valid_s1_q or first_tok_s1_q == 1),
-    //   Stage 2 rescale (valid_s1_q && !first_tok_s1_q) and Stage 3 reciprocal
-    //   normalization (last_s2_q) are strictly mutually exclusive and share a
-    //   single compact multiplier per (h, d) lane.
-    // =========================================================================
-    logic               valid_s2_q;
-    logic               last_s2_q;
-    logic signed [15:0] run_max_q   [0:GQA_RATIO-1];
-    logic signed [15:0] prev_max_q  [0:GQA_RATIO-1];
-    logic [23:0]        run_denom_q [0:GQA_RATIO-1];
-    logic signed [15:0] run_acc_q   [0:GQA_RATIO-1][0:HEAD_DIM-1];
-
-    logic signed [15:0] next_max_d   [0:GQA_RATIO-1];
-    logic [23:0]        next_denom_d [0:GQA_RATIO-1];
-    logic signed [15:0] next_acc_d   [0:GQA_RATIO-1][0:HEAD_DIM-1];
-    logic signed [15:0] attn_out_d   [0:GQA_RATIO-1][0:HEAD_DIM-1];
+    // 33 denominator bits cover 131072 equally weighted Q15 tokens. The
+    // accumulator also carries the signed 16-bit value (including -32768).
+    logic valid_s2_q, last_s2_q;
+    logic out_valid_q;
+    logic signed [15:0] attn_out_q [GQA_RATIO][HEAD_DIM];
+    logic signed [SCORE_W-1:0] run_max_q [GQA_RATIO], prev_max_q [GQA_RATIO], next_max_d [GQA_RATIO];
+    logic [32:0] run_denom_q [GQA_RATIO], next_denom_d [GQA_RATIO];
+    logic signed [48:0] run_acc_q [GQA_RATIO][HEAD_DIM], next_acc_d [GQA_RATIO][HEAD_DIM];
+    logic signed [15:0] attn_out_d [GQA_RATIO][HEAD_DIM];
 
     always_comb begin
-        for (int h = 0; h < GQA_RATIO; h++) begin
-            logic signed [15:0] m_old;
-            logic signed [15:0] s_cur;
-            logic signed [15:0] m_new;
-            logic [15:0]        alpha_q15;
-            logic [15:0]        beta_q15;
-            logic [24:0]        l_sum;
-            logic [31:0]        inv_l_q15;
-            logic               s2_rescale_en;
-            logic [6:0]         shared_scale_q6;
-            logic [6:0]         beta_scale_q6;
-
-            m_old         = run_max_q[h];
-            s_cur         = score_s1_q[h];
-            s2_rescale_en = valid_s1_q && (!first_tok_s1_q);
-            inv_l_q15     = compute_recip_q30(run_denom_q[h]);
-
-            if (first_tok_s1_q) begin
-                m_new           = s_cur;
-                alpha_q15       = 16'd0;
-                beta_q15        = 16'd32768;
-                l_sum           = 25'd32768;
-                next_max_d[h]   = m_new;
-                next_denom_d[h] = 24'd32768;
-            end else begin
-                m_new           = (s_cur > m_old) ? s_cur : m_old;
-                alpha_q15       = exp2_pwl_q15(17'(m_old) - 17'(m_new));
-                beta_q15        = exp2_pwl_q15(17'(s_cur) - 17'(m_new));
-                l_sum           = 25'(((31'(run_denom_q[h]) * 31'(alpha_q15[15:9])) + 31'd32) >> 6) + 25'(beta_q15);
-                next_max_d[h]   = m_new;
-                next_denom_d[h] = (l_sum > 25'hFF_FFFF) ? 24'hFF_FFFF :
-                                  (l_sum < 25'd32768)   ? 24'd32768   : l_sum[23:0];
-            end
-            shared_scale_q6 = last_s2_q     ? inv_l_q15[15:9] :
-                              s2_rescale_en ? alpha_q15[15:9] : 7'd0;
-            beta_scale_q6   = s2_rescale_en ? beta_q15[15:9]  : 7'd0;
-
-            for (int d = 0; d < HEAD_DIM; d++) begin
-                logic signed [15:0] acc_iso;
-                logic signed [15:0] v_iso;
-                logic signed [23:0] shared_prod;
-                logic signed [16:0] shared_shifted;
-                logic signed [23:0] term_new_prod;
-                logic signed [16:0] term_new_shifted;
-                logic signed [17:0] acc_sum;
-
-                acc_iso          = (last_s2_q || s2_rescale_en) ? run_acc_q[h][d] : 16'sd0;
-                v_iso            = s2_rescale_en ? v_vec_s1_q[d] : 16'sd0;
-                shared_prod      = 24'(acc_iso) * 24'($signed({1'b0, shared_scale_q6}));
-                shared_shifted   = 17'((shared_prod + 24'sd32) >>> 6);
-                term_new_prod    = 24'(v_iso) * 24'($signed({1'b0, beta_scale_q6}));
-                term_new_shifted = 17'((term_new_prod + 24'sd32) >>> 6);
-                acc_sum          = 18'(shared_shifted) + 18'(term_new_shifted);
-
-                if (first_tok_s1_q) begin
-                    next_acc_d[h][d] = v_vec_s1_q[d];
-                end else if (acc_sum > 18'sd32767) begin
-                    next_acc_d[h][d] = 16'sd32767;
-                end else if (acc_sum < -18'sd32768) begin
-                    next_acc_d[h][d] = -16'sd32768;
-                end else begin
-                    next_acc_d[h][d] = acc_sum[15:0];
-                end
-
-                if (shared_shifted > 17'sd32767) begin
-                    attn_out_d[h][d] = 16'sd32767;
-                end else if (shared_shifted < -17'sd32768) begin
-                    attn_out_d[h][d] = -16'sd32768;
-                end else begin
-                    attn_out_d[h][d] = shared_shifted[15:0];
-                end
+        for (int h=0; h<GQA_RATIO; h++) begin
+            logic signed [SCORE_W:0] old_score, new_score, maximum, old_delta, new_delta;
+            logic [15:0] alpha, beta;
+            logic [49:0] den_prod, reciprocal;
+            old_score = run_max_q[h];
+            new_score = score_s1_q[h];
+            maximum = (first_tok_s1_q || new_score > old_score) ? new_score : old_score;
+            next_max_d[h] = maximum[SCORE_W-1:0];
+            old_delta = old_score-maximum;
+            new_delta = new_score-maximum;
+            alpha = first_tok_s1_q || old_delta < -3840 ? 16'd0 : exp2_pwl_q15(old_delta[16:0]);
+            beta = new_delta < -3840 ? 16'd0 : exp2_pwl_q15(new_delta[16:0]);
+            den_prod = run_denom_q[h]*alpha + 50'd16384;
+            next_denom_d[h] = (den_prod >> 15) + beta;
+            // One unsigned reciprocal per head. Correct the one-quotient
+            // truncation ambiguity by checking the next integer in each lane.
+            reciprocal = last_s2_q ? (50'd1 << 49)/run_denom_q[h] : '0;
+            for (int d=0; d<HEAD_DIM; d++) begin
+                logic signed [65:0] prior;
+                logic signed [32:0] weighted;
+                logic [48:0] magnitude, biased;
+                logic [98:0] product;
+                logic [16:0] quotient;
+                logic [50:0] threshold;
+                prior = run_acc_q[h][d] * $signed({1'b0,alpha}) + 66'sd16384;
+                weighted = v_vec_s1_q[d] * $signed({1'b0,beta});
+                next_acc_d[h][d] = (prior >>> 15) + weighted;
+                magnitude = run_acc_q[h][d]<0 ? -run_acc_q[h][d] : run_acc_q[h][d];
+                // Ties round toward +infinity, also for negative numerators.
+                biased = magnitude + ((run_denom_q[h] - (run_acc_q[h][d]<0)) >> 1);
+                product = biased * reciprocal;
+                quotient = product >> 49;
+                threshold = (quotient + 17'd1) * run_denom_q[h];
+                if (threshold <= biased) quotient = quotient + 1'b1;
+                if (run_acc_q[h][d]<0)
+                    attn_out_d[h][d] = quotient >= 32768 ? 16'sh8000 : -$signed(quotient[15:0]);
+                else
+                    attn_out_d[h][d] = quotient > 32767 ? 16'sh7fff : $signed(quotient[15:0]);
             end
         end
     end
-
-    logic               out_valid_q;
-    logic signed [15:0] attn_out_q [0:GQA_RATIO-1][0:HEAD_DIM-1];
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -399,8 +253,12 @@ module taalas_flash_decode_attention #(
         step_valid_o = valid_s2_q;
         out_valid_o  = out_valid_q;
         for (int h = 0; h < GQA_RATIO; h++) begin
-            max_score_o[h*16 +: 16] = run_max_q[h];
-            denom_sum_o[h*24 +: 24] = run_denom_q[h];
+            // Saturate the telemetry port only. Scores beyond its range
+            // still participate in comparisons and softmax at full precision.
+            if (run_max_q[h]>32767) max_score_o[h*16+:16] = 16'sd32767;
+            else if (run_max_q[h]<-32767) max_score_o[h*16+:16] = -16'sd32767;
+            else max_score_o[h*16+:16] = run_max_q[h][15:0];
+            denom_sum_o[h*24 +: 24] = run_denom_q[h] > 33'hffffff ? 24'hffffff : run_denom_q[h][23:0];
             for (int d = 0; d < HEAD_DIM; d++) begin
                 attn_out_o[(h*HEAD_DIM + d)*DATA_W +: DATA_W] = attn_out_q[h][d];
             end
@@ -417,17 +275,10 @@ module taalas_flash_decode_attention #(
     end
 
     always_comb begin
-        if (rst_n) begin
-            PROP_M9_CSD_LOG2E_EXACT_369: assert (scale_log2e_csd(16'sd256) == 18'sd369);
-            PROP_M9_CSD_LOG2E_NEG_369:   assert (scale_log2e_csd(-16'sd256) == -18'sd369);
-        end
         if (rst_n && past_valid_q && valid_s2_q) begin
             assert (run_denom_q[0] >= 24'd32768);
             assert (run_max_q[0] >= prev_max_q[0]);
-            assert (compute_recip_q30(run_denom_q[0]) <= 32'd32768);
-            if (run_denom_q[0] >= 24'd65536) begin
-                assert (compute_recip_q30(run_denom_q[0]) <= 32'd16384);
-            end
+
         end
     end
 
