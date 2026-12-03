@@ -139,7 +139,7 @@ module taalas_hc1_32layer_reticle_top #(
     logic core_rst_n;
     logic [NUM_LAYERS_PARAM-1:0] tile_rst_n;
     taalas_reset_domains #(.TILES(NUM_LAYERS_PARAM)) u_reset_domains (
-        .rst_n(rst_n), .soft_reset(soft_rst), .core_rst_n(core_rst_n), .tile_rst_n(tile_rst_n)
+        .clk(clk), .rst_n(rst_n), .soft_reset(soft_rst), .core_rst_n(core_rst_n), .tile_rst_n(tile_rst_n)
     );
 
     taalas_pcie_csr_ctrl #(

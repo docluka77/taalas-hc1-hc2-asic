@@ -871,7 +871,7 @@ endmodule
 // fans each reset driver out through bounded buffer trees (reset_tree.py).
 // Do not gate the CSR clock or reset the CSR that releases soft reset.
 module taalas_reset_domains #(parameter int TILES=4) (
-    input logic rst_n, soft_reset,
+    input logic clk, rst_n, soft_reset,
     output logic core_rst_n,
     output logic [TILES-1:0] tile_rst_n
 );
