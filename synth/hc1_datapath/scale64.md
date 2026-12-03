@@ -109,3 +109,27 @@ of the remaining behavioral KV arrays tractable. The functional experiments
 exercise the default 1,024-position configuration. The reduced physical
 experiment excludes characterized SRAM/ROM macros, package timing and
 silicon process corners.
+
+### Integrated netlists and floorplan
+
+The four-layer HC1 run mapped 3,646,094 cells and 9,744 port bits.
+The digital cell area is 4.714043 mm² at eight slots and 16 cached
+positions per slot, with the SRAM and mask ROM at exposed ports.
+OpenROAD read the mapped netlist and wrote the floorplan. The macro-cut
+placement experiment is still running at this measurement snapshot.
+
+The full reticle netlist keeps 32 layer instances, 64 users and 1,024
+positions per slot in a hierarchical RTLIL representation. Yosys
+reported zero connectivity problems. The netlist contains 32 SRAM and
+33 mask-ROM interfaces, and retains 192 inferred K/V arrays with 524,288
+entries each across 4-, 16- and 64-bit formats. This capacity describes
+the behavioral RTL, including its eight declared KV-head banks and the
+separate storage arrays. It does not establish physical memory area.
+
+The current tile dequantizes K/V from the cache manager's inferred arrays.
+The SRAM response data port is unconsumed. Complete chip P&R and
+sign-off power require binding the actual K/V read path to characterized
+memory views and supplying the SRAM and mask-ROM geometry and timing.
+The separate Flash detailed-routing experiment remains in progress.
+Its 61,835 violations at the 40% first-iteration checkpoint are not a
+final DRC count.

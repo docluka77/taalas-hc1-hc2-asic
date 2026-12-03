@@ -95,5 +95,123 @@
         ]
       }
     }
+  },
+  "hc1_integrated": {
+    "layers": 4,
+    "users": 8,
+    "positions": 16,
+    "mapped_area_um2": 4714042.955841,
+    "cells": 3646094,
+    "port_bits": 9744,
+    "mapped_sha256": "d2f75b942c4bda22230f8de40d5c75c0df5c06a1675f69dc712ca27e3a3b274c",
+    "stand_alone_memory_macros": "SRAM and mask-ROM exposed as ports",
+    "floorplan_produced": true
+  },
+  "reticle_integrated": {
+    "top": "taalas_hc1_32layer_reticle_top",
+    "layers": 32,
+    "users": 64,
+    "positions": 1024,
+    "rtlil_sha256": "33e87267afb0afb2e33ef2fe6ac7addd8bb32fc728d65946e1c745d492650989",
+    "sram_rom_instances": {
+      "taalas_via_mask_rom_macro": 33,
+      "taalas_sram_6t_banked_macro": 32
+    },
+    "inferred_memories": [
+      {
+        "entries": 1,
+        "width": 4,
+        "instances": 32
+      },
+      {
+        "entries": 1,
+        "width": 64,
+        "instances": 32
+      },
+      {
+        "entries": 1,
+        "width": 256,
+        "instances": 32
+      },
+      {
+        "entries": 1,
+        "width": 264,
+        "instances": 128
+      },
+      {
+        "entries": 1,
+        "width": 528,
+        "instances": 2048
+      },
+      {
+        "entries": 2,
+        "width": 20,
+        "instances": 64
+      },
+      {
+        "entries": 8,
+        "width": 4,
+        "instances": 8192
+      },
+      {
+        "entries": 16,
+        "width": 15,
+        "instances": 1089
+      },
+      {
+        "entries": 16,
+        "width": 18,
+        "instances": 1
+      },
+      {
+        "entries": 16,
+        "width": 23,
+        "instances": 128
+      },
+      {
+        "entries": 16,
+        "width": 31,
+        "instances": 512
+      },
+      {
+        "entries": 524288,
+        "width": 4,
+        "instances": 64
+      },
+      {
+        "entries": 524288,
+        "width": 16,
+        "instances": 64
+      },
+      {
+        "entries": 524288,
+        "width": 64,
+        "instances": 64
+      }
+    ],
+    "kv_arrays": [
+      {
+        "entries": 524288,
+        "width": 4,
+        "instances": 64
+      },
+      {
+        "entries": 524288,
+        "width": 16,
+        "instances": 64
+      },
+      {
+        "entries": 524288,
+        "width": 64,
+        "instances": 64
+      }
+    ],
+    "connectivity": "PASS"
+  },
+  "detailed_route_snapshot": {
+    "flash_iteration": 0,
+    "completed_percent": 40,
+    "intermediate_rule_violations": 61835,
+    "final_drc": null
   }
 }
