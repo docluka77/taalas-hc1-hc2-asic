@@ -95,8 +95,15 @@ exit
     setup = (work/'setup.log').read_text()
     if re.search(r'^Warning:(?! There are \d+ unconstrained endpoints)',setup,re.M):
         raise ValueError('inspect '+str(work/'setup.log'))
-    if re.search(r"^  .*\/(D|CK|RN|SN)$",setup,re.M):
-        raise ValueError("unconstrained register pin")
+    unresolved = re.findall(r"^  (\S+)/(D|CK|RN|SN)$",setup,re.M)
+    if unresolved:
+        # A reset-release stage intentionally shifts in a constant one.
+        # Old OpenSTA reports that constant D pin as an unconstrained end.
+        constant_d=set(re.findall(
+            r"^  DFF\w* (\w+) \(\n(?:    [^\n]*\n)*?    \.D\(1'[bh][01]\)",
+            clean,re.M))
+        if any(pin!='D' or cell not in constant_d for cell,pin in unresolved):
+            raise ValueError('unconstrained register pin')
     unbounded = re.findall(r'There are (\d+) unconstrained endpoints',setup)
     data = float(re.findall(r'([-+\d.]+)\s+slack \(',reg)[-1])
     slack = float(re.findall(r'^worst slack(?: max)?\s+([-+\d.]+)',sta,re.M)[-1])

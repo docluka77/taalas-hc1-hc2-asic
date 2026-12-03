@@ -52,6 +52,17 @@ detailed_placement
 set_propagated_clock [get_clocks core]
 global_route -guide_file $work/route.guide -congestion_report_file $work/congestion.rpt
 estimate_parasitics -global_routing
+# The Verilog reader can create an empty constant net even when all
+# actual tie loads are connected to LOGIC0/LOGIC1 cells.
+set block [ord::get_db_block]
+foreach name {zero_ one_} {
+    set net [$block findNet $name]
+    if {$net eq "NULL"} {continue}
+    if {[llength [$net getITerms]] || [llength [$net getBTerms]] || [llength [$net getSWires]]} {
+        error "unbound constant net $name"
+    }
+    odb::dbNet_destroy $net
+}
 write_db $work/global.odb
 report_design_area
 report_worst_slack
