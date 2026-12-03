@@ -276,7 +276,30 @@ module taalas_flash_decode_attention #(
         return partial;
     endfunction
 
-    // Last KV at edge t, weights at t+1, sum and biased dividend at t+2,
+    // The accumulator itself is the numerator register. On the next edge
+    // evaluate the four possible remainders for the first two quotient
+    // bits in parallel. For biased dividend B=A+floor(D/2)+32768D the
+    // candidates are B-k*16384D. Pick the largest k with nonnegative
+    // remainder, clamping negative dividends to zero as before.
+    function automatic division_t first_pair(
+        input logic signed [48:0] numerator, input logic [32:0] denominator
+    );
+        logic signed [50:0] a, half_d, step, r0, r1, r2, r3;
+        a = 51'(numerator);
+        half_d = $signed({18'b0,denominator}) >>> 1;
+        step = $signed({18'b0,denominator}) <<< 14;
+        r0 = a + half_d + (step <<< 1);
+        r1 = a + half_d + step;
+        r2 = a + half_d;
+        r3 = a + half_d - step;
+        if (!r3[50]) return {r3[49:0],16'hc000};
+        if (!r2[50]) return {r2[49:0],16'h8000};
+        if (!r1[50]) return {r1[49:0],16'h4000};
+        if (!r0[50]) return {r0[49:0],16'h0000};
+        return '0;
+    endfunction
+
+    // Last KV at edge t, weights at t+1, registered sum at t+2,
     // and result at t+10. A new sequence can finish on every edge. Only
     // reset validity and visible outputs. Invalid internal data is ignored.
     logic [DIV_STAGES:0] norm_valid_q;
@@ -307,11 +330,11 @@ module taalas_flash_decode_attention #(
         end
 
         for (genvar d = 0; d < HEAD_DIM; d++) begin : gen_lane
-            division_t partial_q [0:DIV_STAGES-1];
+            division_t partial_q [1:DIV_STAGES-1];
             always_ff @(posedge clk) begin
-                if (last_s2_q)
-                    partial_q[0] <= begin_division(next_acc_d[h][d], run_denom_q[h]);
-                for (int stage = 1; stage < DIV_STAGES; stage++) begin
+                if (norm_valid_q[0])
+                    partial_q[1] <= first_pair(prior_acc_q[h][d], divisor_q[0]);
+                for (int stage = 2; stage < DIV_STAGES; stage++) begin
                     if (norm_valid_q[stage-1])
                         partial_q[stage] <= divide_bits(partial_q[stage-1],
                             divisor_q[stage-1], 15 - (stage-1)*BITS_PER_STAGE);

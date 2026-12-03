@@ -207,8 +207,13 @@ module tb_flash_pipeline;
   task automatic check_ratio(input longint numerator, denominator);
     logic [65:0] partial;
     logic [15:0] actual, expected;
+    `ifdef FIRST_PAIR
+    partial = dut.first_pair(numerator[48:0],denominator[32:0]);
+    for (int bit_index=13; bit_index>=1; bit_index-=2)
+    `else
     partial = dut.begin_division(numerator[48:0], denominator[32:0]);
     for (int bit_index=15; bit_index>=1; bit_index-=2)
+    `endif
       partial = dut.divide_bits(partial,denominator[32:0],bit_index);
     actual = partial[15:0] ^ 16'h8000;
     expected = bus.rounded(numerator,denominator);

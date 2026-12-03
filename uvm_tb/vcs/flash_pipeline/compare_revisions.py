@@ -25,6 +25,8 @@ def simulate(work, revision, latency):
         "-cc", env.get("VCS_CC", "gcc"), "-cpp", env.get("VCS_CXX", "g++"),
         "-top", "tb_flash_pipeline", "flash.sv", str(HERE / "tb.sv"),
     ]
+    if b"function automatic division_t first_pair" in source:
+        compile_cmd.insert(-2, "+define+FIRST_PAIR")
     if b"prior_acc_q" in source:
         compile_cmd.insert(-2, "+define+RETIMED_ACC")
     if latency == 10:
