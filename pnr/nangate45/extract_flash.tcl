@@ -34,8 +34,8 @@ report_design_area
 report_checks -path_delay min_max -digits 4
 report_worst_slack -digits 4
 report_tns -digits 4
-if {[info exists ::env(ACTIVITY_VCD)]} {
-    read_vcd -scope hc1_flash_path $::env(ACTIVITY_VCD)
+if {[info exists ::env(ACTIVITY_TCL)]} {
+    source $::env(ACTIVITY_TCL)
 } else {
     set_power_activity -global -activity 0.10 -duty 0.5
 }

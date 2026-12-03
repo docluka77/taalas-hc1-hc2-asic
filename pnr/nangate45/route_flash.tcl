@@ -68,7 +68,11 @@ report_design_area
 report_worst_slack
 report_tns
 report_checks -path_delay max
-set_power_activity -global -activity 0.10 -duty 0.5
+if {[info exists ::env(ACTIVITY_TCL)] && $top eq "hc1_flash_path"} {
+    source $::env(ACTIVITY_TCL)
+} else {
+    set_power_activity -global -activity 0.10 -duty 0.5
+}
 report_power
 if {$::env(MODE) eq "detail"} {
     detailed_route -output_drc $work/drc.rpt -droute_end_iter 20
