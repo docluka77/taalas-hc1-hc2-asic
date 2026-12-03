@@ -180,7 +180,11 @@ module taalas_hc2_multichip_cluster_top #(
             logic [3:0]  hop_cnt_q;
             logic        hop_push_comb, hop_pop_comb;
 
-            assign issued_ctx = context_fifo[hop_rd_ptr_q];
+            // The next FIFO slot is unwritten after reset or when the queue
+            // drains. Keep idle router, SRAM and link inputs deterministic.
+            logic [63:0] issued_flit;
+            assign issued_ctx = (hop_cnt_q != 0) ? context_fifo[hop_rd_ptr_q] : '0;
+            assign issued_flit = (hop_cnt_q != 0) ? hop_fifo_mem[hop_rd_ptr_q] : '0;
             assign die_fifo_ready[c] = (hop_cnt_q < 4'd2);
 
             if (c == 0) begin : gen_die0_in
@@ -240,7 +244,7 @@ module taalas_hc2_multichip_cluster_top #(
             assign loc_sram_usr  = (c == 0 && sram_diag_en_i) ? sram_port_user_id_i   : {NUM_PORTS{issued_ctx.user_id}};
             assign loc_sram_pos  = (c == 0 && sram_diag_en_i) ? sram_port_token_pos_i : {NUM_PORTS{issued_ctx.position}};
             assign loc_sram_head = (c == 0 && sram_diag_en_i) ? sram_port_head_sub_i  : 16'h3210;
-            assign loc_sram_wdat = (c == 0 && sram_diag_en_i) ? sram_port_wdata_i     : {4{hop_fifo_mem[hop_rd_ptr_q]}};
+            assign loc_sram_wdat = (c == 0 && sram_diag_en_i) ? sram_port_wdata_i     : {4{issued_flit}};
             assign loc_err_en    = (c == 0 && sram_diag_en_i) ? sram_err_inj_en_i     : 1'b0;
             assign loc_err_port  = (c == 0 && sram_diag_en_i) ? sram_err_inj_port_i   : 2'd0;
             assign loc_err_bit   = (c == 0 && sram_diag_en_i) ? sram_err_inj_bit_i    : 6'd0;
@@ -370,7 +374,7 @@ module taalas_hc2_multichip_cluster_top #(
                 .clk                (clk),
                 .rst_n              (rst_n),
                 .tx_flit_valid_i    (hop_pop_comb),
-                .tx_flit_data_i     (hop_fifo_mem[hop_rd_ptr_q]),
+                .tx_flit_data_i     (issued_flit),
                 .tx_flit_ready_o    (die_c2c_tx_ready[c]),
                 .rx_flit_valid_o    (die_c2c_rx_valid[c]),
                 .rx_flit_data_o     (die_c2c_rx_data[c]),

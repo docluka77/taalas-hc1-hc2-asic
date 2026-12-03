@@ -36,6 +36,14 @@ def sources(manifest):
     return args
 
 
+# VCS immediate assertion failures can leave the process status and UVM
+# error counts at zero. They must also invalidate an expected-fault run.
+SIM_FAILURE = re.compile(
+    r"^(?:Error[-:]|Fatal[-:]|Assertion .*?\bfailed\b|\s*Offending\s+'|.*?started at .*? failed at )",
+    re.M | re.I,
+)
+
+
 def simulate(entry):
     number, row, build, coverage, timeout = entry
     test, seed = row[:2]
@@ -52,15 +60,14 @@ def simulate(entry):
     counts = [re.findall(r"^UVM_" + key + r"\s*:\s*(\d+)\s*$", log, re.M)
               for key in ("ERROR", "FATAL")]
     verdict = "FAIL"
-    if all(counts):
+    if all(counts) and not SIM_FAILURE.search(log):
         errors = sum(int(items[-1]) for items in counts)
         if len(row) >= 5 and row[3] == "EXPECTED_FAIL":
             if status in (0, 1) and errors and re.search(
                     r"^UVM_(?:ERROR|FATAL) [^\n]*\[" + re.escape(row[4]) + r"\]", log, re.M):
                 verdict = "EXPECTED_FAIL"
         elif status == 0 and errors == 0 and re.search(
-                r"^UVM_INFO [^\n]*\[NEW_UVM_PASS\]", log, re.M) and not re.search(
-                r"^(?:Error-|Fatal-|Assertion .*?\bfailed\b)", log, re.M | re.I):
+                r"^UVM_INFO [^\n]*\[NEW_UVM_PASS\]", log, re.M):
             verdict = "PASS"
     return test, seed, verdict, str(case / "sim.log")
 
@@ -119,6 +126,13 @@ def main():
             check = suite / "check.py"
             if check.exists():
                 subprocess.run([sys.executable, "-B", str(check), str(build)], check=True)
+                for replay in build.rglob("*.log"):
+                    if replay.name == "compile.log":
+                        continue
+                    failure = SIM_FAILURE.search(replay.read_text(errors="replace"))
+                    if failure:
+                        print(f"Simulator failure in {replay}: {failure.group()}", flush=True)
+                        passed = False
     return 0 if passed else 1
 
 

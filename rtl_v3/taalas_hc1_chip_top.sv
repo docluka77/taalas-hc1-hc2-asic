@@ -483,7 +483,9 @@ module taalas_hc1_chip_top #(
     assign chip_busy_o        = (|tiles_busy_mask) || embed_flit_valid_q || final_norm_busy || dma_busy;
 
     // Inline SVA Formal Invariant: Embedding ROM 1-cycle read latency never permits simultaneous token pop
-    always_comb begin
+    // Sample the handshake at the consuming edge, after combinational
+    // ready, busy and clock-enable signals have settled.
+    always @(posedge clk) begin
         if (rst_n && embed_rom_valid) begin
             PROP_BUG008_EMBED_BACKPRESSURE: assert (!tok_in_ready);
         end

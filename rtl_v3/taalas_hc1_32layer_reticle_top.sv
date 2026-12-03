@@ -745,7 +745,9 @@ module taalas_hc1_32layer_reticle_top #(
     // -------------------------------------------------------------------------
     // 7. Inline SVA Formal Properties for 32-Layer Reticle & 8-User Switcher
     // -------------------------------------------------------------------------
-    always_comb begin
+    // Sample the handshake at the consuming edge, after combinational
+    // ready, busy and clock-enable signals have settled.
+    always @(posedge clk) begin
         if (rst_n) begin
             PROP_RETICLE32_WAVEFRONT_CONSERVATION: assert (
                 (active_wavefront_count_o <= 6'd32) &&
