@@ -122,8 +122,8 @@ It rebuilds K/V from each layer input and replays the scalar update and
 rounding for every historical beat. All 295,488 independent attention
 lanes matched across both tops before the four-way broadcast.
 
-The full VCS/UVM run with these suites covered 16 manifests and 71 entries.
-All 60 positive cases passed. All 11 deliberate faults hit their named
+The full VCS/UVM run with these suites covered 17 manifests and 72 entries.
+All 61 positive cases passed. All 11 deliberate faults hit their named
 checkers. Post-run checks added four clean PyTorch replays, eight short
 mutations and the final-token mutation. To repeat the full run in Bash
 from the repository root, with the same numerical library thread limits,
@@ -138,6 +138,21 @@ done
 python3 -B uvm_tb/vcs/run.py "${suites[@]}" --out /path/to/new-full-run --jobs 2
 python3 -B uvm_tb/vcs/check_long_reference.py /path/to/new-full-run
 ```
+
+### Flash normalization pipeline
+
+`flash_pipeline` checks the ten-cycle last-to-result latency, step timing,
+output retention, consecutive sequences and reset with all stages occupied.
+The scoreboard divides signed accumulators with integer floor correction.
+A separate set of 2,807 full-width ratios checks rounding, saturation and
+the denominator's highest bit. A 131,072-beat sequence reaches denominator
+2^32. For a cycle-aligned comparison against the earlier reciprocal RTL,
+see the [paired VCS and synthesis instructions](../../synth/hc1_datapath/flash_pipeline.md).
+
+The runner checks native simulator failures in addition to UVM counts,
+including assertions in expected-fault runs and post-run replay logs.
+HC1 and reticle handshake assertions sample on the consuming clock edge.
+HC2 drives deterministic idle values when its hop FIFO is empty.
 
 The [operator synthesis comparison](../../synth/hc1_datapath/README.md)
 reports mapped area and setup timing for the two arithmetic revisions.

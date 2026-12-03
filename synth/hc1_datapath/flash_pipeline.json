@@ -1,0 +1,131 @@
+{
+  "clock_target_ns": 1.333,
+  "corner": "Nangate45 typical 1.10 V 25 C, pre-layout",
+  "operators": {
+    "before_flash": {
+      "commit": "a1d121eabfc1a9bf355f5170c958733a8b388ec6",
+      "mapping": "buffered",
+      "rtl_sha256": "69b2229ba5f132298812b40e65f7a2e0bed15ce04938cd70b4109b9eea03b8fd",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 443509.514002,
+      "setup_slack_ns": -32.0306,
+      "total_negative_slack_ns": -12412.7295,
+      "period_minus_slack_ns": 33.3636,
+      "critical_comb_cells": 658,
+      "max_cell_delay_ns": 0.1602,
+      "last_to_output_cycles": 2,
+      "peak_kv_beats_per_cycle": 1,
+      "peak_singleton_results_per_cycle": 1,
+      "estimated_clock_mhz": 29.972784711481975,
+      "estimated_513_stream_mseq_s": 0.05842648091906818,
+      "estimated_isolated_513_ns": 17182.254,
+      "four_513_cycles": 2054,
+      "setup_by_endpoint": {
+        "normalization": {
+          "endpoints": 257,
+          "violations": 256,
+          "worst_ns": -32.03059,
+          "total_negative_ns": -8131.87298
+        },
+        "other": {
+          "endpoints": 1272,
+          "violations": 845,
+          "worst_ns": -6.723043,
+          "total_negative_ns": -4280.86857
+        }
+      }
+    },
+    "after_flash": {
+      "commit": "7403cc02ed7cf101521c4ea3a4abea4d000cbc79",
+      "mapping": "buffered",
+      "rtl_sha256": "07f92f7670230d339ed673eeaa1d9710d6787115fdc8c8193abac113e5d599b0",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 275461.088,
+      "setup_slack_ns": -3.907,
+      "total_negative_slack_ns": -17096.8047,
+      "period_minus_slack_ns": 5.24,
+      "critical_comb_cells": 104,
+      "max_cell_delay_ns": 0.1044,
+      "last_to_output_cycles": 10,
+      "peak_kv_beats_per_cycle": 1,
+      "peak_singleton_results_per_cycle": 1,
+      "estimated_clock_mhz": 190.83969465648855,
+      "estimated_513_stream_mseq_s": 0.3720072020594319,
+      "estimated_isolated_513_ns": 2740.52,
+      "four_513_cycles": 2062,
+      "setup_by_endpoint": {
+        "other": {
+          "endpoints": 1272,
+          "violations": 845,
+          "worst_ns": -3.907021,
+          "total_negative_ns": -2490.46562
+        },
+        "normalization": {
+          "endpoints": 7825,
+          "violations": 5760,
+          "worst_ns": -3.031214,
+          "total_negative_ns": -14606.32687
+        }
+      }
+    }
+  },
+  "trace_comparison": {
+    "S": {
+      "records": 141253,
+      "sha256": "d9ac2378f382dd38a847e2071763d3efe95b1762b8d240c94fa71fb0fb09cd9f"
+    },
+    "Y": {
+      "records": 774,
+      "sha256": "183140afe1823e52e61509ac24ee79b9c319ac6b1be022181dc556c53b9baeab"
+    }
+  },
+  "host_513": {
+    "hc1": {
+      "cycles_before_after": [
+        658183,
+        674599
+      ],
+      "tokens": 513,
+      "layers": 4,
+      "rope_lanes": 32832,
+      "flash_lanes": 131328,
+      "kv_beats": 527364,
+      "peak_codes": [
+        4,
+        2
+      ]
+    },
+    "reticle": {
+      "cycles_before_after": [
+        5180278,
+        5311606
+      ],
+      "tokens": 513,
+      "layers": 32,
+      "rope_lanes": 262656,
+      "flash_lanes": 1050624,
+      "kv_beats": 4218912,
+      "peak_codes": [
+        4,
+        3
+      ]
+    }
+  },
+  "verification": {
+    "suites": 17,
+    "manifest": {
+      "PASS": 61,
+      "EXPECTED_FAIL": 11
+    },
+    "extra_replays": {
+      "positive": 4,
+      "expected_faults": 9
+    },
+    "native_assertion_failures": 0,
+    "scalar_lanes": 295488,
+    "paired_boundary_ratios": 2807,
+    "legacy_verilator_transactions": 150565
+  }
+}

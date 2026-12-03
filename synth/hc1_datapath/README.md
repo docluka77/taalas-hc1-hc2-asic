@@ -1,5 +1,9 @@
 # Area and timing of the HC1 RoPE and Flash Decode paths
 
+For the subsequent exact divider pipeline, see the
+[Flash normalization timing and throughput comparison](flash_pipeline.md).
+The tables on this page cover the earlier arithmetic widening.
+
 Run from the repository with Yosys (including the slang frontend and ABC) and
 OpenSTA available. Both commit IDs must be in the local Git history.
 
@@ -33,8 +37,8 @@ two measurements. The effective required period is the applied period
 minus the worst setup slack for the mapped path.
 
 The two revisions change arithmetic and normalization as well as widths.
-The deltas include all these changes. The operator source in the 513-token
-top integration is identical to the later revision used here.
+The deltas include all these changes. The initial 513-token
+integration at `a1d121e` used the later operator revision measured here.
 
 ### Mapping and timing
 
