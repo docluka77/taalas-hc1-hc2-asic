@@ -114,10 +114,13 @@ def main():
     p.add_argument('--reticle',action='store_true')
     p.add_argument('--yosys',default='yosys')
     p.add_argument('--sta',default='sta')
+    p.add_argument('--only-on',action='store_true',help='map the current enabled top only')
     args = p.parse_args()
     args.out.mkdir(parents=True,exist_ok=False)
     result = {}
     for mode,ref in [('before',args.before),('off',args.after),('on',args.after)]:
+        if args.only_on and mode != "on":
+            continue
         rev = subprocess.check_output(['git','rev-parse',ref+'^{commit}'],cwd=REPO).decode().strip()
         result[mode] = measure(args,rev,mode)
         print(mode,result[mode],flush=True)

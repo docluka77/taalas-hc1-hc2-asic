@@ -27,7 +27,8 @@ module taalas_hc1_layer_tile #(
     parameter bit HC2_MXFP4_MODE = 1'b0,
     parameter int KV_CONTEXT_DEPTH = 32,
     parameter bit MANAGED_INPUT = 1'b0,
-    parameter bit INTERLEAVE = 1'b0
+    parameter bit INTERLEAVE = 1'b0,
+    parameter int MAX_USERS = 8
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -42,7 +43,7 @@ module taalas_hc1_layer_tile #(
     input  logic signed [15:0]      lora_alpha_q8_8_i,
     input  logic                    ntk_rope_en_i,
     input  logic                    bcast_en_i,
-    input  logic [2:0]              slot_id_i,
+    input  logic [$clog2(MAX_USERS)-1:0]              slot_id_i,
     input  logic [11:0]             token_pos_i,
     input  logic                    kv_clear_slot_i,
 
@@ -143,7 +144,7 @@ module taalas_hc1_layer_tile #(
     // Format egress flit with destination = next tile (TILE_ID + 1)
     logic [23:0] tx_hdr_base;
     logic [7:0]  tx_hdr_crc8;
-    assign tx_hdr_base = {rx_hdr_q[31:26], 6'(TILE_ID), 6'(TILE_ID + 1), 3'b000, slot_id_i};
+    assign tx_hdr_base = {rx_hdr_q[31:26], 6'(TILE_ID), 6'(TILE_ID + 1), 6'(slot_id_i)};
     assign tx_hdr_crc8 = tx_hdr_base[7:0] ^ tx_hdr_base[15:8] ^ tx_hdr_base[23:16] ^ 8'h5A;
     assign noc_loc_tx_flit = {tx_hdr_base, tx_hdr_crc8, final_vec_q[FLIT_WIDTH-33:0]};
 
@@ -203,7 +204,7 @@ module taalas_hc1_layer_tile #(
     assign preview_start = MANAGED_INPUT && INTERLEAVE && have_owner_q &&
         !tile_cg_en_i && !bcast_en_i && !preview_pending_q && !norm1_busy &&
         noc_in_valid_i && (noc_in_flit_i[FLIT_WIDTH-13 -: 6] == 6'(TILE_ID)) &&
-        (noc_in_flit_i[FLIT_WIDTH-22 -: 3] != rx_hdr_q[10:8]) &&
+        (noc_in_flit_i[FLIT_WIDTH-19 -: 6] != rx_hdr_q[13:8]) &&
         (tail_q[2] || !tile_busy_o);
     assign noc_loc_rx_ready = (state_q == TILE_IDLE) && !tile_cg_en_i &&
         (!preview_pending_q || preview_done_q || norm1_done);
@@ -511,7 +512,7 @@ module taalas_hc1_layer_tile #(
     logic         kv_append_en, kv_read_en;
     logic         sram_req_valid, sram_req_we;
     logic [3:0]   sram_req_bank;
-    localparam int KV_BANK_DEPTH = 1 << $clog2(8 * KV_CONTEXT_DEPTH);
+    localparam int KV_BANK_DEPTH = 1 << $clog2(MAX_USERS * KV_CONTEXT_DEPTH);
     localparam int KV_ROW_W = $clog2(KV_BANK_DEPTH);
     logic [((KV_ROW_W<10) ? 10 : KV_ROW_W)-1:0] sram_req_row;
     logic [63:0]  sram_req_wdata;
@@ -525,7 +526,7 @@ module taalas_hc1_layer_tile #(
     assign kv_read_en   = kv_append_en; // KV manager supports read-after-append
 
     taalas_kv_cache_manager #(
-        .MAX_USERS    (8),
+        .MAX_USERS    (MAX_USERS),
         .MAX_SEQ_LEN  (KV_CONTEXT_DEPTH),
         .NUM_KV_HEADS (8),
         .GQA_RATIO    (4),
@@ -863,5 +864,23 @@ module taalas_context_link #(
         assign in_ready = out_ready;
         assign out_valid = in_valid;
         assign out_data = in_data;
+    end
+endmodule
+
+// A reset domain spans one four-tile row. The technology mapping step
+// fans each reset driver out through bounded buffer trees (reset_tree.py).
+// Do not gate the CSR clock or reset the CSR that releases soft reset.
+module taalas_reset_domains #(parameter int TILES=4) (
+    input logic rst_n, soft_reset,
+    output logic core_rst_n,
+    output logic [TILES-1:0] tile_rst_n
+);
+    // The CSR soft-reset request is synchronous. External reset release must be synchronized by the system.
+    assign core_rst_n = rst_n && !soft_reset;
+    for (genvar row=0; row<(TILES+3)/4; row++) begin : rows
+        wire row_n = core_rst_n;
+        for (genvar col=0; col<4 && row*4+col<TILES; col++) begin : leaves
+            assign tile_rst_n[row*4+col] = row_n;
+        end
     end
 endmodule

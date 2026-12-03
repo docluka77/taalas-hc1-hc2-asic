@@ -1,0 +1,2 @@
+users_test	7201	+GOLD={work}/mixed.hex +TRAFFIC_SEED=721
+users_test	7202	+GOLD={work}/feedback.hex +FEEDBACK

@@ -109,6 +109,12 @@ module taalas_hc1_chip_top #(
     logic [31:0] perf_sram_conflicts;
     logic [15:0] perf_ecc_sec_cnt;
 
+    logic core_rst_n;
+    logic [NUM_LAYERS_PARAM-1:0] tile_rst_n;
+    taalas_reset_domains #(.TILES(NUM_LAYERS_PARAM)) u_reset_domains (
+        .rst_n(rst_n), .soft_reset(soft_rst), .core_rst_n(core_rst_n), .tile_rst_n(tile_rst_n)
+    );
+
     taalas_pcie_csr_ctrl #(
         .ADDR_WIDTH       (16),
         .DATA_WIDTH       (32),
@@ -193,7 +199,7 @@ module taalas_hc1_chip_top #(
     logic                  link_ready [0:NUM_LAYERS_PARAM];
 
     // [STAGE-10 FIX BUG-HC1-008]: Gate tok_in_ready with !embed_rom_valid so 1-cycle ROM read cannot be overwritten
-    assign tok_in_ready = chip_en && (!embed_rom_valid) && (!embed_flit_valid_q || link_ready[0]);
+    assign tok_in_ready = core_rst_n && !c2c_ext_en_i && chip_en && (!embed_rom_valid) && (!embed_flit_valid_q || link_ready[0]);
 
     taalas_via_mask_rom_macro #(
         .NUM_BANKS     (4),
@@ -204,7 +210,7 @@ module taalas_hc1_chip_top #(
         .MASK_SEED     (32'h5441_E000)
     ) u_token_embed_rom (
         .clk                (clk),
-        .rst_n              (rst_n),
+        .rst_n              (core_rst_n),
         .sleep_n            (chip_en && !rom_sleep_en),
         .sleep_i            (!chip_en || rom_sleep_en),
         .iso_en_i           (!chip_en || rom_sleep_en),
@@ -286,7 +292,7 @@ module taalas_hc1_chip_top #(
 
     assign link_valid[0] = c2c_ext_en_i ? c2c_rx_valid_i : embed_flit_valid_q;
     assign link_flit[0]  = c2c_ext_en_i ? c2c_rx_flit_i  : embed_flit_q;
-    assign c2c_rx_ready_o = c2c_ext_en_i && link_ready[0];
+    assign c2c_rx_ready_o = core_rst_n && c2c_ext_en_i && link_ready[0];
 
     // Each tile owns its context until its outgoing flit transfers. The
     // slot travels in the header. Position follows the same handshake.
@@ -299,7 +305,7 @@ module taalas_hc1_chip_top #(
     generate
         for (genvar l = 0; l < NUM_LAYERS_PARAM; l++) begin : gen_layer_tiles
             taalas_context_link #(.WIDTH(FLIT_WIDTH+12), .BUFFERED(INTERLEAVE && l != 0)) u_link (
-                .clk(clk), .rst_n(rst_n && !soft_rst), .occupied(held[l]),
+                .clk(clk), .rst_n(tile_rst_n[l]), .occupied(held[l]),
                 .in_valid(link_valid[l]), .in_ready(link_ready[l]),
                 .in_data({link_pos[l],link_flit[l]}),
                 .out_valid(incoming[l]), .out_ready(consume[l]),
@@ -336,7 +342,7 @@ module taalas_hc1_chip_top #(
                 .HC2_MXFP4_MODE (HC2_MXFP4_MODE)
             ) u_layer_tile (
                 .clk                 (clk),
-                .rst_n               (rst_n && !soft_rst),
+                .rst_n               (tile_rst_n[l]),
                 .tile_cg_en_i        (layer_cg_mask[l] || !chip_en),
                 .rom_sleep_en_i      (rom_sleep_en),
                 .hc2_mxfp4_mode_i    (hc2_mxfp4_mode),
@@ -424,7 +430,7 @@ module taalas_hc1_chip_top #(
         .EPS_DEFAULT (4)
     ) u_final_rmsnorm (
         .clk            (clk),
-        .rst_n          (rst_n && !soft_rst),
+        .rst_n          (core_rst_n),
         .start_i        (final_norm_start),
         .in_valid_i     (1'b1),
         .x_vec_i        (final_norm_start ? tile_out_vec[NUM_LAYERS_PARAM-1] : final_in_vec_q),

@@ -14,7 +14,8 @@ module taalas_pcie_csr_ctrl #(
     parameter int          ADDR_WIDTH       = 16,
     parameter int          DATA_WIDTH       = 32,
     parameter int          TOKEN_FIFO_DEPTH = 16,
-    parameter logic [31:0] CHIP_ID_VAL      = 32'h5441_0100
+    parameter logic [31:0] CHIP_ID_VAL      = 32'h5441_0100,
+    parameter int SLOT_W = 3
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -50,7 +51,7 @@ module taalas_pcie_csr_ctrl #(
     output logic                    ntk_rope_en_o,
     output logic                    bcast_en_o,
     output logic [31:0]             layer_cg_mask_o,
-    output logic [2:0]              slot_id_o,
+    output logic [SLOT_W-1:0]              slot_id_o,
     output logic [11:0]             token_pos_o,
     output logic                    kv_clear_slot_o,
     output logic [7:0]              lora_rank_o,
@@ -94,8 +95,9 @@ module taalas_pcie_csr_ctrl #(
     output logic [31:0]             perf_sram_conflicts_o,
     output logic [15:0]             perf_ecc_sec_cnt_o,
     output logic [31:0]             perf_zero_skip_cnt_o,
-    output logic [2:0]              tok_in_slot_o,
-    output logic [11:0]             tok_in_pos_o
+    output logic [SLOT_W-1:0]              tok_in_slot_o,
+    output logic [11:0]             tok_in_pos_o,
+    input logic [SLOT_W-1:0] tok_out_slot_i
 );
     // -------------------------------------------------------------------------
     // CSR Address Offset Constants (Section 3.13.1 of Microarch Spec)
@@ -149,7 +151,7 @@ module taalas_pcie_csr_ctrl #(
 
     // Token Ingress FIFO (Host -> Layer Tile 0)
     // A queued request owns the context selected when the host wrote it.
-    logic [14:0]       ing_context_q [0:TOKEN_FIFO_DEPTH-1];
+    logic [11+SLOT_W:0] ing_context_q [0:TOKEN_FIFO_DEPTH-1];
     logic [19:0]       ing_fifo_mem_q [0:TOKEN_FIFO_DEPTH-1];
     logic [FIFO_PTR_W-1:0] ing_wr_ptr_q, ing_rd_ptr_q;
     logic [FIFO_CNT_W-1:0] ing_cnt_q;
@@ -157,7 +159,7 @@ module taalas_pcie_csr_ctrl #(
     logic              ing_push_en, ing_pop_en;
 
     // Token Egress FIFO (LM-Head -> Host)
-    logic [19:0]       egr_fifo_mem_q [0:TOKEN_FIFO_DEPTH-1];
+    logic [25:0]       egr_fifo_mem_q [0:TOKEN_FIFO_DEPTH-1];
     logic [FIFO_PTR_W-1:0] egr_wr_ptr_q, egr_rd_ptr_q;
     logic [FIFO_CNT_W-1:0] egr_cnt_q;
     logic              egr_fifo_empty, egr_fifo_full;
@@ -350,7 +352,7 @@ module taalas_pcie_csr_ctrl #(
                     CSR_DMA_SRC_LO:         rdata_q <= dma_src_lo_q;
                     CSR_DMA_DST_SRAM:       rdata_q <= dma_dst_sram_q;
                     CSR_DMA_LEN_TRIG:       rdata_q <= {16'd0, dma_len_q};
-                    CSR_TOKEN_EGRESS:       rdata_q <= egr_fifo_empty ? 32'd0 : {12'd0, egr_fifo_mem_q[egr_rd_ptr_q]};
+                    CSR_TOKEN_EGRESS:       rdata_q <= egr_fifo_empty ? 32'd0 : {6'd0, egr_fifo_mem_q[egr_rd_ptr_q]};
                     CSR_PERF_CYCLES_LO:     rdata_q <= perf_cycle_cnt_q[31:0];
                     CSR_PERF_CYCLES_HI:     rdata_q <= perf_cycle_cnt_q[63:32];
                     CSR_PERF_TOKENS:        rdata_q <= perf_token_cnt_q;
@@ -405,6 +407,15 @@ module taalas_pcie_csr_ctrl #(
                 ing_fifo_mem_q[i] <= 20'd0;
                 egr_fifo_mem_q[i] <= 20'd0;
             end
+        end else if (soft_rst_o) begin
+            // Drop both queued requests and unread results at an epoch
+            // boundary. The AXI register bank remains live for release.
+            ing_wr_ptr_q <= '0;
+            ing_rd_ptr_q <= '0;
+            ing_cnt_q <= '0;
+            egr_wr_ptr_q <= '0;
+            egr_rd_ptr_q <= '0;
+            egr_cnt_q <= '0;
         end else begin
             // Ingress FIFO
             if (ing_push_en) begin
@@ -423,7 +434,7 @@ module taalas_pcie_csr_ctrl #(
 
             // Egress FIFO
             if (egr_push_en) begin
-                egr_fifo_mem_q[egr_wr_ptr_q] <= tok_out_id_i;
+                egr_fifo_mem_q[egr_wr_ptr_q] <= {(SLOT_W>3 ? 6'(tok_out_slot_i) : 6'd0),tok_out_id_i};
                 egr_wr_ptr_q                 <= next_token_ptr(egr_wr_ptr_q);
                 perf_token_cnt_q             <= perf_token_cnt_q + 32'd1;
             end
@@ -462,7 +473,7 @@ module taalas_pcie_csr_ctrl #(
     assign bcast_en_o            = ctrl_reg_q[7];
     assign layer_cg_mask_o       = layer_cg_mask_q;
 
-    assign slot_id_o             = user_slot_cfg_q[2:0];
+    assign slot_id_o             = SLOT_W'({user_slot_cfg_q[26:24],user_slot_cfg_q[2:0]});
     assign token_pos_o           = user_slot_cfg_q[15:4];
     assign kv_clear_slot_o       = kv_clear_pulse_q;
     assign lora_rank_o           = lora_cfg_q[7:0];

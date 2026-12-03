@@ -1,0 +1,114 @@
+"""Build bounded Nangate45 buffer trees on mapped reset nets and check timing.
+
+Input is the single, flattened, named-pin netlist emitted by scheduler.py.
+Use only noninverting buffers. Check every edited sink against its original
+driver after resolving the added tree. Clock distribution is left to CTS.
+"""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import subprocess
+
+PIN = re.compile(r'^(    \.([A-Za-z0-9_]+)\()([^()]+)(\),?\s*)$')
+OUTPUTS = {'Q','QN','Z','ZN','CO','S','G','P'}
+
+
+def distribute(source, dest, limit):
+    counts = Counter()
+    reset = set()
+    with source.open() as f:
+        for line in f:
+            m = PIN.match(line)
+            if not m or m[2] in OUTPUTS or m[2]=='CK':
+                continue
+            net=m[3].strip()
+            counts[net]+=1
+            if m[2] in ('RN','SN'):
+                reset.add(net)
+    if not reset:
+        raise ValueError('no mapped reset loads')
+    trees={net:n for net,n in counts.items() if net in reset and n>limit}
+    parents={}
+    leaves={}
+    depth={}
+    for net,n in trees.items():
+        nodes=[net]
+        levels=0
+        while len(nodes)*limit<n:
+            levels+=1
+            needed=(n+limit-1)//limit
+            while needed>len(nodes)*limit:
+                needed=(needed+limit-1)//limit
+            nxt=[]
+            for i in range(needed):
+                child='reset_branch_%d'%len(parents)
+                parents[child]=nodes[i//limit]
+                nxt.append(child)
+            nodes=nxt
+        leaves[net]=nodes
+        depth[net]=levels
+    used=Counter()
+    loads=Counter(parents.values())
+    inserted=False
+    with source.open() as src,dest.open('w') as out:
+        for line in src:
+            if 'reset_branch_' in line:
+                raise ValueError('net name collision')
+            if not inserted and re.match(r'^  [A-Z][A-Z0-9_]+\s+\S+\s+\($',line):
+                for child in parents:
+                    print('  wire '+child+';',file=out)
+                for child,parent in parents.items():
+                    print('  BUF_X4 buf_%s (.A(%s ), .Z(%s));'%(child,parent,child),file=out)
+                inserted=True
+            m=PIN.match(line)
+            if m and m[2] not in OUTPUTS and m[2]!='CK' and m[3].strip() in trees:
+                net=m[3].strip()
+                leaf=leaves[net][used[net]//limit]
+                used[net]+=1
+                loads[leaf]+=1
+                root=leaf
+                while root in parents:
+                    root=parents[root]
+                if root!=net:
+                    raise ValueError('reset connectivity mismatch')
+                line=m[1]+leaf+m[4]
+            out.write(line)
+    if not inserted or dict(used)!=trees or max(loads.values())>limit:
+        raise ValueError('incomplete mapping')
+    return dict(buffers=len(parents),original_pin_loads=trees,levels=depth,
+                max_tree_cell_pin_fanout=max(loads.values()))
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('work',type=Path)
+    p.add_argument('--sta',default='sta')
+    p.add_argument('--limit',type=int,default=12,choices=range(4,33))
+    a=p.parse_args()
+    w=a.work.resolve()
+    info=distribute(w/'sta.v',w/'tree.v',a.limit)
+    script=(w/'sta.tcl').read_text().replace('read_verilog sta.v','read_verilog tree.v')
+    script=script.replace('setup.log','tree_setup.log').replace('reg.log','tree_reg.log')
+    script=script.replace('exit\n','''report_checks -path_delay min -digits 4 > tree_min.log
+exit
+''')
+    (w/'tree.tcl').write_text(script)
+    with (w/'tree.log').open('w') as log:
+        subprocess.run([a.sta,'-no_init','-exit','tree.tcl'],cwd=w,stdout=log,stderr=subprocess.STDOUT,check=True)
+    report=(w/'tree.log').read_text()
+    if re.search(r'^(Error:|Warning:)',report,re.M):
+        raise ValueError('inspect tree.log')
+    lib=Path(re.search(r'^read_liberty (.+)',script,re.M)[1]).read_text()
+    area=float(re.search(r'cell\s*\(BUF_X4\)\s*\{.*?\barea\s*:\s*([0-9.]+)',lib,re.S)[1])
+    info['added_area_um2']=round(area*info['buffers'],3)
+    info['worst_max_slack_ns']=float(re.search(r'^worst slack(?: max)?\s+([-+.\d]+)',report,re.M)[1])
+    info['reg_slack_ns']=float(re.search(r'([-+.\d]+)\s+slack \(',(w/'tree_reg.log').read_text())[1])
+    info['min_slack_by_group_ns']=[float(x) for x in re.findall(r'([-+.\d]+)\s+slack \(',(w/'tree_min.log').read_text())]
+    (w/'tree.json').write_text(json.dumps(info,indent=2)+'\n')
+    print(info)
+
+
+if __name__=='__main__':
+    main()
