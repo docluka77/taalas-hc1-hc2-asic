@@ -40,6 +40,8 @@ def measure(args, rev, mode):
     top, text = source(rev, args.reticle)
     (work/'source.sv').write_text(text)
     flag = '' if mode == 'before' else '-GINTERLEAVE='+str(int(mode == 'on'))
+    if mode!='before' and args.reticle:
+        flag+=f' -GNUM_USERS={args.users}'
     (work/'drive.constr').write_text('set_driving_cell BUF_X1\nset_load 5.0\n')
     (work/'map.abc').write_text('strash; dc2; strash; &get -n; &nf -D 1333; &put; '
                                 'buffer -p -N 10; upsize -D 1333; dnsize -D 1333\n')
@@ -114,6 +116,7 @@ def main():
     p.add_argument('--reticle',action='store_true')
     p.add_argument('--yosys',default='yosys')
     p.add_argument('--sta',default='sta')
+    p.add_argument('--users',type=int,default=8,choices=(8,16,32,64))
     p.add_argument('--only-on',action='store_true',help='map the current enabled top only')
     args = p.parse_args()
     args.out.mkdir(parents=True,exist_ok=False)

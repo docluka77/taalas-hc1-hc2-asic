@@ -12,16 +12,28 @@ import re
 import subprocess
 
 PIN = re.compile(r'^(    \.([A-Za-z0-9_]+)\()([^()]+)(\),?\s*)$')
-OUTPUTS = {'Q','QN','Z','ZN','CO','S','G','P'}
+CELL = re.compile(r'^  ([A-Z][A-Z0-9_]+)\s+\S+\s+\($')
+
+
+def is_sink(match, cell):
+    pin = match[2]
+    if pin in {'Q','QN','Z','ZN','CO','G','P','CK'}:
+        return False
+    # S is the sum output on an adder and an input on a mux.
+    return pin != 'S' or not cell.startswith(('FA_','HA_'))
 
 
 def distribute(source, dest, limit):
     counts = Counter()
     reset = set()
+    cell = ""
     with source.open() as f:
         for line in f:
+            instance = CELL.match(line)
+            if instance:
+                cell = instance[1]
             m = PIN.match(line)
-            if not m or m[2] in OUTPUTS or m[2]=='CK':
+            if not m or not is_sink(m,cell):
                 continue
             net=m[3].strip()
             counts[net]+=1
@@ -56,14 +68,14 @@ def distribute(source, dest, limit):
         for line in src:
             if 'reset_branch_' in line:
                 raise ValueError('net name collision')
-            if not inserted and re.match(r'^  [A-Z][A-Z0-9_]+\s+\S+\s+\($',line):
+            if not inserted and CELL.match(line):
                 for child in parents:
                     print('  wire '+child+';',file=out)
                 for child,parent in parents.items():
                     print('  BUF_X4 buf_%s (.A(%s ), .Z(%s));'%(child,parent,child),file=out)
                 inserted=True
             m=PIN.match(line)
-            if m and m[2] not in OUTPUTS and m[2]!='CK' and m[3].strip() in trees:
+            if m and is_sink(m,cell) and m[3].strip() in trees:
                 net=m[3].strip()
                 leaf=leaves[net][used[net]//limit]
                 used[net]+=1
