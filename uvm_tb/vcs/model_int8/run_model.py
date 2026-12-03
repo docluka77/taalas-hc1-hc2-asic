@@ -167,7 +167,37 @@ class Decoder:
         return mat(('emb',0),self.norm(x,p['norm']))
 
 
-def evaluate(params, binding, tokenizer, decode_steps):
+def evaluate_validation(params,binding,tokenizer,float_projection,path,stories):
+    raw=path.read_bytes()
+    records=[s.strip() for s in raw.decode('utf-8').split('<|endoftext|>') if s.strip()]
+    if len(records)<stories:
+        raise ValueError('insufficient records in validation text')
+    sums=[0.,0.]
+    positions=top1=top5=0
+    squared=max_error=0.
+    for index in range(stories):
+        # Spread the deterministic sample across the file.
+        text=records[index*len(records)//stories]
+        tokens=[tokenizer.bos_id(),*tokenizer.encode(text)[:48]]
+        ref,rtl=Decoder(params,float_projection),Decoder(params,binding)
+        for token,target in zip(tokens,tokens[1:]):
+            a,b=ref.step(token),rtl.step(token)
+            positions+=1
+            top1+=int(a.argmax()==b.argmax())
+            top5+=len(set(a.topk(5).indices.tolist()) & set(b.topk(5).indices.tolist()))
+            delta=a-b
+            squared+=float(delta.square().sum())
+            max_error=max(max_error,float(delta.abs().max()))
+            sums[0]-=float(a.log_softmax(0)[target])
+            sums[1]-=float(b.log_softmax(0)[target])
+    return dict(file_sha256=hashlib.sha256(raw).hexdigest(),stories=stories,positions=positions,
+                top1_match=top1,mean_top5_overlap=top5/(5*positions),
+                max_abs_error=max_error,logits_rmse=(squared/(V*positions))**0.5,
+                float_perplexity=float(np.exp(sums[0]/positions)),
+                rtl_perplexity=float(np.exp(sums[1]/positions)))
+
+
+def evaluate(params, binding, tokenizer, decode_steps, validation=None, stories=8):
     def float_projection(key,x):
         name,l = key
         return (params[name] if name=='emb' else params[name][l]) @ x
@@ -204,7 +234,10 @@ def evaluate(params, binding, tokenizer, decode_steps):
                           float_perplexity=np.exp(nll[0]/(len(tokens)-1)),
                           rtl_perplexity=np.exp(nll[1]/(len(tokens)-1))))
     aggregate['logits_rmse']=(aggregate.pop('squared_error')/(V*aggregate['positions']))**0.5
-    return dict(aggregate=aggregate,generation=outputs,matrices=binding.requests,dots=binding.dots,attention_groups=binding.attentions)
+    metrics=dict(aggregate=aggregate,generation=outputs)
+    if validation is not None:
+        metrics['validation']=evaluate_validation(params,binding,tokenizer,float_projection,validation,stories)
+    return dict(metrics,matrices=binding.requests,dots=binding.dots,attention_groups=binding.attentions)
 
 
 def main():
@@ -212,6 +245,8 @@ def main():
     parser.add_argument('--checkpoint',type=Path,required=True)
     parser.add_argument('--tokenizer',type=Path,required=True)
     parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--validation-text',type=Path)
+    parser.add_argument('--stories',type=int,default=8,choices=range(1,33))
     parser.add_argument('--timeout',type=int,default=300,help='maximum live VCS session seconds')
     parser.add_argument('--decode',type=int,default=16,choices=range(1,65))
     args=parser.parse_args()
@@ -247,7 +282,7 @@ def main():
         try:
             binding.request=stack.enter_context((out/'request').open('w'))
             binding.response=stack.enter_context((out/'response').open())
-            result=evaluate(params,binding,tokenizer,args.decode)
+            result=evaluate(params,binding,tokenizer,args.decode,args.validation_text,args.stories)
             binding.request.write('-1 0 0\n')
             binding.request.flush()
             if sim.wait(timeout=30):
@@ -265,6 +300,7 @@ def main():
     result.update(checkpoint_sha=CHECKPOINT_SHA,tokenizer_sha=TOKENIZER_SHA)
     (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
     print(result['aggregate'],result['matrices'],result['dots'])
+    if 'validation' in result: print(result['validation'])
 
 
 if __name__=='__main__':
