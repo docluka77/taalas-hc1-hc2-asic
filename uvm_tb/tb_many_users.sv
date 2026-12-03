@@ -98,6 +98,7 @@ module tb_many_users;
     $fclose(fd);
     for(int i=0;i<N;i++) if(goal[i]!=(feedback?16:1+(7*i+3)%11)) `uvm_fatal("FILE","short")
     repeat(5) @(negedge clk);rst_n=1;
+    repeat(4) @(negedge clk);
     // Fill both entries and leave an unread retirement plus work in flight.
     valid='1;
     repeat(2) @(negedge clk);
@@ -112,6 +113,7 @@ module tb_many_users;
     control(1);
     ar=1;@(negedge clk);ar=0;
     if(!rvalid || rd!==0) `uvm_fatal("RESET","stale host result")
+    repeat(3) @(negedge clk);
     checking=1;
     while(drained<total && cycle<500000) begin
       for(int i=0;i<N;i++) begin

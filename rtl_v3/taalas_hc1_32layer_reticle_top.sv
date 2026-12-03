@@ -339,7 +339,7 @@ module taalas_hc1_32layer_reticle_top #(
                 user_lora_alpha_q[u]  <= 16'sd256;
                 user_hc2_mode_q[u]    <= 1'b0;
             end
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             rr_ptr_q           <= 3'd0;
             cooldown_cnt_q     <= 12'd0;
             for (int u = 0; u < NUM_USERS; u++) begin
@@ -427,7 +427,7 @@ module taalas_hc1_32layer_reticle_top #(
             embed_flit_slot_q       <= 3'd0;
             embed_flit_tok_pos_q    <= 12'd0;
             embed_flit_launch_cyc_q <= 32'd0;
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             embed_flit_valid_q      <= 1'b0;
             embed_flit_q            <= '0;
             embed_flit_slot_q       <= 3'd0;
@@ -469,7 +469,7 @@ module taalas_hc1_32layer_reticle_top #(
     logic [31:0]           tile_launch_cyc_q [0:NUM_LAYERS_PARAM-1];
     logic [15:0]           tile_busy_cyc_q   [0:NUM_LAYERS_PARAM-1];
 
-    assign link_valid[0]  = c2c_ext_en_i ? c2c_rx_valid_i : embed_flit_valid_q;
+    assign link_valid[0]  = core_rst_n && (c2c_ext_en_i ? c2c_rx_valid_i : embed_flit_valid_q);
     assign link_flit[0]   = c2c_ext_en_i ? c2c_rx_flit_i  : embed_flit_q;
     assign c2c_rx_ready_o = core_rst_n && c2c_ext_en_i && link_ready[0] && !tile_busy[0];
 
@@ -493,7 +493,7 @@ module taalas_hc1_32layer_reticle_top #(
                 tile_launch_cyc_q[l] <= 32'd0;
                 tile_busy_cyc_q[l]   <= 16'd0;
             end
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             last_layer0_cycles_o  <= 16'd0;
             last_layer31_cycles_o <= 16'd0;
             for (int l = 0; l < NUM_LAYERS_PARAM; l++) begin
@@ -623,10 +623,10 @@ module taalas_hc1_32layer_reticle_top #(
     // Reserve a host FIFO entry before consuming the last flit. Only one
     // final normalization can run, and a pending sample uses its reservation
     // on this edge. A full FIFO therefore stalls the router without retiring.
-    assign link_ready[NUM_LAYERS_PARAM] = c2c_ext_en_i ? c2c_tx_ready_i :
-        (!final_norm_busy && tok_out_ready && !tok_out_valid);
+    assign link_ready[NUM_LAYERS_PARAM] = core_rst_n && (c2c_ext_en_i ? c2c_tx_ready_i :
+        (!final_norm_busy && tok_out_ready && !tok_out_valid));
     assign link_credit_ret[NUM_LAYERS_PARAM] = final_credit_ret_q;
-    assign c2c_tx_valid_o                    = c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM];
+    assign c2c_tx_valid_o                    = core_rst_n && c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM];
     assign c2c_tx_flit_o                     = link_flit[NUM_LAYERS_PARAM];
     assign final_norm_start                  = (!c2c_ext_en_i) && tile_in_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
 
@@ -637,7 +637,7 @@ module taalas_hc1_32layer_reticle_top #(
             final_slot_q       <= 3'd0;
             final_tok_pos_q    <= 12'd0;
             final_launch_cyc_q <= 32'd0;
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             final_in_vec_q     <= 256'd0;
             final_credit_ret_q <= 1'b0;
             final_slot_q       <= 3'd0;
@@ -740,7 +740,7 @@ module taalas_hc1_32layer_reticle_top #(
             for (int u = 0; u < NUM_USERS; u++) begin
                 user_completed_cnt_q[u] <= 16'd0;
             end
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             sampled_tok_q           <= 20'd0;
             sampled_valid_q         <= 1'b0;
             sampled_user_slot_o     <= 3'd0;

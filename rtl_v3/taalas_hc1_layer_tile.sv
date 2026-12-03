@@ -875,12 +875,27 @@ module taalas_reset_domains #(parameter int TILES=4) (
     output logic core_rst_n,
     output logic [TILES-1:0] tile_rst_n
 );
-    // The CSR soft-reset request is synchronous. External reset release must be synchronized by the system.
-    assign core_rst_n = rst_n && !soft_reset;
+    // Release each row and leaf on clock edges. A retained root
+    // request gives even a one-cycle software pulse enough time to reach
+    // the leaves before the interface opens for the next reset epoch.
+    (* keep = "true" *) logic [2:0] release_q;
+    wire request_n = rst_n && !soft_reset;
+    always_ff @(posedge clk or negedge request_n) begin
+        if (!request_n) release_q <= '0;
+        else release_q <= {release_q[1:0],1'b1};
+    end
+    assign core_rst_n = release_q[2];
     for (genvar row=0; row<(TILES+3)/4; row++) begin : rows
-        wire row_n = core_rst_n;
+        (* keep = "true" *) logic row_n;
+        always_ff @(posedge clk or negedge rst_n)
+            if (!rst_n) row_n <= 1'b0;
+            else row_n <= release_q[0];
         for (genvar col=0; col<4 && row*4+col<TILES; col++) begin : leaves
-            assign tile_rst_n[row*4+col] = row_n;
+            (* keep = "true" *) logic leaf_n;
+            always_ff @(posedge clk or negedge rst_n)
+                if (!rst_n) leaf_n <= 1'b0;
+                else leaf_n <= row_n;
+            assign tile_rst_n[row*4+col] = leaf_n;
         end
     end
 endmodule

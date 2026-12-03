@@ -252,7 +252,7 @@ module taalas_hc1_chip_top #(
         if (!rst_n) begin
             embed_flit_valid_q <= 1'b0;
             embed_flit_q       <= '0;
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             embed_flit_valid_q <= 1'b0;
             embed_flit_q       <= '0;
         end else begin
@@ -290,7 +290,7 @@ module taalas_hc1_chip_top #(
     logic                  tile_noc_stall  [0:NUM_LAYERS_PARAM-1];
     logic                  tile_cg_en      [0:NUM_LAYERS_PARAM-1];
 
-    assign link_valid[0] = c2c_ext_en_i ? c2c_rx_valid_i : embed_flit_valid_q;
+    assign link_valid[0] = core_rst_n && (c2c_ext_en_i ? c2c_rx_valid_i : embed_flit_valid_q);
     assign link_flit[0]  = c2c_ext_en_i ? c2c_rx_flit_i  : embed_flit_q;
     assign c2c_rx_ready_o = core_rst_n && c2c_ext_en_i && link_ready[0];
 
@@ -321,7 +321,7 @@ module taalas_hc1_chip_top #(
                 if (!rst_n) begin
                     tile_slot_q[l] <= '0;
                     link_pos[l+1] <= '0;
-                end else if (soft_rst) begin
+                end else if (!core_rst_n) begin
                     tile_slot_q[l] <= '0;
                     link_pos[l+1] <= '0;
                 end else if (incoming[l] && consume[l]) begin
@@ -391,7 +391,7 @@ module taalas_hc1_chip_top #(
         if (!rst_n) begin
             sampled_user_slot_o <= '0;
             sampled_user_tok_pos_o <= '0;
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             sampled_user_slot_o <= '0;
             sampled_user_tok_pos_o <= '0;
         end else if (final_norm_start) begin
@@ -403,10 +403,10 @@ module taalas_hc1_chip_top #(
     // Reserve a host FIFO entry before consuming the last flit. Only one
     // final normalization can run, and a pending sample uses its reservation
     // on this edge. A full FIFO therefore stalls the router without retiring.
-    assign link_ready[NUM_LAYERS_PARAM] = c2c_ext_en_i ? c2c_tx_ready_i :
-        (!final_norm_busy && tok_out_ready && !tok_out_valid);
+    assign link_ready[NUM_LAYERS_PARAM] = core_rst_n && (c2c_ext_en_i ? c2c_tx_ready_i :
+        (!final_norm_busy && tok_out_ready && !tok_out_valid));
     assign link_credit_ret[NUM_LAYERS_PARAM] = final_credit_ret_q;
-    assign c2c_tx_valid_o                    = c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM];
+    assign c2c_tx_valid_o                    = core_rst_n && c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM];
     assign c2c_tx_flit_o                     = link_flit[NUM_LAYERS_PARAM];
 
     assign final_norm_start = (!c2c_ext_en_i) && link_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
@@ -504,7 +504,7 @@ module taalas_hc1_chip_top #(
         if (!rst_n) begin
             sampled_tok_q   <= 20'd0;
             sampled_valid_q <= 1'b0;
-        end else if (soft_rst) begin
+        end else if (!core_rst_n) begin
             sampled_tok_q   <= 20'd0;
             sampled_valid_q <= 1'b0;
         end else begin
