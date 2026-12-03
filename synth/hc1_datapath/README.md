@@ -1,5 +1,7 @@
 # Area and timing of the HC1 RoPE and Flash Decode paths
 
+[Online Softmax and interleaved top-level scheduling](online_softmax.md). This report identifies the measured RTL revisions, test traffic and synthesis boundaries.
+
 For the subsequent exact divider pipeline, see the
 [Flash normalization timing and throughput comparison](flash_pipeline.md).
 The tables on this page cover the earlier arithmetic widening.

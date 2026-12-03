@@ -1,5 +1,7 @@
 # Taalas HC1 & HC2 — Full-Stack Hardwired ASIC Architecture, SystemVerilog RTL, UVM, Formal & Physical Implementation
 
+[Current HC1 and reticle RTL measurements](synth/hc1_datapath/online_softmax.md). This report identifies the measured RTL revisions, test traffic and synthesis boundaries.
+
 [![RTL Modules](https://img.shields.io/badge/SystemVerilog_RTL-23_Modules_(M01--M19,_H1--H4)-0066cc?style=for-the-badge)](rtl_v3/)
 [![UVM Lockstep](https://img.shields.io/badge/UVM_Lockstep-25,008,003_Txns_|_0_Errors-2ea44f?style=for-the-badge)](uvm_tb/)
 [![Accellera SV UVM](https://img.shields.io/badge/Accellera_SV_UVM_2020.3.1-51,205_Items_PASS-2ea44f?style=for-the-badge)](uvm_tb/tb_sv_uvm_taalas_v3_hc2.sv)
@@ -59,7 +61,7 @@ All **23 SystemVerilog modules** (`19` in [`rtl_v3/`](rtl_v3/) and `4` in [`rtl_
 | **`M06`** | [`rtl_v3/taalas_kv_cache_manager.sv`](rtl_v3/taalas_kv_cache_manager.sv) | Llama-3.1 `4:1` GQA (`32 Q / 8 KV`) ring-buffer controller (`L=4096`), `4`-token attention sink retention | `83,668` | `5.137` | `Q.E.D.` / `100%` |
 | **`M07`** | [`rtl_v3/taalas_lora_sram_overlay_engine.sv`](rtl_v3/taalas_lora_sram_overlay_engine.sv) | Zero-stall parallel `6T` SRAM Rank-16 LoRA adapter ($\Delta y = \frac{\alpha}{r}B(Ax)$), `4`-deep circular deskew FIFO | `743,608` | `2.335` | `Q.E.D.` / `100%` |
 | **`M08`** | [`rtl_v3/taalas_rope_cordic_unit.sv`](rtl_v3/taalas_rope_cordic_unit.sv) | Llama-3.1 RoPE ($\theta_0=500,000$, piecewise $\{1\times, \frac{1}{8}\times, \frac{1}{4}\times, \frac{1}{2}\times\}$ scaling) + `12`-stage `Q2.14` CORDIC | `107,306` | `3.589` | `Q.E.D.` / `100%` |
-| **`M09`** | [`rtl_v3/taalas_flash_decode_attention.sv`](rtl_v3/taalas_flash_decode_attention.sv) | Single-pass FlashDecoding Online Softmax (`exp2` PWL LUT + `2`-stage Newton-Raphson $1/\ell_T$ unit) | `79,416` | `2.612` | `Q.E.D.` / `100%` |
+| **`M09`** | [`rtl_v3/taalas_flash_decode_attention.sv`](rtl_v3/taalas_flash_decode_attention.sv) | [Online Softmax with shared weights and exact pipelined normalization](synth/hc1_datapath/online_softmax.md) | See matched mapping | See setup report | [Checked cases](synth/hc1_datapath/online_softmax.json) |
 | **`M10`** | [`rtl_v3/taalas_rmsnorm_engine.sv`](rtl_v3/taalas_rmsnorm_engine.sv) | Two-pass streaming RMSNorm ($\mu_2 = \frac{1}{d}\sum x_i^2$), `16`-bin mantissa `rsqrt` seed LUT + 1-step NR | `77,258` | `1.937` | `Q.E.D.` / `100%` |
 | **`M11`** | [`rtl_v3/taalas_swiglu_ffn_pipe.sv`](rtl_v3/taalas_swiglu_ffn_pipe.sv) | Fused Gate/Up projection, `16`-segment PWL $\text{SiLU}(x)=x\sigma(x)$ LUT (`Q4.12`) & Hadamard product | `67,624` | `3.044` | `Q.E.D.` / `100%` |
 | **`M12`** | [`rtl_v3/taalas_token_pipe_noc_router.sv`](rtl_v3/taalas_token_pipe_noc_router.sv) | `256-bit` flit wormhole spatial ring router, `4`-credit skid buffer, `CRC-8` (`0x07`) & `2`-VC routing | `5,877` | `9.080` | `Q.E.D.` / `100%` |

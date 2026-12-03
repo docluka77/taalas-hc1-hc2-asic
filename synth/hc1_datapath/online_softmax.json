@@ -1,0 +1,2036 @@
+{
+  "manifest": {
+    "PASS": 65,
+    "EXPECTED_FAIL": 11
+  },
+  "long": {
+    "hc1": {
+      "cycles_before_after": [
+        674599,
+        674599
+      ],
+      "tokens": 513,
+      "layers": 4,
+      "rope_lanes": 32832,
+      "flash_lanes": 131328,
+      "kv_beats": 527364,
+      "peak_codes": [
+        4,
+        2
+      ]
+    },
+    "reticle": {
+      "cycles_before_after": [
+        5311606,
+        5311606
+      ],
+      "tokens": 513,
+      "layers": 32,
+      "rope_lanes": 262656,
+      "flash_lanes": 1050624,
+      "kv_beats": 4218912,
+      "peak_codes": [
+        4,
+        3
+      ]
+    }
+  },
+  "suites": 19,
+  "extra_replays": {
+    "positive": 4,
+    "expected_faults": 9
+  },
+  "synthesis": {
+    "before_flash": {
+      "commit": "1fadad02ed6588fcace88df4a26dd82898330681",
+      "mapping": "buffered",
+      "rtl_sha256": "07f92f7670230d339ed673eeaa1d9710d6787115fdc8c8193abac113e5d599b0",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 275461.088,
+      "setup_slack_ns": -3.907,
+      "total_negative_slack_ns": -17096.8047,
+      "period_minus_slack_ns": 5.24
+    },
+    "after_flash": {
+      "commit": "f6ec74a5caca04ca8f1825a4dc648bdd7b32a1e5",
+      "mapping": "buffered",
+      "rtl_sha256": "3d7b8fe2b12ae2e38b9abdcedb7cff5a7e990f8856ae5d154f4a50244cceee7f",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 269637.816,
+      "setup_slack_ns": -3.3195,
+      "total_negative_slack_ns": -16394.9414,
+      "period_minus_slack_ns": 4.6525
+    }
+  },
+  "paired": [
+    "1fadad02ed6588fcace88df4a26dd82898330681",
+    "FLASH_RATE latency=10 singleton_results=256 elapsed=266 consecutive=256",
+    "FLASH_RATE context=513 sequences=4 elapsed=2062",
+    "f6ec74a5caca04ca8f1825a4dc648bdd7b32a1e5",
+    "FLASH_RATE latency=10 singleton_results=256 elapsed=266 consecutive=256",
+    "FLASH_RATE context=513 sequences=4 elapsed=2062",
+    "S 141253 d9ac2378f382dd38a847e2071763d3efe95b1762b8d240c94fa71fb0fb09cd9f",
+    "Y 774 183140afe1823e52e61509ac24ee79b9c319ac6b1be022181dc556c53b9baeab"
+  ],
+  "legacy_verilator_transactions": 150565,
+  "scalar_lanes": 295488,
+  "native_assertion_failures": 0,
+  "paired_boundary_ratios": 2807,
+  "saturated": {
+    "hc1": {
+      "short": {
+        "layers": 4,
+        "feedback": false,
+        "interleave": false,
+        "positions_per_user": 65,
+        "tokens": 520,
+        "peak_inflight": 6,
+        "first_latency": 246,
+        "retire_span": 47972,
+        "elapsed": 48219,
+        "cycles_per_token": 92.72884615384615,
+        "steady_cycles_per_token": 92.43159922928709,
+        "kv_beats": 68640,
+        "rope_lanes": 33280,
+        "flash_lanes": 133120,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "tokens_per_million_cycles": 10784.131
+      },
+      "off": {
+        "layers": 4,
+        "feedback": false,
+        "interleave": false,
+        "positions_per_user": 65,
+        "tokens": 520,
+        "peak_inflight": 6,
+        "first_latency": 278,
+        "retire_span": 52124,
+        "elapsed": 52403,
+        "cycles_per_token": 100.775,
+        "steady_cycles_per_token": 100.43159922928709,
+        "kv_beats": 68640,
+        "rope_lanes": 33280,
+        "flash_lanes": 133120,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "tokens_per_million_cycles": 9923.096
+      },
+      "on": {
+        "layers": 4,
+        "feedback": false,
+        "interleave": true,
+        "positions_per_user": 65,
+        "tokens": 520,
+        "peak_inflight": 6,
+        "first_latency": 278,
+        "retire_span": 47963,
+        "elapsed": 48242,
+        "cycles_per_token": 92.77307692307693,
+        "steady_cycles_per_token": 92.41425818882466,
+        "kv_beats": 68640,
+        "rope_lanes": 33280,
+        "flash_lanes": 133120,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            519,
+            519,
+            4152,
+            519
+          ],
+          [
+            1,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            2,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            3,
+            519,
+            519,
+            0,
+            0
+          ]
+        ],
+        "full_fifo_drain_tokens": 32,
+        "tokens_per_million_cycles": 10778.989
+      },
+      "saved_cycles_per_interval": 8.017341040462428,
+      "recovered_fraction": 1.0021676300578035,
+      "throughput_gain": 0.08625264292525192
+    },
+    "reticle": {
+      "short": {
+        "layers": 32,
+        "feedback": false,
+        "interleave": false,
+        "positions_per_user": 65,
+        "tokens": 520,
+        "peak_inflight": 33,
+        "first_latency": 1898,
+        "retire_span": 49764,
+        "elapsed": 51663,
+        "cycles_per_token": 99.35192307692307,
+        "steady_cycles_per_token": 95.88439306358381,
+        "kv_beats": 549120,
+        "rope_lanes": 266240,
+        "flash_lanes": 1064960,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            21,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            22,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            25,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            26,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            27,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            29,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            31,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "tokens_per_million_cycles": 10065.23
+      },
+      "off": {
+        "layers": 32,
+        "feedback": false,
+        "interleave": false,
+        "positions_per_user": 65,
+        "tokens": 520,
+        "peak_inflight": 33,
+        "first_latency": 2154,
+        "retire_span": 53916,
+        "elapsed": 56071,
+        "cycles_per_token": 107.82884615384616,
+        "steady_cycles_per_token": 103.88439306358381,
+        "kv_beats": 549120,
+        "rope_lanes": 266240,
+        "flash_lanes": 1064960,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            21,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            22,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            25,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            26,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            27,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            29,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            31,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "tokens_per_million_cycles": 9273.956
+      },
+      "on": {
+        "layers": 32,
+        "feedback": false,
+        "interleave": true,
+        "positions_per_user": 65,
+        "tokens": 520,
+        "peak_inflight": 36,
+        "first_latency": 2154,
+        "retire_span": 49671,
+        "elapsed": 51826,
+        "cycles_per_token": 99.66538461538461,
+        "steady_cycles_per_token": 95.70520231213872,
+        "kv_beats": 549120,
+        "rope_lanes": 266240,
+        "flash_lanes": 1064960,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            519,
+            519,
+            4152,
+            519
+          ],
+          [
+            1,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            2,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            3,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            4,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            5,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            6,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            7,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            8,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            9,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            10,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            11,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            12,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            13,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            14,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            15,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            16,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            17,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            18,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            19,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            20,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            21,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            22,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            23,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            24,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            25,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            26,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            27,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            28,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            29,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            30,
+            519,
+            519,
+            0,
+            0
+          ],
+          [
+            31,
+            519,
+            519,
+            0,
+            0
+          ]
+        ],
+        "full_fifo_drain_tokens": 32,
+        "tokens_per_million_cycles": 10033.574
+      },
+      "saved_cycles_per_interval": 8.179190751445086,
+      "recovered_fraction": 1.0223988439306357,
+      "throughput_gain": 0.08190869447767524
+    }
+  },
+  "extra": {
+    "long8": {
+      "hc1": {
+        "layers": 4,
+        "feedback": false,
+        "interleave": true,
+        "positions_per_user": 513,
+        "tokens": 4104,
+        "peak_inflight": 6,
+        "first_latency": 278,
+        "retire_span": 1298331,
+        "elapsed": 1298610,
+        "cycles_per_token": 316.42543859649123,
+        "steady_cycles_per_token": 316.4345600779917,
+        "kv_beats": 4218912,
+        "rope_lanes": 262656,
+        "flash_lanes": 1050624,
+        "peak_codes": [
+          4,
+          3
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            4103,
+            4103,
+            32824,
+            4103
+          ],
+          [
+            1,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            2,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            3,
+            4103,
+            4103,
+            0,
+            0
+          ]
+        ]
+      },
+      "reticle": {
+        "layers": 32,
+        "feedback": false,
+        "interleave": true,
+        "positions_per_user": 513,
+        "tokens": 4104,
+        "peak_inflight": 36,
+        "first_latency": 2154,
+        "retire_span": 1312583,
+        "elapsed": 1314738,
+        "cycles_per_token": 320.35526315789474,
+        "steady_cycles_per_token": 319.90811601267364,
+        "kv_beats": 33751296,
+        "rope_lanes": 2101248,
+        "flash_lanes": 8404992,
+        "peak_codes": [
+          4,
+          4
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            4103,
+            4103,
+            32824,
+            4103
+          ],
+          [
+            1,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            2,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            3,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            4,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            5,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            6,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            7,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            8,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            9,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            10,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            11,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            12,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            13,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            14,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            15,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            16,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            17,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            18,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            19,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            20,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            21,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            22,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            23,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            24,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            25,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            26,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            27,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            28,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            29,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            30,
+            4103,
+            4103,
+            0,
+            0
+          ],
+          [
+            31,
+            4103,
+            4103,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "feedback": {
+      "hc1": {
+        "layers": 4,
+        "feedback": true,
+        "interleave": true,
+        "positions_per_user": 16,
+        "tokens": 128,
+        "peak_inflight": 6,
+        "first_latency": 278,
+        "retire_span": 8616,
+        "elapsed": 8895,
+        "cycles_per_token": 69.4921875,
+        "steady_cycles_per_token": 67.84251968503936,
+        "kv_beats": 4352,
+        "rope_lanes": 8192,
+        "flash_lanes": 32768,
+        "peak_codes": [
+          4,
+          1
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            127,
+            127,
+            1016,
+            127
+          ],
+          [
+            1,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            2,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            3,
+            127,
+            127,
+            0,
+            0
+          ]
+        ]
+      },
+      "reticle": {
+        "layers": 32,
+        "feedback": true,
+        "interleave": true,
+        "positions_per_user": 16,
+        "tokens": 128,
+        "peak_inflight": 8,
+        "first_latency": 2154,
+        "retire_span": 35250,
+        "elapsed": 37405,
+        "cycles_per_token": 292.2265625,
+        "steady_cycles_per_token": 277.5590551181102,
+        "kv_beats": 34816,
+        "rope_lanes": 65536,
+        "flash_lanes": 262144,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            127,
+            127,
+            56,
+            7
+          ],
+          [
+            1,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            2,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            3,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            4,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            5,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            6,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            7,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            8,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            9,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            10,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            11,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            12,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            13,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            14,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            15,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            16,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            17,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            18,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            19,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            20,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            21,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            22,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            23,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            24,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            25,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            26,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            27,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            28,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            29,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            30,
+            127,
+            127,
+            0,
+            0
+          ],
+          [
+            31,
+            127,
+            127,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "feedback_off": {
+      "hc1": {
+        "layers": 4,
+        "feedback": true,
+        "interleave": false,
+        "positions_per_user": 16,
+        "tokens": 128,
+        "peak_inflight": 6,
+        "first_latency": 278,
+        "retire_span": 9641,
+        "elapsed": 9920,
+        "cycles_per_token": 77.5,
+        "steady_cycles_per_token": 75.91338582677166,
+        "kv_beats": 4352,
+        "rope_lanes": 8192,
+        "flash_lanes": 32768,
+        "peak_codes": [
+          4,
+          1
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "reticle": {
+        "layers": 32,
+        "feedback": true,
+        "interleave": false,
+        "positions_per_user": 16,
+        "tokens": 128,
+        "peak_inflight": 8,
+        "first_latency": 2154,
+        "retire_span": 36746,
+        "elapsed": 38901,
+        "cycles_per_token": 303.9140625,
+        "steady_cycles_per_token": 289.33858267716533,
+        "kv_beats": 34816,
+        "rope_lanes": 65536,
+        "flash_lanes": 262144,
+        "peak_codes": [
+          4,
+          2
+        ],
+        "layer_starts_hits_cycles_windows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            18,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            21,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            22,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            23,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            25,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            26,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            27,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            29,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            31,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "baseline_flash": "1fadad02ed6588fcace88df4a26dd82898330681",
+  "optimized_flash": "f6ec74a5caca04ca8f1825a4dc648bdd7b32a1e5",
+  "scheduler_rtl": "79ab1b82f4ab6bbaa8f1a003f41ba93ec4716f53",
+  "fifo_regression": {
+    "hc1": {
+      "before": "b916b81",
+      "failed_at_sample": 17,
+      "blocked_cycles": 32,
+      "drained": 32
+    },
+    "reticle": {
+      "before": "b916b81",
+      "failed_at_sample": 17,
+      "blocked_cycles": 32,
+      "drained": 32
+    }
+  },
+  "endpoints": {
+    "before_flash": {
+      "other": {
+        "endpoints": 1272,
+        "violations": 845,
+        "worst_ns": -3.907021,
+        "total_negative_ns": -2490.46562
+      },
+      "normalization": {
+        "endpoints": 7825,
+        "violations": 5760,
+        "worst_ns": -3.031214,
+        "total_negative_ns": -14606.32687
+      }
+    },
+    "after_flash": {
+      "normalization": {
+        "endpoints": 7825,
+        "violations": 5760,
+        "worst_ns": -3.31952,
+        "total_negative_ns": -14920.39806
+      },
+      "other": {
+        "endpoints": 1409,
+        "violations": 890,
+        "worst_ns": -3.05261,
+        "total_negative_ns": -1474.56592
+      }
+    }
+  },
+  "execution": {
+    "host": "rgsver/node02",
+    "full_and_controls_cpus": [
+      0,
+      1
+    ],
+    "extended_cpus": [
+      4,
+      5
+    ],
+    "numerical_threads": 1,
+    "full_workers": 2,
+    "initial_available_ram_gib": 53,
+    "logical_cpus": 64,
+    "note": "At most two heavy workflows, disjoint CPU pairs. Short inspections used a separate CPU. No GPU."
+  },
+  "control4": {
+    "before": {
+      "top": "taalas_hc1_chip_top",
+      "revision": "1fadad02ed6588fcace88df4a26dd82898330681",
+      "source_sha256": "9c207a3f0a60f5772971e295edd6c247ebbd538c739600eb8518a52e438bd1ea",
+      "cell_area_um2": 121236.948,
+      "reg_to_reg_setup_slack_ns": -0.8744,
+      "reg_to_reg_period_ns": 2.2074,
+      "unconstrained_endpoints": 17501,
+      "worst_including_async_ns": -88.7104,
+      "total_negative_slack_ns": -1008367.1875,
+      "reset_flop": "_103458_",
+      "active_reg_slack_ns": -0.8744,
+      "active_reg_period_ns": 2.2074
+    },
+    "off": {
+      "top": "taalas_hc1_chip_top",
+      "revision": "79ab1b82f4ab6bbaa8f1a003f41ba93ec4716f53",
+      "source_sha256": "e16d3b7031516f09b815d5d51310175c45f1a988138831c7e4a6583e1ac94eb2",
+      "cell_area_um2": 124900.832,
+      "reg_to_reg_setup_slack_ns": -84.689,
+      "reg_to_reg_period_ns": 86.022,
+      "unconstrained_endpoints": 17501,
+      "worst_including_async_ns": -88.7255,
+      "total_negative_slack_ns": -1010552.4375,
+      "reset_flop": "_106413_",
+      "active_reg_slack_ns": -0.7821,
+      "active_reg_period_ns": 2.1151
+    },
+    "on": {
+      "top": "taalas_hc1_chip_top",
+      "revision": "79ab1b82f4ab6bbaa8f1a003f41ba93ec4716f53",
+      "source_sha256": "e16d3b7031516f09b815d5d51310175c45f1a988138831c7e4a6583e1ac94eb2",
+      "cell_area_um2": 134665.692,
+      "reg_to_reg_setup_slack_ns": -84.9752,
+      "reg_to_reg_period_ns": 86.3082,
+      "unconstrained_endpoints": 17501,
+      "worst_including_async_ns": -88.8082,
+      "total_negative_slack_ns": -1048585.25,
+      "reset_flop": "_113854_",
+      "active_reg_slack_ns": -0.7569,
+      "active_reg_period_ns": 2.0899
+    }
+  },
+  "control32": {
+    "before": {
+      "top": "taalas_hc1_32layer_reticle_top",
+      "revision": "1fadad02ed6588fcace88df4a26dd82898330681",
+      "source_sha256": "08b9bf46788f22bec05ac997a87b9f2cddbaaa21862d140bc905c77a0bffd44e",
+      "cell_area_um2": 892576.831999,
+      "reg_to_reg_setup_slack_ns": -0.8229,
+      "reg_to_reg_period_ns": 2.1559,
+      "unconstrained_endpoints": 133698,
+      "worst_including_async_ns": -710.5264,
+      "total_negative_slack_ns": -63856656.0,
+      "reset_flop": "_730901_",
+      "active_reg_slack_ns": -0.8229,
+      "active_reg_period_ns": 2.1559
+    },
+    "off": {
+      "top": "taalas_hc1_32layer_reticle_top",
+      "revision": "79ab1b82f4ab6bbaa8f1a003f41ba93ec4716f53",
+      "source_sha256": "08a701ac77ecb605b5a0fa75f295dbba359b79f53d5e09314d839b23719d2c4d",
+      "cell_area_um2": 893450.109999,
+      "reg_to_reg_setup_slack_ns": -0.7229,
+      "reg_to_reg_period_ns": 2.0559,
+      "unconstrained_endpoints": 133698,
+      "worst_including_async_ns": -710.5264,
+      "total_negative_slack_ns": -63856708.0,
+      "reset_flop": "_729501_",
+      "active_reg_slack_ns": -0.7229,
+      "active_reg_period_ns": 2.0559
+    },
+    "on": {
+      "top": "taalas_hc1_32layer_reticle_top",
+      "revision": "79ab1b82f4ab6bbaa8f1a003f41ba93ec4716f53",
+      "source_sha256": "08a701ac77ecb605b5a0fa75f295dbba359b79f53d5e09314d839b23719d2c4d",
+      "cell_area_um2": 988655.765998,
+      "reg_to_reg_setup_slack_ns": -638.0386,
+      "reg_to_reg_period_ns": 639.3716,
+      "unconstrained_endpoints": 133698,
+      "worst_including_async_ns": -713.0492,
+      "total_negative_slack_ns": -64937556.0,
+      "reset_flop": "_800937_",
+      "active_reg_slack_ns": -0.7411,
+      "active_reg_period_ns": 2.0741
+    }
+  }
+}
