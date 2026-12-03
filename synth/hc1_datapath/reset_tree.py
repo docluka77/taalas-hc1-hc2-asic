@@ -12,6 +12,9 @@ import re
 import subprocess
 
 PIN = re.compile(r'^(    \.([A-Za-z0-9_]+)\()([^()]+)(\),?\s*)$')
+SCALAR_PORT = re.compile(r'^  output ([^;]+);$')
+ALIAS = re.compile(r'^(  assign )([^=]+?)(\s+=\s+)([^;]+)(;\s*)$')
+NET = re.compile(r'^(?:\\\S+|[A-Za-z_$][\w$]*)(?:\s+\[\d+\])?$')
 CELL = re.compile(r'^  ([A-Z][A-Z0-9_]+)\s+\S+\s+\($')
 
 
@@ -26,6 +29,28 @@ def is_sink(match, cell):
 def distribute(source, dest, limit):
     counts = Counter()
     reset = set()
+    outputs = set()
+    aliases = {}
+    with source.open() as f:
+        for line in f:
+            port=SCALAR_PORT.match(line)
+            if port and NET.fullmatch(port[1].strip()):
+                outputs.add(port[1].strip())
+            alias=ALIAS.match(line)
+            if alias:
+                lhs,rhs=alias[2].strip(),alias[4].strip()
+                if NET.fullmatch(lhs) and NET.fullmatch(rhs):
+                    aliases[lhs]=rhs
+
+    def canonical(net):
+        visited=set()
+        while net in aliases:
+            if net in visited:
+                raise ValueError('cyclic scalar assignment '+net)
+            visited.add(net)
+            net=aliases[net]
+        return net
+
     cell = ""
     with source.open() as f:
         for line in f:
@@ -35,10 +60,14 @@ def distribute(source, dest, limit):
             m = PIN.match(line)
             if not m or not is_sink(m,cell):
                 continue
-            net=m[3].strip()
+            net=canonical(m[3].strip())
             counts[net]+=1
             if m[2] in ('RN','SN'):
                 reset.add(net)
+    cut_ports={port:canonical(port) for port in outputs if port in aliases}
+    for net in cut_ports.values():
+        if net in reset:
+            counts[net]+=1
     if not reset:
         raise ValueError('no mapped reset loads')
     trees={net:n for net,n in counts.items() if net in reset and n>limit}
@@ -74,9 +103,17 @@ def distribute(source, dest, limit):
                 for child,parent in parents.items():
                     print('  BUF_X4 buf_%s (.A(%s ), .Z(%s));'%(child,parent,child),file=out)
                 inserted=True
+            instance=CELL.match(line)
+            if instance:
+                cell=instance[1]
             m=PIN.match(line)
-            if m and is_sink(m,cell) and m[3].strip() in trees:
-                net=m[3].strip()
+            alias=ALIAS.match(line)
+            net=None
+            if m and is_sink(m,cell):
+                net=canonical(m[3].strip())
+            elif alias and alias[2].strip() in cut_ports:
+                net=cut_ports[alias[2].strip()]
+            if net in trees:
                 leaf=leaves[net][used[net]//limit]
                 used[net]+=1
                 loads[leaf]+=1
@@ -85,11 +122,15 @@ def distribute(source, dest, limit):
                     root=parents[root]
                 if root!=net:
                     raise ValueError('reset connectivity mismatch')
-                line=m[1]+leaf+m[4]
+                if m:
+                    line=m[1]+leaf+m[4]
+                else:
+                    line=alias[1]+alias[2]+alias[3]+leaf+alias[5]
             out.write(line)
     if not inserted or dict(used)!=trees or max(loads.values())>limit:
         raise ValueError('incomplete mapping')
     return dict(buffers=len(parents),original_pin_loads=trees,levels=depth,
+                buffered_macro_ports=sum(net in trees for net in cut_ports.values()),
                 max_tree_cell_pin_fanout=max(loads.values()))
 
 
