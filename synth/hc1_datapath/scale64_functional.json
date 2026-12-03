@@ -1,0 +1,291 @@
+{
+  "rtl_revision": "9fe2c84c66b66b10263f6f14ae2a9b9d7c295c7f",
+  "regression": {
+    "suites": 23,
+    "cases": {
+      "PASS": 73,
+      "EXPECTED_FAIL": 11
+    },
+    "long": {
+      "hc1_long_context": {
+        "tokens": 513,
+        "layers": 4,
+        "rope_lanes": 32832,
+        "flash_lanes": 131328,
+        "kv_beats": 527364,
+        "peak_codes": [
+          4,
+          2
+        ]
+      },
+      "reticle_long_context": {
+        "tokens": 513,
+        "layers": 32,
+        "rope_lanes": 262656,
+        "flash_lanes": 1050624,
+        "kv_beats": 4218912,
+        "peak_codes": [
+          4,
+          3
+        ]
+      }
+    },
+    "extras": {
+      "hc1_torch_stages": {
+        "PASS": 2,
+        "EXPECTED_FAIL": 4
+      },
+      "reticle_torch_stages": {
+        "PASS": 2,
+        "EXPECTED_FAIL": 4
+      }
+    }
+  },
+  "user_runs": {
+    "8": {
+      "mixed": {
+        "users": 8,
+        "feedback": 0,
+        "tokens": 52,
+        "elapsed": 5614,
+        "peak": 36,
+        "max_bypass": 7,
+        "stalls": 9397,
+        "paused": 1381,
+        "tokens_per_second_at_100mhz": 926255.7890986819
+      },
+      "feedback": {
+        "users": 8,
+        "feedback": 1,
+        "tokens": 128,
+        "elapsed": 37420,
+        "peak": 8,
+        "max_bypass": 7,
+        "stalls": 0,
+        "paused": 0,
+        "tokens_per_second_at_100mhz": 342063.06787814
+      }
+    },
+    "16": {
+      "mixed": {
+        "users": 16,
+        "feedback": 0,
+        "tokens": 101,
+        "elapsed": 8823,
+        "peak": 37,
+        "max_bypass": 15,
+        "stalls": 42383,
+        "paused": 4377,
+        "tokens_per_second_at_100mhz": 1144735.350787714
+      },
+      "feedback": {
+        "users": 16,
+        "feedback": 1,
+        "tokens": 256,
+        "elapsed": 38020,
+        "peak": 16,
+        "max_bypass": 15,
+        "stalls": 0,
+        "paused": 0,
+        "tokens_per_second_at_100mhz": 673329.8264071541
+      }
+    },
+    "32": {
+      "mixed": {
+        "users": 32,
+        "feedback": 0,
+        "tokens": 190,
+        "elapsed": 14344,
+        "peak": 37,
+        "max_bypass": 25,
+        "stalls": 165176,
+        "paused": 15064,
+        "tokens_per_second_at_100mhz": 1324595.649749024
+      },
+      "feedback": {
+        "users": 32,
+        "feedback": 1,
+        "tokens": 512,
+        "elapsed": 39220,
+        "peak": 32,
+        "max_bypass": 31,
+        "stalls": 0,
+        "paused": 0,
+        "tokens_per_second_at_100mhz": 1305456.3997960223
+      }
+    },
+    "64": {
+      "mixed": {
+        "users": 64,
+        "feedback": 0,
+        "tokens": 387,
+        "elapsed": 26824,
+        "peak": 37,
+        "max_bypass": 25,
+        "stalls": 711556,
+        "paused": 57243,
+        "tokens_per_second_at_100mhz": 1442737.8467044437
+      },
+      "feedback": {
+        "users": 64,
+        "feedback": 1,
+        "tokens": 1024,
+        "elapsed": 71587,
+        "peak": 37,
+        "max_bypass": 63,
+        "stalls": 0,
+        "paused": 0,
+        "tokens_per_second_at_100mhz": 1430427.3122214926
+      }
+    }
+  },
+  "model": {
+    "aggregate": {
+      "positions": 36,
+      "top1_match": 36,
+      "max_abs_error": 0.5259867906570435,
+      "logits_rmse": 0.1243310032442492
+    },
+    "generation": [
+      {
+        "prompt": "Once upon a time, there was a little girl named Lily.",
+        "positions": 16,
+        "float_ids": [
+          338,
+          401,
+          396,
+          267,
+          337,
+          410,
+          408,
+          419,
+          292,
+          411,
+          322,
+          265,
+          282,
+          295,
+          433,
+          426
+        ],
+        "rtl_ids": [
+          338,
+          401,
+          396,
+          267,
+          337,
+          410,
+          408,
+          419,
+          292,
+          411,
+          322,
+          265,
+          282,
+          295,
+          433,
+          426
+        ],
+        "float_text": "She loved to play outside in the park.",
+        "rtl_text": "She loved to play outside in the park.",
+        "float_perplexity": 1.1053226668362943,
+        "rtl_perplexity": 1.1028863289508843
+      },
+      {
+        "prompt": "The dog looked up at the moon and smiled.",
+        "positions": 20,
+        "float_ids": [
+          346,
+          381,
+          261,
+          370,
+          268,
+          414,
+          444,
+          373,
+          280,
+          414,
+          421,
+          304,
+          419,
+          269,
+          261,
+          370
+        ],
+        "rtl_ids": [
+          346,
+          381,
+          261,
+          370,
+          268,
+          414,
+          444,
+          373,
+          280,
+          414,
+          421,
+          304,
+          419,
+          269,
+          261,
+          370
+        ],
+        "float_text": "He had a big box of colors and a big",
+        "rtl_text": "He had a big box of colors and a big",
+        "float_perplexity": 6.5931099161079425,
+        "rtl_perplexity": 6.609553664993258
+      }
+    ],
+    "validation": {
+      "file_sha256": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+      "stories": 8,
+      "positions": 384,
+      "top1_match": 381,
+      "mean_top5_overlap": 0.9671875,
+      "max_abs_error": 0.9971463680267334,
+      "logits_rmse": 0.12550714561294096,
+      "float_perplexity": 2.9973268312728463,
+      "rtl_perplexity": 2.9975350261396727
+    },
+    "matrices": 16272,
+    "dots": 1587424,
+    "attention_groups": 9040,
+    "checkpoint_sha": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+    "tokenizer_sha": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5"
+  },
+  "flash_mapping": {
+    "before_flash": {
+      "commit": "6b8bdf74c401b54ad703b354c494f9c6dd59139b",
+      "mapping": "buffered",
+      "rtl_sha256": "3d7b8fe2b12ae2e38b9abdcedb7cff5a7e990f8856ae5d154f4a50244cceee7f",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 269637.816,
+      "setup_slack_ns": -3.3195,
+      "total_negative_slack_ns": -16394.9414,
+      "period_minus_slack_ns": 4.6525
+    },
+    "after_flash": {
+      "commit": "63f697943d0a6a0574555cdf61962bf03253252b",
+      "mapping": "buffered",
+      "rtl_sha256": "b049619b7f3a1d15b390c0e10ddcf696aae73479d34ea6b0b1a20911e815856b",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 264314.358,
+      "setup_slack_ns": -3.139,
+      "total_negative_slack_ns": -14382.7744,
+      "period_minus_slack_ns": 4.472
+    }
+  },
+  "flash_equivalence": [
+    "6b8bdf74c401b54ad703b354c494f9c6dd59139b",
+    "FLASH_RATE latency=10 singleton_results=256 elapsed=266 consecutive=256",
+    "FLASH_RATE context=513 sequences=4 elapsed=2062",
+    "63f697943d0a6a0574555cdf61962bf03253252b",
+    "FLASH_RATE latency=10 singleton_results=256 elapsed=266 consecutive=256",
+    "FLASH_RATE context=513 sequences=4 elapsed=2062",
+    "S 141253 d9ac2378f382dd38a847e2071763d3efe95b1762b8d240c94fa71fb0fb09cd9f",
+    "Y 774 183140afe1823e52e61509ac24ee79b9c319ac6b1be022181dc556c53b9baeab"
+  ],
+  "leading_quotient_formal": "PASS for all signed 49-bit numerators and positive unsigned 33-bit divisors"
+}

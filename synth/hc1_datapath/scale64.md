@@ -1,5 +1,9 @@
 # Reticle user scaling, reset and pretrained model validation
 
+The [functional receipt](scale64_functional.json) records manifest
+results, per-size latency and throughput, formal proof scope, synthesis
+comparison for the Flash unit, and the pretrained model metrics.
+
 ## Hardware interfaces
 
 The 32-layer reticle accepts 8, 16, 32 or 64 context slots. Over eight

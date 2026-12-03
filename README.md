@@ -1,5 +1,7 @@
 # Taalas HC1 & HC2 — Full-Stack Hardwired ASIC Architecture, SystemVerilog RTL, UVM, Formal & Physical Implementation
 
+[Reticle context scaling, reset distribution and pretrained model results](synth/hc1_datapath/scale64.md).
+
 [Current HC1 and reticle RTL measurements](synth/hc1_datapath/online_softmax.md). This report identifies the measured RTL revisions, test traffic and synthesis boundaries.
 
 [![RTL Modules](https://img.shields.io/badge/SystemVerilog_RTL-23_Modules_(M01--M19,_H1--H4)-0066cc?style=for-the-badge)](rtl_v3/)
