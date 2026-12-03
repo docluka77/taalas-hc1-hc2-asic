@@ -23,7 +23,8 @@ module taalas_hc1_chip_top #(
     parameter int HEAD_DIM         = 16,
     parameter int GQA_RATIO        = 4,
     parameter bit HC2_MXFP4_MODE   = 1'b0,
-    parameter int KV_CONTEXT_DEPTH = 1024
+    parameter int KV_CONTEXT_DEPTH = 1024,
+    parameter bit INTERLEAVE = 1'b1
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -67,7 +68,9 @@ module taalas_hc1_chip_top #(
     output logic [63:0]             perf_cycle_cnt_o,
     output logic [31:0]             perf_token_cnt_o,
     output logic [31:0]             perf_rom_reads_o,
-    output logic [31:0]             perf_zero_skip_cnt_o
+    output logic [31:0]             perf_zero_skip_cnt_o,
+    output logic [2:0]              sampled_user_slot_o,
+    output logic [11:0]             sampled_user_tok_pos_o
 );
 
     // -------------------------------------------------------------------------
@@ -90,6 +93,8 @@ module taalas_hc1_chip_top #(
     logic [11:0]        dma_sram_row;
     logic [63:0]        dma_sram_wdata;
 
+    logic [2:0]         queued_slot;
+    logic [11:0]        queued_pos;
     logic               tok_in_valid, tok_in_ready;
     logic [19:0]        tok_in_id;
     logic               tok_out_valid, tok_out_ready;
@@ -157,6 +162,8 @@ module taalas_hc1_chip_top #(
         .tok_in_valid_o        (tok_in_valid),
         .tok_in_ready_i        (tok_in_ready),
         .tok_in_id_o           (tok_in_id),
+        .tok_in_slot_o         (queued_slot),
+        .tok_in_pos_o          (queued_pos),
         .tok_out_valid_i       (tok_out_valid),
         .tok_out_ready_o       (tok_out_ready),
         .tok_out_id_i          (tok_out_id),
@@ -228,9 +235,11 @@ module taalas_hc1_chip_top #(
         .bl_contention_prevented_o()
     );
     // Format initial embedding flit targeting Layer Tile 0 (dst_tile = 0)
+    logic [2:0] embed_slot_q;
+    logic [11:0] embed_pos_q, embed_flit_pos_q;
     logic [23:0] embed_hdr_base;
     logic [7:0]  embed_hdr_crc8;
-    assign embed_hdr_base = {4'b1000, 2'b00, 6'd0, 6'd0, 3'b000, slot_id};
+    assign embed_hdr_base = {4'b1000, 2'b00, 6'd0, 6'd0, 3'b000, embed_slot_q};
     assign embed_hdr_crc8 = embed_hdr_base[7:0] ^ embed_hdr_base[15:8] ^ embed_hdr_base[23:16] ^ 8'h5A;
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -241,7 +250,12 @@ module taalas_hc1_chip_top #(
             embed_flit_valid_q <= 1'b0;
             embed_flit_q       <= '0;
         end else begin
+            if (tok_in_valid && tok_in_ready) begin
+                embed_slot_q <= queued_slot;
+                embed_pos_q <= queued_pos;
+            end
             if (embed_rom_valid) begin
+                embed_flit_pos_q <= embed_pos_q;
                 embed_flit_valid_q <= 1'b1;
                 embed_flit_q       <= {embed_hdr_base, embed_hdr_crc8, embed_rom_rdata[FLIT_WIDTH-33:0]};
             end else if (embed_flit_valid_q && link_ready[0]) begin
@@ -274,17 +288,47 @@ module taalas_hc1_chip_top #(
     assign link_flit[0]  = c2c_ext_en_i ? c2c_rx_flit_i  : embed_flit_q;
     assign c2c_rx_ready_o = c2c_ext_en_i && link_ready[0];
 
+    // Each tile owns its context until its outgoing flit transfers. The
+    // slot travels in the header. Position follows the same handshake.
+    logic [NUM_LAYERS_PARAM-1:0] held, incoming, consume;
+    logic [FLIT_WIDTH-1:0] incoming_flit [0:NUM_LAYERS_PARAM-1];
+    logic [11:0] incoming_pos [0:NUM_LAYERS_PARAM-1];
+    logic [2:0] tile_slot_q [0:NUM_LAYERS_PARAM-1];
+    logic [11:0] link_pos [0:NUM_LAYERS_PARAM];
+    assign link_pos[0] = c2c_ext_en_i ? token_pos : embed_flit_pos_q;
     generate
         for (genvar l = 0; l < NUM_LAYERS_PARAM; l++) begin : gen_layer_tiles
+            taalas_context_link #(.WIDTH(FLIT_WIDTH+12), .BUFFERED(INTERLEAVE && l != 0)) u_link (
+                .clk(clk), .rst_n(rst_n && !soft_rst), .occupied(held[l]),
+                .in_valid(link_valid[l]), .in_ready(link_ready[l]),
+                .in_data({link_pos[l],link_flit[l]}),
+                .out_valid(incoming[l]), .out_ready(consume[l]),
+                .out_data({incoming_pos[l],incoming_flit[l]})
+            );
             // Token-Wavefront Clock-Gating: gate tile when masked by CSR or
             // when chip is disabled; wake immediately when upstream link_valid[l]
             // asserts or while tile_busy[l] is active.
             assign tile_cg_en[l] = !chip_en || layer_cg_mask[l] ||
-                                   (!tile_busy[l] && !link_valid[l] && !dma_sram_we);
+                                   (!tile_busy[l] && !incoming[l] && !dma_sram_we);
+
+            always_ff @(posedge clk or negedge rst_n) begin
+                if (!rst_n) begin
+                    tile_slot_q[l] <= '0;
+                    link_pos[l+1] <= '0;
+                end else if (soft_rst) begin
+                    tile_slot_q[l] <= '0;
+                    link_pos[l+1] <= '0;
+                end else if (incoming[l] && consume[l]) begin
+                    tile_slot_q[l] <= incoming_flit[l][FLIT_WIDTH-22 -: 3];
+                    link_pos[l+1] <= incoming_pos[l];
+                end
+            end
 
             taalas_hc1_layer_tile #(
                 .TILE_ID        (l),
                 .KV_CONTEXT_DEPTH(KV_CONTEXT_DEPTH),
+                .MANAGED_INPUT  (1'b1),
+                .INTERLEAVE     (INTERLEAVE),
                 .FLIT_WIDTH     (FLIT_WIDTH),
                 .HIDDEN_DIM     (HIDDEN_DIM),
                 .HEAD_DIM       (HEAD_DIM),
@@ -302,16 +346,16 @@ module taalas_hc1_chip_top #(
                 .lora_alpha_q8_8_i   (lora_alpha_q8_8),
                 .ntk_rope_en_i       (ntk_rope_en),
                 .bcast_en_i          (bcast_en),
-                .slot_id_i           (slot_id),
-                .token_pos_i         (token_pos),
+                .slot_id_i           (kv_clear_slot ? slot_id : tile_slot_q[l]),
+                .token_pos_i         (link_pos[l+1]),
                 .kv_clear_slot_i     (kv_clear_slot),
                 .dma_sram_we_i       (dma_sram_we),
                 .dma_sram_layer_i    (dma_sram_layer),
                 .dma_sram_row_i      (dma_sram_row),
                 .dma_sram_wdata_i    (dma_sram_wdata),
-                .noc_in_valid_i      (link_valid[l]),
-                .noc_in_ready_o      (link_ready[l]),
-                .noc_in_flit_i       (link_flit[l]),
+                .noc_in_valid_i      (incoming[l]),
+                .noc_in_ready_o      (consume[l]),
+                .noc_in_flit_i       (incoming_flit[l]),
                 .noc_up_credit_ret_o (link_credit_ret[l]),
                 .noc_out_valid_o     (link_valid[l+1]),
                 .noc_out_ready_i     (link_ready[l+1]),
@@ -337,6 +381,18 @@ module taalas_hc1_chip_top #(
     logic [255:0] final_norm_vec;
     logic [255:0] final_in_vec_q;
     logic         final_credit_ret_q;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            sampled_user_slot_o <= '0;
+            sampled_user_tok_pos_o <= '0;
+        end else if (soft_rst) begin
+            sampled_user_slot_o <= '0;
+            sampled_user_tok_pos_o <= '0;
+        end else if (final_norm_start) begin
+            sampled_user_slot_o <= link_flit[NUM_LAYERS_PARAM][FLIT_WIDTH-22 -: 3];
+            sampled_user_tok_pos_o <= link_pos[NUM_LAYERS_PARAM];
+        end
+    end
 
     assign link_ready[NUM_LAYERS_PARAM]      = c2c_ext_en_i ? c2c_tx_ready_i : !final_norm_busy;
     assign link_credit_ret[NUM_LAYERS_PARAM] = final_credit_ret_q;
@@ -480,7 +536,7 @@ module taalas_hc1_chip_top #(
     end
 
     assign active_tile_mask_o = tiles_busy_mask;
-    assign chip_busy_o        = (|tiles_busy_mask) || embed_flit_valid_q || final_norm_busy || dma_busy;
+    assign chip_busy_o        = (|tiles_busy_mask) || (|held) || embed_flit_valid_q || final_norm_busy || dma_busy;
 
     // Inline SVA Formal Invariant: Embedding ROM 1-cycle read latency never permits simultaneous token pop
     // Sample the handshake at the consuming edge, after combinational

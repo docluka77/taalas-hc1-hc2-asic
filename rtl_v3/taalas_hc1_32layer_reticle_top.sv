@@ -27,7 +27,8 @@ module taalas_hc1_32layer_reticle_top #(
     parameter int HEAD_DIM         = 16,
     parameter int GQA_RATIO        = 4,
     parameter bit HC2_MXFP4_MODE   = 1'b0,
-    parameter int KV_CONTEXT_DEPTH = 1024
+    parameter int KV_CONTEXT_DEPTH = 1024,
+    parameter bit INTERLEAVE = 1'b1
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -116,6 +117,8 @@ module taalas_hc1_32layer_reticle_top #(
     logic [11:0]        dma_sram_row;
     logic [63:0]        dma_sram_wdata;
 
+    logic [2:0]         queued_slot;
+    logic [11:0]        queued_pos;
     logic               tok_in_valid, tok_in_ready;
     logic [19:0]        tok_in_id;
     logic               tok_out_valid, tok_out_ready;
@@ -183,6 +186,8 @@ module taalas_hc1_32layer_reticle_top #(
         .tok_in_valid_o        (tok_in_valid),
         .tok_in_ready_i        (tok_in_ready),
         .tok_in_id_o           (tok_in_id),
+        .tok_in_slot_o         (queued_slot),
+        .tok_in_pos_o          (queued_pos),
         .tok_out_valid_i       (tok_out_valid),
         .tok_out_ready_o       (tok_out_ready),
         .tok_out_id_i          (tok_out_id),
@@ -270,9 +275,9 @@ module taalas_hc1_32layer_reticle_top #(
             end else if (tok_in_valid) begin
                 tok_in_ready                  = 1'b1;
                 launch_fire                   = 1'b1;
-                launch_slot                   = slot_id;
+                launch_slot                   = queued_slot;
                 launch_tok_id                 = tok_in_id;
-                launch_tok_pos                = (token_pos != 12'd0) ? token_pos : user_token_pos_q[slot_id];
+                launch_tok_pos                = (queued_pos != 12'd0) ? queued_pos : user_token_pos_q[queued_slot];
             end
         end
     end
@@ -411,6 +416,10 @@ module taalas_hc1_32layer_reticle_top #(
     logic [NUM_LAYERS_PARAM-1:0] tile_noc_stall;
     logic [NUM_LAYERS_PARAM-1:0] tile_cg_en;
 
+    logic [NUM_LAYERS_PARAM-1:0] held, incoming, consume;
+    logic [FLIT_WIDTH-1:0] incoming_flit [0:NUM_LAYERS_PARAM-1];
+    logic [11:0] incoming_pos [0:NUM_LAYERS_PARAM-1];
+    logic [31:0] incoming_cycle [0:NUM_LAYERS_PARAM-1];
     logic [2:0]            tile_slot_q       [0:NUM_LAYERS_PARAM-1];
     logic [11:0]           tile_tok_pos_q    [0:NUM_LAYERS_PARAM-1];
     logic [31:0]           tile_launch_cyc_q [0:NUM_LAYERS_PARAM-1];
@@ -422,11 +431,10 @@ module taalas_hc1_32layer_reticle_top #(
 
     always_comb begin
         for (int l = 0; l < NUM_LAYERS_PARAM; l++) begin
-            tile_in_valid[l]  = link_valid[l] && !tile_busy[l];
-            tile_out_ready[l] = (l < (NUM_LAYERS_PARAM - 1)) ?
-                                (link_ready[l+1] && !tile_busy[l+1]) : link_ready[NUM_LAYERS_PARAM];
+            tile_in_valid[l]  = incoming[l] && !tile_busy[l];
+            tile_out_ready[l] = link_ready[l+1];
             tile_cg_en[l]     = !chip_en || layer_cg_mask[l] ||
-                                (!tile_busy[l] && !(dma_sram_we && (dma_sram_layer == 8'(l))));
+                                (!tile_busy[l] && !incoming[l] && !(dma_sram_we && (dma_sram_layer == 8'(l))));
         end
         tile_in_valid[NUM_LAYERS_PARAM] = link_valid[NUM_LAYERS_PARAM];
     end
@@ -452,17 +460,11 @@ module taalas_hc1_32layer_reticle_top #(
             end
         end else begin
             for (int l = 0; l < NUM_LAYERS_PARAM; l++) begin
-                if (tile_in_valid[l] && link_ready[l]) begin
+                if (tile_in_valid[l] && consume[l]) begin
                     tile_busy_cyc_q[l] <= 16'd1;
-                    if (l == 0) begin
-                        tile_slot_q[0]       <= c2c_ext_en_i ? c2c_rx_flit_i[106:104] : embed_flit_slot_q;
-                        tile_tok_pos_q[0]    <= embed_flit_tok_pos_q;
-                        tile_launch_cyc_q[0] <= embed_flit_launch_cyc_q;
-                    end else begin
-                        tile_slot_q[l]       <= tile_slot_q[l-1];
-                        tile_tok_pos_q[l]    <= tile_tok_pos_q[l-1];
-                        tile_launch_cyc_q[l] <= tile_launch_cyc_q[l-1];
-                    end
+                    tile_slot_q[l]       <= incoming_flit[l][FLIT_WIDTH-22 -: 3];
+                    tile_tok_pos_q[l]    <= incoming_pos[l];
+                    tile_launch_cyc_q[l] <= incoming_cycle[l];
                 end else if (tile_busy[l]) begin
                     tile_busy_cyc_q[l] <= tile_busy_cyc_q[l] + 16'd1;
                 end
@@ -477,6 +479,22 @@ module taalas_hc1_32layer_reticle_top #(
 
     generate
         for (genvar l = 0; l < NUM_LAYERS_PARAM; l++) begin : gen_layer_tiles
+            logic [11:0] upstream_pos;
+            logic [31:0] upstream_cycle;
+            if (l == 0) begin : host_tag
+                assign upstream_pos = c2c_ext_en_i ? token_pos : embed_flit_tok_pos_q;
+                assign upstream_cycle = embed_flit_launch_cyc_q;
+            end else begin : tile_tag
+                assign upstream_pos = tile_tok_pos_q[l-1];
+                assign upstream_cycle = tile_launch_cyc_q[l-1];
+            end
+            taalas_context_link #(.WIDTH(FLIT_WIDTH+44), .BUFFERED(INTERLEAVE && l != 0)) u_link (
+                .clk(clk), .rst_n(rst_n && !soft_rst), .occupied(held[l]),
+                .in_valid(link_valid[l]), .in_ready(link_ready[l]),
+                .in_data({upstream_cycle,upstream_pos,link_flit[l]}),
+                .out_valid(incoming[l]), .out_ready(consume[l]),
+                .out_data({incoming_cycle[l],incoming_pos[l],incoming_flit[l]})
+            );
             logic [2:0]         eff_tile_slot;
             logic               eff_tile_kv_clr;
             logic               eff_tile_lora_en;
@@ -498,6 +516,8 @@ module taalas_hc1_32layer_reticle_top #(
             taalas_hc1_layer_tile #(
                 .TILE_ID        (l),
                 .KV_CONTEXT_DEPTH(KV_CONTEXT_DEPTH),
+                .MANAGED_INPUT  (1'b1),
+                .INTERLEAVE     (INTERLEAVE),
                 .FLIT_WIDTH     (FLIT_WIDTH),
                 .HIDDEN_DIM     (HIDDEN_DIM),
                 .HEAD_DIM       (HEAD_DIM),
@@ -522,9 +542,9 @@ module taalas_hc1_32layer_reticle_top #(
                 .dma_sram_layer_i    (dma_sram_layer),
                 .dma_sram_row_i      (dma_sram_row),
                 .dma_sram_wdata_i    (dma_sram_wdata),
-                .noc_in_valid_i      (tile_in_valid[l]),
-                .noc_in_ready_o      (link_ready[l]),
-                .noc_in_flit_i       (link_flit[l]),
+                .noc_in_valid_i      (incoming[l]),
+                .noc_in_ready_o      (consume[l]),
+                .noc_in_flit_i       (incoming_flit[l]),
                 .noc_up_credit_ret_o (link_credit_ret[l]),
                 .noc_out_valid_o     (link_valid[l+1]),
                 .noc_out_ready_i     (tile_out_ready[l]),
@@ -740,7 +760,7 @@ module taalas_hc1_32layer_reticle_top #(
     assign wavefront_tile_busy_o    = tiles_busy_mask;
     assign reticle_active_row_mask_o = {|tiles_busy_mask[31:24], |tiles_busy_mask[23:16],
                                         |tiles_busy_mask[15:8],  |tiles_busy_mask[7:0]};
-    assign chip_busy_o              = (|tiles_busy_mask) || embed_flit_valid_q || final_norm_busy || dma_busy;
+    assign chip_busy_o              = (|tiles_busy_mask) || (|held) || embed_flit_valid_q || final_norm_busy || dma_busy;
 
     // -------------------------------------------------------------------------
     // 7. Inline SVA Formal Properties for 32-Layer Reticle & 8-User Switcher

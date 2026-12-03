@@ -38,19 +38,20 @@ def decompress(word):
 
 
 class LayerAttention:
-    def __init__(self, stream):
+    def __init__(self, stream, users):
+        self.users = users
         self.stream = stream
         self.count = 0
-        self.keys = np.empty((COUNT,16),dtype=np.int64)
+        self.keys = np.empty((users,COUNT,16),dtype=np.int64)
         self.values = np.empty_like(self.keys)
 
     def __call__(self, qkv, _history):
-        i = self.count
+        i, slot = divmod(self.count, self.users)
         q = rotate(qkv,i)
         ideal_rope, rope_tol = rope(i,0,0,0,0,torch.tensor(qkv,dtype=torch.float64))
         k, v = decompress(pack(q)), decompress(pack(qkv)>>64)
-        self.keys[i], self.values[i] = k,v
-        keys, values = self.keys[:i+1], self.values[:i+1]
+        self.keys[slot,i], self.values[slot,i] = k,v
+        keys, values = self.keys[slot,:i+1], self.values[slot,:i+1]
         exact = weighted_integer_mean((keys @ np.asarray(q))*92//65536,values)
         # Physical HC1 broadcasts one rotated query to four heads. Use
         # unrounded floating logits from the host-derived quantized operands.
@@ -60,17 +61,22 @@ class LayerAttention:
         tol = (np.zeros(16,dtype=np.int64) if bool(torch.all(logits==logits[0])) else
                np.ceil(np.ptp(values,axis=0)*(0.0012+(i+1)/32768)+1).astype(np.int64))
         words = [qkv,q,ideal_rope.tolist(),rope_tol.tolist(),k,v,exact.tolist(),ideal,tol.tolist()]
-        print(i,*('%064x'%pack([int(x) for x in w]) for w in words),file=self.stream)
+        print(self.count,*('%064x'%pack([int(x) for x in w]) for w in words),file=self.stream)
         self.count+=1
         return exact.tolist()
 
 
 def main():
     out,depth = Path(sys.argv[1]),int(sys.argv[2])
+    users = int(sys.argv[3]) if len(sys.argv)>3 else 1
+    positions = int(sys.argv[4]) if len(sys.argv)>4 else COUNT
+    if users not in (1,8) or not 1 <= positions <= COUNT:
+        raise ValueError("expected 1 or 8 users and 1..513 positions")
     with ExitStack() as files:
-        refs = [LayerAttention(files.enter_context((out/('layer_%02d.hex'%l)).open('w'))) for l in range(depth)]
-        write(out/'long.hex',depth,COUNT,warm=True,users=1,attention_models=refs,first_slot=7)
-        assert all(ref.count==COUNT for ref in refs)
+        refs = [LayerAttention(files.enter_context((out/('layer_%02d.hex'%l)).open('w')), users) for l in range(depth)]
+        write(out/'long.hex',depth,users*positions,warm=True,users=users,attention_models=refs,
+              first_slot=7 if users==1 else 0,slot_feedback="feedback" in sys.argv[5:])
+        assert all(ref.count==users*positions for ref in refs)
     write_samples(out/'long.hex',depth,depth==32,out/'samples.hex')
 
 

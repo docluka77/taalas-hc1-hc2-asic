@@ -25,7 +25,9 @@ module taalas_hc1_layer_tile #(
     parameter int HEAD_DIM       = 16,
     parameter int GQA_RATIO      = 4,
     parameter bit HC2_MXFP4_MODE = 1'b0,
-    parameter int KV_CONTEXT_DEPTH = 32
+    parameter int KV_CONTEXT_DEPTH = 32,
+    parameter bit MANAGED_INPUT = 1'b0,
+    parameter bit INTERLEAVE = 1'b0
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -123,7 +125,19 @@ module taalas_hc1_layer_tile #(
     logic [31:0]            noc_rx_cnt, noc_tx_cnt, noc_stall_cnt;
     logic                   noc_crc_err;
 
-    assign noc_loc_rx_ready = (state_q == TILE_IDLE) && !tile_cg_en_i;
+    logic router_ready, admit;
+    logic kv_valid, kv_last, kv_seq_done;
+    logic preview_start, preview_pending_q, preview_done_q, preview_hit;
+    logic [2:0] tail_q;
+    logic have_owner_q;
+    logic [FLIT_WIDTH-1:0] preview_flit_q;
+
+    // A managed link holds the next flit under backpressure. Keep the
+    // current owner until its egress transfer, while allowing a read-only
+    // preview of the next user's payload. The router still arbitrates all
+    // actual transfers and standalone tiles retain their original ingress.
+    assign admit = !MANAGED_INPUT || !tile_busy_o;
+    assign noc_in_ready_o = admit && router_ready;
     assign noc_loc_tx_valid = (state_q == TILE_NOC_EGRESS);
 
     // Format egress flit with destination = next tile (TILE_ID + 1)
@@ -143,8 +157,8 @@ module taalas_hc1_layer_tile #(
         .rst_n                   (rst_n),
         .bcast_en_i              (bcast_en_i),
         .c2c_en_i                (1'b0),
-        .in_valid_i              (noc_in_valid_i),
-        .in_ready_o              (noc_in_ready_o),
+        .in_valid_i              (noc_in_valid_i && admit),
+        .in_ready_o              (router_ready),
         .in_flit_i               (noc_in_flit_i),
         .upstream_credit_ret_o   (noc_up_credit_ret_o),
         .local_tx_valid_i        (noc_loc_tx_valid),
@@ -182,7 +196,51 @@ module taalas_hc1_layer_tile #(
     logic [15:0]  norm1_inv_rms;
     logic [2:0]   norm1_fsm;
 
-    assign norm1_start = (state_q == TILE_PRE_ATTN_NORM) && (step_cnt_q == 4'd0);
+    // The first RMSNorm engine is free once this token enters attention.
+    // Start on the next user's held link during final normalization or the
+    // subsequent projection/FFN. A late arrival may start on link admission.
+    logic [255:0] norm1_input;
+    assign preview_start = MANAGED_INPUT && INTERLEAVE && have_owner_q &&
+        !tile_cg_en_i && !bcast_en_i && !preview_pending_q && !norm1_busy &&
+        noc_in_valid_i && (noc_in_flit_i[FLIT_WIDTH-13 -: 6] == 6'(TILE_ID)) &&
+        (noc_in_flit_i[FLIT_WIDTH-22 -: 3] != rx_hdr_q[10:8]) &&
+        (tail_q[2] || !tile_busy_o);
+    assign noc_loc_rx_ready = (state_q == TILE_IDLE) && !tile_cg_en_i &&
+        (!preview_pending_q || preview_done_q || norm1_done);
+    assign preview_hit = preview_pending_q && (preview_flit_q == noc_loc_rx_flit);
+    assign norm1_start = preview_start ||
+        ((state_q == TILE_PRE_ATTN_NORM) && (step_cnt_q == 4'd0));
+    assign norm1_input = preview_start ? 256'(noc_in_flit_i[FLIT_WIDTH-33:0]) :
+                         preview_pending_q ? 256'(preview_flit_q[FLIT_WIDTH-33:0]) : res1_buf_q;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            preview_pending_q <= 1'b0;
+            preview_done_q <= 1'b0;
+            have_owner_q <= 1'b0;
+            tail_q <= '0;
+        end else begin
+            // Reserve the next user's eight RMSNorm cycles for t+3..t+10.
+            // Keep the window open for a late upstream arrival.
+            // Stop looking ahead once the selected flit enters the router.
+            // Its successor may already be visible before local delivery.
+            if (noc_in_valid_i && noc_in_ready_o) tail_q <= '0;
+            else if (kv_valid && kv_last) tail_q <= 3'b001;
+            else tail_q <= {tail_q[2] | tail_q[1], tail_q[0], 1'b0};
+            if (preview_start) begin
+                preview_flit_q <= noc_in_flit_i;
+                preview_pending_q <= 1'b1;
+                preview_done_q <= 1'b0;
+            end
+            if (preview_pending_q && norm1_done) preview_done_q <= 1'b1;
+            if (noc_loc_rx_valid && noc_loc_rx_ready) begin
+                have_owner_q <= 1'b1;
+                tail_q <= '0;
+                preview_pending_q <= 1'b0;
+                preview_done_q <= 1'b0;
+            end
+        end
+    end
 
     taalas_rmsnorm_engine #(
         .HIDDEN_DIM  (32),
@@ -194,7 +252,7 @@ module taalas_hc1_layer_tile #(
         .rst_n          (rst_n),
         .start_i        (norm1_start),
         .in_valid_i     (1'b1),
-        .x_vec_i        (res1_buf_q),
+        .x_vec_i        (norm1_input),
         .eps_q16_i      (16'd4),
         .ext_gamma_en_i (1'b0),
         .gamma_vec_i    ('0),
@@ -459,7 +517,7 @@ module taalas_hc1_layer_tile #(
     logic [63:0]  sram_req_wdata;
     logic [127:0] kv_k_deq, kv_v_deq;
     logic [511:0] kv_gqa_k_bcast, kv_gqa_v_bcast;
-    logic         kv_valid, kv_last, kv_seq_done;
+
     logic [2:0]   kv_fsm_state;
 
     // Commit the current token's rotated key, then stream the updated slot.
@@ -686,7 +744,10 @@ module taalas_hc1_layer_tile #(
     always_comb begin
         state_d = state_q;
         unique case (state_q)
-            TILE_IDLE:           if (noc_loc_rx_valid && !tile_cg_en_i) state_d = TILE_PRE_ATTN_NORM;
+            TILE_IDLE:           if (noc_loc_rx_valid && noc_loc_rx_ready) begin
+                if (preview_hit) state_d = TILE_QKV_PROJ;
+                else state_d = TILE_PRE_ATTN_NORM;
+            end
             TILE_PRE_ATTN_NORM:  if (norm1_done)                        state_d = TILE_QKV_PROJ;
             TILE_QKV_PROJ:       if (deq_out_valid)                     state_d = TILE_ROPE_KV_APPEND;
             TILE_ROPE_KV_APPEND: if (rope_out_valid)                    state_d = TILE_FLASH_DECODE;
@@ -720,7 +781,7 @@ module taalas_hc1_layer_tile #(
                 step_cnt_q <= step_cnt_q + 4'd1;
             end
 
-            if (state_q == TILE_IDLE && noc_loc_rx_valid && !tile_cg_en_i) begin
+            if (noc_loc_rx_valid && noc_loc_rx_ready) begin
                 rx_hdr_q   <= noc_loc_rx_flit[FLIT_WIDTH-1 -: 32];
                 res1_buf_q <= {{(256 - (FLIT_WIDTH - 32)){1'b0}}, noc_loc_rx_flit[FLIT_WIDTH-33:0]};
             end
@@ -765,4 +826,42 @@ module taalas_hc1_layer_tile #(
         end
     end
 
+endmodule
+
+// One elastic entry between managed tiles. Empty links fall through without
+// adding a cycle. Capture payload and context together only on backpressure.
+// Credit still returns at the consuming router's pop, never at this buffer.
+module taalas_context_link #(
+    parameter int WIDTH = 140,
+    parameter bit BUFFERED = 1'b1
+) (
+    input logic clk, rst_n,
+    input logic in_valid,
+    output logic in_ready,
+    input logic [WIDTH-1:0] in_data,
+    output logic out_valid,
+    input logic out_ready,
+    output logic [WIDTH-1:0] out_data,
+    output logic occupied
+);
+    if (BUFFERED) begin : elastic
+        logic [WIDTH-1:0] data_q;
+        assign in_ready = !occupied;
+        assign out_valid = occupied || in_valid;
+        assign out_data = occupied ? data_q : in_data;
+        always_ff @(posedge clk or negedge rst_n) begin
+            if (!rst_n) occupied <= 1'b0;
+            else if (occupied) begin
+                if (out_ready) occupied <= 1'b0;
+            end else if (in_valid && !out_ready) begin
+                data_q <= in_data;
+                occupied <= 1'b1;
+            end
+        end
+    end else begin : direct
+        assign occupied = 1'b0;
+        assign in_ready = out_ready;
+        assign out_valid = in_valid;
+        assign out_data = in_data;
+    end
 endmodule

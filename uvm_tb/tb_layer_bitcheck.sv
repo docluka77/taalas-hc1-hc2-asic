@@ -4,13 +4,19 @@
 `else
   `define NLAYERS 4
 `endif
-`ifdef LONG_CONTEXT
+`ifdef MULTI_CONTEXT
+  `define MAX_TRIALS 4104
+`elsif LONG_CONTEXT
   `define MAX_TRIALS 513
 `else
   `define MAX_TRIALS 16
 `endif
 interface layer_if(input bit clk);
  bit rst,awvalid,wvalid;bit[15:0] addr;bit[31:0] data;logic awready,wready,bvalid;
+ logic issue;
+ logic [2:0] issue_slot;
+ logic [11:0] issue_pos;
+ logic [19:0] issue_token;
  bit[7:0] users;logic[7:0] ready;bit[159:0] ids;
  bit arvalid;bit [15:0] araddr;logic arready,rvalid;logic [31:0] rdata;logic [19:0] sample_id;logic [2:0] sample_slot;logic [11:0] sample_pos;
  logic[`NLAYERS-1:0] done,wire_fire;logic sampled;
@@ -24,8 +30,10 @@ package layer_tests;
   virtual layer_if v;
   integer fd, trials;
   int token_id[`MAX_TRIALS], slot_id[`MAX_TRIALS], vec_count[`NLAYERS], wire_count[`NLAYERS];
+  bit slot_feedback; logic [19:0] sampled_ids[`MAX_TRIALS];
   bit feedback; logic [19:0] previous_token;
   int accepted, retired, peak_inflight;
+  longint first_issue, first_retire, last_retire;
   logic [255:0] refval[`MAX_TRIALS][`NLAYERS][9];
   logic [127:0] refwire[`MAX_TRIALS][`NLAYERS];
   bit perturb, wave, warm, check_sampler;
@@ -70,12 +78,13 @@ package layer_tests;
 
   // Read all committed events before driving the next falling edge.
   task tick();
-   int t, slot;
+   int t, slot, refill;
    logic [255:0] expected;
    logic [7:0] grants;
    @(posedge v.clk);
    if($isunknown({v.sampled,v.done,v.wire_fire})) `uvm_fatal("VALID_X","unknown control")
    `ifdef RETICLE
+   refill=-1;
    grants=v.users & v.ready;
    if($isunknown(grants) || !$onehot0(grants)) `uvm_fatal("GRANT","invalid grant")
    if(|grants) begin
@@ -85,6 +94,17 @@ package layer_tests;
      `uvm_fatal("ORDER","grant/ID differs from expected FIFO order")
     accepted++;
    end
+   `endif
+   `ifdef MULTI_CONTEXT
+   `ifndef RETICLE
+   if(v.issue) begin
+     if(accepted>=trials || v.issue_slot!==3'(slot_id[accepted]) ||
+        v.issue_pos!==12'(expected_pos[accepted]) || v.issue_token!==20'(token_id[accepted]))
+       `uvm_fatal("ISSUE","queued slot, position or token mismatch")
+     accepted++;
+   end
+   `endif
+   if(accepted==1 && first_issue==0) first_issue=$time;
    `endif
    if(accepted-retired>peak_inflight) peak_inflight=accepted-retired;
    for(int l=0;l<`NLAYERS;l++) begin
@@ -107,6 +127,15 @@ package layer_tests;
     end
    end
    if(v.sampled) begin
+    `ifdef MULTI_CONTEXT
+    if(retired>=accepted) `uvm_fatal("RETIRE","unissued multi-user retirement")
+    sampled_ids[retired]=v.sample_id;
+    if(slot_feedback && retired+8<trials) refill=retired;
+    if (retired==0) first_retire=$time;
+    last_retire=$time;
+    if ({v.sample_slot,v.sample_pos}!=={3'(slot_id[retired]),12'(expected_pos[retired])})
+      `uvm_fatal("MULTI_OWNER","retired context mismatch")
+    `endif
     if(retired>=accepted) `uvm_fatal("RETIRE","unexpected retirement")
     if(check_sampler && v.sample_id!==expected_id[retired])
      `uvm_fatal("SAMPLE",$sformatf("ordinal=%0d expected=%h observed=%h",retired,expected_id[retired],v.sample_id))
@@ -123,6 +152,16 @@ package layer_tests;
    @(negedge v.clk);
    `ifdef RETICLE
    v.users &= ~grants;
+   `ifdef MULTI_CONTEXT
+   if (slot_feedback && refill>=0) begin
+     v.ids[20*slot_id[refill]+:20]=sampled_ids[refill];
+     v.users[slot_id[refill]]=1;
+   end
+   if (!slot_feedback && |grants && accepted+7<trials) begin
+     v.ids[20*slot+:20]=token_id[accepted+7];
+     v.users[slot]=1;
+   end
+   `endif
    `endif
   endtask
 
@@ -137,6 +176,7 @@ package layer_tests;
    if(!$value$plusargs("TRIALS=%d",trials)) trials=16;
    if(trials<1 || trials>`MAX_TRIALS) `uvm_fatal("CFG","unsupported trial count")
    perturb=$test$plusargs("CHECKER_FLIP"); wave=$test$plusargs("WAVE"); warm=$test$plusargs("WARM");
+   slot_feedback=$test$plusargs("SLOT_FEEDBACK");
    feedback=$test$plusargs("FEEDBACK");
    if(feedback && (wave || !warm)) `uvm_fatal("CFG","feedback requires serial warm execution")
    load_cases();
@@ -147,6 +187,48 @@ package layer_tests;
      `uvm_fatal("FILE","short sampler vectors")
     $fclose(sf);
    end
+   `ifdef MULTI_CONTEXT
+   if (!warm || !check_sampler || trials<8 || trials%8!=0)
+     `uvm_fatal("CFG","multi-user run needs complete eight-slot rounds")
+   reset_chip();
+   `ifdef RETICLE
+   for(int u=0;u<8;u++) v.ids[20*u+:20]=token_id[u];
+   v.users='1;
+   `endif
+   fork
+     begin
+       for(int cyc=0;cyc<200000+trials*1000 && retired<trials;cyc++) tick();
+       if(retired!=trials || accepted!=trials || peak_inflight<2)
+         `uvm_fatal("MULTI_DRAIN","missing retirement or concurrent execution")
+       repeat(4) tick();
+     end
+     `ifndef RETICLE
+     begin
+       // Keep the 16-entry CSR FIFO supplied without overflowing it.
+       for(int t=0;t<trials;t++) begin
+         while(t-accepted>=12) @(negedge v.clk);
+         if(slot_feedback && t>=8) while(retired<=t-8) @(negedge v.clk);
+         write_word('h0c,slot_id[t] | (expected_pos[t]<<4));
+         if(slot_feedback && t>=8) write_word('h20,sampled_ids[t-8]);
+         else write_word('h20,token_id[t]);
+       end
+     end
+     `endif
+     begin
+       for(int t=0;t<trials;t++) begin
+         while(retired<=t) @(negedge v.clk);
+         read_egress({12'd0,expected_id[t]});
+       end
+       read_egress(0);
+     end
+   join
+   foreach(vec_count[l])
+     if(vec_count[l]!=trials || wire_count[l]!=trials) `uvm_fatal("MISSING","layer did not finish")
+   if(slot_feedback && peak_inflight>8) `uvm_fatal("FEEDBACK","more than one token per slot")
+   $display("MULTI_RATE tokens=%0d peak=%0d first_latency=%0d retire_span=%0d elapsed=%0d",
+            trials,peak_inflight,(first_retire-first_issue)/10,(last_retire-first_retire)/10,
+            (last_retire-first_issue)/10+1);
+   `else
    group_size=wave ? 8 : 1;
    for(int start=0;start<trials;start+=group_size) begin
     if(start==0 || !warm) reset_chip();
@@ -175,6 +257,7 @@ package layer_tests;
     foreach(vec_count[l])
      if(vec_count[l]!=stop || wire_count[l]!=stop) `uvm_fatal("MISSING","layer did not finish")
    end
+   `endif
    `ifdef RETICLE
    if(wave && peak_inflight<2) `uvm_fatal("OVERLAP","no overlapping tokens")
    `endif
@@ -187,10 +270,19 @@ package layer_tests;
 endpackage
 module tb_layers;
  import uvm_pkg::*;import layer_tests::*;bit clk;always #5 clk=~clk;layer_if v(clk);
- `ifdef RETICLE
- taalas_hc1_32layer_reticle_top dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),.usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),.usr_req_valid_i(v.users),.usr_req_ready_o(v.ready),.usr_req_tok_id_i(v.ids),.inter_token_cooldown_i('0),
+ `ifdef SERIAL_FRONT
+ localparam bit INTERLEAVE=0;
  `else
- taalas_hc1_chip_top dut(
+ localparam bit INTERLEAVE=1;
+ `endif
+ `ifdef RETICLE
+ taalas_hc1_32layer_reticle_top #(.INTERLEAVE(INTERLEAVE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),.usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),.usr_req_valid_i(v.users),.usr_req_ready_o(v.ready),.usr_req_tok_id_i(v.ids),.inter_token_cooldown_i('0),
+ `else
+ assign v.issue=dut.tok_in_valid && dut.tok_in_ready;
+ assign v.issue_slot=dut.queued_slot;
+ assign v.issue_pos=dut.queued_pos;
+ assign v.issue_token=dut.tok_in_id;
+ taalas_hc1_chip_top #(.INTERLEAVE(INTERLEAVE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),
  `endif
  .clk(clk),.rst_n(v.rst),.s_axi_awaddr(v.addr),.s_axi_awvalid(v.awvalid),.s_axi_awready(v.awready),.s_axi_wdata(v.data),.s_axi_wstrb(4'hf),.s_axi_wvalid(v.wvalid),.s_axi_wready(v.wready),.s_axi_bready(1'b1),.s_axi_bvalid(v.bvalid),.last_sampled_token_o(v.sample_id),.s_axi_araddr(v.araddr),.s_axi_arvalid(v.arvalid),.s_axi_arready(v.arready),.s_axi_rvalid(v.rvalid),.s_axi_rdata(v.rdata),.s_axi_rready(1'b1),
  .c2c_ext_en_i(1'b0),.c2c_tx_ready_i(1'b1),.c2c_rx_valid_i(1'b0),.c2c_rx_flit_i('0),.token_sampled_pulse_o(v.sampled));

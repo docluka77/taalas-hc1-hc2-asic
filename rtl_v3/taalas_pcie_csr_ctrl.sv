@@ -93,7 +93,9 @@ module taalas_pcie_csr_ctrl #(
     output logic [31:0]             perf_rom_reads_o,
     output logic [31:0]             perf_sram_conflicts_o,
     output logic [15:0]             perf_ecc_sec_cnt_o,
-    output logic [31:0]             perf_zero_skip_cnt_o
+    output logic [31:0]             perf_zero_skip_cnt_o,
+    output logic [2:0]              tok_in_slot_o,
+    output logic [11:0]             tok_in_pos_o
 );
     // -------------------------------------------------------------------------
     // CSR Address Offset Constants (Section 3.13.1 of Microarch Spec)
@@ -146,6 +148,8 @@ module taalas_pcie_csr_ctrl #(
     logic [31:0] perf_noc_stall_cnt_q;
 
     // Token Ingress FIFO (Host -> Layer Tile 0)
+    // A queued request owns the context selected when the host wrote it.
+    logic [14:0]       ing_context_q [0:TOKEN_FIFO_DEPTH-1];
     logic [19:0]       ing_fifo_mem_q [0:TOKEN_FIFO_DEPTH-1];
     logic [FIFO_PTR_W-1:0] ing_wr_ptr_q, ing_rd_ptr_q;
     logic [FIFO_CNT_W-1:0] ing_cnt_q;
@@ -163,6 +167,7 @@ module taalas_pcie_csr_ctrl #(
     assign ing_fifo_full   = (ing_cnt_q == FIFO_CNT_W'(TOKEN_FIFO_DEPTH));
     assign tok_in_valid_o  = !ing_fifo_empty;
     assign tok_in_id_o     = ing_fifo_mem_q[ing_rd_ptr_q];
+    assign {tok_in_pos_o, tok_in_slot_o} = ing_fifo_empty ? '0 : ing_context_q[ing_rd_ptr_q];
     assign ing_pop_en      = tok_in_valid_o && tok_in_ready_i;
 
     assign egr_fifo_empty  = (egr_cnt_q == '0);
@@ -403,6 +408,7 @@ module taalas_pcie_csr_ctrl #(
         end else begin
             // Ingress FIFO
             if (ing_push_en) begin
+                ing_context_q[ing_wr_ptr_q]  <= {token_pos_o, slot_id_o};
                 ing_fifo_mem_q[ing_wr_ptr_q] <= masked_write[19:0];
                 ing_wr_ptr_q                 <= next_token_ptr(ing_wr_ptr_q);
             end
