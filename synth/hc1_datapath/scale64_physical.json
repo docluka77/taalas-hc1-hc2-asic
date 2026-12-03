@@ -1,0 +1,99 @@
+{
+  "flash_global": {
+    "before": {
+      "period_ns": 5.0,
+      "cell_area_um2": 359012,
+      "worst_slack_ns": 0.31,
+      "tns_ns": 0.0,
+      "power_w": 0.0665,
+      "toggle_activity_per_cycle": 0.1,
+      "duty": 0.5
+    },
+    "after": {
+      "period_ns": 5.0,
+      "cell_area_um2": 348776,
+      "worst_slack_ns": 0.43,
+      "tns_ns": 0.0,
+      "power_w": 0.0676,
+      "toggle_activity_per_cycle": 0.1,
+      "duty": 0.5
+    }
+  },
+  "reset": {
+    "hc1": {
+      "raw": {
+        "top": "taalas_hc1_chip_top",
+        "revision": "f42f2abb9ae35c9fafa677164d5ba4baad8ce687",
+        "source_sha256": "d95a73e0e642802bd3fb350f8a76fc772bdd9b9b045aa9b19f758e0a797fa731",
+        "cell_area_um2": 134893.92,
+        "reg_to_reg_setup_slack_ns": -82.5596,
+        "reg_to_reg_period_ns": 83.8926,
+        "unconstrained_endpoints": 17501,
+        "worst_including_async_ns": -88.6404,
+        "total_negative_slack_ns": -1084273.75
+      },
+      "buffered": {
+        "buffers": 1175,
+        "original_pin_loads": {
+          "rst_n": 1442,
+          "\\u_reset_domains.rows[0].leaves[0].leaf_n": 11424,
+          "\\u_reset_domains.request_n": 3
+        },
+        "levels": {
+          "rst_n": 2,
+          "\\u_reset_domains.rows[0].leaves[0].leaf_n": 3,
+          "\\u_reset_domains.request_n": 4
+        },
+        "release_buffers": 4,
+        "buffered_macro_ports": 48,
+        "max_tree_cell_pin_fanout": 12,
+        "added_area_um2": 2183.594,
+        "worst_max_slack_ns": -0.8279,
+        "reg_slack_ns": -0.8279,
+        "min_slack_by_group_ns": [
+          0.0063,
+          0.081
+        ]
+      }
+    },
+    "reticle64": {
+      "raw": {
+        "top": "taalas_hc1_32layer_reticle_top",
+        "revision": "f42f2abb9ae35c9fafa677164d5ba4baad8ce687",
+        "source_sha256": "8daefcb8a2ca88dbecb0dc0a5121248b4fe412d822eb1a1f9b36863f3e7ed43f",
+        "cell_area_um2": 1116798.606,
+        "reg_to_reg_setup_slack_ns": -583.4058,
+        "reg_to_reg_period_ns": 584.7388,
+        "unconstrained_endpoints": 133698,
+        "worst_including_async_ns": -710.0276,
+        "total_negative_slack_ns": -69591960.0
+      },
+      "buffered": {
+        "buffers": 8863,
+        "original_pin_loads": {
+          "\\u_reset_domains.release_q [2]": 260,
+          "\\u_reset_domains.rows[0].leaves[0].leaf_n": 90325,
+          "rst_n": 6785,
+          "\\u_reset_domains.request_n": 3
+        },
+        "levels": {
+          "\\u_reset_domains.release_q [2]": 4,
+          "\\u_reset_domains.rows[0].leaves[0].leaf_n": 4,
+          "rst_n": 3,
+          "\\u_reset_domains.request_n": 5
+        },
+        "release_buffers": 5,
+        "root_release_buffers": 2,
+        "buffered_macro_ports": 386,
+        "max_tree_cell_pin_fanout": 12,
+        "added_area_um2": 16497.586,
+        "worst_max_slack_ns": -2.2127,
+        "reg_slack_ns": -1.3256,
+        "min_slack_by_group_ns": [
+          0.0165,
+          0.081
+        ]
+      }
+    }
+  }
+}

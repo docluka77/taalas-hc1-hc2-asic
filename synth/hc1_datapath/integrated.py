@@ -49,22 +49,23 @@ def main():
     (work/'drive.constr').write_text('set_driving_cell BUF_X1\nset_load 5\n')
     (work/'map.abc').write_text('strash; dc2; strash; &get -n; &nf -D 1333; &put; '
                                 'buffer -p -N 10; upsize -D 1333; dnsize -D 1333\n')
-    script=f"""read_slang --top {top} {params} --ignore-assertions source.sv
+    hierarchy='--keep-hierarchy' if args.memory_netlist else ''
+    script=f"""read_slang --top {top} {params} {hierarchy} --ignore-assertions source.sv
 hierarchy -check -top {top}
 proc
-flatten
-expose -evert -sep __ {top}/t:*taalas_via_mask_rom_macro* {top}/t:*taalas_sram_6t_banked_macro*
-hierarchy -check -top {top}
 """
     if args.memory_netlist:
-        script+=f"""opt -fast
+        script+="""opt -fast
 memory -nomap
 check -assert
 stat
 write_rtlil integrated.il
 """
     else:
-        script+=f"""synth -top {top} -flatten -noabc
+        script+=f"""flatten
+expose -evert -sep __ {top}/t:*taalas_via_mask_rom_macro* {top}/t:*taalas_sram_6t_banked_macro*
+hierarchy -check -top {top}
+synth -top {top} -flatten -noabc
 dfflibmap -liberty {lib}
 abc -script map.abc -constr drive.constr -D 1333 -liberty {lib}
 clean
