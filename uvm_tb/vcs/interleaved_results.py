@@ -6,7 +6,7 @@ import re
 
 def check(build, depth):
     build = Path(build)
-    logs = list(build.glob('*_layer_test_*/sim.log'))
+    logs = list(build.glob('*_layer_test_3520/sim.log'))
     if len(logs) != 1:
         raise ValueError('expected one interleaved simulation')
     log = logs[0].read_text()
@@ -44,4 +44,10 @@ def check(build, depth):
                   rope_lanes=depth*count*16, flash_lanes=depth*count*64,
                   peak_codes=[max(r[i] for r in stages) for i in (5,6)],
                   layer_starts_hits_cycles_windows=overlap)
+    stalls = list(build.glob('*_layer_test_3521/sim.log'))
+    if stalls:
+        stalled = stalls[0].read_text()
+        if len(stalls)!=1 or 'FIFO_STALL_CHECK retired=16 blocked=32' not in stalled or '[NEW_UVM_PASS]' not in stalled:
+            raise ValueError('missing full FIFO, blocked transfer or successful drain')
+        result['full_fifo_drain_tokens'] = 32
     (build/'interleave.json').write_text(json.dumps(result,indent=2)+'\n')

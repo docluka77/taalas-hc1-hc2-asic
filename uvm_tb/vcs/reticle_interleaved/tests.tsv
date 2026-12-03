@@ -1,1 +1,2 @@
 layer_test	3520	+TRIALS=520 +WARM +GOLD={work}/long.hex +SAMPLES={work}/samples.hex +STAGES={work}
+layer_test	3521	+TRIALS=32 +STALL_EGRESS +WARM +GOLD={work}/long.hex +SAMPLES={work}/samples.hex +STAGES={work}

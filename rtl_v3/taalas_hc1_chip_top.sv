@@ -394,12 +394,16 @@ module taalas_hc1_chip_top #(
         end
     end
 
-    assign link_ready[NUM_LAYERS_PARAM]      = c2c_ext_en_i ? c2c_tx_ready_i : !final_norm_busy;
+    // Reserve a host FIFO entry before consuming the last flit. Only one
+    // final normalization can run, and a pending sample uses its reservation
+    // on this edge. A full FIFO therefore stalls the router without retiring.
+    assign link_ready[NUM_LAYERS_PARAM] = c2c_ext_en_i ? c2c_tx_ready_i :
+        (!final_norm_busy && tok_out_ready && !tok_out_valid);
     assign link_credit_ret[NUM_LAYERS_PARAM] = final_credit_ret_q;
     assign c2c_tx_valid_o                    = c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM];
     assign c2c_tx_flit_o                     = link_flit[NUM_LAYERS_PARAM];
 
-    assign final_norm_start = (!c2c_ext_en_i) && link_valid[NUM_LAYERS_PARAM] && !final_norm_busy;
+    assign final_norm_start = (!c2c_ext_en_i) && link_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin

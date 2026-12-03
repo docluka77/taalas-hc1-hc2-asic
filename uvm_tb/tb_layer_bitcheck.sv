@@ -13,6 +13,7 @@
 `endif
 interface layer_if(input bit clk);
  bit rst,awvalid,wvalid;bit[15:0] addr;bit[31:0] data;logic awready,wready,bvalid;
+ logic fifo_ready, final_wait;
  logic issue;
  logic [2:0] issue_slot;
  logic [11:0] issue_pos;
@@ -32,7 +33,7 @@ package layer_tests;
   int token_id[`MAX_TRIALS], slot_id[`MAX_TRIALS], vec_count[`NLAYERS], wire_count[`NLAYERS];
   bit slot_feedback; logic [19:0] sampled_ids[`MAX_TRIALS];
   bit feedback; logic [19:0] previous_token;
-  int accepted, retired, peak_inflight;
+  int accepted, retired, peak_inflight, blocked_cycles;
   longint first_issue, first_retire, last_retire;
   logic [255:0] refval[`MAX_TRIALS][`NLAYERS][9];
   logic [127:0] refwire[`MAX_TRIALS][`NLAYERS];
@@ -104,6 +105,9 @@ package layer_tests;
      accepted++;
    end
    `endif
+   if(v.final_wait) blocked_cycles++;
+   if(v.sampled && v.fifo_ready!==1'b1)
+     `uvm_fatal("FIFO_DROP",$sformatf("sample %0d retired without space in host FIFO",retired+1))
    if(accepted==1 && first_issue==0) first_issue=$time;
    `endif
    if(accepted-retired>peak_inflight) peak_inflight=accepted-retired;
@@ -215,6 +219,12 @@ package layer_tests;
      end
      `endif
      begin
+       // Hold all host reads until a seventeenth result is backpressured.
+       if($test$plusargs("STALL_EGRESS")) begin
+         while(blocked_cycles<32) @(negedge v.clk);
+         if(retired!=16) `uvm_fatal("FIFO_STALL","full FIFO did not stop retirement")
+         $display("FIFO_STALL_CHECK retired=%0d blocked=%0d",retired,blocked_cycles);
+       end
        for(int t=0;t<trials;t++) begin
          while(retired<=t) @(negedge v.clk);
          read_egress({12'd0,expected_id[t]});
@@ -286,6 +296,8 @@ module tb_layers;
  `endif
  .clk(clk),.rst_n(v.rst),.s_axi_awaddr(v.addr),.s_axi_awvalid(v.awvalid),.s_axi_awready(v.awready),.s_axi_wdata(v.data),.s_axi_wstrb(4'hf),.s_axi_wvalid(v.wvalid),.s_axi_wready(v.wready),.s_axi_bready(1'b1),.s_axi_bvalid(v.bvalid),.last_sampled_token_o(v.sample_id),.s_axi_araddr(v.araddr),.s_axi_arvalid(v.arvalid),.s_axi_arready(v.arready),.s_axi_rvalid(v.rvalid),.s_axi_rdata(v.rdata),.s_axi_rready(1'b1),
  .c2c_ext_en_i(1'b0),.c2c_tx_ready_i(1'b1),.c2c_rx_valid_i(1'b0),.c2c_rx_flit_i('0),.token_sampled_pulse_o(v.sampled));
+ assign v.fifo_ready=dut.tok_out_ready;
+ assign v.final_wait=dut.link_valid[`NLAYERS] && !dut.link_ready[`NLAYERS] && !dut.tok_out_ready;
  for(genvar l=0;l<`NLAYERS;l++) begin: probe
   `ifdef TORCH_STAGE_PROBE
   `define TILE_ROPE dut.gen_layer_tiles[l].u_layer_tile.u_rope_cordic

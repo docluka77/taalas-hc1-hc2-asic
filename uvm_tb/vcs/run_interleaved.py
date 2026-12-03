@@ -47,7 +47,10 @@ def main():
         (src/suite/'prepare.args').write_text('uvm_tb/vcs/long_context_vectors.py %d 8 %d%s\n'
                                              % (depth,args.positions,' feedback' if args.feedback else ''))
         tests = src/suite/'tests.tsv'
-        tests.write_text(tests.read_text().replace('+TRIALS=520 ', '+TRIALS=%d %s' % (8*args.positions, '+SLOT_FEEDBACK ' if args.feedback else '')))
+        traffic = '+TRIALS=%d ' % (8*args.positions)
+        if args.feedback:
+            traffic += '+SLOT_FEEDBACK '
+        tests.write_text(tests.read_text().splitlines()[0].replace('+TRIALS=520 ', traffic)+'\n')
     if args.short_control:
         flash = 'rtl_v3/taalas_flash_decode_attention.sv'
         rev = 'a1d121eabfc1a9bf355f5170c958733a8b388ec6'
