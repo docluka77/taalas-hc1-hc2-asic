@@ -7,6 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from torch_stage_reference import flash
 
 
+LAST_TO_RESULT = 10
+
+
 def packed(xs, bits=16):
     return sum((int(x) & ((1<<bits)-1)) << (bits*i) for i,x in enumerate(xs.flatten()))
 
@@ -45,8 +48,8 @@ def generate(path, seed):
                           min((t+1)*32768,0xffffff) if index in [5,6] else 0)
             if t==length-1:
                 val,tol=flash(qs,ks,vs,scale,convert)
-                final[tick+2]=(packed(val),packed(tol))
-    rows.extend([(0,0,0,0,0,0,0,0)]*3)
+                final[tick+LAST_TO_RESULT]=(packed(val),packed(tol))
+    rows.extend([(0,0,0,0,0,0,0,0)]*(LAST_TO_RESULT+1))
     with path.open('w') as f:
         for t,row in enumerate(rows):
             print(*(format(int(i),'x') for i in (*row,int(t in step),*step.get(t,(0,0)),

@@ -150,18 +150,16 @@ module taalas_flash_decode_attention #(
     // 33 denominator bits cover 131072 equally weighted Q15 tokens. The
     // accumulator also carries the signed 16-bit value (including -32768).
     logic valid_s2_q, last_s2_q;
-    logic out_valid_q;
     logic signed [15:0] attn_out_q [GQA_RATIO][HEAD_DIM];
     logic signed [SCORE_W-1:0] run_max_q [GQA_RATIO], prev_max_q [GQA_RATIO], next_max_d [GQA_RATIO];
     logic [32:0] run_denom_q [GQA_RATIO], next_denom_d [GQA_RATIO];
     logic signed [48:0] run_acc_q [GQA_RATIO][HEAD_DIM], next_acc_d [GQA_RATIO][HEAD_DIM];
-    logic signed [15:0] attn_out_d [GQA_RATIO][HEAD_DIM];
 
     always_comb begin
         for (int h=0; h<GQA_RATIO; h++) begin
             logic signed [SCORE_W:0] old_score, new_score, maximum, old_delta, new_delta;
             logic [15:0] alpha, beta;
-            logic [49:0] den_prod, reciprocal;
+            logic [49:0] den_prod;
             old_score = run_max_q[h];
             new_score = score_s1_q[h];
             maximum = (first_tok_s1_q || new_score > old_score) ? new_score : old_score;
@@ -172,30 +170,12 @@ module taalas_flash_decode_attention #(
             beta = new_delta < -3840 ? 16'd0 : exp2_pwl_q15(new_delta[16:0]);
             den_prod = run_denom_q[h]*alpha + 50'd16384;
             next_denom_d[h] = (den_prod >> 15) + beta;
-            // One unsigned reciprocal per head. Correct the one-quotient
-            // truncation ambiguity by checking the next integer in each lane.
-            reciprocal = last_s2_q ? (50'd1 << 49)/run_denom_q[h] : '0;
             for (int d=0; d<HEAD_DIM; d++) begin
                 logic signed [65:0] prior;
                 logic signed [32:0] weighted;
-                logic [48:0] magnitude, biased;
-                logic [98:0] product;
-                logic [16:0] quotient;
-                logic [50:0] threshold;
                 prior = run_acc_q[h][d] * $signed({1'b0,alpha}) + 66'sd16384;
                 weighted = v_vec_s1_q[d] * $signed({1'b0,beta});
                 next_acc_d[h][d] = (prior >>> 15) + weighted;
-                magnitude = run_acc_q[h][d]<0 ? -run_acc_q[h][d] : run_acc_q[h][d];
-                // Ties round toward +infinity, also for negative numerators.
-                biased = magnitude + ((run_denom_q[h] - (run_acc_q[h][d]<0)) >> 1);
-                product = biased * reciprocal;
-                quotient = product >> 49;
-                threshold = (quotient + 17'd1) * run_denom_q[h];
-                if (threshold <= biased) quotient = quotient + 1'b1;
-                if (run_acc_q[h][d]<0)
-                    attn_out_d[h][d] = quotient >= 32768 ? 16'sh8000 : -$signed(quotient[15:0]);
-                else
-                    attn_out_d[h][d] = quotient > 32767 ? 16'sh7fff : $signed(quotient[15:0]);
             end
         end
     end
@@ -204,20 +184,17 @@ module taalas_flash_decode_attention #(
         if (!rst_n) begin
             valid_s2_q  <= 1'b0;
             last_s2_q   <= 1'b0;
-            out_valid_q <= 1'b0;
             for (int h = 0; h < GQA_RATIO; h++) begin
                 run_max_q[h]   <= -16'sd32767;
                 prev_max_q[h]  <= -16'sd32767;
                 run_denom_q[h] <= 24'd32768;
                 for (int d = 0; d < HEAD_DIM; d++) begin
                     run_acc_q[h][d]  <= 16'sd0;
-                    attn_out_q[h][d] <= 16'sd0;
                 end
             end
         end else begin
             valid_s2_q  <= valid_s1_q;
             last_s2_q   <= valid_s1_q && last_s1_q;
-            out_valid_q <= last_s2_q;
 
             if (start_seq_i && !kv_valid_i && !valid_s1_q) begin
                 for (int h = 0; h < GQA_RATIO; h++) begin
@@ -238,12 +215,97 @@ module taalas_flash_decode_attention #(
                     end
                 end
             end
+        end
+    end
 
-            if (last_s2_q) begin
+    // For D > 0 the signed result is sat16(floor((A + floor(D/2))/D)).
+    // Offset the quotient by 32768 so all 16 decisions are unsigned. Clamp
+    // negative dividends to zero. A greedy 16-bit quotient saturates at
+    // 65535 even when the dividend exceeds that representable range.
+    // Flipping the sign bit then restores two's complement, including ties
+    // toward +infinity for negative values.
+    localparam int BITS_PER_STAGE = 2;
+    localparam int DIV_STAGES = 16 / BITS_PER_STAGE;
+    typedef struct packed {
+        logic [49:0] remainder;
+        logic [15:0] quotient;
+    } division_t;
+
+    function automatic division_t begin_division(
+        input logic signed [48:0] numerator, input logic [32:0] denominator
+    );
+        logic signed [50:0] offset_value;
+        offset_value = 51'(numerator)
+                     + ($signed({18'b0, denominator}) >>> 1)
+                     + ($signed({18'b0, denominator}) <<< 15);
+        begin_division.remainder = offset_value[50] ? '0 : offset_value[49:0];
+        begin_division.quotient = '0;
+    endfunction
+
+    function automatic division_t divide_bits(
+        input division_t partial, input logic [32:0] denominator, input int high_bit
+    );
+        logic [50:0] difference;
+        for (int i = 0; i < BITS_PER_STAGE; i++) begin
+            difference = {1'b0, partial.remainder} - ({18'b0, denominator} << (high_bit-i));
+            if (!difference[50]) begin
+                partial.remainder = difference[49:0];
+                partial.quotient[high_bit-i] = 1'b1;
+            end
+        end
+        return partial;
+    endfunction
+
+    // Last KV at edge t, final accumulator at t+1, biased dividend at t+2,
+    // and result at t+10. A new sequence can finish on every edge. Only
+    // reset validity and visible outputs. Invalid internal data is ignored.
+    logic [DIV_STAGES:0] norm_valid_q;
+    division_t partial_q [0:DIV_STAGES-1][GQA_RATIO][HEAD_DIM];
+    logic [32:0] divisor_q [0:DIV_STAGES-1][GQA_RATIO];
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            norm_valid_q <= '0;
+        else
+            norm_valid_q <= {norm_valid_q[DIV_STAGES-1:0], last_s2_q};
+    end
+
+    always_ff @(posedge clk) begin
+        if (last_s2_q) begin
+            for (int h = 0; h < GQA_RATIO; h++) begin
+                divisor_q[0][h] <= run_denom_q[h];
+                for (int d = 0; d < HEAD_DIM; d++)
+                    partial_q[0][h][d] <= begin_division(run_acc_q[h][d], run_denom_q[h]);
+            end
+        end
+    end
+
+    for (genvar stage = 1; stage < DIV_STAGES; stage++) begin : gen_divide
+        localparam int HIGH_BIT = 15 - (stage-1)*BITS_PER_STAGE;
+        always_ff @(posedge clk) begin
+            if (norm_valid_q[stage-1]) begin
                 for (int h = 0; h < GQA_RATIO; h++) begin
-                    for (int d = 0; d < HEAD_DIM; d++) begin
-                        attn_out_q[h][d] <= attn_out_d[h][d];
-                    end
+                    divisor_q[stage][h] <= divisor_q[stage-1][h];
+                    for (int d = 0; d < HEAD_DIM; d++)
+                        partial_q[stage][h][d] <= divide_bits(
+                            partial_q[stage-1][h][d], divisor_q[stage-1][h], HIGH_BIT);
+                end
+            end
+        end
+    end
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            for (int h = 0; h < GQA_RATIO; h++)
+                for (int d = 0; d < HEAD_DIM; d++)
+                    attn_out_q[h][d] <= '0;
+        end else if (norm_valid_q[DIV_STAGES-1]) begin
+            for (int h = 0; h < GQA_RATIO; h++) begin
+                for (int d = 0; d < HEAD_DIM; d++) begin
+                    division_t result;
+                    result = divide_bits(partial_q[DIV_STAGES-1][h][d],
+                                         divisor_q[DIV_STAGES-1][h], BITS_PER_STAGE-1);
+                    attn_out_q[h][d] <= result.quotient ^ 16'h8000;
                 end
             end
         end
@@ -251,7 +313,7 @@ module taalas_flash_decode_attention #(
 
     always_comb begin
         step_valid_o = valid_s2_q;
-        out_valid_o  = out_valid_q;
+        out_valid_o  = norm_valid_q[DIV_STAGES];
         for (int h = 0; h < GQA_RATIO; h++) begin
             // Saturate the telemetry port only. Scores beyond its range
             // still participate in comparisons and softmax at full precision.

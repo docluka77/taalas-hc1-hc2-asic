@@ -46,6 +46,7 @@ def main():
     cli.add_argument('--sta', default='sta')
     cli.add_argument('--mapping', choices=('default', 'direct', 'buffered'), default='buffered',
                      help = 'buffered adds fanout buffering and gate sizing to the direct mapping')
+    cli.add_argument('--operator', choices=('rope', 'flash'), help='limit both revisions to one operator')
     args = cli.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -54,6 +55,8 @@ def main():
     for version, ref in [('before', args.before), ('after', args.after)]:
         commit = subprocess.check_output(['git', 'rev-parse', ref + '^{commit}'], cwd=REPO, text=True).strip()
         for path, rtl in [('rope', 'taalas_rope_cordic_unit'), ('flash', 'taalas_flash_decode_attention')]:
+            if args.operator and args.operator != path:
+                continue
             top = 'hc1_' + path + '_path'
             work = out / (version + '_' + path)
             work.mkdir()

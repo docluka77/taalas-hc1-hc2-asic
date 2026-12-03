@@ -372,13 +372,17 @@ static uint64_t run_test5_m09_flash_decode_csd_log2e(Vtaalas_stage23_audit_verif
             tx_cnt++;
             dut->m09_kv_valid_i = 0;
             dut->m09_kv_last_i  = 0;
-            for (int c = 0; c < 4; c++) {
+            bool received = false;
+            for (int c = 0; c < 16; c++) {
                 tick(dut);
                 if (dut->m09_out_valid_o) {
                     int16_t out_d0 = static_cast<int16_t>(dut->m09_attn_out_o[0] & 0xFFFFU);
                     if (out_d0 < 1500) err_cnt++;
+                    received = true;
+                    break;
                 }
             }
+            if (!received) err_cnt++;
         }
     }
     return tx_cnt;
