@@ -17,7 +17,8 @@ module taalas_kv_cache_manager #(
     parameter int MAX_SEQ_LEN  = 32,
     parameter int NUM_KV_HEADS = 8,
     parameter int GQA_RATIO    = 4,
-    parameter int HEAD_DIM     = 16
+    parameter int HEAD_DIM     = 16,
+    localparam int SRAM_ROW_W = ($clog2(MAX_USERS*MAX_SEQ_LEN) < 10) ? 10 : $clog2(MAX_USERS*MAX_SEQ_LEN)
 ) (
     input  logic                                    clk,
     input  logic                                    rst_n,
@@ -43,7 +44,7 @@ module taalas_kv_cache_manager #(
     output logic                                    sram_req_valid_o,
     output logic                                    sram_req_we_o,
     output logic [3:0]                              sram_req_bank_o,
-    output logic [9:0]                              sram_req_row_o,
+    output logic [SRAM_ROW_W-1:0]                   sram_req_row_o,
     output logic [63:0]                             sram_req_wdata_o,
 
     // Dequantized INT8 KV & 4:1 GQA Broadcast Outputs to Flash-Decode (M9)
@@ -184,25 +185,9 @@ module taalas_kv_cache_manager #(
     assign eff_head_in      = (NUM_KV_HEADS > 1) ? kv_head_id_i : '0;
     assign cur_slot_wr_ptr  = wr_ptr_q[eff_act_slot];
     assign cur_slot_seq_len = seq_len_q[eff_act_slot];
-    generate
-        if (HEAD_BANKS > 1) begin : gen_multi_head_idx
-            if (MAX_USERS > 1) begin : gen_mh_multi_user
-                assign wr_mem_idx = {eff_act_slot, act_head_q, cur_slot_wr_ptr};
-                assign rd_mem_idx = {eff_act_slot, act_head_q, rd_idx_q};
-            end else begin : gen_mh_single_user
-                assign wr_mem_idx = {act_head_q, cur_slot_wr_ptr};
-                assign rd_mem_idx = {act_head_q, rd_idx_q};
-            end
-        end else begin : gen_single_head_idx
-            if (MAX_USERS > 1) begin : gen_sh_multi_user
-                assign wr_mem_idx = {eff_act_slot, cur_slot_wr_ptr ^ PTR_W'(act_head_q)};
-                assign rd_mem_idx = {eff_act_slot, rd_idx_q ^ PTR_W'(act_head_q)};
-            end else begin : gen_sh_single_user
-                assign wr_mem_idx = cur_slot_wr_ptr ^ PTR_W'(act_head_q);
-                assign rd_mem_idx = rd_idx_q ^ PTR_W'(act_head_q);
-            end
-        end
-    endgenerate
+    // Dense token-major indexing also supports non-power-of-two capacities.
+    assign wr_mem_idx = (eff_act_slot * NUM_KV_HEADS + act_head_q) * MAX_SEQ_LEN + cur_slot_wr_ptr;
+    assign rd_mem_idx = (eff_act_slot * NUM_KV_HEADS + act_head_q) * MAX_SEQ_LEN + rd_idx_q;
 
     always_comb begin
         state_d          = state_q;
@@ -214,7 +199,7 @@ module taalas_kv_cache_manager #(
         sram_req_valid_o = 1'b0;
         sram_req_we_o    = 1'b0;
         sram_req_bank_o  = 4'd0;
-        sram_req_row_o   = 10'd0;
+        sram_req_row_o   = '0;
         sram_req_wdata_o = 64'd0;
 
         case (state_q)
@@ -244,7 +229,7 @@ module taalas_kv_cache_manager #(
                 sram_req_valid_o = 1'b1;
                 sram_req_we_o    = 1'b1;
                 sram_req_bank_o  = {act_head_q, 1'b0};
-                sram_req_row_o   = {{(10-SLOT_W-PTR_W){1'b0}}, act_slot_q, cur_slot_wr_ptr};
+                sram_req_row_o   = act_slot_q * MAX_SEQ_LEN + cur_slot_wr_ptr;
                 sram_req_wdata_o = {{(64-HEAD_DIM*4){1'b0}}, lat_k_vec_q};
                 state_d          = ST_WRITE_V;
             end
@@ -254,7 +239,7 @@ module taalas_kv_cache_manager #(
                 sram_req_valid_o = 1'b1;
                 sram_req_we_o    = 1'b1;
                 sram_req_bank_o  = {act_head_q, 1'b1};
-                sram_req_row_o   = {{(10-SLOT_W-PTR_W){1'b0}}, act_slot_q, cur_slot_wr_ptr};
+                sram_req_row_o   = act_slot_q * MAX_SEQ_LEN + cur_slot_wr_ptr;
                 sram_req_wdata_o = {{(64-HEAD_DIM*4){1'b0}}, lat_v_vec_q};
                 rd_idx_d         = '0;
                 if (read_after_wr_q) begin
@@ -269,7 +254,7 @@ module taalas_kv_cache_manager #(
                 sram_req_valid_o = 1'b1;
                 sram_req_we_o    = 1'b0;
                 sram_req_bank_o  = {act_head_q, 1'b0};
-                sram_req_row_o   = {{(10-SLOT_W-PTR_W){1'b0}}, act_slot_q, rd_idx_q};
+                sram_req_row_o   = act_slot_q * MAX_SEQ_LEN + rd_idx_q;
                 if (({1'b0, rd_idx_q} + 1'b1) >= cur_slot_seq_len) begin
                     state_d = ST_DONE;
                 end else begin

@@ -75,3 +75,69 @@ checks 1,536 RoPE and 6,144 Flash results, and the reticle checks 12,288 and
 49,152 respectively. Both configurations matched every fixed-point result.
 The maximum observed differences from the float64 oracle were 3 output codes
 for RoPE and 1 for Flash Decode.
+
+### 513-token HC1 and reticle regression
+
+The two production top modules default to 1,024 KV entries per user. Set
+`KV_CONTEXT_DEPTH` on a top instance to select another retained window. The
+layer tile's standalone default remains 32. The KV manager carries a full
+slot/position address to the banked SRAM. For a non-power-of-two logical
+capacity, the SRAM bank rounds its physical depth up to a power of two.
+
+```sh
+python3 -B uvm_tb/vcs/run.py hc1_long_context reticle_long_context --out /path/to/new-run --jobs 1
+```
+
+The host submits 513 consecutive tokens to slot 7 without a context reset.
+Every physical layer checks RoPE position and input, 16 rotary outputs, all
+four query heads, every historical key and value in order, last/step
+signaling, 64 Flash outputs and the per-bank SRAM row for every command.
+The fixed-point and float64 PyTorch expectations are generated from the host
+stimulus before simulation. A separate checker counts the expected 131,841
+KV beats per layer and requires a complete set of layer reports. The regular
+layer, interconnect, sampler and host FIFO checks stay active. Per-layer
+counts and peak mathematical errors are in `long-context.json` in each suite
+directory. Each output must match the fixed-point code exactly.
+
+The input is a deterministic host token stream. Each token uses the full
+history accumulated since the first request. For the float64 Flash comparison,
+PyTorch evaluates softmax on the quantized operands predicted from that stream.
+The four hardware query heads receive the same query. The lane counts include
+all four outputs. The SRAM check observes the physical command address and
+bank. The functional K/V data check observes the stream into Flash Decode.
+
+| Top | Layers | RoPE lanes | Flash lanes | K/V beats | Peak absolute error in output codes (RoPE / Flash) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HC1 | 4 | 32,832 | 131,328 | 527,364 | 4 / 2 |
+| Reticle | 32 | 262,656 | 1,050,624 | 4,218,912 | 4 / 3 |
+
+Both runs matched the fixed-point model bit for bit. The HC1 post-check
+flips bit 0 of the final expected rotary value at layer 3, token index 512,
+lane 15. It requires a UVM failure at that location. See
+`late_bit_negative/verdict.txt` alongside the positive results.
+
+To cross-check the optimized integer vector generator, run
+`python3 -B uvm_tb/vcs/check_long_reference.py /path/to/new-run`.
+It rebuilds K/V from each layer input and replays the scalar update and
+rounding for every historical beat. All 295,488 independent attention
+lanes matched across both tops before the four-way broadcast.
+
+The full VCS/UVM run with these suites covered 16 manifests and 71 entries.
+All 60 positive cases passed. All 11 deliberate faults hit their named
+checkers. Post-run checks added four clean PyTorch replays, eight short
+mutations and the final-token mutation. To repeat the full run in Bash
+from the repository root, with the same numerical library thread limits,
+
+```bash
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+suites=()
+for manifest in uvm_tb/vcs/*/tests.tsv; do
+    suite=${manifest%/*}
+    suites+=("${suite##*/}")
+done
+python3 -B uvm_tb/vcs/run.py "${suites[@]}" --out /path/to/new-full-run --jobs 2
+python3 -B uvm_tb/vcs/check_long_reference.py /path/to/new-full-run
+```
+
+The [operator synthesis comparison](../../synth/hc1_datapath/README.md)
+reports mapped area and setup timing for the two arithmetic revisions.

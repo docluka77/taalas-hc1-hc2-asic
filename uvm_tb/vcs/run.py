@@ -37,7 +37,7 @@ def sources(manifest):
 
 
 def simulate(entry):
-    number, row, build, coverage = entry
+    number, row, build, coverage, timeout = entry
     test, seed = row[:2]
     flags = shlex.split(row[2]) if len(row) >= 3 else []
     flags = [arg.replace("{work}", str(build)) for arg in flags]
@@ -47,7 +47,7 @@ def simulate(entry):
                "+UVM_VERBOSITY=UVM_LOW"] + flags
     if coverage:
         command.extend(["-cm", METRICS, "-cm_dir", str(case / "case.vdb"), "-cm_name", case.name])
-    status = invoke(command, case, "sim.log", 300)
+    status = invoke(command, case, "sim.log", timeout)
     log = (case / "sim.log").read_text(errors="replace")
     counts = [re.findall(r"^UVM_" + key + r"\s*:\s*(\d+)\s*$", log, re.M)
               for key in ("ERROR", "FATAL")]
@@ -107,7 +107,9 @@ def main():
                 rows = [r for r in csv.reader(manifest, delimiter="\t") if r and not r[0].startswith("#")]
             if not rows:
                 raise ValueError("empty manifest: " + name)
-            entries = [(i, row, build, args.coverage) for i, row in enumerate(rows, 1)]
+            limit = suite / "timeout.txt"
+            timeout = int(limit.read_text()) if limit.exists() else 300
+            entries = [(i, row, build, args.coverage, timeout) for i, row in enumerate(rows, 1)]
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
                 for test, seed, verdict, log in pool.map(simulate, entries):
                     writer.writerow((name, test, seed, verdict, log))

@@ -1,0 +1,94 @@
+{
+  "buffered": {
+    "before_rope": {
+      "commit": "96d0b585291a2a9bb4a6dee67b685e99b904e803",
+      "mapping": "buffered",
+      "rtl_sha256": "c82bded396008ef3469bb321a10e0ff202e676fadd8fea84c043076262dfe61b",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 97998.656,
+      "setup_slack_ns": -1.088,
+      "total_negative_slack_ns": -449.1518,
+      "period_minus_slack_ns": 2.421
+    },
+    "before_flash": {
+      "commit": "96d0b585291a2a9bb4a6dee67b685e99b904e803",
+      "mapping": "buffered",
+      "rtl_sha256": "9219cc632f0c6226d61f23cc0d9ca06faaebd43443311347c91cb182a238b839",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 38230.584,
+      "setup_slack_ns": -2.2743,
+      "total_negative_slack_ns": -1175.0999,
+      "period_minus_slack_ns": 3.6073
+    },
+    "after_rope": {
+      "commit": "d70ae79de48b18c2d09a20891a29eb4df39bb216",
+      "mapping": "buffered",
+      "rtl_sha256": "2e080a7b4bf4acd8086f107635914b1a4f99a4367e360b57959dd028b1e985f1",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 106027.068,
+      "setup_slack_ns": -1.0275,
+      "total_negative_slack_ns": -463.7998,
+      "period_minus_slack_ns": 2.3605
+    },
+    "after_flash": {
+      "commit": "d70ae79de48b18c2d09a20891a29eb4df39bb216",
+      "mapping": "buffered",
+      "rtl_sha256": "69b2229ba5f132298812b40e65f7a2e0bed15ce04938cd70b4109b9eea03b8fd",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 443509.514002,
+      "setup_slack_ns": -32.0306,
+      "total_negative_slack_ns": -12412.7295,
+      "period_minus_slack_ns": 33.3636
+    }
+  },
+  "direct": {
+    "before_rope": {
+      "commit": "96d0b585291a2a9bb4a6dee67b685e99b904e803",
+      "mapping": "direct",
+      "rtl_sha256": "c82bded396008ef3469bb321a10e0ff202e676fadd8fea84c043076262dfe61b",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 94602.634,
+      "setup_slack_ns": -4.3538,
+      "total_negative_slack_ns": -2539.9089,
+      "period_minus_slack_ns": 5.6868
+    },
+    "before_flash": {
+      "commit": "96d0b585291a2a9bb4a6dee67b685e99b904e803",
+      "mapping": "direct",
+      "rtl_sha256": "9219cc632f0c6226d61f23cc0d9ca06faaebd43443311347c91cb182a238b839",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 36299.158,
+      "setup_slack_ns": -10.6917,
+      "total_negative_slack_ns": -5585.9209,
+      "period_minus_slack_ns": 12.0247
+    },
+    "after_rope": {
+      "commit": "d70ae79de48b18c2d09a20891a29eb4df39bb216",
+      "mapping": "direct",
+      "rtl_sha256": "2e080a7b4bf4acd8086f107635914b1a4f99a4367e360b57959dd028b1e985f1",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 102034.408,
+      "setup_slack_ns": -3.3524,
+      "total_negative_slack_ns": -2436.0688,
+      "period_minus_slack_ns": 4.6854
+    },
+    "after_flash": {
+      "commit": "d70ae79de48b18c2d09a20891a29eb4df39bb216",
+      "mapping": "direct",
+      "rtl_sha256": "69b2229ba5f132298812b40e65f7a2e0bed15ce04938cd70b4109b9eea03b8fd",
+      "wrapper_sha256": "9e89da1dec0141ea97b6905cebb97c9eb9b3c8a04910e7d1a0575eca6116a881",
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "cell_area_um2": 412740.496002,
+      "setup_slack_ns": -87.8515,
+      "total_negative_slack_ns": -75695.8828,
+      "period_minus_slack_ns": 89.1845
+    }
+  }
+}

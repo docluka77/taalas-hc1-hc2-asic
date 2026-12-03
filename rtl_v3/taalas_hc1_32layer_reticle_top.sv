@@ -26,7 +26,8 @@ module taalas_hc1_32layer_reticle_top #(
     parameter int HIDDEN_DIM       = 16,
     parameter int HEAD_DIM         = 16,
     parameter int GQA_RATIO        = 4,
-    parameter bit HC2_MXFP4_MODE   = 1'b0
+    parameter bit HC2_MXFP4_MODE   = 1'b0,
+    parameter int KV_CONTEXT_DEPTH = 1024
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -496,6 +497,7 @@ module taalas_hc1_32layer_reticle_top #(
 
             taalas_hc1_layer_tile #(
                 .TILE_ID        (l),
+                .KV_CONTEXT_DEPTH(KV_CONTEXT_DEPTH),
                 .FLIT_WIDTH     (FLIT_WIDTH),
                 .HIDDEN_DIM     (HIDDEN_DIM),
                 .HEAD_DIM       (HEAD_DIM),

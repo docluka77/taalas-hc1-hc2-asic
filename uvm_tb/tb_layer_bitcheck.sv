@@ -4,6 +4,11 @@
 `else
   `define NLAYERS 4
 `endif
+`ifdef LONG_CONTEXT
+  `define MAX_TRIALS 513
+`else
+  `define MAX_TRIALS 16
+`endif
 interface layer_if(input bit clk);
  bit rst,awvalid,wvalid;bit[15:0] addr;bit[31:0] data;logic awready,wready,bvalid;
  bit[7:0] users;logic[7:0] ready;bit[159:0] ids;
@@ -18,14 +23,14 @@ package layer_tests;
   `uvm_component_utils(layer_test)
   virtual layer_if v;
   integer fd, trials;
-  int token_id[16], slot_id[16], vec_count[`NLAYERS], wire_count[`NLAYERS];
+  int token_id[`MAX_TRIALS], slot_id[`MAX_TRIALS], vec_count[`NLAYERS], wire_count[`NLAYERS];
   bit feedback; logic [19:0] previous_token;
   int accepted, retired, peak_inflight;
-  logic [255:0] refval[16][`NLAYERS][9];
-  logic [127:0] refwire[16][`NLAYERS];
+  logic [255:0] refval[`MAX_TRIALS][`NLAYERS][9];
+  logic [127:0] refwire[`MAX_TRIALS][`NLAYERS];
   bit perturb, wave, warm, check_sampler;
-  logic [19:0] expected_id[16];
-  int expected_pos[16];
+  logic [19:0] expected_id[`MAX_TRIALS];
+  int expected_pos[`MAX_TRIALS];
   task read_egress(logic [31:0] expected);
     v.araddr='h24;v.arvalid=1;
     @(posedge v.clk);
@@ -130,7 +135,7 @@ package layer_tests;
     `uvm_fatal("CFG","missing interface or reference path")
    fd=$fopen(path,"r"); if(!fd) `uvm_fatal("CFG","cannot open reference")
    if(!$value$plusargs("TRIALS=%d",trials)) trials=16;
-   if(trials<1 || trials>16) `uvm_fatal("CFG","unsupported trial count")
+   if(trials<1 || trials>`MAX_TRIALS) `uvm_fatal("CFG","unsupported trial count")
    perturb=$test$plusargs("CHECKER_FLIP"); wave=$test$plusargs("WAVE"); warm=$test$plusargs("WARM");
    feedback=$test$plusargs("FEEDBACK");
    if(feedback && (wave || !warm)) `uvm_fatal("CFG","feedback requires serial warm execution")
@@ -152,7 +157,7 @@ package layer_tests;
      if(v.users[slot]) `uvm_fatal("CFG","duplicate user within a simultaneous burst")
      v.ids[20*slot+:20]=(feedback && t>0) ? previous_token : token_id[t]; v.users[slot]=1;
     end
-    for(int cyc=0;cyc<16000 && retired<stop;cyc++) tick();
+    for(int cyc=0;cyc<(16000+trials*`NLAYERS) && retired<stop;cyc++) tick();
     `else
     for(int t=start;t<stop;t++) begin
      write_word('h0c,slot_id[t] | (warm ? (next_position[slot_id[t]]<<4) : 0));
@@ -251,6 +256,9 @@ module tb_layers;
   final if (replay) $display("TORCH_COUNTS %0d %0d %0d",l,n_rope,n_flash);
   `undef TILE_FLASH
   `undef TILE_ROPE
+  `endif
+  `ifdef LONG_CONTEXT
+  `include "long_context_probe.svh"
   `endif
   assign v.done[l]=dut.tile_done_pulse[l];assign v.vec[l]=dut.tile_out_vec[l];
   assign v.wire_fire[l]=dut.gen_layer_tiles[l].u_layer_tile.noc_out_valid_o && dut.gen_layer_tiles[l].u_layer_tile.noc_out_ready_i;

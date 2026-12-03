@@ -24,7 +24,8 @@ module taalas_hc1_layer_tile #(
     parameter int HIDDEN_DIM     = 16,
     parameter int HEAD_DIM       = 16,
     parameter int GQA_RATIO      = 4,
-    parameter bit HC2_MXFP4_MODE = 1'b0
+    parameter bit HC2_MXFP4_MODE = 1'b0,
+    parameter int KV_CONTEXT_DEPTH = 32
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -452,7 +453,9 @@ module taalas_hc1_layer_tile #(
     logic         kv_append_en, kv_read_en;
     logic         sram_req_valid, sram_req_we;
     logic [3:0]   sram_req_bank;
-    logic [9:0]   sram_req_row;
+    localparam int KV_BANK_DEPTH = 1 << $clog2(8 * KV_CONTEXT_DEPTH);
+    localparam int KV_ROW_W = $clog2(KV_BANK_DEPTH);
+    logic [((KV_ROW_W<10) ? 10 : KV_ROW_W)-1:0] sram_req_row;
     logic [63:0]  sram_req_wdata;
     logic [127:0] kv_k_deq, kv_v_deq;
     logic [511:0] kv_gqa_k_bcast, kv_gqa_v_bcast;
@@ -465,7 +468,7 @@ module taalas_hc1_layer_tile #(
 
     taalas_kv_cache_manager #(
         .MAX_USERS    (8),
-        .MAX_SEQ_LEN  (32),
+        .MAX_SEQ_LEN  (KV_CONTEXT_DEPTH),
         .NUM_KV_HEADS (8),
         .GQA_RATIO    (4),
         .HEAD_DIM     (16)
@@ -513,7 +516,7 @@ module taalas_hc1_layer_tile #(
 
     taalas_sram_6t_banked_macro #(
         .NUM_BANKS  (16),
-        .BANK_DEPTH (64),
+        .BANK_DEPTH (KV_BANK_DEPTH),
         .DATA_WIDTH (64),
         .ECC_WIDTH  (8),
         .RAW_WIDTH  (72)
@@ -525,11 +528,11 @@ module taalas_hc1_layer_tile #(
         .req_valid_i          (sram_req_valid || local_dma_hit),
         .req_we_i             (sram_req_we    || local_dma_hit),
         .req_bank_i           (local_dma_hit ? dma_sram_row_i[3:0] : sram_req_bank),
-        .req_row_i            (local_dma_hit ? dma_sram_row_i[5:0] : sram_req_row[5:0]),
+        .req_row_i            (local_dma_hit ? KV_ROW_W'(dma_sram_row_i[5:0]) : KV_ROW_W'(sram_req_row)),
         .req_wdata_i          (local_dma_hit ? dma_sram_wdata_i    : sram_req_wdata),
         .req_wmask_i          (8'hFF),
         .vec_req_valid_i      (16'hFFFF),
-        .vec_req_row_i        ({16{2'b00, sram_req_row[5:0]}}),
+        .vec_req_row_i        ({16{8'(sram_req_row)}}),
         .bank_conflict_mask_o (sram_conflict_mask),
         .conflict_free_o      (sram_conflict_free),
         .err_inj_en_i         (1'b0),

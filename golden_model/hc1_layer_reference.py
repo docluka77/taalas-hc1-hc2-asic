@@ -122,12 +122,12 @@ def attention(qkv, history):
         maximum=new_max
     return [clip((a+den//2)//den) for a in acc]
 
-def layer(payload,index,history=None):
+def layer(payload,index,history=None,attention_fn=attention):
     x=[signed(field(payload,16*i,16),16) for i in range(16)]
     seed=0x5441414c+index
     n1=norm(x)
     qkv=project(n1,seed,0)
-    att=attention(qkv,[] if history is None else history)
+    att=attention_fn(qkv,[] if history is None else history)
     out_proj=project(att,seed,1)
     residual=[clip(a+b) for a,b in zip(x,out_proj)]
     n2=norm(residual)
@@ -147,20 +147,22 @@ def sample_token(packed, slot):
     return ((slot << 16) | ((scores[winner] & 4095) << 4) | winner) ^ 256
 
 
-def write(path,depth,count,offset=0,warm=False,users=8,feedback_seed=None):
+def write(path,depth,count,offset=0,warm=False,users=8,feedback_seed=None,attention_models=None,first_slot=0):
     if users<1 or users>8: raise ValueError("users must be in 1..8")
     if feedback_seed is not None and (not warm or users != 1):
         raise ValueError("feedback requires a single warm context")
+    if not 0 <= first_slot < 8: raise ValueError("slot must fit the hardware context ID")
     token = feedback_seed
     histories = [[[] for slot in range(8)] for index in range(depth)]
     with path.open('w') as f:
         for t in range(offset,offset+count):
             if feedback_seed is None:
                 token = (0x35+t*73)%256
-            slot=t%users
+            slot=(first_slot+t%users)%8
             data=rom(0x5441e000,(token>>6)&3,token%64) % (1<<96)
             for l in range(depth):
-                stages=layer(data,l,histories[l][slot] if warm else None)
+                stages=layer(data,l,histories[l][slot] if warm else None,
+                             attention_models[l] if attention_models is not None else attention)
                 header=(0x20<<18)|(l<<12)|((l+1)<<6)|slot
                 crc=0x5a^(header&255)^((header>>8)&255)^((header>>16)&255)
                 data=stages[-1] % (1<<96)
