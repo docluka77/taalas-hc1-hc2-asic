@@ -26,7 +26,7 @@ def is_sink(match, cell):
     return pin != 'S' or not cell.startswith(('FA_','HA_'))
 
 
-def distribute(source, dest, limit):
+def distribute(source, dest, limit, release_buffers=0):
     counts = Counter()
     reset = set()
     outputs = set()
@@ -90,6 +90,20 @@ def distribute(source, dest, limit):
             nodes=nxt
         leaves[net]=nodes
         depth[net]=levels
+    release_cells=set()
+    if release_buffers:
+        request=canonical(r'\u_reset_domains.request_n')
+        if request not in reset or request in trees:
+            raise ValueError('identify the low-fanout soft-reset synchronizer input')
+        trees[request]=counts[request]
+        parent=request
+        for _ in range(release_buffers):
+            child='reset_branch_%d'%len(parents)
+            parents[child]=parent
+            release_cells.add(child)
+            parent=child
+        leaves[request]=[parent]
+        depth[request]=release_buffers
     used=Counter()
     loads=Counter(parents.values())
     inserted=False
@@ -101,7 +115,8 @@ def distribute(source, dest, limit):
                 for child in parents:
                     print('  wire '+child+';',file=out)
                 for child,parent in parents.items():
-                    print('  BUF_X4 buf_%s (.A(%s ), .Z(%s));'%(child,parent,child),file=out)
+                    kind='BUF_X1' if child in release_cells else 'BUF_X4'
+                    print('  %s buf_%s (.A(%s ), .Z(%s));'%(kind,child,parent,child),file=out)
                 inserted=True
             instance=CELL.match(line)
             if instance:
@@ -130,6 +145,7 @@ def distribute(source, dest, limit):
     if not inserted or dict(used)!=trees or max(loads.values())>limit:
         raise ValueError('incomplete mapping')
     return dict(buffers=len(parents),original_pin_loads=trees,levels=depth,
+                release_buffers=len(release_cells),
                 buffered_macro_ports=sum(net in trees for net in cut_ports.values()),
                 max_tree_cell_pin_fanout=max(loads.values()))
 
@@ -139,9 +155,11 @@ def main():
     p.add_argument('work',type=Path)
     p.add_argument('--sta',default='sta')
     p.add_argument('--limit',type=int,default=12,choices=range(4,33))
+    p.add_argument('--release-buffers',type=int,default=0,choices=range(0,9),
+                   help='optional minimum-delay buffers at the software reset request')
     a=p.parse_args()
     w=a.work.resolve()
-    info=distribute(w/'sta.v',w/'tree.v',a.limit)
+    info=distribute(w/'sta.v',w/'tree.v',a.limit,a.release_buffers)
     script=(w/'sta.tcl').read_text().replace('read_verilog sta.v','read_verilog tree.v')
     script=script.replace('setup.log','tree_setup.log').replace('reg.log','tree_reg.log')
     script=script.replace('exit\n','''report_checks -path_delay min -digits 4 > tree_min.log
@@ -154,8 +172,10 @@ exit
     if re.search(r'^(Error:|Warning:)',report,re.M):
         raise ValueError('inspect tree.log')
     lib=Path(re.search(r'^read_liberty (.+)',script,re.M)[1]).read_text()
-    area=float(re.search(r'cell\s*\(BUF_X4\)\s*\{.*?\barea\s*:\s*([0-9.]+)',lib,re.S)[1])
-    info['added_area_um2']=round(area*info['buffers'],3)
+    def cell_area(name):
+        return float(re.search(fr'cell\s*\({name}\)\s*\{{.*?\barea\s*:\s*([0-9.]+)',lib,re.S)[1])
+    info['added_area_um2']=round(cell_area('BUF_X4')*(info['buffers']-info['release_buffers'])
+                                 +cell_area('BUF_X1')*info['release_buffers'],3)
     info['worst_max_slack_ns']=float(re.search(r'^worst slack(?: max)?\s+([-+.\d]+)',report,re.M)[1])
     info['reg_slack_ns']=float(re.search(r'([-+.\d]+)\s+slack \(',(w/'tree_reg.log').read_text())[1])
     info['min_slack_by_group_ns']=[float(x) for x in re.findall(r'([-+.\d]+)\s+slack \(',(w/'tree_min.log').read_text())]
