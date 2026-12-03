@@ -260,9 +260,6 @@ module taalas_flash_decode_attention #(
     // and result at t+10. A new sequence can finish on every edge. Only
     // reset validity and visible outputs. Invalid internal data is ignored.
     logic [DIV_STAGES:0] norm_valid_q;
-    division_t partial_q [0:DIV_STAGES-1][GQA_RATIO][HEAD_DIM];
-    logic [32:0] divisor_q [0:DIV_STAGES-1][GQA_RATIO];
-
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n)
             norm_valid_q <= '0;
@@ -270,43 +267,43 @@ module taalas_flash_decode_attention #(
             norm_valid_q <= {norm_valid_q[DIV_STAGES-1:0], last_s2_q};
     end
 
-    always_ff @(posedge clk) begin
-        if (last_s2_q) begin
-            for (int h = 0; h < GQA_RATIO; h++) begin
-                divisor_q[0][h] <= run_denom_q[h];
-                for (int d = 0; d < HEAD_DIM; d++)
-                    partial_q[0][h][d] <= begin_division(run_acc_q[h][d], run_denom_q[h]);
-            end
-        end
-    end
+    function automatic logic [15:0] finish_division(
+        input division_t partial, input logic [32:0] denominator
+    );
+        division_t result;
+        result = divide_bits(partial, denominator, BITS_PER_STAGE-1);
+        return result.quotient ^ 16'h8000;
+    endfunction
 
-    for (genvar stage = 1; stage < DIV_STAGES; stage++) begin : gen_divide
-        localparam int HIGH_BIT = 15 - (stage-1)*BITS_PER_STAGE;
+    for (genvar h = 0; h < GQA_RATIO; h++) begin : gen_normalize
+        // One denominator pipeline is shared by all lanes in this head.
+        logic [32:0] divisor_q [0:DIV_STAGES-1];
         always_ff @(posedge clk) begin
-            if (norm_valid_q[stage-1]) begin
-                for (int h = 0; h < GQA_RATIO; h++) begin
-                    divisor_q[stage][h] <= divisor_q[stage-1][h];
-                    for (int d = 0; d < HEAD_DIM; d++)
-                        partial_q[stage][h][d] <= divide_bits(
-                            partial_q[stage-1][h][d], divisor_q[stage-1][h], HIGH_BIT);
-                end
+            if (last_s2_q) divisor_q[0] <= run_denom_q[h];
+            for (int stage = 1; stage < DIV_STAGES; stage++) begin
+                if (norm_valid_q[stage-1])
+                    divisor_q[stage] <= divisor_q[stage-1];
             end
         end
-    end
 
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            for (int h = 0; h < GQA_RATIO; h++)
-                for (int d = 0; d < HEAD_DIM; d++)
-                    attn_out_q[h][d] <= '0;
-        end else if (norm_valid_q[DIV_STAGES-1]) begin
-            for (int h = 0; h < GQA_RATIO; h++) begin
-                for (int d = 0; d < HEAD_DIM; d++) begin
-                    division_t result;
-                    result = divide_bits(partial_q[DIV_STAGES-1][h][d],
-                                         divisor_q[DIV_STAGES-1][h], BITS_PER_STAGE-1);
-                    attn_out_q[h][d] <= result.quotient ^ 16'h8000;
+        for (genvar d = 0; d < HEAD_DIM; d++) begin : gen_lane
+            division_t partial_q [0:DIV_STAGES-1];
+            always_ff @(posedge clk) begin
+                if (last_s2_q)
+                    partial_q[0] <= begin_division(run_acc_q[h][d], run_denom_q[h]);
+                for (int stage = 1; stage < DIV_STAGES; stage++) begin
+                    if (norm_valid_q[stage-1])
+                        partial_q[stage] <= divide_bits(partial_q[stage-1],
+                            divisor_q[stage-1], 15 - (stage-1)*BITS_PER_STAGE);
                 end
+            end
+
+            always_ff @(posedge clk or negedge rst_n) begin
+                if (!rst_n)
+                    attn_out_q[h][d] <= '0;
+                else if (norm_valid_q[DIV_STAGES-1])
+                    attn_out_q[h][d] <= finish_division(partial_q[DIV_STAGES-1],
+                                                       divisor_q[DIV_STAGES-1]);
             end
         end
     end
