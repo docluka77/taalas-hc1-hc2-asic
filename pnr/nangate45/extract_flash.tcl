@@ -1,5 +1,5 @@
 # Run after detailed routing. Energy uses the nominated period and a
-# fixed activity assumption, including clock tree and routed loading.
+# VCD pin activity or a default activity assumption with routed loading.
 set_thread_count 2
 set work $::env(FLOW_DIR)
 set platform $::env(PLATFORM)
@@ -21,5 +21,9 @@ report_design_area
 report_checks -path_delay min_max -digits 4
 report_worst_slack -digits 4
 report_tns -digits 4
-set_power_activity -global -activity 0.10 -duty 0.5
+if {[info exists ::env(ACTIVITY_VCD)]} {
+    read_vcd -scope hc1_flash_path $::env(ACTIVITY_VCD)
+} else {
+    set_power_activity -global -activity 0.10 -duty 0.5
+}
 report_power

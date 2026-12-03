@@ -61,9 +61,11 @@ Flash P&R uses the HC1-bound 16-lane path and Nangate45 cells under OpenROAD.
 Both revisions use the same 5 ns clock, loads, cell library and routing
 layers. Tie cells convert logic constants into routable nets. The flow
 creates the power grid, places standard cells, builds the clock tree and
-can run detailed routing and OpenRCX. The laboratory power estimate assumes
-10% activity and 50% duty. A real workload switching trace is required for
-an application energy estimate.
+can run detailed routing and OpenRCX. The extraction script accepts primary-input activity from a VCD. The
+activity generator replays verified queries and K/V values with ten drain
+cycles between sequences. OpenSTA propagates the measured pin activity
+inside the routed design. This covers the Flash microbenchmark. The flow
+also supports a 10% activity and 50% duty default without a VCD.
 
 The integrated synthesis script keeps the digital datapaths and exposes the
 ports of the behavioral SRAM and mask ROM. The four-layer integration
