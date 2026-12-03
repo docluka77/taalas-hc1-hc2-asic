@@ -363,6 +363,9 @@ module tb_layers;
   `endif
   `ifdef LONG_CONTEXT
   `include "long_context_probe.svh"
+  `ifdef KV_SRAM_FAULTS
+  `include "kv_sram_fault_probe.svh"
+  `endif
   `endif
   assign v.done[l]=dut.tile_done_pulse[l];assign v.vec[l]=dut.tile_out_vec[l];
   assign v.wire_fire[l]=dut.gen_layer_tiles[l].u_layer_tile.noc_out_valid_o && dut.gen_layer_tiles[l].u_layer_tile.noc_out_ready_i;

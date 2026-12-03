@@ -11,6 +11,85 @@
 
 `timescale 1ns / 1ps
 
+package taalas_sram_ecc_pkg;
+    // -------------------------------------------------------------------------
+    // (72,64) Extended Hamming SECDED ECC Encoder & Syndrome Decoder
+    //    Each data bit i in [0..63] maps to the i-th non-power-of-2 integer
+    //    C_i in [3..71] \ {4, 8, 16, 32, 64}.
+    // -------------------------------------------------------------------------
+    function automatic logic [6:0] get_syndrome_col(input logic [5:0] bit_idx);
+        logic [6:0] col_val;
+        if (bit_idx == 6'd0)       col_val = 7'd3;
+        else if (bit_idx <= 6'd3)  col_val = {1'b0, bit_idx} + 7'd4; // 5..7
+        else if (bit_idx <= 6'd10) col_val = {1'b0, bit_idx} + 7'd5; // 9..15
+        else if (bit_idx <= 6'd25) col_val = {1'b0, bit_idx} + 7'd6; // 17..31
+        else if (bit_idx <= 56)    col_val = {1'b0, bit_idx} + 7'd7; // 33..63
+        else                       col_val = {1'b0, bit_idx} + 7'd8; // 65..71
+        get_syndrome_col = col_val;
+    endfunction
+
+    function automatic logic [7:0] secded_encode_72_64(input logic [63:0] d_in);
+        logic [6:0] p_hamming;
+        logic       p_overall;
+        logic [6:0] col_c;
+        p_hamming = 7'd0;
+        for (int i = 0; i < 64; i++) begin
+            col_c = get_syndrome_col(i[5:0]);
+            if (d_in[i]) begin
+                p_hamming = p_hamming ^ col_c;
+            end
+        end
+        p_overall = (^d_in) ^ (^p_hamming);
+        secded_encode_72_64 = {p_overall, p_hamming};
+    endfunction
+
+    // Decode 72-bit codeword {ecc_rx[7:0], data_rx[63:0]} -> {ded, sec, synd[7:0], d_corr[63:0]}
+    function automatic logic [73:0] secded_decode_72_64(
+        input logic [63:0] data_rx,
+        input logic [7:0]  ecc_rx
+    );
+        logic [7:0]  ecc_calc;
+        logic [6:0]  syndrome_7b;
+        logic        total_parity;
+        logic [63:0] data_corr;
+        logic        sec_flag;
+        logic        ded_flag;
+        logic [6:0]  col_c;
+
+        ecc_calc     = secded_encode_72_64(data_rx);
+        syndrome_7b  = ecc_rx[6:0] ^ ecc_calc[6:0];
+        total_parity = ecc_rx[7] ^ ecc_calc[7] ^ (^syndrome_7b);
+
+        data_corr = data_rx;
+        sec_flag  = 1'b0;
+        ded_flag  = 1'b0;
+
+        if ((syndrome_7b == 7'd0) && (total_parity == 1'b0)) begin
+            // Clean codeword: zero error
+            sec_flag = 1'b0;
+            ded_flag = 1'b0;
+        end else if ((total_parity == 1'b1) && (syndrome_7b <= 7'd71)) begin
+            // [STAGE-23 FIX AUDIT-FINDING-003]: Valid single-bit error in data[63:0]
+            // (syndrome in [3..71]\{4,8,16,32,64}) or ecc[7:0] (syndrome in {0,1,2,4,8,16,32,64})
+            sec_flag = 1'b1;
+            ded_flag = 1'b0;
+            for (int i = 0; i < 64; i++) begin
+                col_c = get_syndrome_col(i[5:0]);
+                if (syndrome_7b == col_c) begin
+                    data_corr[i] = ~data_rx[i];
+                end
+            end
+        end else begin
+            // Double-bit error (total_parity == 0, syndrome != 0) OR odd-weight MBU
+            // producing an unmapped syndrome (syndrome_7b in [72..127]) -> DED!
+            sec_flag = 1'b0;
+            ded_flag = 1'b1;
+        end
+
+        secded_decode_72_64 = {ded_flag, sec_flag, total_parity, syndrome_7b, data_corr};
+    endfunction
+endpackage
+
 module taalas_sram_6t_banked_macro #(
     parameter int NUM_BANKS  = 16,
     parameter int BANK_DEPTH = 256,
@@ -117,82 +196,17 @@ module taalas_sram_6t_banked_macro #(
         conflict_free_o = (bank_conflict_mask_o == '0);
     end
 
-    // -------------------------------------------------------------------------
-    // 2. (72,64) Extended Hamming SECDED ECC Encoder & Syndrome Decoder
-    //    Each data bit i in [0..63] maps to the i-th non-power-of-2 integer
-    //    C_i in [3..71] \ {4, 8, 16, 32, 64}.
-    // -------------------------------------------------------------------------
-    function automatic logic [6:0] get_syndrome_col(input logic [5:0] bit_idx);
-        logic [6:0] col_val;
-        if (bit_idx == 6'd0)       col_val = 7'd3;
-        else if (bit_idx <= 6'd3)  col_val = {1'b0, bit_idx} + 7'd4; // 5..7
-        else if (bit_idx <= 6'd10) col_val = {1'b0, bit_idx} + 7'd5; // 9..15
-        else if (bit_idx <= 6'd25) col_val = {1'b0, bit_idx} + 7'd6; // 17..31
-        else if (bit_idx <= 56)    col_val = {1'b0, bit_idx} + 7'd7; // 33..63
-        else                       col_val = {1'b0, bit_idx} + 7'd8; // 65..71
-        get_syndrome_col = col_val;
+    function automatic logic [7:0] secded_encode_72_64(input logic [63:0] data);
+        secded_encode_72_64 = taalas_sram_ecc_pkg::secded_encode_72_64(data);
     endfunction
 
-    function automatic logic [7:0] secded_encode_72_64(input logic [63:0] d_in);
-        logic [6:0] p_hamming;
-        logic       p_overall;
-        logic [6:0] col_c;
-        p_hamming = 7'd0;
-        for (int i = 0; i < 64; i++) begin
-            col_c = get_syndrome_col(i[5:0]);
-            if (d_in[i]) begin
-                p_hamming = p_hamming ^ col_c;
-            end
-        end
-        p_overall = (^d_in) ^ (^p_hamming);
-        secded_encode_72_64 = {p_overall, p_hamming};
-    endfunction
-
-    // Decode 72-bit codeword {ecc_rx[7:0], data_rx[63:0]} -> {ded, sec, synd[7:0], d_corr[63:0]}
     function automatic logic [73:0] secded_decode_72_64(
-        input logic [63:0] data_rx,
-        input logic [7:0]  ecc_rx
+        input logic [63:0] data,
+        input logic [7:0] ecc
     );
-        logic [7:0]  ecc_calc;
-        logic [6:0]  syndrome_7b;
-        logic        total_parity;
-        logic [63:0] data_corr;
-        logic        sec_flag;
-        logic        ded_flag;
-        logic [6:0]  col_c;
-
-        ecc_calc     = secded_encode_72_64(data_rx);
-        syndrome_7b  = ecc_rx[6:0] ^ ecc_calc[6:0];
-        total_parity = ecc_rx[7] ^ ecc_calc[7] ^ (^syndrome_7b);
-
-        data_corr = data_rx;
-        sec_flag  = 1'b0;
-        ded_flag  = 1'b0;
-
-        if ((syndrome_7b == 7'd0) && (total_parity == 1'b0)) begin
-            // Clean codeword: zero error
-            sec_flag = 1'b0;
-            ded_flag = 1'b0;
-        end else if ((total_parity == 1'b1) && (syndrome_7b <= 7'd71)) begin
-            // [STAGE-23 FIX AUDIT-FINDING-003]: Valid single-bit error in data[63:0]
-            // (syndrome in [3..71]\{4,8,16,32,64}) or ecc[7:0] (syndrome in {0,1,2,4,8,16,32,64})
-            sec_flag = 1'b1;
-            ded_flag = 1'b0;
-            for (int i = 0; i < 64; i++) begin
-                col_c = get_syndrome_col(i[5:0]);
-                if (syndrome_7b == col_c) begin
-                    data_corr[i] = ~data_rx[i];
-                end
-            end
-        end else begin
-            // Double-bit error (total_parity == 0, syndrome != 0) OR odd-weight MBU
-            // producing an unmapped syndrome (syndrome_7b in [72..127]) -> DED!
-            sec_flag = 1'b0;
-            ded_flag = 1'b1;
-        end
-
-        secded_decode_72_64 = {ded_flag, sec_flag, total_parity, syndrome_7b, data_corr};
+        secded_decode_72_64 = taalas_sram_ecc_pkg::secded_decode_72_64(data, ecc);
     endfunction
+
 
     // -------------------------------------------------------------------------
     // 3. 16-Bank Physical 6T SRAM Storage Array (72-bit Codewords: {ECC[7:0], DATA[63:0]})
@@ -494,4 +508,88 @@ module taalas_sram_6t_banked_macro #(
         end
     end
 
+endmodule
+
+/* Two single-port synchronous banks for one HC1 compressed KV head.
+ * Writes select one bank. Reads address both banks together. SRAM words
+ * are retained through reset; the ring controller invalidates their metadata.
+ */
+module taalas_kv_pair_sram #(
+    parameter int ROWS = 1024,
+    localparam int ROW_W = (ROWS > 1) ? $clog2(ROWS) : 1
+) (
+    input  logic             clk,
+    input  logic             rst_n,
+    input  logic             req_valid_i,
+    input  logic             req_we_i,
+    input  logic             req_bank_i,
+    input  logic [ROW_W-1:0] req_row_i,
+    input  logic [63:0]      req_wdata_i,
+    output logic             resp_valid_o,
+    output logic [63:0]      resp_k_o,
+    output logic [63:0]      resp_v_o,
+    output logic             sec_err_o,
+    output logic             ded_err_o
+);
+    logic [71:0] write_word, key_word, value_word;
+    logic [73:0] key_decoded, value_decoded;
+    logic read_req, write_k, write_v;
+
+    assign write_word = {taalas_sram_ecc_pkg::secded_encode_72_64(req_wdata_i), req_wdata_i};
+    assign read_req = rst_n && req_valid_i && !req_we_i;
+
+    assign write_k = rst_n && req_valid_i && req_we_i && !req_bank_i;
+    assign write_v = rst_n && req_valid_i && req_we_i && req_bank_i;
+
+    taalas_kv_sram_bank #(.ROWS(ROWS)) u_key_bank (
+        .clk(clk), .enable_i(read_req || write_k), .write_i(write_k),
+        .row_i(req_row_i), .data_i(write_word), .data_o(key_word)
+    );
+    taalas_kv_sram_bank #(.ROWS(ROWS)) u_value_bank (
+        .clk(clk), .enable_i(read_req || write_v), .write_i(write_v),
+        .row_i(req_row_i), .data_i(write_word), .data_o(value_word)
+    );
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            resp_valid_o <= 1'b0;
+        else
+            resp_valid_o <= read_req;
+    end
+
+    assign key_decoded = taalas_sram_ecc_pkg::secded_decode_72_64(key_word[63:0], key_word[71:64]);
+    assign value_decoded = taalas_sram_ecc_pkg::secded_decode_72_64(value_word[63:0], value_word[71:64]);
+    assign sec_err_o = resp_valid_o && (key_decoded[72] || value_decoded[72]);
+    assign ded_err_o = resp_valid_o && (key_decoded[73] || value_decoded[73]);
+
+    // A bad key or value invalidates the pair. Return zeros and flag the row
+    // in the tile ECC telemetry while keeping the Flash stream framed.
+    assign resp_k_o = (resp_valid_o && !ded_err_o) ? key_decoded[63:0] : '0;
+    assign resp_v_o = (resp_valid_o && !ded_err_o) ? value_decoded[63:0] : '0;
+endmodule
+
+
+// Raw single-port SRAM interface. Bind each instance to one 72-bit macro
+// (or a depth cascade). ECC and response timing remain in the pair wrapper.
+module taalas_kv_sram_bank #(
+    parameter int ROWS = 1024,
+    localparam int ROW_W = (ROWS > 1) ? $clog2(ROWS) : 1
+) (
+    input  logic             clk,
+    input  logic             enable_i,
+    input  logic             write_i,
+    input  logic [ROW_W-1:0] row_i,
+    input  logic [71:0]      data_i,
+    output logic [71:0]      data_o
+);
+    logic [71:0] words [0:ROWS-1];
+
+    always_ff @(posedge clk) begin
+        if (enable_i) begin
+            if (write_i)
+                words[row_i] <= data_i;
+            else
+                data_o <= words[row_i];
+        end
+    end
 endmodule

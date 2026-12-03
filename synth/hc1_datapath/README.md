@@ -81,7 +81,7 @@ on the path from `last_s2_q` to `attn_out_q` drives 930 input pins.
 OpenSTA assigns 71.2208 ns to that cell alone. Use the buffered comparison
 for the timing discussion. Both flows use ideal clock distribution.
 
-### Context storage in the new top configuration
+### Context storage before the paired-SRAM integration
 
 The separate capacity change from 32 to 1,024 positions affects two RTL
 arrays in each tile. The KV manager declares eight users × eight heads ×
@@ -90,3 +90,13 @@ previously 42 KiB). The banked SRAM model declares 16 banks × 8,192 rows ×
 72 bits including ECC (1,152 KiB, previously 9 KiB). These are declared
 capacities before optimization. Physical memory area depends on the selected
 macros and which arrays survive integration.
+
+### Paired SRAM in the current HC1 and reticle tiles
+
+Each tile uses two raw 72-bit single-port bank instances at a depth of
+MAX_USERS × KV_CONTEXT_DEPTH. The logic netlist exposes those bank ports
+and the masked-ROM ports. It retains the SECDED and K/V stream logic.
+With `integrated.py --memory-netlist`, Yosys retains the inferred raw bank
+memories and the hierarchy. Physical results need timing, area and power
+views for the SRAM and ROM instances. The historical comparisons on this
+page predate this storage integration.

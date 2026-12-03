@@ -775,7 +775,7 @@ MUTANTS = [
      "module_id": "M05", "module": "taalas_sram_6t_banked_macro", "file": "rtl_v3/taalas_sram_6t_banked_macro.sv",
      "category": "SECDED Bit-0 Syndrome Column Weight Fault", "original": "if (bit_idx == 6'd0)       col_val = 7'd3;",
      "mutated": "if (bit_idx == 6'd0)       col_val = 7'd1;",
-     "oracle_prop": "PROP_M5_SYND_COL0_ODDW", "oracle_sva": "always_comb if (rst_n) assert(get_syndrome_col(6'd0) == 7'd3);"},
+     "oracle_prop": "PROP_M5_SYND_COL0_ODDW", "oracle_sva": "always_comb if (rst_n) assert(taalas_sram_ecc_pkg::get_syndrome_col(6'd0) == 7'd3);"},
     {"mutant_id": "MUT-035", "fault_class": "Class 3: 6T SRAM SECDED ECC Syndrome, Bank Hash & Patrol Scrubber Faults", "bug_ref": "SYNTH-M18-STARVE",
      "module_id": "M18", "module": "taalas_ecc_bist_scrubber", "file": "rtl_v3/taalas_ecc_bist_scrubber.sv",
      "category": "Patrol Scrubber Active-Traffic Starvation Fault", "original": "assign scrub_sram_re_o   = !active_sram_req_i;",

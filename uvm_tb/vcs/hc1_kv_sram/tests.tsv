@@ -1,0 +1,3 @@
+layer_test	16321	+TRIALS=2 +WARM +GOLD={work}/long.hex +SAMPLES={work}/samples.hex +STAGES={work} +KV_SEC_DMA
+layer_test	16322	+TRIALS=2 +WARM +GOLD={work}/long.hex +SAMPLES={work}/samples.hex +STAGES={work} +KV_REWRITE_KEY	EXPECTED_FAIL	LONG_KV
+layer_test	16323	+TRIALS=2 +WARM +GOLD={work}/long.hex +SAMPLES={work}/samples.hex +STAGES={work} +KV_REWRITE_VALUE	EXPECTED_FAIL	LONG_KV

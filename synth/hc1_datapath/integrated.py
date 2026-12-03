@@ -25,19 +25,25 @@ def main():
     work = args.out.resolve()
     work.mkdir(parents=True,exist_ok=False)
     top = 'taalas_hc1_32layer_reticle_top' if args.reticle else 'taalas_hc1_chip_top'
-    cut = {'taalas_sram_6t_banked_macro','taalas_via_mask_rom_macro'}
+    cut = {'taalas_via_mask_rom_macro'}
+    if not args.memory_netlist:
+        cut.add('taalas_kv_sram_bank')
     files = (REPO/'uvm_tb/vcs/reticle_interleaved/sources.f').read_text().splitlines()
-    text=[]
+    text = []
+    cut_found = set()
     for name in files:
-        path=REPO/name
-        if not name.startswith('rtl_v3/') or path.stem.endswith('_top') and path.stem!=top:
+        path = REPO/name
+        if not name.startswith('rtl_v3/') or path.stem.endswith('_top') and path.stem != top:
             continue
-        source=path.read_text()
-        if path.stem in cut:
-            header=re.search(r'^module\s+.*?^\s*\);',source,re.M|re.S)
-            if header is None: raise ValueError(path)
-            source='(* blackbox *) '+header[0]+'\nendmodule\n'
+        source = path.read_text()
+        for module in cut:
+            source, count = re.subn(rf"^(module\s+{module}\b.*?^\s*\);).*?^endmodule\b",
+                                    r"(* blackbox *) \1\nendmodule", source, flags=re.M | re.S)
+            if count:
+                cut_found.add(module)
         text.append(source)
+    if cut_found != cut:
+        raise ValueError(f"missing SRAM/ROM module headers: {sorted(cut - cut_found)}")
     (work/'source.sv').write_text('\n'.join(text))
     lib=REPO/'synth/lib/NangateOpenCellLibrary_typical.lib'
     layers=args.layers if args.layers is not None else (32 if args.reticle else 4)
@@ -63,7 +69,7 @@ write_rtlil integrated.il
 """
     else:
         script+=f"""flatten
-expose -evert -sep __ {top}/t:*taalas_via_mask_rom_macro* {top}/t:*taalas_sram_6t_banked_macro*
+expose -evert -sep __ {top}/t:*taalas_via_mask_rom_macro* {top}/t:*taalas_kv_sram_bank*
 hierarchy -check -top {top}
 synth -top {top} -flatten -noabc
 dfflibmap -liberty {lib}

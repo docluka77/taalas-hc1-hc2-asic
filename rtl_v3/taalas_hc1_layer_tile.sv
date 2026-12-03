@@ -127,7 +127,7 @@ module taalas_hc1_layer_tile #(
     logic                   noc_crc_err;
 
     logic router_ready, admit;
-    logic kv_valid, kv_last, kv_seq_done;
+    logic kv_valid, kv_last;
     logic preview_start, preview_pending_q, preview_done_q, preview_hit;
     logic [2:0] tail_q;
     logic have_owner_q;
@@ -508,103 +508,59 @@ module taalas_hc1_layer_tile #(
         .sat_count_o         ()
     );
 
-    // M6: GQA 4:1 KV-Cache Manager
-    logic         kv_append_en, kv_read_en;
-    logic         sram_req_valid, sram_req_we;
-    logic [3:0]   sram_req_bank;
-    localparam int KV_BANK_DEPTH = 1 << $clog2(MAX_USERS * KV_CONTEXT_DEPTH);
-    localparam int KV_ROW_W = $clog2(KV_BANK_DEPTH);
-    logic [((KV_ROW_W<10) ? 10 : KV_ROW_W)-1:0] sram_req_row;
-    logic [63:0]  sram_req_wdata;
+    // Append the rotated key and value, then feed Flash with ECC-checked
+    // SRAM rows. LoRA DMA writes only its separate overlay store.
+    localparam int KV_ROWS = MAX_USERS * KV_CONTEXT_DEPTH;
+    localparam int KV_ROW_W = (KV_ROWS > 1) ? $clog2(KV_ROWS) : 1;
+    logic kv_append_en;
+    logic sram_req_valid, sram_req_we, sram_req_bank;
+    logic [KV_ROW_W-1:0] sram_req_row;
+    logic [63:0] sram_req_wdata, sram_resp_k, sram_resp_v;
+    logic sram_resp_valid, sram_sec_err, sram_ded_err;
     logic [127:0] kv_k_deq, kv_v_deq;
-    logic [511:0] kv_gqa_k_bcast, kv_gqa_v_bcast;
 
-    logic [2:0]   kv_fsm_state;
-
-    // Commit the current token's rotated key, then stream the updated slot.
     assign kv_append_en = (state_q == TILE_ROPE_KV_APPEND) && rope_out_valid;
-    assign kv_read_en   = kv_append_en; // KV manager supports read-after-append
 
-    taalas_kv_cache_manager #(
-        .MAX_USERS    (MAX_USERS),
-        .MAX_SEQ_LEN  (KV_CONTEXT_DEPTH),
-        .NUM_KV_HEADS (8),
-        .GQA_RATIO    (4),
-        .HEAD_DIM     (16)
+    taalas_hc1_kv_ring #(
+        .MAX_USERS          (MAX_USERS),
+        .CONTEXT_DEPTH      (KV_CONTEXT_DEPTH)
     ) u_kv_cache_mgr (
         .clk                (clk),
         .rst_n              (rst_n),
         .slot_id_i          (slot_id_i),
-        .kv_head_id_i       (3'd0),
-        .append_en_i        (kv_append_en),
-        .read_seq_en_i      (kv_read_en),
-        .clear_slot_i       (kv_clear_slot_i),
-        .sliding_win_en_i   (1'b1),
-        .sink_tokens_cfg_i  (4'd4),
-        .k_vec_in_i         (rope_out_vec[63:0]),
-        .v_vec_in_i         (qkv_vec_q[127:64]),
-        .k_scale_in_i       (16'h0100),
-        .v_scale_in_i       (16'h0100),
-        .k_zp_in_i          (4'd0),
-        .v_zp_in_i          (4'd0),
-        .sram_req_valid_o   (sram_req_valid),
-        .sram_req_we_o      (sram_req_we),
-        .sram_req_bank_o    (sram_req_bank),
-        .sram_req_row_o     (sram_req_row),
-        .sram_req_wdata_o   (sram_req_wdata),
-        .k_dequant_o        (kv_k_deq),
-        .v_dequant_o        (kv_v_deq),
-        .gqa_k_bcast_o      (kv_gqa_k_bcast),
-        .gqa_v_bcast_o      (kv_gqa_v_bcast),
-        .wr_ptr_o           (),
-        .rd_ptr_o           (),
-        .seq_pos_o          (),
-        .curr_seq_len_o     (),
-        .slot_active_mask_o (),
-        .eviction_cnt_o     (),
+        .append_i           (kv_append_en),
+        .clear_i            (kv_clear_slot_i),
+        .key_i              (rope_out_vec[63:0]),
+        .value_i            (qkv_vec_q[127:64]),
+        .req_valid_o        (sram_req_valid),
+        .req_we_o           (sram_req_we),
+        .req_bank_o         (sram_req_bank),
+        .req_row_o          (sram_req_row),
+        .req_wdata_o        (sram_req_wdata),
+        .resp_valid_i       (sram_resp_valid),
+        .resp_k_i           (sram_resp_k),
+        .resp_v_i           (sram_resp_v),
         .kv_valid_o         (kv_valid),
         .kv_last_o          (kv_last),
-        .seq_done_o         (kv_seq_done),
-        .fsm_state_o        (kv_fsm_state)
+        .k_dequant_o        (kv_k_deq),
+        .v_dequant_o        (kv_v_deq)
     );
 
-    // M5: 16-Bank On-Die 6T SRAM Macro with GF(2^4) Swizzle & SECDED ECC
-    logic        sram_resp_valid, sram_sec_err, sram_ded_err, sram_conflict_free;
-    logic [63:0] sram_resp_rdata;
-    logic [15:0] sram_conflict_mask;
-
-    taalas_sram_6t_banked_macro #(
-        .NUM_BANKS  (16),
-        .BANK_DEPTH (KV_BANK_DEPTH),
-        .DATA_WIDTH (64),
-        .ECC_WIDTH  (8),
-        .RAW_WIDTH  (72)
+    taalas_kv_pair_sram #(
+        .ROWS               (KV_ROWS)
     ) u_sram_macro (
-        .clk                  (clk),
-        .rst_n                (rst_n),
-        .ret_sleep_i          (tile_cg_en_i),
-        .bank_cg_en_i         (16'hFFFF),
-        .req_valid_i          (sram_req_valid || local_dma_hit),
-        .req_we_i             (sram_req_we    || local_dma_hit),
-        .req_bank_i           (local_dma_hit ? dma_sram_row_i[3:0] : sram_req_bank),
-        .req_row_i            (local_dma_hit ? KV_ROW_W'(dma_sram_row_i[5:0]) : KV_ROW_W'(sram_req_row)),
-        .req_wdata_i          (local_dma_hit ? dma_sram_wdata_i    : sram_req_wdata),
-        .req_wmask_i          (8'hFF),
-        .vec_req_valid_i      (16'hFFFF),
-        .vec_req_row_i        ({16{8'(sram_req_row)}}),
-        .bank_conflict_mask_o (sram_conflict_mask),
-        .conflict_free_o      (sram_conflict_free),
-        .err_inj_en_i         (1'b0),
-        .err_inj_mask_i       ('0),
-        .resp_valid_o         (sram_resp_valid),
-        .resp_rdata_o         (sram_resp_rdata),
-        .resp_raw_codeword_o  (),
-        .phys_bank_o          (),
-        .sec_err_o            (sram_sec_err),
-        .ded_err_o            (sram_ded_err),
-        .err_syndrome_o       (),
-        .sec_err_cnt_o        (),
-        .ded_err_cnt_o        ()
+        .clk                (clk),
+        .rst_n              (rst_n),
+        .req_valid_i        (sram_req_valid),
+        .req_we_i           (sram_req_we),
+        .req_bank_i         (sram_req_bank),
+        .req_row_i          (sram_req_row),
+        .req_wdata_i        (sram_req_wdata),
+        .resp_valid_o       (sram_resp_valid),
+        .resp_k_o           (sram_resp_k),
+        .resp_v_o           (sram_resp_v),
+        .sec_err_o          (sram_sec_err),
+        .ded_err_o          (sram_ded_err)
     );
     // M9: Streaming Single-Pass Online Softmax Flash-Decode Engine
     logic          flash_step_valid, flash_out_valid;
@@ -625,7 +581,7 @@ module taalas_hc1_layer_tile #(
     ) u_flash_attn (
         .clk               (clk),
         .rst_n             (rst_n),
-        .start_seq_i       (kv_read_en),
+        .start_seq_i       (kv_append_en),
         .kv_valid_i        (kv_valid),
         .kv_last_i         (kv_last),
         .q_heads_i         ({4{rope_vec_q}}),
@@ -801,7 +757,7 @@ module taalas_hc1_layer_tile #(
     assign tile_fsm_state_o    = state_q;
     assign layer_out_vec_o     = final_vec_q;
     assign rom_reads_inc_o     = rom_rvalid ? {6'd0, rom_active_vias} : 16'd0;
-    assign sram_conflict_inc_o = sram_conflict_free ? 8'd0 : 8'd1;
+    assign sram_conflict_inc_o = 8'd0; // K and V use separate banks.
     assign ecc_sec_pulse_o     = sram_sec_err;
     assign ecc_ded_pulse_o     = sram_ded_err;
     assign zero_skip_inc_o     = csd_mac_valid ? csd_zero_saved : 16'd0;

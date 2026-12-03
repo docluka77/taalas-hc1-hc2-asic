@@ -440,3 +440,118 @@ module taalas_kv_cache_manager #(
     end
 
 endmodule
+
+
+// HC1's single stored KV head uses fixed unsigned INT4, Q8.8 scale 0x100,
+// and zero-point 0. Only ring state lives here; the pair SRAM owns the data.
+module taalas_hc1_kv_ring #(
+    parameter int MAX_USERS = 8,
+    parameter int CONTEXT_DEPTH = 1024,
+    localparam int SLOT_W = (MAX_USERS > 1) ? $clog2(MAX_USERS) : 1,
+    localparam int ROWS = MAX_USERS * CONTEXT_DEPTH,
+    localparam int ROW_W = (ROWS > 1) ? $clog2(ROWS) : 1
+) (
+    input  logic              clk,
+    input  logic              rst_n,
+    input  logic [SLOT_W-1:0] slot_id_i,
+    input  logic              append_i,
+    input  logic              clear_i,
+    input  logic [63:0]       key_i,
+    input  logic [63:0]       value_i,
+    output logic              req_valid_o,
+    output logic              req_we_o,
+    output logic              req_bank_o,
+    output logic [ROW_W-1:0]  req_row_o,
+    output logic [63:0]       req_wdata_o,
+    input  logic              resp_valid_i,
+    input  logic [63:0]       resp_k_i,
+    input  logic [63:0]       resp_v_i,
+    output logic              kv_valid_o,
+    output logic              kv_last_o,
+    output logic [127:0]      k_dequant_o,
+    output logic [127:0]      v_dequant_o
+);
+    localparam int POS_W = (CONTEXT_DEPTH > 1) ? $clog2(CONTEXT_DEPTH) : 1;
+    localparam int LEN_W = $clog2(CONTEXT_DEPTH + 1);
+    localparam logic [POS_W-1:0] LAST_POS = POS_W'(CONTEXT_DEPTH - 1);
+    localparam logic [POS_W-1:0] SINK_POS = POS_W'((CONTEXT_DEPTH > 4) ? 4 : CONTEXT_DEPTH - 1);
+    typedef enum logic [1:0] {IDLE, WRITE_K, WRITE_V, READ_ROWS} state_e;
+
+    state_e state_q;
+    logic [POS_W-1:0] write_pos_q [0:MAX_USERS-1];
+    logic [LEN_W-1:0] slot_length_q [0:MAX_USERS-1];
+    logic [SLOT_W-1:0] active_slot_q, request_slot;
+    logic [POS_W-1:0] read_pos_q, request_pos;
+    logic [ROW_W-1:0] active_base_q;
+    logic [63:0] key_q, value_q;
+    logic last_request, last_response_q;
+
+    assign request_slot = (MAX_USERS > 1) ? slot_id_i : '0;
+    assign req_valid_o = state_q != IDLE;
+    assign req_we_o = state_q == WRITE_K || state_q == WRITE_V;
+    assign req_bank_o = state_q == WRITE_V;
+    assign req_wdata_o = (state_q == WRITE_V) ? value_q : key_q;
+    assign request_pos = req_we_o ? write_pos_q[active_slot_q] : read_pos_q;
+    assign req_row_o = active_base_q + ROW_W'(request_pos);
+    assign last_request = state_q == READ_ROWS &&
+                          LEN_W'(read_pos_q) + LEN_W'(1) == slot_length_q[active_slot_q];
+    assign kv_valid_o = resp_valid_i;
+    assign kv_last_o = resp_valid_i && last_response_q;
+
+    function automatic logic [7:0] dequant(input logic [3:0] nibble);
+        dequant = nibble[3] ? 8'd127 : {nibble, 4'b0};
+    endfunction
+
+    for (genvar lane = 0; lane < 16; lane++) begin : gen_dequant
+        assign k_dequant_o[8*lane +: 8] = dequant(resp_k_i[4*lane +: 4]);
+        assign v_dequant_o[8*lane +: 8] = dequant(resp_v_i[4*lane +: 4]);
+    end
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state_q <= IDLE;
+            active_slot_q <= '0;
+            active_base_q <= '0;
+            read_pos_q <= '0;
+            key_q <= '0;
+            value_q <= '0;
+            last_response_q <= 1'b0;
+            for (int slot = 0; slot < MAX_USERS; slot++) begin
+                write_pos_q[slot] <= '0;
+                slot_length_q[slot] <= '0;
+            end
+        end else begin
+            last_response_q <= last_request;
+            case (state_q)
+                IDLE: begin
+                    if (clear_i) begin
+                        write_pos_q[request_slot] <= '0;
+                        slot_length_q[request_slot] <= '0;
+                    end else if (append_i) begin
+                        active_slot_q <= request_slot;
+                        active_base_q <= ROW_W'(request_slot * CONTEXT_DEPTH);
+                        key_q <= key_i;
+                        value_q <= value_i;
+                        state_q <= WRITE_K;
+                    end
+                end
+                WRITE_K: state_q <= WRITE_V;
+                WRITE_V: begin
+                    if (slot_length_q[active_slot_q] < LEN_W'(CONTEXT_DEPTH))
+                        slot_length_q[active_slot_q] <= slot_length_q[active_slot_q] + 1'b1;
+                    write_pos_q[active_slot_q] <= (write_pos_q[active_slot_q] == LAST_POS) ?
+                                                   SINK_POS : write_pos_q[active_slot_q] + 1'b1;
+                    read_pos_q <= '0;
+                    state_q <= READ_ROWS;
+                end
+                READ_ROWS: begin
+                    if (last_request)
+                        state_q <= IDLE;
+                    else
+                        read_pos_q <= read_pos_q + 1'b1;
+                end
+                default: state_q <= IDLE;
+            endcase
+        end
+    end
+endmodule

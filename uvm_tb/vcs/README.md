@@ -78,13 +78,40 @@ checks 1,536 RoPE and 6,144 Flash results, and the reticle checks 12,288 and
 The maximum observed differences from the float64 oracle were 3 output codes
 for RoPE and 1 for Flash Decode.
 
+### HC1 KV SRAM and ECC
+
+The HC1 and reticle tiles stream a corrected K/V pair from two synchronous
+SRAM banks at one row per cycle. The ring controller holds per-slot length
+and write position. Each bank contains an exact number of logical rows and
+stores a 72-bit SECDED codeword per row. LoRA DMA writes the separate overlay
+store.
+
+```sh
+python3 -B uvm_tb/vcs/run.py kv_pair_sram hc1_kv_sram --out /path/to/new-run --jobs 2
+```
+
+The bank test uses three slots with seven positions per slot. It checks
+both wrap and slot clear, response cadence, lane dequantization, reset
+with retained SRAM contents, all 144 individual codeword-bit faults, and
+all 5,112 two-bit faults within one bank. An uncorrectable bank word zeros
+both members of its pair and increments the DED telemetry. The current
+host result has no per-token error field, so software must consult the ECC
+counter at CSR offset `0x38` when evaluating an affected run.
+
+The real HC1 test injects one correctable data fault into K and one parity
+fault into V while the LoRA overlay receives a DMA write. All four layers,
+Flash inputs and outputs, and host outputs must still match, and the
+corrected-row count must increase. Two negative tests replace a different
+physical key or value with an ECC-valid word. Both must reach the independent
+Flash input scoreboard and fail with `LONG_KV`.
+
 ### 513-token HC1 and reticle regression
 
 The two production top modules default to 1,024 KV entries per user. Set
 `KV_CONTEXT_DEPTH` on a top instance to select another retained window. The
-layer tile's standalone default remains 32. The KV manager carries a full
-slot/position address to the banked SRAM. For a non-power-of-two logical
-capacity, the SRAM bank rounds its physical depth up to a power of two.
+layer tile's standalone default remains 32. The KV ring controller uses a
+dense slot-by-position address for both banks, including non-power-of-two
+capacities.
 
 ```sh
 python3 -B uvm_tb/vcs/run.py hc1_long_context reticle_long_context --out /path/to/new-run --jobs 1
