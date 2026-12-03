@@ -25,6 +25,8 @@ def simulate(work, revision, latency):
         "-cc", env.get("VCS_CC", "gcc"), "-cpp", env.get("VCS_CXX", "g++"),
         "-top", "tb_flash_pipeline", "flash.sv", str(HERE / "tb.sv"),
     ]
+    if b"prior_acc_q" in source:
+        compile_cmd.insert(-2, "+define+RETIMED_ACC")
     if latency == 10:
         compile_cmd.insert(-2, "+define+CHECK_DIVISION")
     sim_cmd = [
@@ -59,13 +61,14 @@ def compare(before, after):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--before", required=True, help="two-cycle reference revision")
+    parser.add_argument("--before", required=True, help="reference revision")
     parser.add_argument("--after", required=True, help="ten-cycle pipelined revision")
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--before-latency", type=int, choices=(2, 10), default=2)
     args = parser.parse_args()
     root = args.out.resolve()
     root.mkdir(parents=True, exist_ok=False)
-    before = simulate(root / "before", args.before, 2)
+    before = simulate(root / "before", args.before, args.before_latency)
     after = simulate(root / "after", args.after, 10)
     compare(before, after)
 

@@ -153,68 +153,88 @@ module taalas_flash_decode_attention #(
     logic signed [15:0] attn_out_q [GQA_RATIO][HEAD_DIM];
     logic signed [SCORE_W-1:0] run_max_q [GQA_RATIO], prev_max_q [GQA_RATIO], next_max_d [GQA_RATIO];
     logic [32:0] run_denom_q [GQA_RATIO], next_denom_d [GQA_RATIO];
-    logic signed [48:0] run_acc_q [GQA_RATIO][HEAD_DIM], next_acc_d [GQA_RATIO][HEAD_DIM];
+    logic signed [48:0] prior_acc_q [GQA_RATIO][HEAD_DIM], next_acc_d [GQA_RATIO][HEAD_DIM];
+    logic [15:0] factor_d [GQA_RATIO], factor_q [GQA_RATIO];
+    logic rescale_d [GQA_RATIO], rescale_q [GQA_RATIO];
+    logic signed [15:0] value_q [HEAD_DIM];
 
+    // Exactly one weight is unity. Compute the two possible differences
+    // in parallel and evaluate only the non-positive one. On the first
+    // beat discard the previous sequence by setting the history weight to 0.
     always_comb begin
         for (int h=0; h<GQA_RATIO; h++) begin
-            logic signed [SCORE_W:0] old_score, new_score, maximum, old_delta, new_delta;
-            logic [15:0] alpha, beta;
-            logic [49:0] den_prod;
-            old_score = run_max_q[h];
-            new_score = score_s1_q[h];
-            maximum = (first_tok_s1_q || new_score > old_score) ? new_score : old_score;
-            next_max_d[h] = maximum[SCORE_W-1:0];
-            old_delta = old_score-maximum;
-            new_delta = new_score-maximum;
-            alpha = first_tok_s1_q || old_delta < -3840 ? 16'd0 : exp2_pwl_q15(old_delta[16:0]);
-            beta = new_delta < -3840 ? 16'd0 : exp2_pwl_q15(new_delta[16:0]);
-            den_prod = run_denom_q[h]*alpha + 50'd16384;
-            next_denom_d[h] = (den_prod >> 15) + beta;
+            logic signed [SCORE_W:0] old_delta, new_delta, delta;
+            logic [49:0] scaled_den;
+            old_delta = run_max_q[h] - score_s1_q[h];
+            new_delta = score_s1_q[h] - run_max_q[h];
+            rescale_d[h] = first_tok_s1_q || old_delta[SCORE_W];
+            next_max_d[h] = rescale_d[h] ? score_s1_q[h] : run_max_q[h];
+            delta = rescale_d[h] ? old_delta : new_delta;
+            factor_d[h] = first_tok_s1_q || delta < -3840 ? 16'd0 : exp2_pwl_q15(delta[16:0]);
+            scaled_den = run_denom_q[h] * factor_d[h] + 50'd16384 + (50'd32768 << 15);
+            next_denom_d[h] = rescale_d[h] ? 33'(scaled_den >> 15)
+                                           : run_denom_q[h] + 33'(factor_d[h]);
+        end
+    end
+
+    // Retiming the numerator separates score/exp from the feedback MAC.
+    // The divider samples this same completed sum on the accumulator edge.
+    // For a new maximum, round the rescaled history before adding V in Q15.
+    // Otherwise preserve the history exactly and weight only V.
+    always_comb begin
+        for (int h=0; h<GQA_RATIO; h++) begin
             for (int d=0; d<HEAD_DIM; d++) begin
-                logic signed [65:0] prior;
-                logic signed [32:0] weighted;
-                prior = run_acc_q[h][d] * $signed({1'b0,alpha}) + 66'sd16384;
-                weighted = v_vec_s1_q[d] * $signed({1'b0,beta});
-                next_acc_d[h][d] = (prior >>> 15) + weighted;
+                logic signed [48:0] operand, shifted_value;
+                logic signed [65:0] product;
+                operand = rescale_q[h] ? prior_acc_q[h][d] : 49'(value_q[d]);
+                shifted_value = 49'(value_q[d]) <<< 15;
+                product = operand * $signed({1'b0, factor_q[h]});
+                next_acc_d[h][d] = rescale_q[h]
+                    ? 49'((product + 66'sd16384) >>> 15) + shifted_value
+                    : prior_acc_q[h][d] + 49'(product);
             end
         end
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            valid_s2_q  <= 1'b0;
-            last_s2_q   <= 1'b0;
-            for (int h = 0; h < GQA_RATIO; h++) begin
-                run_max_q[h]   <= -16'sd32767;
-                prev_max_q[h]  <= -16'sd32767;
-                run_denom_q[h] <= 24'd32768;
-                for (int d = 0; d < HEAD_DIM; d++) begin
-                    run_acc_q[h][d]  <= 16'sd0;
-                end
+            valid_s2_q <= 1'b0;
+            last_s2_q <= 1'b0;
+            for (int h=0; h<GQA_RATIO; h++) begin
+                run_max_q[h] <= -16'sd32767;
+                prev_max_q[h] <= -16'sd32767;
+                run_denom_q[h] <= 33'd32768;
+                for (int d=0; d<HEAD_DIM; d++)
+                    prior_acc_q[h][d] <= '0;
             end
         end else begin
-            valid_s2_q  <= valid_s1_q;
-            last_s2_q   <= valid_s1_q && last_s1_q;
-
-            if (start_seq_i && !kv_valid_i && !valid_s1_q) begin
-                for (int h = 0; h < GQA_RATIO; h++) begin
-                    run_max_q[h]   <= -16'sd32767;
-                    prev_max_q[h]  <= -16'sd32767;
-                    run_denom_q[h] <= 24'd32768;
-                    for (int d = 0; d < HEAD_DIM; d++) begin
-                        run_acc_q[h][d] <= 16'sd0;
-                    end
-                end
-            end else if (valid_s1_q) begin
-                for (int h = 0; h < GQA_RATIO; h++) begin
-                    prev_max_q[h]  <= first_tok_s1_q ? next_max_d[h] : run_max_q[h];
-                    run_max_q[h]   <= next_max_d[h];
+            valid_s2_q <= valid_s1_q;
+            last_s2_q <= valid_s1_q && last_s1_q;
+            for (int h=0; h<GQA_RATIO; h++) begin
+                if (valid_s2_q)
+                    for (int d=0; d<HEAD_DIM; d++)
+                        prior_acc_q[h][d] <= next_acc_d[h][d];
+                if (valid_s1_q) begin
+                    prev_max_q[h] <= first_tok_s1_q ? next_max_d[h] : run_max_q[h];
+                    run_max_q[h] <= next_max_d[h];
                     run_denom_q[h] <= next_denom_d[h];
-                    for (int d = 0; d < HEAD_DIM; d++) begin
-                        run_acc_q[h][d] <= next_acc_d[h][d];
-                    end
+                end else if (start_seq_i && !kv_valid_i) begin
+                    run_max_q[h] <= -16'sd32767;
+                    prev_max_q[h] <= -16'sd32767;
+                    run_denom_q[h] <= 33'd32768;
                 end
             end
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (valid_s1_q) begin
+            for (int h=0; h<GQA_RATIO; h++) begin
+                factor_q[h] <= factor_d[h];
+                rescale_q[h] <= rescale_d[h];
+            end
+            for (int d=0; d<HEAD_DIM; d++)
+                value_q[d] <= v_vec_s1_q[d];
         end
     end
 
@@ -256,7 +276,7 @@ module taalas_flash_decode_attention #(
         return partial;
     endfunction
 
-    // Last KV at edge t, final accumulator at t+1, biased dividend at t+2,
+    // Last KV at edge t, weights at t+1, sum and biased dividend at t+2,
     // and result at t+10. A new sequence can finish on every edge. Only
     // reset validity and visible outputs. Invalid internal data is ignored.
     logic [DIV_STAGES:0] norm_valid_q;
@@ -290,7 +310,7 @@ module taalas_flash_decode_attention #(
             division_t partial_q [0:DIV_STAGES-1];
             always_ff @(posedge clk) begin
                 if (last_s2_q)
-                    partial_q[0] <= begin_division(run_acc_q[h][d], run_denom_q[h]);
+                    partial_q[0] <= begin_division(next_acc_d[h][d], run_denom_q[h]);
                 for (int stage = 1; stage < DIV_STAGES; stage++) begin
                     if (norm_valid_q[stage-1])
                         partial_q[stage] <= divide_bits(partial_q[stage-1],

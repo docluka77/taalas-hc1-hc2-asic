@@ -194,7 +194,11 @@ module tb_flash_pipeline;
   for (genvar h=0; h<4; h++) begin
     assign bus.divisor[h]=dut.run_denom_q[h];
     for (genvar lane=0; lane<16; lane++)
+      `ifdef RETIMED_ACC
+      assign bus.acc[h][lane]=dut.next_acc_d[h][lane];
+      `else
       assign bus.acc[h][lane]=dut.run_acc_q[h][lane];
+      `endif
   end
 
   `ifdef CHECK_DIVISION
