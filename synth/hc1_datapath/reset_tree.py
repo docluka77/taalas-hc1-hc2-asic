@@ -26,7 +26,7 @@ def is_sink(match, cell):
     return pin != 'S' or not cell.startswith(('FA_','HA_'))
 
 
-def distribute(source, dest, limit, release_buffers=0):
+def distribute(source, dest, limit, release_buffers=0, root_release_buffers=0):
     counts = Counter()
     reset = set()
     outputs = set()
@@ -74,9 +74,18 @@ def distribute(source, dest, limit, release_buffers=0):
     parents={}
     leaves={}
     depth={}
+    root_release=canonical(r'\u_reset_domains.release_q [2]')
+    if root_release_buffers and root_release not in trees:
+        raise ValueError('identify the buffered release domain for the host queues')
     for net,n in trees.items():
         nodes=[net]
         levels=0
+        if net==root_release:
+            for _ in range(root_release_buffers):
+                child='reset_branch_%d'%len(parents)
+                parents[child]=nodes[0]
+                nodes=[child]
+                levels+=1
         while len(nodes)*limit<n:
             levels+=1
             needed=(n+limit-1)//limit
@@ -145,7 +154,7 @@ def distribute(source, dest, limit, release_buffers=0):
     if not inserted or dict(used)!=trees or max(loads.values())>limit:
         raise ValueError('incomplete mapping')
     return dict(buffers=len(parents),original_pin_loads=trees,levels=depth,
-                release_buffers=len(release_cells),
+                release_buffers=len(release_cells), root_release_buffers=root_release_buffers,
                 buffered_macro_ports=sum(net in trees for net in cut_ports.values()),
                 max_tree_cell_pin_fanout=max(loads.values()))
 
@@ -157,9 +166,11 @@ def main():
     p.add_argument('--limit',type=int,default=12,choices=range(4,33))
     p.add_argument('--release-buffers',type=int,default=0,choices=range(0,9),
                    help='optional minimum-delay buffers at the software reset request')
+    p.add_argument('--root-release-buffers',type=int,default=0,choices=range(0,5),
+                   help='optional additional delay on the host-queue reset tree')
     a=p.parse_args()
     w=a.work.resolve()
-    info=distribute(w/'sta.v',w/'tree.v',a.limit,a.release_buffers)
+    info=distribute(w/'sta.v',w/'tree.v',a.limit,a.release_buffers,a.root_release_buffers)
     script=(w/'sta.tcl').read_text().replace('read_verilog sta.v','read_verilog tree.v')
     script=script.replace('setup.log','tree_setup.log').replace('reg.log','tree_reg.log')
     script=script.replace('exit\n','''report_checks -path_delay min -digits 4 > tree_min.log
