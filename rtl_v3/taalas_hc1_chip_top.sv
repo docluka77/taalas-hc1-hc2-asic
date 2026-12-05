@@ -24,7 +24,8 @@ module taalas_hc1_chip_top #(
     parameter int GQA_RATIO        = 4,
     parameter bit HC2_MXFP4_MODE   = 1'b0,
     parameter int KV_CONTEXT_DEPTH = 1024,
-    parameter bit INTERLEAVE = 1'b1
+    parameter bit INTERLEAVE = 1'b1,
+    parameter bit KV_ECC_PIPELINE = 1'b0
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -342,6 +343,7 @@ module taalas_hc1_chip_top #(
             taalas_hc1_layer_tile #(
                 .TILE_ID        (l),
                 .KV_CONTEXT_DEPTH(KV_CONTEXT_DEPTH),
+                .KV_ECC_PIPELINE(KV_ECC_PIPELINE),
                 .MANAGED_INPUT  (1'b1),
                 .INTERLEAVE     (INTERLEAVE),
                 .FLIT_WIDTH     (FLIT_WIDTH),

@@ -32,7 +32,18 @@ module tb_many_users;
   logic [31:0] wd,rd;
   logic [19:0] result;
   logic [16*N-1:0] completed;
-  taalas_hc1_32layer_reticle_top #(.NUM_USERS(N),.QUEUED_USERS(1)) dut(
+`ifdef TAALAS_KV_PIPELINE_TEST
+ localparam bit KV_PIPELINE = 1'b1;
+ `ifdef TAALAS_KV_SG13G2
+ localparam bit KV_SG13 = 1'b1;
+ `else
+ localparam bit KV_SG13 = 1'b0;
+ `endif
+ initial $display("KV_MODE pipeline=%0d sg13=%0d", KV_PIPELINE, KV_SG13);
+`else
+ localparam bit KV_PIPELINE = 1'b0;
+`endif
+  taalas_hc1_32layer_reticle_top #(.NUM_USERS(N),.QUEUED_USERS(1),.KV_ECC_PIPELINE(KV_PIPELINE)) dut(
     .clk(clk),.rst_n(rst_n),.usr_req_valid_i(valid),.usr_req_ready_o(ready),
     .usr_req_tok_id_i(ids),.usr_pause_i(pause),.inter_token_cooldown_i('0),
     .usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),
@@ -57,6 +68,9 @@ module tb_many_users;
     @(negedge clk);aw=0;
   endtask
   for(genvar l=0;l<32;l++) begin: monitor
+`ifdef TAALAS_KV_PIPELINE_TEST
+    `include "kv_pipeline_probe.svh"
+`endif
     wire mem=dut.gen_layer_tiles[l].u_layer_tile.sram_req_valid;
     wire wr=dut.gen_layer_tiles[l].u_layer_tile.sram_req_we;
     wire [15:0] row=dut.gen_layer_tiles[l].u_layer_tile.u_sram_macro.req_row_i;

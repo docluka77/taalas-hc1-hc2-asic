@@ -285,20 +285,34 @@ module tb_layers;
  `else
  localparam bit INTERLEAVE=1;
  `endif
+`ifdef TAALAS_KV_PIPELINE_TEST
+ localparam bit KV_PIPELINE = 1'b1;
+ `ifdef TAALAS_KV_SG13G2
+ localparam bit KV_SG13 = 1'b1;
+ `else
+ localparam bit KV_SG13 = 1'b0;
+ `endif
+ initial $display("KV_MODE pipeline=%0d sg13=%0d", KV_PIPELINE, KV_SG13);
+`else
+ localparam bit KV_PIPELINE = 1'b0;
+`endif
  `ifdef RETICLE
- taalas_hc1_32layer_reticle_top #(.INTERLEAVE(INTERLEAVE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),.usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),.usr_req_valid_i(v.users),.usr_req_ready_o(v.ready),.usr_req_tok_id_i(v.ids),.inter_token_cooldown_i('0),
+ taalas_hc1_32layer_reticle_top #(.INTERLEAVE(INTERLEAVE), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),.usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),.usr_req_valid_i(v.users),.usr_req_ready_o(v.ready),.usr_req_tok_id_i(v.ids),.inter_token_cooldown_i('0),
  `else
  assign v.issue=dut.tok_in_valid && dut.tok_in_ready;
  assign v.issue_slot=dut.queued_slot;
  assign v.issue_pos=dut.queued_pos;
  assign v.issue_token=dut.tok_in_id;
- taalas_hc1_chip_top #(.INTERLEAVE(INTERLEAVE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),
+ taalas_hc1_chip_top #(.INTERLEAVE(INTERLEAVE), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),
  `endif
  .clk(clk),.rst_n(v.rst),.s_axi_awaddr(v.addr),.s_axi_awvalid(v.awvalid),.s_axi_awready(v.awready),.s_axi_wdata(v.data),.s_axi_wstrb(4'hf),.s_axi_wvalid(v.wvalid),.s_axi_wready(v.wready),.s_axi_bready(1'b1),.s_axi_bvalid(v.bvalid),.last_sampled_token_o(v.sample_id),.s_axi_araddr(v.araddr),.s_axi_arvalid(v.arvalid),.s_axi_arready(v.arready),.s_axi_rvalid(v.rvalid),.s_axi_rdata(v.rdata),.s_axi_rready(1'b1),
  .c2c_ext_en_i(1'b0),.c2c_tx_ready_i(1'b1),.c2c_rx_valid_i(1'b0),.c2c_rx_flit_i('0),.token_sampled_pulse_o(v.sampled));
  assign v.fifo_ready=dut.tok_out_ready;
  assign v.final_wait=dut.link_valid[`NLAYERS] && !dut.link_ready[`NLAYERS] && !dut.tok_out_ready;
  for(genvar l=0;l<`NLAYERS;l++) begin: probe
+`ifdef TAALAS_KV_PIPELINE_TEST
+    `include "kv_pipeline_probe.svh"
+`endif
   `ifdef TORCH_STAGE_PROBE
   `define TILE_ROPE dut.gen_layer_tiles[l].u_layer_tile.u_rope_cordic
   `define TILE_FLASH dut.gen_layer_tiles[l].u_layer_tile.u_flash_attn

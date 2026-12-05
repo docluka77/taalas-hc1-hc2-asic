@@ -555,3 +555,26 @@ module taalas_hc1_kv_ring #(
         end
     end
 endmodule
+
+// Optional KV response stage. It advances one complete K/V beat every cycle,
+// with valid and last captured on the same edge as the data.
+module hc1_kv_ecc_boundary (
+    input logic clk, rst_n, valid_i, last_i,
+    input logic [127:0] k_i, v_i,
+    output logic valid_o, last_o,
+    output logic [127:0] k_o, v_o
+);
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            valid_o <= 1'b0;
+            last_o <= 1'b0;
+            k_o <= '0;
+            v_o <= '0;
+        end else begin
+            valid_o <= valid_i;
+            last_o <= last_i;
+            k_o <= k_i;
+            v_o <= v_i;
+        end
+    end
+endmodule

@@ -582,6 +582,12 @@ module taalas_kv_sram_bank #(
     input  logic [71:0]      data_i,
     output logic [71:0]      data_o
 );
+ `ifdef TAALAS_KV_SG13G2
+    taalas_kv_sram_bank_sg13g2 #(.ROWS(ROWS)) u_physical (
+        .clk(clk), .enable_i(enable_i), .write_i(write_i), .row_i(row_i),
+        .data_i(data_i), .data_o(data_o)
+    );
+ `else
     logic [71:0] words [0:ROWS-1];
 
     always_ff @(posedge clk) begin
@@ -592,4 +598,5 @@ module taalas_kv_sram_bank #(
                 data_o <= words[row_i];
         end
     end
+ `endif
 endmodule

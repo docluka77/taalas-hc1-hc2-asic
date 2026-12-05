@@ -82,27 +82,3 @@ module hc1_kv_ingress_path #(
         .audit_score_o(score_s1_o), .audit_value_o(value_s1_o), .audit_valid_o(valid_s1_o)
     );
 endmodule
-
-
-// Timing experiment register. It advances one complete K/V beat every cycle,
-// with valid and last captured on the same edge as the data.
-module hc1_kv_ecc_boundary (
-    input logic clk, rst_n, valid_i, last_i,
-    input logic [127:0] k_i, v_i,
-    output logic valid_o, last_o,
-    output logic [127:0] k_o, v_o
-);
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            valid_o <= 1'b0;
-            last_o <= 1'b0;
-            k_o <= '0;
-            v_o <= '0;
-        end else begin
-            valid_o <= valid_i;
-            last_o <= last_i;
-            k_o <= k_i;
-            v_o <= v_i;
-        end
-    end
-endmodule

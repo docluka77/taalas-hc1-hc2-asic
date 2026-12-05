@@ -25,15 +25,26 @@ module tb_kv_ded;
     wire [11:0] position;
     wire [19:0] sampled_id;
 
+`ifdef TAALAS_KV_PIPELINE_TEST
+ localparam bit KV_PIPELINE = 1'b1;
+ `ifdef TAALAS_KV_SG13G2
+ localparam bit KV_SG13 = 1'b1;
+ `else
+ localparam bit KV_SG13 = 1'b0;
+ `endif
+ initial $display("KV_MODE pipeline=%0d sg13=%0d", KV_PIPELINE, KV_SG13);
+`else
+ localparam bit KV_PIPELINE = 1'b0;
+`endif
 `ifdef RETICLE
-    taalas_hc1_32layer_reticle_top #(.NUM_USERS(64)) dut(
+    taalas_hc1_32layer_reticle_top #(.NUM_USERS(64), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(
         .usr_cfg_we_i(native_clear), .usr_cfg_slot_i(SLOT_W'(BAD_SLOT)),
         .usr_cfg_lora_rank_i('0), .usr_cfg_lora_alpha_i(16'd256),
         .usr_cfg_hc2_mode_i(1'b0), .usr_cfg_kv_clear_i(native_clear),
         .usr_req_valid_i('0), .usr_req_tok_id_i('0), .usr_pause_i('0),
         .inter_token_cooldown_i('0),
 `else
-    taalas_hc1_chip_top dut(
+    taalas_hc1_chip_top #(.KV_ECC_PIPELINE(KV_PIPELINE)) dut(
 `endif
         .clk(clk), .rst_n(rst_n),
         .s_axi_awvalid(aw), .s_axi_wvalid(aw), .s_axi_awready(awready),
@@ -84,6 +95,9 @@ module tb_kv_ded;
     end
 
     for (genvar l=0; l<LAYERS; l++) begin : layer_probe
+`ifdef TAALAS_KV_PIPELINE_TEST
+    `include "kv_pipeline_probe.svh"
+`endif
         `define DED_TILE dut.gen_layer_tiles[l].u_layer_tile
         `define DED_SRAM `DED_TILE.u_sram_macro
         logic [71:0] changed_key, changed_value;

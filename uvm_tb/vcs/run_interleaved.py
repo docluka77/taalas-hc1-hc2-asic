@@ -54,7 +54,14 @@ def main():
     if args.short_control:
         flash = 'rtl_v3/taalas_flash_decode_attention.sv'
         rev = 'a1d121eabfc1a9bf355f5170c958733a8b388ec6'
-        (src/flash).write_bytes(subprocess.check_output(['git','show',rev+':'+flash],cwd=ROOT))
+        historical = subprocess.check_output(['git','show',rev+':'+flash],cwd=ROOT)
+        anchor = b"    parameter int DATA_W    = 16\n"
+        if historical.count(anchor) != 1:
+            raise ValueError("unexpected historical Flash parameter list")
+        # The current tile always supplies this parameter. The historical
+        # implementation already isolates operands at every invalid cycle.
+        compat = anchor.rstrip(b"\n") + b",\n    parameter bit ISOLATE_SCORE_INPUTS = 1'b1\n"
+        (src/flash).write_bytes(historical.replace(anchor, compat))
     subprocess.run([sys.executable,'-B',str(src/VCS/'run.py'),*suites,'--out',str(out/'run')],
                    cwd=src,check=True)
 

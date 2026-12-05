@@ -104,6 +104,30 @@ corrected-row count must increase. Two negative tests replace a different
 physical key or value with an ECC-valid word. Both must reach the independent
 Flash input scoreboard and fail with `LONG_KV`.
 
+### Registered KV boundary and IHP SRAM at top level
+
+Pass `--kv-pipeline` to verify the ECC-to-Flash register on HC1 or reticle
+long-context and interleaved traffic, the 8-, 16-, 32- and 64-user reticle
+tests, or the two DED injection suites. These runs use the inferred bank
+unless `--kv-sg13 VIEW_DIR` is selected. That flag enables the pipeline
+and compiles the official IHP functional SRAM models against the actual
+top-level bank adapter. Supply the four IHP macro model files in a single
+directory. The runner selects the two named memory views and their two
+shared behavioral cores, and records the SHA-256 of each in `kv_mode.json`.
+
+```sh
+python3 -B uvm_tb/vcs/run.py hc1_kv_ded reticle_kv_ded --kv-pipeline --out /path/to/new-ded-run
+python3 -B uvm_tb/vcs/run.py hc1_long_context reticle_long_context users64 \
+  --kv-sg13 /path/to/ihp-functional-views --out /path/to/new-macro-run
+```
+
+Each layer checks exact SRAM read-response cadence and the one-cycle
+boundary from the SRAM response to the Flash valid input. The existing
+integer references still check the payload and layer results. A pass
+requires a complete per-layer cadence receipt with equal accepted SRAM
+reads and Flash beats. The DED suites use the logical bank because their
+fault injection targets its internal array.
+
 ### Uncorrectable KV ECC retirement and slot recovery
 
 A layer that sees a DED quarantines the affected slot and drains its active

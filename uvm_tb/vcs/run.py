@@ -1,6 +1,8 @@
 """Compile and run the selected repository UVM suites with Synopsys VCS."""
 import argparse
 import csv
+import hashlib
+import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -12,6 +14,25 @@ import sys
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 METRICS = "line+cond+branch+tgl+fsm+assert"
+
+KV_TOP_LAYERS = {
+    "hc1_long_context": 4,
+    "reticle_long_context": 32,
+    "hc1_interleaved": 4,
+    "reticle_interleaved": 32,
+    "users8": 32,
+    "users16": 32,
+    "users32": 32,
+    "users64": 32,
+    "hc1_kv_ded": 4,
+    "reticle_kv_ded": 32,
+}
+KV_SG13_MODELS = (
+    "RM_IHPSG13_1P_core_behavioral.v",
+    "RM_IHPSG13_1P_core_behavioral_bm_bist.v",
+    "RM_IHPSG13_1P_8192x32_c4.v",
+    "RM_IHPSG13_1P_4096x16_c3_bm_bist.v",
+)
 
 
 def invoke(command, directory, logfile, timeout):
@@ -45,7 +66,7 @@ SIM_FAILURE = re.compile(
 
 
 def simulate(entry):
-    number, row, build, coverage, timeout = entry
+    number, row, build, coverage, timeout, kv_layers, kv_sg13 = entry
     test, seed = row[:2]
     flags = shlex.split(row[2]) if len(row) >= 3 else []
     flags = [arg.replace("{work}", str(build)) for arg in flags]
@@ -69,6 +90,16 @@ def simulate(entry):
         elif status == 0 and errors == 0 and re.search(
                 r"^UVM_INFO [^\n]*\[NEW_UVM_PASS\]", log, re.M):
             verdict = "PASS"
+    if verdict == "PASS" and kv_layers:
+        mode = re.findall(r"^KV_MODE pipeline=(\d) sg13=(\d)$", log, re.M)
+        rows = [
+            tuple(map(int, fields))
+            for fields in re.findall(r"^KV_CADENCE layer=(\d+) reads=(\d+) beats=(\d+)$", log, re.M)
+        ]
+        if (mode != [("1", str(int(kv_sg13)))] or sorted(layer for layer, _, _ in rows) != list(range(kv_layers))
+                or any(not reads or reads != beats for _, reads, beats in rows)):
+            print(f"Missing or inconsistent KV mode/cadence receipt in {case / 'sim.log'}", flush=True)
+            verdict = "FAIL"
     return test, seed, verdict, str(case / "sim.log")
 
 
@@ -79,10 +110,38 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="new directory for this run")
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=1)
     parser.add_argument("--coverage", action="store_true")
+    parser.add_argument("--kv-pipeline", action="store_true",
+                        help="verify the registered ECC-to-Flash boundary on supported HC1 and reticle suites")
+    parser.add_argument("--kv-sg13", type=Path, metavar="VIEW_DIR",
+                        help="use official IHP SG13G2 functional SRAM views and enable the KV pipeline")
     args = parser.parse_args()
+    kv_pipeline = args.kv_pipeline or args.kv_sg13 is not None
+    kv_flags, kv_sources, models = [], [], []
+    if kv_pipeline:
+        unsupported = sorted(set(args.suites) - KV_TOP_LAYERS.keys())
+        if unsupported:
+            parser.error("KV pipeline is unsupported for " + ", ".join(unsupported))
+        kv_flags.extend(["+define+TAALAS_KV_PIPELINE_TEST", "+incdir+" + str(REPO / "uvm_tb")])
+    if args.kv_sg13 is not None:
+        if any(name.endswith("_kv_ded") for name in args.suites):
+            parser.error("KV DED injection requires the logical bank array; omit --kv-sg13 for those suites")
+        views = args.kv_sg13.resolve()
+        models = [views / name for name in KV_SG13_MODELS]
+        missing = [str(path) for path in models if not path.is_file()]
+        if missing:
+            parser.error("missing requested SG13G2 models: " + ", ".join(missing))
+        kv_flags.extend(["+define+TAALAS_KV_SG13G2", "+define+FUNCTIONAL", "+incdir+" + str(views)])
+        kv_sources = [str(REPO / "rtl_v3" / "taalas_kv_sram_bank_sg13g2.sv"), *map(str, models)]
     dest = args.out.resolve()
     dest.mkdir(parents=True, exist_ok=False)
     (dest / "tmp").mkdir()
+    if kv_pipeline:
+        receipt = {
+            "pipeline": kv_pipeline,
+            "sg13g2": args.kv_sg13 is not None,
+            "models": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in models},
+        }
+        (dest / "kv_mode.json").write_text(json.dumps(receipt, indent=2) + "\n")
     for name in ("TMP", "TEMP", "TMPDIR"):
         os.environ[name] = str(dest / "tmp")
     passed = True
@@ -100,7 +159,9 @@ def main():
                 command.extend(shlex.split((suite / "compile.args").read_text()))
             if args.coverage:
                 command.extend(["-cm", METRICS, "-cm_dir", str(build / "compile.vdb")])
+            command.extend(kv_flags)
             command.extend(sources(suite / "sources.f"))
+            command.extend(kv_sources)
             if invoke(command, build, "compile.log", 360):
                 writer.writerow((name, "compile", "-", "FAIL", build / "compile.log"))
                 print("Compile failed: " + str(build / "compile.log"), flush=True)
@@ -116,7 +177,9 @@ def main():
                 raise ValueError("empty manifest: " + name)
             limit = suite / "timeout.txt"
             timeout = int(limit.read_text()) if limit.exists() else 300
-            entries = [(i, row, build, args.coverage, timeout) for i, row in enumerate(rows, 1)]
+            kv_layers = KV_TOP_LAYERS[name] if kv_pipeline else 0
+            entries = [(i, row, build, args.coverage, timeout, kv_layers, args.kv_sg13 is not None)
+                       for i, row in enumerate(rows, 1)]
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
                 for test, seed, verdict, log in pool.map(simulate, entries):
                     writer.writerow((name, test, seed, verdict, log))

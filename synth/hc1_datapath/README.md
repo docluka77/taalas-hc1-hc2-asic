@@ -6,6 +6,10 @@ For the subsequent exact divider pipeline, see the
 [Flash normalization timing and throughput comparison](flash_pipeline.md).
 The tables on this page cover the earlier arithmetic widening.
 
+[SG13G2 KV hard SRAM binding and physical results](sg13_kv/README.md)
+cover the 64-user reticle, the pipelined ECC-to-Flash path and the
+real-top VCS/UVM runs.
+
 Run from the repository with Yosys (including the slang frontend and ABC) and
 OpenSTA available. Both commit IDs must be in the local Git history.
 

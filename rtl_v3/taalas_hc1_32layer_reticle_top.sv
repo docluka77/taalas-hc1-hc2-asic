@@ -30,6 +30,7 @@ module taalas_hc1_32layer_reticle_top #(
     parameter int KV_CONTEXT_DEPTH = 1024,
     parameter bit INTERLEAVE = 1'b1,
     parameter bit QUEUED_USERS = (NUM_USERS > 8),
+    parameter bit KV_ECC_PIPELINE = 1'b0,
     localparam int SLOT_W = $clog2(NUM_USERS)
 ) (
     input  logic                    clk,
@@ -558,6 +559,7 @@ module taalas_hc1_32layer_reticle_top #(
             taalas_hc1_layer_tile #(
                 .TILE_ID        (l),
                 .KV_CONTEXT_DEPTH(KV_CONTEXT_DEPTH),
+                .KV_ECC_PIPELINE(KV_ECC_PIPELINE),
                 .MAX_USERS(NUM_USERS),
                 .MANAGED_INPUT  (1'b1),
                 .INTERLEAVE     (INTERLEAVE),

@@ -92,6 +92,32 @@ endmodule
 """
 
 
+
+SG13_DATA = "RM_IHPSG13_1P_8192x32_c4"
+SG13_ECC = "RM_IHPSG13_1P_4096x16_c3_bm_bist"
+SG13_STDCELL = "sg13g2_stdcell_typ_1p20V_25C.lib"
+SG13_TIES = ("sg13g2_tiehi", "L_HI", "sg13g2_tielo", "L_LO")
+
+
+def ihp_sram_pins(path):
+    """Derive a synthesis pin shell from the official IHP Verilog model."""
+    source = path.read_text()
+    header = re.search(r"^module\s+(\w+)\s*\((.*?)\);", source, re.M | re.S)
+    if not header:
+        raise ValueError(f"Missing IHP macro declaration in {path}")
+    names = [pin.strip() for pin in header[2].split(",")]
+    widths = {}
+    for direction, width, pin in re.findall(
+            r"^\s*(input|output)\s+(\[\d+:\d+\]\s*)?(\w+)\s*;", source, re.M):
+        if pin in names:
+            widths[pin] = f"{direction} {width}{pin}"
+    expected = {"A_CLK", "A_MEN", "A_WEN", "A_REN", "A_ADDR", "A_DIN", "A_DLY", "A_DOUT"}
+    if set(widths) != set(names) or not expected.issubset(widths):
+        raise ValueError(f"Incomplete IHP macro port list in {path}")
+    ports = ",\n    ".join(widths[pin] for pin in names)
+    return f"(* blackbox *) module {header[1]} (\n    {ports}\n);\nendmodule\n"
+
+
 def libc_units(path):
     liberty = path.read_text()
     number = r"(\d*\.?\d+(?:[eE][+-]?\d+)?)"
@@ -318,6 +344,8 @@ def main():
                         help="add a Verilog blackbox declaration for a macro")
     parser.add_argument("--macro-lib", type=Path, action="append", default=[],
                         help="add a macro Liberty view")
+    parser.add_argument("--sg13-views", type=Path,
+                        help="use the selected IHP macros and same-corner standard cells")
     parser.add_argument("--sram22-model", type=Path, action="append", default=[],
                         help="derive an empty timing declaration from an official SRAM22 Verilog model")
     parser.add_argument("--key-launch", default=r"u_key_bank.*/dout(\[|$)")
@@ -326,6 +354,19 @@ def main():
     parser.add_argument("--macro-clocks", default=r"u_(key|value)_bank.*/clk$")
     parser.add_argument("--timeout", type=float, default=600)
     args = parser.parse_args()
+    if args.sg13_views:
+        if args.bank_source or args.macro_lib or args.macro_stub or args.sram22_model:
+            parser.error("--sg13-views selects its own bank, macro models and libraries")
+        views = args.sg13_views
+        args.bank_source = REPO/"rtl_v3/taalas_kv_sram_bank_sg13g2.sv"
+        args.stdcell_lib = views/SG13_STDCELL
+        args.driver_cell = "sg13g2_buf_2"
+        args.tie_cells = SG13_TIES
+        args.macro_lib = [views/f"{name}_typ_1p20V_25C.lib" for name in (SG13_DATA, SG13_ECC)]
+        args.key_launch = r"u_key_bank.*/A_DOUT(\[|$)"
+        args.value_launch = r"u_value_bank.*/A_DOUT(\[|$)"
+        args.macro_inputs = r"u_(key|value)_bank.*/A_(MEN|WEN|REN|BM|ADDR|DIN)(\[|$)"
+        args.macro_clocks = r"u_(key|value)_bank.*/A_CLK$"
     if bool(args.bank_source) != bool(args.macro_lib):
         parser.error("--bank-source and --macro-lib must be supplied together")
     if args.live_score_inputs and not args.pipeline_ecc:
@@ -351,6 +392,10 @@ def main():
     flash = instrument_flash((rtl/"taalas_flash_decode_attention.sv").read_text(), args.score_tap, args.score_width,
                              args.value_tap, args.valid_tap)
     stubs = [path.read_text() for path in args.macro_stub]
+    if args.sg13_views:
+        pins = "\n".join(ihp_sram_pins(args.sg13_views/f"{name}.v") for name in (SG13_DATA, SG13_ECC))
+        (work/"macro_pins.sv").write_text(pins)
+        stubs.append(pins)
     if args.sram22_model:
         pins = "\n".join(sram22_pins(path) for path in args.sram22_model)
         (work/"macro_pins.sv").write_text(pins)

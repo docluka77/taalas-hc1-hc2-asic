@@ -1,14 +1,14 @@
-"""Synthesize reticle or HC1 logic with the behavioral arrays as macro ports.
+"""Map the real HC1 or reticle compute logic and its shared interfaces.
 
-Only SRAM and masked ROM are cut. Keeping the compute units exposes the
-complete standard-cell datapath cost. The memory ports remain visible in
-the netlist for binding to characterized macros.
+The default flow exposes SRAM and masked ROM ports. The SG13G2 flow
+retains characterized KV hard macros with masked ROM as a boundary.
 """
 import argparse
 import pathlib
 import re
 
-from compare import HERE, REPO, run
+from compare import REPO, run
+from kv_ingress_path import SG13_DATA, SG13_ECC, SG13_STDCELL, SG13_TIES, ihp_sram_pins
 
 
 def main():
@@ -21,15 +21,35 @@ def main():
     parser.add_argument('--layers',type=int)
     parser.add_argument("--context-depth",type=int,default=1024)
     parser.add_argument('--users',type=int,default=8,choices=(8,16,32,64))
+    parser.add_argument('--sg13-views', type=pathlib.Path,
+                        help='bind the IHP SRAM macros and use matching SG13G2 standard cells')
+    parser.add_argument('--period-ns', type=float, help='ABC timing target')
+    parser.add_argument('--kv-pipeline', action='store_true', help='enable the registered ECC response')
     args = parser.parse_args()
+    period = args.period_ns if args.period_ns is not None else (20 if args.sg13_views else 1.333)
+    if period <= 0:
+        parser.error('clock period must be positive')
     work = args.out.resolve()
     work.mkdir(parents=True,exist_ok=False)
     top = 'taalas_hc1_32layer_reticle_top' if args.reticle else 'taalas_hc1_chip_top'
     cut = {'taalas_via_mask_rom_macro'}
-    if not args.memory_netlist:
+    if not args.memory_netlist and not args.sg13_views:
         cut.add('taalas_kv_sram_bank')
     files = (REPO/'uvm_tb/vcs/reticle_interleaved/sources.f').read_text().splitlines()
     text = []
+    lib = REPO/'synth/lib/NangateOpenCellLibrary_typical.lib'
+    driver = 'BUF_X1'
+    ties = ''
+    define = ''
+    if args.sg13_views:
+        views = args.sg13_views.resolve(strict=True)
+        lib = views/SG13_STDCELL
+        driver = 'sg13g2_buf_2'
+        hi, hi_pin, lo, lo_pin = SG13_TIES
+        ties = f"hilomap -hicell {hi} {hi_pin} -locell {lo} {lo_pin}\n"
+        define = '-DTAALAS_KV_SG13G2'
+        text += [ihp_sram_pins(views/f"{name}.v") for name in (SG13_DATA, SG13_ECC)]
+        text.append((REPO/'rtl_v3/taalas_kv_sram_bank_sg13g2.sv').read_text())
     cut_found = set()
     for name in files:
         path = REPO/name
@@ -45,18 +65,20 @@ def main():
     if cut_found != cut:
         raise ValueError(f"missing SRAM/ROM module headers: {sorted(cut - cut_found)}")
     (work/'source.sv').write_text('\n'.join(text))
-    lib=REPO/'synth/lib/NangateOpenCellLibrary_typical.lib'
     layers=args.layers if args.layers is not None else (32 if args.reticle else 4)
     params=f'-GNUM_LAYERS_PARAM={layers} -GKV_CONTEXT_DEPTH={args.context_depth}'
+    if args.kv_pipeline or args.sg13_views:
+        params += ' -GKV_ECC_PIPELINE=1'
     if args.reticle:
         params+=f' -GNUM_USERS={args.users}'
     elif args.users!=8:
         parser.error('only the reticle top supports more than eight users')
-    (work/'drive.constr').write_text('set_driving_cell BUF_X1\nset_load 5\n')
-    (work/'map.abc').write_text('strash; dc2; strash; &get -n; &nf -D 1333; &put; '
-                                'buffer -p -N 10; upsize -D 1333; dnsize -D 1333\n')
-    hierarchy='--keep-hierarchy' if args.memory_netlist else ''
-    script=f"""read_slang --top {top} {params} {hierarchy} --ignore-assertions source.sv
+    target_ps = period*1000
+    (work/'drive.constr').write_text(f'set_driving_cell {driver}\nset_load 5\n')
+    (work/'map.abc').write_text(f'strash; dc2; strash; &get -n; &nf -D {target_ps:g}; &put; '
+                               f'buffer -p -N 10; upsize -D {target_ps:g}; dnsize -D {target_ps:g}\n')
+    hierarchy = '--keep-hierarchy' if args.memory_netlist else ''
+    script=f"""read_slang --top {top} {params} {hierarchy} {define} --ignore-assertions source.sv
 hierarchy -check -top {top}
 proc
 """
@@ -68,14 +90,17 @@ stat
 write_rtlil integrated.il
 """
     else:
+        exposed = f"{top}/t:*taalas_via_mask_rom_macro*"
+        if not args.sg13_views:
+            exposed += f" {top}/t:*taalas_kv_sram_bank*"
         script+=f"""flatten
-expose -evert -sep __ {top}/t:*taalas_via_mask_rom_macro* {top}/t:*taalas_kv_sram_bank*
+expose -evert -sep __ {exposed}
 hierarchy -check -top {top}
 synth -top {top} -flatten -noabc
-dfflibmap -liberty {lib}
-abc -script map.abc -constr drive.constr -D 1333 -liberty {lib}
-clean
-stat -liberty {lib}
+dfflibmap -liberty "{lib}"
+abc -script map.abc -constr drive.constr -D {target_ps:g} -liberty "{lib}"
+{ties}clean
+stat -liberty "{lib}"
 write_verilog -noattr -noexpr -nohex -simple-lhs mapped.v
 """
     (work/'synth.ys').write_text(script)

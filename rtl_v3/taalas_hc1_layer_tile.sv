@@ -28,7 +28,8 @@ module taalas_hc1_layer_tile #(
     parameter int KV_CONTEXT_DEPTH = 32,
     parameter bit MANAGED_INPUT = 1'b0,
     parameter bit INTERLEAVE = 1'b0,
-    parameter int MAX_USERS = 8
+    parameter int MAX_USERS = 8,
+    parameter bit KV_ECC_PIPELINE = 1'b0
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -130,7 +131,7 @@ module taalas_hc1_layer_tile #(
     logic                   noc_crc_err;
 
     logic router_ready, admit;
-    logic kv_valid, kv_last;
+    logic kv_valid, kv_last, kv_raw_valid, kv_raw_last;
     logic preview_start, preview_pending_q, preview_done_q, preview_hit;
     logic [2:0] tail_q;
     logic have_owner_q;
@@ -527,6 +528,7 @@ module taalas_hc1_layer_tile #(
     logic [63:0] sram_req_wdata, sram_resp_k, sram_resp_v;
     logic sram_resp_valid, sram_sec_err, sram_ded_err;
     logic [127:0] kv_k_deq, kv_v_deq;
+    logic [127:0] flash_k_deq, flash_v_deq;
 
     assign kv_append_en = (state_q == TILE_ROPE_KV_APPEND) && rope_out_valid;
 
@@ -549,8 +551,8 @@ module taalas_hc1_layer_tile #(
         .resp_valid_i       (sram_resp_valid),
         .resp_k_i           (sram_resp_k),
         .resp_v_i           (sram_resp_v),
-        .kv_valid_o         (kv_valid),
-        .kv_last_o          (kv_last),
+        .kv_valid_o         (kv_raw_valid),
+        .kv_last_o          (kv_raw_last),
         .k_dequant_o        (kv_k_deq),
         .v_dequant_o        (kv_v_deq)
     );
@@ -576,17 +578,31 @@ module taalas_hc1_layer_tile #(
     logic [1023:0] flash_attn_out;
     logic [255:0]  k_shared_q88, v_shared_q88;
 
+    if (KV_ECC_PIPELINE) begin : gen_kv_boundary
+        hc1_kv_ecc_boundary u_boundary (
+            .clk(clk), .rst_n(rst_n), .valid_i(kv_raw_valid), .last_i(kv_raw_last),
+            .k_i(kv_k_deq), .v_i(kv_v_deq), .valid_o(kv_valid), .last_o(kv_last),
+            .k_o(flash_k_deq), .v_o(flash_v_deq)
+        );
+    end else begin : gen_kv_direct
+        assign kv_valid = kv_raw_valid;
+        assign kv_last = kv_raw_last;
+        assign flash_k_deq = kv_k_deq;
+        assign flash_v_deq = kv_v_deq;
+    end
+
     always_comb begin
         for (int i = 0; i < 16; i++) begin
-            k_shared_q88[i*16 +: 16] = {{4{kv_k_deq[i*8 + 7]}}, kv_k_deq[i*8 +: 8], 4'b0000};
-            v_shared_q88[i*16 +: 16] = {{4{kv_v_deq[i*8 + 7]}}, kv_v_deq[i*8 +: 8], 4'b0000};
+            k_shared_q88[i*16 +: 16] = {{4{flash_k_deq[i*8 + 7]}}, flash_k_deq[i*8 +: 8], 4'b0000};
+            v_shared_q88[i*16 +: 16] = {{4{flash_v_deq[i*8 + 7]}}, flash_v_deq[i*8 +: 8], 4'b0000};
         end
     end
 
     taalas_flash_decode_attention #(
         .HEAD_DIM  (16),
         .GQA_RATIO (4),
-        .DATA_W    (16)
+        .DATA_W    (16),
+        .ISOLATE_SCORE_INPUTS (!KV_ECC_PIPELINE)
     ) u_flash_attn (
         .clk               (clk),
         .rst_n             (rst_n),
@@ -759,7 +775,7 @@ module taalas_hc1_layer_tile #(
             if (kv_clear_slot_i) quarantined_slots_q[slot_id_i] <= 1'b0;
             if (noc_loc_rx_valid && noc_loc_rx_ready && reject_input)
                 quarantined_slots_q[slot_id_i] <= 1'b1;
-            if (kv_valid && sram_ded_err) begin
+            if (kv_raw_valid && sram_ded_err) begin
                 // Let the active Flash sequence drain before reporting DED.
                 token_ded_q <= 1'b1;
                 quarantined_slots_q[slot_id_i] <= 1'b1;
