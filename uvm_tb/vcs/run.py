@@ -24,6 +24,7 @@ KV_TOP_LAYERS = {
     "users16": 32,
     "users32": 32,
     "users64": 32,
+    "partition8_users64": 8,
     "hc1_kv_ded": 4,
     "reticle_kv_ded": 32,
 }
@@ -114,7 +115,14 @@ def main():
                         help="verify the registered ECC-to-Flash boundary on supported HC1 and reticle suites")
     parser.add_argument("--kv-sg13", type=Path, metavar="VIEW_DIR",
                         help="use official IHP SG13G2 functional SRAM views and enable the KV pipeline")
+    parser.add_argument("--partition-positions", type=int, metavar="1..1024",
+                        help="shorten the partition8_users64 run for bring-up")
     args = parser.parse_args()
+    if args.partition_positions is not None:
+        if args.suites != ["partition8_users64"] or not 1 <= args.partition_positions <= 1024:
+            parser.error("--partition-positions requires partition8_users64 and a value from 1 to 1024")
+    if "partition8_users64" in args.suites and not (args.kv_pipeline or args.kv_sg13):
+        parser.error("partition8_users64 requires --kv-pipeline or --kv-sg13")
     kv_pipeline = args.kv_pipeline or args.kv_sg13 is not None
     kv_flags, kv_sources, models = [], [], []
     if kv_pipeline:
@@ -170,6 +178,8 @@ def main():
             prepare = suite / "prepare.args"
             if prepare.exists():
                 script, *options = shlex.split(prepare.read_text())
+                if name == "partition8_users64" and args.partition_positions is not None:
+                    options += ["--positions", str(args.partition_positions)]
                 subprocess.run([sys.executable, "-B", str(REPO / script), str(build), *options], check=True)
             with (suite / "tests.tsv").open() as manifest:
                 rows = [r for r in csv.reader(manifest, delimiter="\t") if r and not r[0].startswith("#")]

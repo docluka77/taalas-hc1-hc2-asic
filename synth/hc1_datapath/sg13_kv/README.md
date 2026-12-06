@@ -148,3 +148,89 @@ The rgsver run is under
 checkpoint and global-route reports. `opensg13_layer64/floorplan.odb` contains
 the linked layer. `reticle_floorplan/floorplans.json` records the
 SRAM-only counts, exact measured dimensions and open-PDK LEF checksums.
+
+## Slice routing and partition integration
+
+Use `kv_slice_close.tcl` to route from the slice CTS checkpoint. The
+experimental slice can use both top-metal layers for signals. The
+partition floorplan uses these layers for the power grid and limits
+signal routing to Metal2–Metal5.
+
+Starting from the same 640 µm channel CTS checkpoint, signal global
+routing over Metal2–TopMetal2 reached zero overflow. TritonRoute reduced
+20,804 initial violations to zero and saved the detailed route. At 20 ns
+the OpenRCX nominal SPEF yields the following worst slack in ns.
+
+| Cell corner | Setup | Hold |
+| --- | ---: | ---: |
+| TT | +5.7520 | −0.0532 |
+| SS | −2.3906 | −0.1341 |
+| FF | +10.6640 | −0.0262 |
+
+The limiting slow setup path starts at an ECC response register and
+ends in the first Flash scoring stage. The SRAM read arc itself reaches
+−1.0544 ns setup at SS, and the slow input-side SRAM hold path reaches
+−0.1341 ns. Route DRC is clear. The extracted slacks leave the 20 ns
+multi-corner timing target open.
+
+The rgsver evidence is under
+`/home/heyiran/docluka77-chip-verification/runs/kv_sg13_close`.
+`rt_top/run.log`, `detail/run.log` and `extracted/run.log` report routing,
+detailed DRC and extracted timing. `detail/routed.odb` and
+`extracted/routed.spef` contain the routed checkpoint and parasitics.
+
+```sh
+export KV_VIEWS="$VIEWS"
+KV_STAGE=global KV_WORK="$RUN/grt" KV_START_DB="$RUN/slice/cts.odb" \
+  KV_START_SDC="$RUN/slice/cts.sdc" \
+  openroad -exit pnr/ihp-sg13g2/kv_slice_close.tcl
+KV_STAGE=detail KV_WORK="$RUN/drt" KV_START_DB="$RUN/grt/global.odb" \
+  KV_START_SDC="$RUN/grt/global.sdc" KV_GUIDE="$RUN/grt/route.guide" \
+  openroad -exit pnr/ihp-sg13g2/kv_slice_close.tcl
+KV_WORK="$RUN/rcx" KV_START_DB="$RUN/drt/routed.odb" \
+  KV_START_SDC="$RUN/grt/global.sdc" KV_CORNER_VIEWS="$CORNER_VIEWS" \
+  openroad -exit pnr/ihp-sg13g2/kv_slice_corners.tcl
+```
+
+Create the output directories before launching OpenROAD. The corner
+driver extracts nominal wire parasitics with the IHP OpenRCX rules
+and uses TT, SS and FF Liberty data. The slow corner uses 1.08 V and
+125 °C for both logic and SRAM. The available fast views use 1.32 V
+at −40 °C for logic and −55 °C for SRAM.
+
+Map and floorplan the eight-layer middle partition from an activated
+Yosys/Slang and OpenROAD environment.
+
+```sh
+python3 -B synth/hc1_datapath/integrated.py --reticle --c2c-partition \
+  --layer-base 8 --users 64 --context-depth 1024 --sg13-views "$VIEWS" \
+  --out "$RUN/partition_mapped"
+mkdir -p "$RUN/partition_floorplan" "$RUN/partition_pdn"
+KV_WORK="$RUN/partition_floorplan" KV_VIEWS="$VIEWS" \
+  KV_NETLIST="$RUN/partition_mapped/mapped.v" \
+  openroad -exit pnr/ihp-sg13g2/partition8_floorplan.tcl
+KV_WORK="$RUN/partition_pdn" KV_START_DB="$RUN/partition_floorplan/partition_macros.odb" \
+  openroad -exit pnr/ihp-sg13g2/partition_pdn.tcl
+```
+
+The 24.520 × 26.320 mm partition floorplan places 384 SRAMs and
+142 C2C ingress/egress signals on each of two opposite sides. The
+digital link transfers a 128-bit flit and a 12-bit position with
+synchronous ready/valid. Mask ROM is exposed as a synthesis boundary.
+The mapped compute and control logic consumes 73.175 mm² of standard
+cells. The 256 data SRAMs and 128 ECC SRAMs add 273.592 mm² of LEF
+footprint. OpenROAD reports 346.774 mm² and 54% utilization from
+the saved checkpoint. The PDN stage checks 1,152 SRAM supply terminals. OpenROAD verifies the VDD and VSS
+metal grids are connected and saves `partition8_pdn/partition_pdn.odb`.
+The generator retained 18,256 candidate via build or trim records in
+`partition8_pdn/pdn_failed_vias.rpt`. The partition checkpoint is
+before standard-cell placement, signal routing, and IR/EM signoff.
+
+The full VCS/UVM run with the official SG13G2 functional models passes
+all 65,536 C2C transactions. Each of the 64 contexts reaches position
+1,023 at each of the eight layers. The independent scoreboards compare
+33,587,200 K/V pairs per layer and reach SRAM row 65,535 in every layer.
+The egress holds the flit and position during 951,036 cycles of
+backpressure. The in-flight peak is 15 over a run of 38,470,909 cycles.
+See the [VCS recipe](../../../uvm_tb/vcs/README.md) and the run's
+`partition8_full/partition8_users64/partition8_receipt.json`.

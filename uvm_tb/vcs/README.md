@@ -252,3 +252,22 @@ HC2 drives deterministic idle values when its hop FIFO is empty.
 
 The [operator synthesis comparison](../../synth/hc1_datapath/README.md)
 reports mapped area and setup timing for the two arithmetic revisions.
+
+### Eight-layer digital C2C partition
+
+The middle partition starts at global layer 8 and exercises the official
+SG13G2 SRAM models with 64 independent histories of 1,024 positions each.
+The driver checks positions under C2C backpressure. The layer scoreboards
+match physical rows, every retained K/V pair, RoPE, Flash and each
+256-bit layer result using an independent fixed-point model. Run it with
+the model directories on `PYTHONPATH` as for the long-context suites.
+
+```sh
+PYTHONPATH="$PWD/golden_model" python3 -B uvm_tb/vcs/run.py partition8_users64 \
+  --kv-sg13 "$VIEWS" --out "$RUN/partition8"
+```
+
+Use `--partition-positions 4` for a short hardware bring-up run. The full
+target is 65,536 accepted and 65,536 retired flits, with 33,587,200 checked
+K/V pairs **per layer** and row 65,535 reached in each layer. The runner
+stores the per-layer counters in the simulator log.

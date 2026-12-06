@@ -31,6 +31,8 @@ module taalas_hc1_32layer_reticle_top #(
     parameter bit INTERLEAVE = 1'b1,
     parameter bit QUEUED_USERS = (NUM_USERS > 8),
     parameter bit KV_ECC_PIPELINE = 1'b0,
+    parameter int LAYER_BASE = 0,
+    parameter bit C2C_PARTITION = 1'b0,
     localparam int SLOT_W = $clog2(NUM_USERS)
 ) (
     input  logic                    clk,
@@ -100,7 +102,11 @@ module taalas_hc1_32layer_reticle_top #(
     output logic [31:0]             last_token_e2e_cycles_o,
     output logic [15:0]             last_layer0_cycles_o,
     output logic [15:0]             last_layer31_cycles_o,
-    input logic [NUM_USERS-1:0] usr_pause_i
+    input logic [NUM_USERS-1:0] usr_pause_i,
+
+    // The digital C2C partition transports the token position with its flit.
+    input  logic [11:0]             c2c_rx_tok_pos_i,
+    output logic [11:0]             c2c_tx_tok_pos_o
 );
 
     // -------------------------------------------------------------------------
@@ -262,8 +268,13 @@ module taalas_hc1_32layer_reticle_top #(
     logic [NUM_LAYERS_PARAM:0]   tile_in_valid;
     logic [NUM_LAYERS_PARAM-1:0] tile_out_ready;
 
+    wire c2c_active = C2C_PARTITION || c2c_ext_en_i;
+
+    if (LAYER_BASE < 0 || LAYER_BASE + NUM_LAYERS_PARAM > 63)
+        initial $fatal(1, "Layer addresses and the downstream destination must fit the NoC header");
+
     // Strict backpressure & cooldown gate for token injection
-    assign can_launch_tok = core_rst_n && !kv_clear_busy_o && !c2c_ext_en_i && chip_en && (!embed_rom_valid) && (cooldown_cnt_q == 12'd0) &&
+    assign can_launch_tok = core_rst_n && !kv_clear_busy_o && !c2c_active && chip_en && (!embed_rom_valid) && (cooldown_cnt_q == 12'd0) &&
                             (!embed_flit_valid_q || (link_ready[0] && !tile_busy[0]));
 
     // An enqueue handshake and a dispatch are separate events in queued
@@ -282,7 +293,7 @@ module taalas_hc1_32layer_reticle_top #(
             wire push = usr_req_valid_i[u] && usr_req_ready_o[u];
             assign pending[u] = count != 0;
             assign eligible[u] = pending[u] && !usr_pause_i[u];
-            assign usr_req_ready_o[u] = core_rst_n && chip_en && count < 2;
+            assign usr_req_ready_o[u] = !C2C_PARTITION && core_rst_n && chip_en && count < 2;
             assign front[u] = data[rd];
             always_ff @(posedge clk or negedge core_rst_n) begin
                 if (!core_rst_n) begin
@@ -422,7 +433,7 @@ module taalas_hc1_32layer_reticle_top #(
 
     logic [23:0] embed_hdr_base;
     logic [7:0]  embed_hdr_crc8;
-    assign embed_hdr_base = {4'b1000, 2'b00, 6'd0, 6'd0, 6'(embed_slot_q)};
+    assign embed_hdr_base = {4'b1000, 2'b00, 6'd0, 6'(LAYER_BASE), 6'(embed_slot_q)};
     assign embed_hdr_crc8 = embed_hdr_base[7:0] ^ embed_hdr_base[15:8] ^ embed_hdr_base[23:16] ^ 8'h5A;
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -474,16 +485,16 @@ module taalas_hc1_32layer_reticle_top #(
     logic [31:0]           tile_launch_cyc_q [0:NUM_LAYERS_PARAM-1];
     logic [15:0]           tile_busy_cyc_q   [0:NUM_LAYERS_PARAM-1];
 
-    assign link_valid[0]  = core_rst_n && (c2c_ext_en_i ? (c2c_rx_valid_i && !kv_clear_busy_o) : embed_flit_valid_q);
-    assign link_flit[0]   = c2c_ext_en_i ? c2c_rx_flit_i  : embed_flit_q;
-    assign c2c_rx_ready_o = core_rst_n && !kv_clear_busy_o && c2c_ext_en_i && link_ready[0] && !tile_busy[0];
+    assign link_valid[0]  = core_rst_n && (c2c_active ? (c2c_rx_valid_i && !kv_clear_busy_o) : embed_flit_valid_q);
+    assign link_flit[0]   = c2c_active ? c2c_rx_flit_i  : embed_flit_q;
+    assign c2c_rx_ready_o = core_rst_n && !kv_clear_busy_o && c2c_active && link_ready[0] && !tile_busy[0];
 
     always_comb begin
         for (int l = 0; l < NUM_LAYERS_PARAM; l++) begin
             tile_in_valid[l]  = incoming[l] && !tile_busy[l];
             tile_out_ready[l] = link_ready[l+1];
             tile_cg_en[l]     = !chip_en || layer_cg_mask[l] ||
-                                (!tile_busy[l] && !incoming[l] && !(dma_sram_we && (dma_sram_layer == 8'(l))));
+                                (!tile_busy[l] && !incoming[l] && !(dma_sram_we && (dma_sram_layer == 8'(LAYER_BASE + l))));
         end
         tile_in_valid[NUM_LAYERS_PARAM] = link_valid[NUM_LAYERS_PARAM];
     end
@@ -531,8 +542,13 @@ module taalas_hc1_32layer_reticle_top #(
             logic [11:0] upstream_pos;
             logic [31:0] upstream_cycle;
             if (l == 0) begin : host_tag
-                assign upstream_pos = c2c_ext_en_i ? token_pos : embed_flit_tok_pos_q;
-                assign upstream_cycle = embed_flit_launch_cyc_q;
+                if (C2C_PARTITION) begin : remote_context
+                    assign upstream_pos = c2c_rx_tok_pos_i;
+                    assign upstream_cycle = perf_cycle_cnt_o[31:0];
+                end else begin : host_context
+                    assign upstream_pos = c2c_active ? token_pos : embed_flit_tok_pos_q;
+                    assign upstream_cycle = embed_flit_launch_cyc_q;
+                end
             end else begin : tile_tag
                 assign upstream_pos = tile_tok_pos_q[l-1];
                 assign upstream_cycle = tile_launch_cyc_q[l-1];
@@ -557,7 +573,7 @@ module taalas_hc1_32layer_reticle_top #(
             assign eff_tile_hc2_mode   = hc2_mxfp4_mode || user_hc2_mode_q[tile_slot_q[l]];
 
             taalas_hc1_layer_tile #(
-                .TILE_ID        (l),
+                .TILE_ID        (LAYER_BASE + l),
                 .KV_CONTEXT_DEPTH(KV_CONTEXT_DEPTH),
                 .KV_ECC_PIPELINE(KV_ECC_PIPELINE),
                 .MAX_USERS(NUM_USERS),
@@ -642,12 +658,13 @@ module taalas_hc1_32layer_reticle_top #(
     // Reserve a host FIFO entry before consuming the last flit. Only one
     // final normalization can run, and a pending sample uses its reservation
     // on this edge. A full FIFO therefore stalls the router without retiring.
-    assign link_ready[NUM_LAYERS_PARAM] = core_rst_n && (c2c_ext_en_i ? c2c_tx_ready_i :
+    assign link_ready[NUM_LAYERS_PARAM] = core_rst_n && (c2c_active ? c2c_tx_ready_i :
         (!final_norm_busy && tok_out_ready && !tok_out_valid));
     assign link_credit_ret[NUM_LAYERS_PARAM] = final_credit_ret_q;
-    assign c2c_tx_valid_o                    = core_rst_n && c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM];
+    assign c2c_tx_valid_o                    = core_rst_n && c2c_active && link_valid[NUM_LAYERS_PARAM];
     assign c2c_tx_flit_o                     = link_flit[NUM_LAYERS_PARAM];
-    assign final_accept = !c2c_ext_en_i && link_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
+    assign c2c_tx_tok_pos_o                  = tile_tok_pos_q[NUM_LAYERS_PARAM-1];
+    assign final_accept = !c2c_active && link_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
     assign final_error_retire = final_accept && link_flit[NUM_LAYERS_PARAM][FLIT_WIDTH-1 -: 4] == FLIT_KV_DED;
     assign final_norm_start = final_accept && !final_error_retire;
 
@@ -665,7 +682,7 @@ module taalas_hc1_32layer_reticle_top #(
             final_tok_pos_q    <= 12'd0;
             final_launch_cyc_q <= 32'd0;
         end else begin
-            final_credit_ret_q <= final_accept || (c2c_ext_en_i && c2c_tx_valid_o && c2c_tx_ready_i);
+            final_credit_ret_q <= link_valid[NUM_LAYERS_PARAM] && link_ready[NUM_LAYERS_PARAM];
             if (final_norm_start) begin
                 final_in_vec_q     <= tile_out_vec[NUM_LAYERS_PARAM-1];
                 final_slot_q       <= tile_slot_q[NUM_LAYERS_PARAM-1];

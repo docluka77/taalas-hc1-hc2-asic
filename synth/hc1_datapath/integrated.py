@@ -20,12 +20,22 @@ def main():
     parser.add_argument('--reticle',action='store_true')
     parser.add_argument('--layers',type=int)
     parser.add_argument("--context-depth",type=int,default=1024)
+    parser.add_argument('--c2c-partition', action='store_true',
+                        help='map an eight-layer partition with tagged C2C ingress and egress')
+    parser.add_argument('--layer-base', type=int, default=0,
+                        help='first global NoC layer address for a C2C partition')
     parser.add_argument('--users',type=int,default=8,choices=(8,16,32,64))
     parser.add_argument('--sg13-views', type=pathlib.Path,
                         help='bind the IHP SRAM macros and use matching SG13G2 standard cells')
     parser.add_argument('--period-ns', type=float, help='ABC timing target')
     parser.add_argument('--kv-pipeline', action='store_true', help='enable the registered ECC response')
     args = parser.parse_args()
+    if args.c2c_partition:
+        if not args.reticle or args.layers not in (None, 8) or not 0 <= args.layer_base <= 24:
+            parser.error('a C2C partition requires --reticle, eight layers and a base of 0..24')
+        args.layers = 8
+    elif args.layer_base:
+        parser.error('--layer-base requires --c2c-partition')
     period = args.period_ns if args.period_ns is not None else (20 if args.sg13_views else 1.333)
     if period <= 0:
         parser.error('clock period must be positive')
@@ -67,6 +77,8 @@ def main():
     (work/'source.sv').write_text('\n'.join(text))
     layers=args.layers if args.layers is not None else (32 if args.reticle else 4)
     params=f'-GNUM_LAYERS_PARAM={layers} -GKV_CONTEXT_DEPTH={args.context_depth}'
+    if args.c2c_partition:
+        params += f' -GC2C_PARTITION=1 -GLAYER_BASE={args.layer_base}'
     if args.kv_pipeline or args.sg13_views:
         params += ' -GKV_ECC_PIPELINE=1'
     if args.reticle:
