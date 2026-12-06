@@ -6,10 +6,22 @@ set work $::env(KV_WORK)
 set views $::env(KV_VIEWS)
 read_lef $views/sg13g2_tech.lef
 read_lef $views/sg13g2_stdcell.lef
-read_liberty $views/sg13g2_stdcell_typ_1p20V_25C.lib
-foreach name {RM_IHPSG13_1P_8192x32_c4 RM_IHPSG13_1P_4096x16_c3_bm_bist} {
-    read_lef $views/$name.lef
-    read_liberty $views/${name}_typ_1p20V_25C.lib
+set sram_masters {RM_IHPSG13_1P_8192x32_c4 RM_IHPSG13_1P_4096x16_c3_bm_bist}
+foreach name $sram_masters { read_lef $views/$name.lef }
+set multicorner [info exists ::env(KV_CORNER_VIEWS)]
+if {$multicorner} {
+    set corners $::env(KV_CORNER_VIEWS)
+    define_corners typical slow fast
+    foreach name [linsert $sram_masters 0 sg13g2_stdcell] {
+        read_liberty -corner typical $views/${name}_typ_1p20V_25C.lib
+        read_liberty -corner slow $corners/${name}_slow_1p08V_125C.lib
+        set fast_temp [expr {$name eq "sg13g2_stdcell" ? "m40C" : "m55C"}]
+        read_liberty -corner fast $corners/${name}_fast_1p32V_${fast_temp}.lib
+    }
+} else {
+    foreach name [linsert $sram_masters 0 sg13g2_stdcell] {
+        read_liberty $views/${name}_typ_1p20V_25C.lib
+    }
 }
 read_verilog $::env(KV_NETLIST)
 link_design $::env(KV_TOP)
@@ -99,8 +111,9 @@ repair_tie_fanout sg13g2_tiehi/L_HI
 repair_tie_fanout sg13g2_tielo/L_LO
 set last_layer Metal5
 if {[info exists ::env(KV_MAX_SIGNAL_LAYER)]} { set last_layer $::env(KV_MAX_SIGNAL_LAYER) }
-set_routing_layers -signal Metal2-$last_layer -clock Metal3-Metal5
-set_global_routing_layer_adjustment Metal2-$last_layer 0.05
+set clock_layer [expr {$multicorner ? $last_layer : "Metal5"}]
+set_routing_layers -signal Metal2-$last_layer -clock Metal3-$clock_layer
+set_global_routing_layer_adjustment Metal2-$last_layer [expr {$multicorner ? 0.0 : 0.05}]
 place_pins -hor_layers Metal3 -ver_layers Metal2
 global_placement -density 0.42 -timing_driven
 estimate_parasitics -placement
@@ -111,15 +124,29 @@ clock_tree_synthesis -buf_list {sg13g2_buf_4 sg13g2_buf_8 sg13g2_buf_16} \
 detailed_placement
 set_propagated_clock [get_clocks core]
 estimate_parasitics -placement
-repair_timing -setup -max_passes 2 -repair_tns 25
-repair_timing -hold -hold_margin 0.03 -max_buffer_percent 10
+if {$multicorner} {
+    repair_timing -setup -max_passes 4 -setup_margin 0.8 -repair_tns 100
+    detailed_placement
+    estimate_parasitics -placement
+    write_db $work/pre_hold.odb
+    write_sdc $work/pre_hold.sdc
+    if {[info exists ::env(KV_PRE_HOLD_ONLY)] && $::env(KV_PRE_HOLD_ONLY)} { exit }
+    set hold_margin 0.15
+    if {[info exists ::env(KV_HOLD_MARGIN_NS)]} { set hold_margin $::env(KV_HOLD_MARGIN_NS) }
+    repair_timing -hold -hold_margin $hold_margin -max_buffer_percent 20
+} else {
+    repair_timing -setup -max_passes 2 -repair_tns 25
+    repair_timing -hold -hold_margin 0.03 -max_buffer_percent 10
+}
 detailed_placement
 check_placement
 write_db $work/cts.odb
 write_sdc $work/cts.sdc
 set route_iterations 80
 if {[info exists ::env(KV_GRT_ITERS)]} { set route_iterations $::env(KV_GRT_ITERS) }
-global_route -guide_file $work/route.guide -congestion_iterations $route_iterations -allow_congestion -verbose
+set route_options {-allow_congestion}
+if {$multicorner} { set route_options {-critical_nets_percentage 20} }
+global_route -guide_file $work/route.guide -congestion_iterations $route_iterations {*}$route_options -verbose
 estimate_parasitics -global_routing
 set read_pins {}
 set write_pins {}
@@ -140,6 +167,12 @@ puts "KV_GLOBAL_ALL"
 report_checks -path_delay min_max -digits 4
 report_worst_slack -max -digits 4
 report_worst_slack -min -digits 4
+if {$multicorner} {
+    foreach corner {typical slow fast} {
+        puts "KV_GLOBAL_CORNER $corner"
+        report_checks -corner $corner -path_delay min_max -digits 4
+    }
+}
 report_design_area
 write_sdc $work/global.sdc
 write_def $work/global.def

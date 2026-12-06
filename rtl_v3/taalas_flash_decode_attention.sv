@@ -13,7 +13,8 @@ module taalas_flash_decode_attention #(
     parameter int HEAD_DIM  = 16,
     parameter int GQA_RATIO = 4,
     parameter int DATA_W    = 16,
-    parameter bit ISOLATE_SCORE_INPUTS = 1'b1
+    parameter bit ISOLATE_SCORE_INPUTS = 1'b1,
+    parameter bit PIPELINE_SCORE = 1'b0
 ) (
     input  logic                                    clk,
     input  logic                                    rst_n,
@@ -90,26 +91,90 @@ module taalas_flash_decode_attention #(
     // Apply the configurable Q8.8 scale before rounding the full dot product.
     localparam int DOT_W = 2*DATA_W + $clog2(HEAD_DIM);
     localparam int SCORE_W = DOT_W+1;
-    logic signed [SCORE_W-1:0] score_s1_d [0:GQA_RATIO-1];
-    // With a registered KV boundary the timing configuration leaves the
-    // multiply operands live. Valid still enables the score register below.
-    logic score_operands_on;
-    assign score_operands_on = !ISOLATE_SCORE_INPUTS || kv_valid_i;
+    localparam int DOT_GROUP_WIDTH = 4;
+    localparam int DOT_GROUPS = (HEAD_DIM + DOT_GROUP_WIDTH - 1) / DOT_GROUP_WIDTH;
+    logic signed [DOT_W-1:0] dot [GQA_RATIO];
+    logic signed [SCORE_W-1:0] score_s1_d [GQA_RATIO];
+    logic score_valid, score_last, score_start, score_scale_log2e;
+    logic [15:0] score_scale;
+    logic [HEAD_DIM*DATA_W-1:0] score_value;
+
+    function automatic logic signed [DOT_W-1:0] dot_slice(
+        input logic [HEAD_DIM*DATA_W-1:0] query_vec, key_vec,
+        input int first_lane, lane_count,
+        input logic enable
+    );
+        logic signed [DOT_W-1:0] sum;
+        logic signed [15:0] q_word, k_word;
+        sum = '0;
+        for (int d = first_lane; d < first_lane + lane_count; d++) begin
+            q_word = enable ? $signed(query_vec[d*DATA_W+:DATA_W]) : '0;
+            k_word = enable ? $signed(key_vec[d*DATA_W+:DATA_W]) : '0;
+            sum = sum + q_word*k_word;
+        end
+        return sum;
+    endfunction
+
+    wire score_operands_on = !ISOLATE_SCORE_INPUTS || kv_valid_i;
+    if (PIPELINE_SCORE) begin : gen_score_pipeline
+        logic signed [DOT_W-1:0] partial_q [GQA_RATIO][DOT_GROUPS];
+        // Advance the control every cycle, including empty sequence starts.
+        always_ff @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                score_valid <= 1'b0;
+                score_last <= 1'b0;
+                score_start <= 1'b0;
+            end else begin
+                score_valid <= kv_valid_i;
+                score_last <= kv_last_i;
+                score_start <= start_seq_i;
+            end
+        end
+        // Data and scaling parameters belong to the same accepted KV beat.
+        always_ff @(posedge clk) begin
+            if (kv_valid_i) begin
+                score_scale <= scale_log2e_q8_8_i;
+                score_scale_log2e <= log2e_scale_en_i;
+                score_value <= v_shared_i;
+            end
+        end
+        for (genvar h = 0; h < GQA_RATIO; h++) begin : gen_head
+            for (genvar g = 0; g < DOT_GROUPS; g++) begin : gen_group
+                localparam int FIRST = g * DOT_GROUP_WIDTH;
+                localparam int COUNT = (HEAD_DIM - FIRST < DOT_GROUP_WIDTH)
+                    ? HEAD_DIM - FIRST : DOT_GROUP_WIDTH;
+                always_ff @(posedge clk) begin
+                    if (kv_valid_i)
+                        partial_q[h][g] <= dot_slice(q_heads_i[h*HEAD_DIM*DATA_W+:HEAD_DIM*DATA_W],
+                                                    k_shared_i, FIRST, COUNT, score_operands_on);
+                end
+            end
+            always_comb begin
+                dot[h] = '0;
+                for (int g = 0; g < DOT_GROUPS; g++)
+                    dot[h] = dot[h] + partial_q[h][g];
+            end
+        end
+    end else begin : gen_score_direct
+        assign score_valid = kv_valid_i;
+        assign score_last = kv_last_i;
+        assign score_start = start_seq_i;
+        assign score_scale = scale_log2e_q8_8_i;
+        assign score_scale_log2e = log2e_scale_en_i;
+        assign score_value = v_shared_i;
+        for (genvar h = 0; h < GQA_RATIO; h++) begin : gen_head
+            assign dot[h] = dot_slice(q_heads_i[h*HEAD_DIM*DATA_W+:HEAD_DIM*DATA_W],
+                                      k_shared_i, 0, HEAD_DIM, score_operands_on);
+        end
+    end
+
     always_comb begin
-        for (int h=0; h<GQA_RATIO; h++) begin
-            logic signed [DOT_W-1:0] dot;
-            logic signed [15:0] q_word, k_word;
+        for (int h = 0; h < GQA_RATIO; h++) begin
             logic signed [16:0] scale;
             logic signed [DOT_W+26:0] scaled;
-            dot = '0;
-            for (int d=0; d<HEAD_DIM; d++) begin
-                q_word = score_operands_on ? $signed(q_heads_i[(h*HEAD_DIM+d)*DATA_W+:DATA_W]) : '0;
-                k_word = score_operands_on ? $signed(k_shared_i[d*DATA_W+:DATA_W]) : '0;
-                dot = dot + q_word*k_word;
-            end
-            scale = $signed({1'b0, scale_log2e_q8_8_i == 0 ? 16'd46 : scale_log2e_q8_8_i});
-            scaled = dot * scale;
-            if (log2e_scale_en_i) scaled = (scaled * 10'sd369) >>> 24;
+            scale = $signed({1'b0, score_scale == 0 ? 16'd46 : score_scale});
+            scaled = dot[h] * scale;
+            if (score_scale_log2e) scaled = (scaled * 10'sd369) >>> 24;
             else scaled = scaled >>> 16;
             score_s1_d[h] = scaled[SCORE_W-1:0];
         end
@@ -134,18 +199,18 @@ module taalas_flash_decode_attention #(
                 v_vec_s1_q[d] <= 16'sd0;
             end
         end else begin
-            valid_s1_q <= kv_valid_i;
-            last_s1_q  <= kv_valid_i && kv_last_i;
-            if (start_seq_i && !kv_valid_i) begin
+            valid_s1_q <= score_valid;
+            last_s1_q  <= score_valid && score_last;
+            if (score_start && !score_valid) begin
                 seq_active_q <= 1'b0;
-            end else if (kv_valid_i) begin
-                first_tok_s1_q <= start_seq_i || (!seq_active_q);
-                seq_active_q   <= kv_last_i ? 1'b0 : 1'b1;
+            end else if (score_valid) begin
+                first_tok_s1_q <= score_start || (!seq_active_q);
+                seq_active_q   <= score_last ? 1'b0 : 1'b1;
                 for (int h = 0; h < GQA_RATIO; h++) begin
                     score_s1_q[h] <= score_s1_d[h];
                 end
                 for (int d = 0; d < HEAD_DIM; d++) begin
-                    v_vec_s1_q[d] <= $signed(v_shared_i[d*DATA_W +: DATA_W]);
+                    v_vec_s1_q[d] <= $signed(score_value[d*DATA_W +: DATA_W]);
                 end
             end
         end
@@ -223,7 +288,7 @@ module taalas_flash_decode_attention #(
                     prev_max_q[h] <= first_tok_s1_q ? next_max_d[h] : run_max_q[h];
                     run_max_q[h] <= next_max_d[h];
                     run_denom_q[h] <= next_denom_d[h];
-                end else if (start_seq_i && !kv_valid_i) begin
+                end else if (score_start && !score_valid) begin
                     run_max_q[h] <= -16'sd32767;
                     prev_max_q[h] <= -16'sd32767;
                     run_denom_q[h] <= 33'd32768;
@@ -305,7 +370,7 @@ module taalas_flash_decode_attention #(
     endfunction
 
     // Last KV at edge t, weights at t+1, registered sum at t+2,
-    // and result at t+10. A new sequence can finish on every edge. Only
+    // and result at t+10, plus one cycle when PIPELINE_SCORE is enabled. Only
     // reset validity and visible outputs. Invalid internal data is ignored.
     logic [DIV_STAGES:0] norm_valid_q;
     always_ff @(posedge clk or negedge rst_n) begin

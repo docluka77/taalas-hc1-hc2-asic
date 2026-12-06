@@ -602,7 +602,8 @@ module taalas_hc1_layer_tile #(
         .HEAD_DIM  (16),
         .GQA_RATIO (4),
         .DATA_W    (16),
-        .ISOLATE_SCORE_INPUTS (!KV_ECC_PIPELINE)
+        .ISOLATE_SCORE_INPUTS (!KV_ECC_PIPELINE),
+        .PIPELINE_SCORE      (KV_ECC_PIPELINE)
     ) u_flash_attn (
         .clk               (clk),
         .rst_n             (rst_n),

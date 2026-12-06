@@ -58,7 +58,9 @@ package taalas_sram_ecc_pkg;
 
         ecc_calc     = secded_encode_72_64(data_rx);
         syndrome_7b  = ecc_rx[6:0] ^ ecc_calc[6:0];
-        total_parity = ecc_rx[7] ^ ecc_calc[7] ^ (^syndrome_7b);
+        // Total parity is independent of the syndrome. The encoded Hamming
+        // parity terms cancel against the corresponding syndrome terms.
+        total_parity = ^{data_rx, ecc_rx};
 
         data_corr = data_rx;
         sec_flag  = 1'b0;

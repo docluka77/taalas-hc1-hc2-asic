@@ -44,6 +44,12 @@ initialize_floorplan -site CoreSite -die_area [list 0 0 $width $height] \
     -core_area [list 30 30 [expr {$width-30}] [expr {$height-30}]]
 source $views/make_tracks.tcl
 source $views/setRC.tcl
+# The PDN TopMetal2 stripes repeat on a 25.2 um pitch. This phase leaves
+# clearance at the edges of both the short VDD and VDDARRAY Metal4
+# landings in the R0 and R180 SRAMs, even after track snapping.
+set core_y [expr {double([[$block getCoreArea] yMin]) / $dbu}]
+set supply_pitch 25.2
+set sram_y_phase [expr {$core_y + 6.85}]
 set expected_macros 384
 set placed 0
 for {set layer 0} {$layer < 8} {incr layer} {
@@ -58,7 +64,9 @@ for {set layer 0} {$layer < 8} {incr layer} {
             set x $x0
             foreach macro [lsort -dictionary $members] {
                 lassign $macro name w h
-                set y [expr {$bank eq "key" ? $y0 : $y0+$h+$pair_gap}]
+                set nominal_y [expr {$bank eq "key" ? $y0 : $y0+$h+$pair_gap}]
+                set y [expr {$sram_y_phase + $supply_pitch *
+                    round(($nominal_y - $sram_y_phase) / $supply_pitch)}]
                 set orientation [expr {$bank eq "key" ? "R180" : "R0"}]
                 place_macro -macro_name $name -location [list $x $y] -orientation $orientation
                 incr placed

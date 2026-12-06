@@ -6,6 +6,7 @@ module hc1_kv_ingress_path #(
     parameter int CONTEXT_DEPTH = 1024,
     parameter int SCORE_TAP_WIDTH = 37,
     parameter bit PIPELINE_ECC = 1'b0,
+    parameter bit PIPELINE_SCORE = 1'b0,
     parameter bit ISOLATE_SCORE_INPUTS = 1'b1,
     localparam int SLOT_W = (MAX_USERS > 1) ? $clog2(MAX_USERS) : 1,
     localparam int ROWS = MAX_USERS * CONTEXT_DEPTH,
@@ -72,7 +73,8 @@ module hc1_kv_ingress_path #(
     end
 
     taalas_flash_decode_attention #(
-        .HEAD_DIM(16), .GQA_RATIO(4), .DATA_W(16), .ISOLATE_SCORE_INPUTS(ISOLATE_SCORE_INPUTS)
+        .HEAD_DIM(16), .GQA_RATIO(4), .DATA_W(16),
+        .ISOLATE_SCORE_INPUTS(ISOLATE_SCORE_INPUTS), .PIPELINE_SCORE(PIPELINE_SCORE)
     ) u_flash (
         .clk(clk), .rst_n(rst_n), .start_seq_i(append_i), .kv_valid_i(flash_valid),
         .kv_last_i(flash_last), .q_heads_i({4{query_i}}),

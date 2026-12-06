@@ -255,7 +255,17 @@ report_leg key_to_ecc_key $launch_preposition $key $ecc_key
 report_leg value_to_ecc_key $launch_preposition $val $ecc_key
 report_leg key_to_ecc_value $launch_preposition $key $ecc_value
 report_leg value_to_ecc_value $launch_preposition $val $ecc_value
-report_leg ecc_key_to_score -through [tap_outputs $ecc_key_nets] $score
+"""
+        if args.pipeline_score:
+            script += """set partial_nets {*u_flash.gen_score_pipeline.partial_q*}
+set stage_value_nets {*u_flash.score_value*}
+report_leg ecc_key_to_dot -through [tap_outputs $ecc_key_nets] [captures $partial_nets]
+report_leg dot_to_score -through [tap_outputs $partial_nets] $score
+report_leg ecc_value_to_stage -through [tap_outputs $ecc_value_nets] [captures $stage_value_nets]
+report_leg stage_to_value -through [tap_outputs $stage_value_nets] $value
+"""
+        else:
+            script += """report_leg ecc_key_to_score -through [tap_outputs $ecc_key_nets] $score
 report_leg ecc_value_to_value -through [tap_outputs $ecc_value_nets] $value
 """
     else:
@@ -289,7 +299,7 @@ def receipt(work, args, unit_ns, stdlib, macro_libs):
     if re.search(r"^(?:Error:|Warning:)", report, re.M):
         raise ValueError(f"Diagnostics in {work/'sta.log'}")
     groups = re.split(r"^=== (\w+) (max|min) ===\s*\n", report, flags=re.M)[1:]
-    legs = (6 if args.pipeline_ecc else 4) + int(bool(macro_libs))
+    legs = 4 + 2 * int(args.pipeline_ecc) + 2 * int(args.pipeline_score) + int(bool(macro_libs))
     if len(groups) != 6 * legs:
         raise ValueError("Incomplete K/V timing report")
     paths = {}
@@ -309,11 +319,12 @@ def receipt(work, args, unit_ns, stdlib, macro_libs):
     return dict(scope="Liberty SRAM launch to Flash capture, pre-layout" if macro_libs else
                 "RAW SRAM output at 0 ns to Flash capture, no SRAM C-Q or interconnect",
                 users=args.users, context_depth=args.depth, raw_rows=args.users*args.depth,
-                pipeline_ecc=args.pipeline_ecc,
+                pipeline_ecc=args.pipeline_ecc, pipeline_score=args.pipeline_score,
                 isolate_score_inputs=not args.live_score_inputs,
                 clock_period_ns=args.period, driver=args.driver_cell, output_load_ff=args.load_ff,
                 tie_cells=args.tie_cells,
                 stdcell_liberty_sha256=digest(stdlib),
+                mapping_liberty_sha256=digest(args.map_lib or stdlib),
                 macro_liberties={str(lib): digest(lib) for lib in macro_libs},
                 sources_sha256=digest(work/"source.sv"), paths=paths)
 
@@ -324,6 +335,8 @@ def main():
     parser.add_argument("--yosys", default="yosys")
     parser.add_argument("--sta", default="sta")
     parser.add_argument("--stdcell-lib", type=Path, default=REPO/"synth/lib/NangateOpenCellLibrary_typical.lib")
+    parser.add_argument("--map-lib", type=Path, help="use a different standard-cell corner for technology mapping")
+    parser.add_argument("--abc-delay-ns", type=float, help="set the ABC target independently of the STA clock")
     parser.add_argument("--driver-cell", default="BUF_X1")
     parser.add_argument("--tie-cells", nargs=4, metavar=("HIGH_CELL","HIGH_PIN","LOW_CELL","LOW_PIN"),
                         help="map constants to tie cells, with defaults for SKY130 HD")
@@ -333,6 +346,8 @@ def main():
     parser.add_argument("--period", type=float, default=5)
     parser.add_argument("--pipeline-ecc", action="store_true",
                         help="insert an isolated register after ECC/dequantization")
+    parser.add_argument("--pipeline-score", action="store_true",
+                        help="insert the registered partial dot products before Flash score scaling")
     parser.add_argument("--live-score-inputs", action="store_true",
                         help="remove the valid muxes on operands registered by the ECC boundary")
     parser.add_argument("--score-tap", default="score_s1_q[0]")
@@ -369,8 +384,10 @@ def main():
         args.macro_clocks = r"u_(key|value)_bank.*/A_CLK$"
     if bool(args.bank_source) != bool(args.macro_lib):
         parser.error("--bank-source and --macro-lib must be supplied together")
-    if args.live_score_inputs and not args.pipeline_ecc:
-        parser.error("--live-score-inputs requires --pipeline-ecc")
+    if (args.live_score_inputs or args.pipeline_score) and not args.pipeline_ecc:
+        parser.error("--live-score-inputs and --pipeline-score require --pipeline-ecc")
+    if args.abc_delay_ns is not None and args.abc_delay_ns <= 0:
+        parser.error("--abc-delay-ns must be positive")
     if args.sram22_model and not args.bank_source:
         parser.error("--sram22-model requires a macro bank binding")
     if min(args.users, args.depth, args.score_width, args.period, args.timeout) <= 0:
@@ -405,20 +422,22 @@ def main():
     (work/"source.sv").write_text(source)
     expose = "" if macro_libs else f"expose -evert -sep __ {TOP}/t:*taalas_kv_sram_bank*\n"
     (work/"drive.constr").write_text(f"set_driving_cell {args.driver_cell}\nset_load {args.load_ff:g}\n")
-    target_ps = args.period * 1000
-    (work/"map.abc").write_text("strash; dc2; strash; &get -n; "
+    map_lib = args.map_lib.resolve(strict=True) if args.map_lib else stdlib
+    target_ps = (args.abc_delay_ns or args.period) * 1000
+    logic_opt = "strash; dc2; dch -f; balance; " if args.map_lib else "strash; dc2; strash; "
+    (work/"map.abc").write_text(logic_opt + "&get -n; "
                               f"&nf -D {target_ps:g}; &put; buffer -p -N 10; "
                               f"upsize -D {target_ps:g}; dnsize -D {target_ps:g}\n")
-    (work/"synth.ys").write_text(f"""read_slang --top {TOP} -GMAX_USERS={args.users} -GCONTEXT_DEPTH={args.depth} -GSCORE_TAP_WIDTH={args.score_width} -GPIPELINE_ECC={int(args.pipeline_ecc)} -GISOLATE_SCORE_INPUTS={int(not args.live_score_inputs)} --ignore-assertions source.sv
+    (work/"synth.ys").write_text(f"""read_slang --top {TOP} -GMAX_USERS={args.users} -GCONTEXT_DEPTH={args.depth} -GSCORE_TAP_WIDTH={args.score_width} -GPIPELINE_ECC={int(args.pipeline_ecc)} -GPIPELINE_SCORE={int(args.pipeline_score)} -GISOLATE_SCORE_INPUTS={int(not args.live_score_inputs)} --ignore-assertions source.sv
 hierarchy -check -top {TOP}
 proc
 flatten
 {expose}hierarchy -check -top {TOP}
 synth -top {TOP} -flatten -noabc
-dfflibmap -liberty "{stdlib}"
-abc -script map.abc -constr drive.constr -D {target_ps:g} -liberty "{stdlib}"
+dfflibmap -liberty "{map_lib}"
+abc -script map.abc -constr drive.constr -D {target_ps:g} -liberty "{map_lib}"
 {ties}clean
-stat -liberty "{stdlib}"
+stat -liberty "{map_lib}"
 write_verilog -noattr -noexpr -nohex -simple-lhs mapped.v
 """)
     settings, stage_checks = tcl_for(args, stdlib, macro_libs, unit_ns, unit_ff)

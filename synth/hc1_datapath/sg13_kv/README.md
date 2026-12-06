@@ -234,3 +234,97 @@ The egress holds the flit and position during 951,036 cycles of
 backpressure. The in-flight peak is 15 over a run of 38,470,909 cycles.
 See the [VCS recipe](../../../uvm_tb/vcs/README.md) and the run's
 `partition8_full/partition8_users64/partition8_receipt.json`.
+
+## Routed 20 ns closure
+
+The optimized KV mode registers four partial dot products before Flash
+score scaling. It adds one cycle of latency and preserves acceptance of
+one KV pair per cycle. The value, scaling controls, and sequence strobes
+advance with their dot products. In the SRAM decoder the total parity is
+computed directly over the received codeword, in parallel with syndrome
+generation. A Yosys SAT miter verifies all 72 input bits against the
+previous decoder, and a VCS comparison checks the one-cycle displacement
+against the previous Flash implementation for 7 and 16 lanes.
+
+Build the six-macro slice, save the CTS checkpoint before hold repair,
+then use route-aware setup and hold repair. The hold repair reserves
+setup margin and excludes the slowest delay gate.
+
+```sh
+python3 -B synth/hc1_datapath/kv_ingress_path.py --out "$RUN/score_map" \
+  --sg13-views "$VIEWS" --map-lib "$CORNER_VIEWS/sg13g2_stdcell_slow_1p08V_125C.lib" \
+  --abc-delay-ns 14 --period 20 --pipeline-ecc --pipeline-score --live-score-inputs
+mkdir -p "$RUN/pre_hold" "$RUN/timing_eco"
+export KV_VIEWS="$VIEWS" KV_CORNER_VIEWS="$CORNER_VIEWS"
+KV_WORK="$RUN/pre_hold" KV_PRE_HOLD_ONLY=1 KV_TOP=hc1_kv_ingress_path \
+  KV_PERIOD_NS=20 KV_PAIR_CHANNEL_UM=640 KV_MAX_SIGNAL_LAYER=TopMetal2 \
+  KV_NETLIST="$RUN/score_map/mapped.v" openroad -exit pnr/ihp-sg13g2/kv_ingress.tcl
+KV_WORK="$RUN/timing_eco" KV_START_DB="$RUN/pre_hold/pre_hold.odb" \
+  KV_START_SDC="$RUN/pre_hold/pre_hold.sdc" openroad -exit pnr/ihp-sg13g2/kv_slice_timing_eco.tcl
+```
+
+Run the detail and corner stages as above, using the ECO global database,
+guide and SDC. The optimized slice produces no global overflow and no
+detailed-route DRC markers. The same IHP nominal OpenRCX extraction and
+cell PVTs produce the following worst slacks.
+
+| 20 ns extracted cell corner | Setup slack (ns) | Hold slack (ns) |
+| --- | ---: | ---: |
+| TT | +9.4293 | +0.0659 |
+| SS | +2.7672 | +0.0778 |
+| FF | +13.2764 | +0.0353 |
+
+The rgsver run is `/home/heyiran/docluka77-chip-verification/runs/kv_sg13_20ns`.
+`score_slice_receipt.json` records the constrained SRAM and end-to-end
+timing groups. The detailed route and SPEF are in `guarded_detail` and
+`guarded_extract`. The retimed ECC key-to-dot and dot-to-score paths
+have +4.9832 ns and +8.1244 ns of setup slack at SS. The worst FF hold
+path is the value stage-to-capture path, with +0.0353 ns of slack.
+`guarded_path_legs/run.log` contains the extracted score and value
+path reports. The PVT measurements share the extracted nominal
+interconnect and the published fast-view temperatures listed above.
+
+The eight-layer floorplan aligns SRAMs with the 25.2 µm TopMetal2 stripe
+period. This places the short Metal4 supply landings away from stripe
+edges. The six-macro PDN geometry trial reduced 944 candidate-via records
+to zero and retained VDD and VSS connectivity.
+
+The six-macro power-grid diagnostic uses placed RC, the TT Liberty views,
+0.10 input transitions per cycle and modelled 40 µm bumps on a 400 µm grid.
+On the installed OpenSTA the unconstrained activity propagation assigns
+up to 355.30 transitions per cycle to an ECC parity output. The
+`KV_IR_ACTIVITY_CAP=2` sensitivity run limits only propagated output
+activities above two transitions per cycle and preserves their duty
+cycles. It changes 275 of 14,937 outputs in the diagnostic design.
+
+| Six-macro static estimate | VDD worst drop | VSS worst rise | VDD max segment current | VSS max segment current |
+| --- | ---: | ---: | ---: | ---: |
+| Uncapped propagation | 160 mV | 185 mV | 4.22 mA | 3.16 mA |
+| Two transitions per cycle | 3.48 mV | 9.37 mV | 0.198 mA | 0.178 mA |
+
+Both estimates use the same placement, clock tree, power-grid geometry
+and bump model. See `pdn_audit/ir_api/locations/run.log` and
+`pdn_audit/ir_api/capped_production/run.log`. For an isolated solve,
+`KV_IR_NET` selects VDD or VSS. A workload-derived activity trace and
+package model are required for production power-integrity signoff.
+
+### Retimed eight-layer partition
+
+The updated SG13G2 C2C partition maps to 6,559,678 instances including
+384 SRAM macros. The macro outlines occupy 273.592 mm² in a
+24.520 × 26.320 mm floorplan. All 1,152 SRAM supply terminals and both
+power grids passed OpenROAD connectivity checks. Alignment removed
+all Metal4-to-TopMetal2 candidate failures across the partition. The
+via report drops from 18,256 records to 58. The remainder contains
+29 build and 29 recheck records on TopMetal1-to-TopMetal2 VDD.
+The clipped overlaps are 1.06 to 1.47 µm, and one TopVia2 cut with its
+enclosures requires 1.90 µm.
+
+The new VCS/UVM run on the official SRAM models retires all 65,536
+flits across 64 users and 1,024 positions per user. Each layer checks
+33,587,200 K/V pairs against independent fixed-point vectors and
+reaches physical row 65,535. The total is 268,697,600 K/V pairs over
+38,536,637 cycles. The run experiences 951,221 C2C stall cycles and
+reports zero UVM errors and fatals. The receipt is in
+`partition_score_full/partition8_users64/partition8_receipt.json`.
+The source digests match the physical synthesis manifest.
