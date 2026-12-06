@@ -328,3 +328,23 @@ reaches physical row 65,535. The total is 268,697,600 K/V pairs over
 reports zero UVM errors and fatals. The receipt is in
 `partition_score_full/partition8_users64/partition8_receipt.json`.
 The source digests match the physical synthesis manifest.
+
+For the full-size placement, run `partition8_place_route.tcl` first with
+`KV_STAGE=global_place` and the connected PDN database. The global
+placer uses a 0.33 target density, a 0.12 overflow target and the
+density/HPWL coefficients in the Tcl. Pass the resulting
+`global_place.odb` and `global_place.sdc` to `KV_STAGE=legalize` in a
+fresh OpenROAD process. The first combined run reached a placement
+overflow of 0.119842 before its 26 GiB container hit its memory limit
+during legalizing. Separate checkpoints allow legalization to use
+memory released by the placer. The CTS stage retains a compressed
+pre-legalization checkpoint for the same reason.
+
+The saved eight-layer placement passed detailed placement and
+`check_placement` with a mean displacement of 8.6 µm and a maximum
+displacement of 427.9 µm. The blockage-aware clock tree synthesizes
+53,808 buffers and clock subnets for 176,997 original clock sinks.
+The post-CTS detailed placement passed `check_placement` as well.
+The run records are `partition_legal/run.log` and
+`partition_cts/run.log`. The original clock-tree and placement recovery
+logs are retained in the same run directory.

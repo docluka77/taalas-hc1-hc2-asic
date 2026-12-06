@@ -9,7 +9,7 @@ foreach name {sg13g2_stdcell RM_IHPSG13_1P_8192x32_c4 RM_IHPSG13_1P_4096x16_c3_b
 read_db $::env(KV_START_DB)
 source $views/setRC.tcl
 set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5
-if {$stage eq "place"} {
+if {$stage in {place global_place}} {
     create_clock -name core -period 20.0 [get_ports clk]
     set inputs {}
     foreach port [all_inputs] {
@@ -27,25 +27,46 @@ if {$stage eq "place"} {
     read_sdc $::env(KV_START_SDC)
 }
 
+proc save_legal_placement {work} {
+    detailed_placement
+    check_placement
+    write_db $work/place.odb
+    write_sdc $work/place.sdc
+    puts "KV_PARTITION_LEGAL"
+}
+
 switch -- $stage {
-    place {
+    place -
+    global_place {
         global_placement -skip_io -density 0.33 -bin_grid_count 256 \
-            -initial_place_max_iter 12 -initial_place_max_fanout 200 -overflow 0.12
-        detailed_placement
-        check_placement
-        write_db $work/place.odb
-        write_sdc $work/place.sdc
+            -initial_place_max_iter 12 -initial_place_max_fanout 200 -overflow 0.12 \
+            -init_density_penalty 0.001 -reference_hpwl 5000000000 -max_phi_coef 1.08
+        if {$stage eq "global_place"} {
+            write_db $work/global_place.odb
+            write_sdc $work/global_place.sdc
+            puts "KV_PARTITION_GLOBAL_PLACE_READY"
+        } else {
+            save_legal_placement $work
+        }
+    }
+    legalize {
+        save_legal_placement $work
     }
     cts {
         clock_tree_synthesis -buf_list {sg13g2_buf_4 sg13g2_buf_8 sg13g2_buf_16} \
             -root_buf sg13g2_buf_16 -obstruction_aware -sink_clustering_enable
-        detailed_placement
-        check_placement
         global_connect
         set_propagated_clock [all_clocks]
         report_cts
+        # Keep the clock tree if the large detailed placement needs a fresh process.
+        write_db $work/cts_pre_legal.odb
+        write_sdc $work/cts_pre_legal.sdc
+        exec gzip -1 -- $work/cts_pre_legal.odb
+        detailed_placement
+        check_placement
         write_db $work/cts.odb
         write_sdc $work/cts.sdc
+        puts "KV_PARTITION_CTS_LEGAL"
     }
     global {
         set_propagated_clock [all_clocks]
