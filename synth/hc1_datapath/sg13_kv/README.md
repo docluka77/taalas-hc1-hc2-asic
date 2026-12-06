@@ -348,3 +348,20 @@ The post-CTS detailed placement passed `check_placement` as well.
 The run records are `partition_legal/run.log` and
 `partition_cts/run.log`. The original clock-tree and placement recovery
 logs are retained in the same run directory.
+
+### Buffered partition reset
+
+Technology mapping merged the equivalent row and tile reset leaves into
+one net with 133,569 sinks. The physical reset-tree script accepts the
+CTS database and the mapped net name through `KV_START_DB` and
+`KV_RESET_NET`. Use `u_reset_domains.rows[0].leaves[0].leaf_n` for this
+partition. It creates non-inverting SG13G2 buffers in groups of at most
+32 loads and checks that every original sink remains reachable exactly
+once from the same reset driver. This changes the physical netlist
+without changing the retimed RTL.
+
+The full partition uses 5,235 buffers and 11 loads at the original
+driver. Each inserted buffer passed VDD/VSS connectivity, and the new
+placement checkpoint passed detailed placement and `check_placement`.
+See `partition_reset_tree/run.log` and `partition_reset_legal/run.log`
+under the rgsver run directory.
