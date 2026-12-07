@@ -44,25 +44,31 @@ def wrapper(view,delay_count):
 
 
 def reset_tree(raw):
-    # The mapped top has scalar reset sinks. Distribute them over two
+    # The mapped top has scalar reset sinks. Distribute them over balanced
     # non-inverting levels, each with at most 16 loads including the root.
     tag='stories_reset_tree_'
     if tag in raw or raw.count('endmodule')!=1:
         raise ValueError('unexpected mapped top')
     pattern=r'(\.\w+\()rst_n(\))'
     n=len(re.findall(pattern,raw))
-    if not 0<n<=16**3:
-        raise ValueError('reset fanout outside supported range')
-    leaves=(n+15)//16
-    trunks=(leaves+15)//16
+    if not n:
+        raise ValueError('missing reset loads')
+    sizes=[(n+15)//16]
+    while sizes[-1]>16:
+        sizes.append((sizes[-1]+15)//16)
     tree=[]
     parent={}
-    for i in range(trunks+leaves):
-        dst=tag+str(i)
-        src='rst_n' if i<trunks else tag+str((i-trunks)//16)
-        tree.extend([f'  wire {dst};',f'  {BUF} {dst}_buf (.A({src}), .X({dst}));'])
-        parent[dst]=src
-    sinks=iter(tag+str(trunks+i//16) for i in range(n))
+    level=['rst_n']
+    for size in reversed(sizes):
+        children=[]
+        for i in range(size):
+            dst=tag+str(len(parent))
+            src=level[i%len(level)]
+            tree.extend([f'  wire {dst};',f'  {BUF} {dst}_buf (.A({src}), .X({dst}));'])
+            parent[dst]=src
+            children.append(dst)
+        level=children
+    sinks=iter(level[i//16] for i in range(n))
     body=re.sub(pattern,lambda m:m[1]+next(sinks)+m[2],raw)
     # Collapse every inserted identity back to its driver. Require exact
     # recovery of every original connection and check the fanout bound.
@@ -70,7 +76,9 @@ def reset_tree(raw):
     def collapse(match):
         src=match[0]
         loads[src]+=1
-        return parent[parent[src]]
+        while src in parent:
+            src=parent[src]
+        return src
     if re.sub(tag+r'\d+',collapse,body)!=raw or max(loads.values())>16:
         raise ValueError('reset connectivity or load count changed')
     pos=body.index(';')+1

@@ -68,7 +68,7 @@ def compare_prefix(prompt_trace,bos_trace):
     return positions
 
 
-def timing(path,row):
+def timing(path,row,slope=5):
     # Audit the published cycle fit on every dependent interval, including
     # the first and last intervals of each unstalled generation.
     n=-1
@@ -86,12 +86,13 @@ def timing(path,row):
                     continue
                 if previous is not None:
                     if intercept is None:
-                        intercept=cycle-previous-20*pos
-                    require(cycle-previous==intercept+20*pos,f'cycle fit changed at {path} position {pos}')
+                        intercept=cycle-previous-slope*pos
+                    require(cycle-previous==intercept+slope*pos,f'cycle fit changed at {path} position {pos}')
                     intervals+=1
                 previous=cycle
     require(n+1==len(row['requests']) and intervals==sum(
         q['decode_intervals'] for q in row['requests'] if not q['stalled']),'timing coverage')
+    row['cycle_slope']=slope
     row['cycle_intercept']=intercept
     row['unstalled_intervals_matching_cycle_fit']=intervals
 

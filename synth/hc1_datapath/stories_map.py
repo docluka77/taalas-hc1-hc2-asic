@@ -101,7 +101,8 @@ write_verilog -noattr -noexpr -nohex -simple-lhs mapped.v
                 total_mm2=None if a.legacy else (cells+memory)/1e6,netlist_sha256=sha(w/'mapped.v'),timing={})
     if not a.legacy:
         result['reset_buffers']=(w/'isolated.v').read_text().count('sg13g2_buf_2 stories_reset_tree_')
-    for corner,files in libs.items():
+    for corner in sorted(libs,key=lambda k:not k.startswith('slow')):
+        files=libs[corner]
         if a.legacy:
             files=files[:1]
         script=''.join('read_liberty {'+str(p)+'}\n' for p in files)+f"""{netlist}
@@ -122,6 +123,13 @@ report_checks -path_delay max -group_count 3 -digits 4 -fields {{slew capacitanc
 puts MIN_PATHS
 report_checks -path_delay min -group_count 3 -digits 4
 report_tns -digits 4
+puts MAX_FAIL
+report_checks -path_delay max -group_count 90000 -slack_max 0 -format end -digits 4
+puts LIMIT_slew
+report_check_types -max_slew -violators -digits 4
+puts LIMIT_capacitance
+report_check_types -max_capacitance -violators -digits 4
+puts FINISHED
 exit
 """
         (w/(corner+'.tcl')).write_text(script)
@@ -134,8 +142,13 @@ exit
         def slack(section):
             part=log.split(section+'\n',1)[1]
             return float(re.search(r'([-+\d.]+)\s+slack \((?:MET|VIOLATED)\)',part)[1])
+        if 'FINISHED\n' not in log:
+            raise ValueError('incomplete timing report')
+        slew,cap=log.split('LIMIT_slew\n')[1].split('LIMIT_capacitance\n')
         setup=slack('MAX_PATHS')
-        result['timing'][corner]=dict(setup_ns=setup,hold_ns=slack('MIN_PATHS'),
+        result['timing'][corner]=dict(
+            slew_violations=slew.count('(VIOLATED)'),capacitance_violations=cap.count('(VIOLATED)'),
+            setup_ns=setup,hold_ns=slack('MIN_PATHS'),
             setup_tns_ns=value(r'tns(?: max)?'),
             setup_limit_mhz=1000/(20-setup),
             hold_start=re.findall(r'^Startpoint: (.*)',log.split('MIN_PATHS\n')[1],re.M)[0],

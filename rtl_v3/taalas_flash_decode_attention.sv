@@ -14,7 +14,10 @@ module taalas_flash_decode_attention #(
     parameter int GQA_RATIO = 4,
     parameter int DATA_W    = 16,
     parameter bit ISOLATE_SCORE_INPUTS = 1'b1,
-    parameter bit PIPELINE_SCORE = 1'b0
+    parameter bit PIPELINE_SCORE = 1'b0,
+    // Single outstanding sequence, as used by Stories. Wait for out_valid
+    // before the next sequence. Other clients keep the fully pipelined path.
+    parameter bit SINGLE_SEQUENCE = 1'b0
 ) (
     input  logic                                    clk,
     input  logic                                    rst_n,
@@ -235,15 +238,21 @@ module taalas_flash_decode_attention #(
         for (int h=0; h<GQA_RATIO; h++) begin
             logic signed [SCORE_W:0] old_delta, new_delta, delta;
             logic [49:0] scaled_den;
+            logic [15:0] den_weight;
+            logic den_rescale;
             old_delta = run_max_q[h] - score_s1_q[h];
             new_delta = score_s1_q[h] - run_max_q[h];
             rescale_d[h] = first_tok_s1_q || old_delta[SCORE_W];
             next_max_d[h] = rescale_d[h] ? score_s1_q[h] : run_max_q[h];
             delta = rescale_d[h] ? old_delta : new_delta;
             factor_d[h] = first_tok_s1_q || delta < -3840 ? 16'd0 : exp2_pwl_q15(delta[16:0]);
-            scaled_den = run_denom_q[h] * factor_d[h] + 50'd16384 + (50'd32768 << 15);
-            next_denom_d[h] = rescale_d[h] ? 33'(scaled_den >> 15)
-                                           : run_denom_q[h] + 33'(factor_d[h]);
+            // The single-sequence path updates the denominator on the same
+            // edge as the numerator, cutting the exponential off the MAC.
+            den_weight = SINGLE_SEQUENCE ? factor_q[h] : factor_d[h];
+            den_rescale = SINGLE_SEQUENCE ? rescale_q[h] : rescale_d[h];
+            scaled_den = run_denom_q[h] * den_weight + 50'd16384 + (50'd32768 << 15);
+            next_denom_d[h] = den_rescale ? 33'(scaled_den >> 15)
+                                           : run_denom_q[h] + 33'(den_weight);
         end
     end
 
@@ -281,13 +290,14 @@ module taalas_flash_decode_attention #(
             valid_s2_q <= valid_s1_q;
             last_s2_q <= valid_s1_q && last_s1_q;
             for (int h=0; h<GQA_RATIO; h++) begin
+                if (SINGLE_SEQUENCE && valid_s2_q) run_denom_q[h] <= next_denom_d[h];
                 if (valid_s2_q)
                     for (int d=0; d<HEAD_DIM; d++)
                         prior_acc_q[h][d] <= next_acc_d[h][d];
                 if (valid_s1_q) begin
                     prev_max_q[h] <= first_tok_s1_q ? next_max_d[h] : run_max_q[h];
                     run_max_q[h] <= next_max_d[h];
-                    run_denom_q[h] <= next_denom_d[h];
+                    if (!SINGLE_SEQUENCE) run_denom_q[h] <= next_denom_d[h];
                 end else if (score_start && !score_valid) begin
                     run_max_q[h] <= -16'sd32767;
                     prev_max_q[h] <= -16'sd32767;
@@ -388,7 +398,56 @@ module taalas_flash_decode_attention #(
         return result.quotient ^ 16'h8000;
     endfunction
 
-    for (genvar h = 0; h < GQA_RATIO; h++) begin : gen_normalize
+    // Radix four. Compare all three trial multiples in parallel so the
+    // feedback path has only one subtraction. Each head shares the trial
+    // and triple registers across its lanes. They shift by two each cycle.
+    function automatic division_t next_pair(
+        input division_t prev,input logic [49:0] trial, triple
+    );
+        logic [50:0] r1,r2,r3;
+        r1={1'b0,prev.remainder}-{1'b0,trial};
+        r2={1'b0,prev.remainder}-({1'b0,trial}<<1);
+        r3={1'b0,prev.remainder}-{1'b0,triple};
+        if (!r3[50]) return {r3[49:0],prev.quotient[13:0],2'd3};
+        if (!r2[50]) return {r2[49:0],prev.quotient[13:0],2'd2};
+        if (!r1[50]) return {r1[49:0],prev.quotient[13:0],2'd1};
+        return {prev.remainder,prev.quotient[13:0],2'd0};
+    endfunction
+
+    if (SINGLE_SEQUENCE) begin : gen_reuse
+        // Completion latency matches the streaming implementation. The
+        // first two bits start at the low end and shift up by fourteen.
+        always_ff @(posedge clk) if (rst_n && |norm_valid_q[DIV_STAGES-1:0])
+            assert (!last_s2_q);
+        for (genvar h=0;h<GQA_RATIO;h++) begin : head
+            logic [49:0] trial,triple;
+            wire [49:0] first_trial={17'b0,run_denom_q[h]}<<12;
+            always_ff @(posedge clk) begin
+                if (norm_valid_q[0]) begin
+                    trial<=first_trial;
+                    triple<=first_trial+(first_trial<<1);
+                end else if (|norm_valid_q[DIV_STAGES-1:1]) begin
+                    trial<=trial>>2;
+                    triple<=triple>>2;
+                end
+            end
+            for (genvar d=0;d<HEAD_DIM;d++) begin : lane
+                division_t partial;
+                wire division_t first=first_pair(prior_acc_q[h][d],run_denom_q[h]);
+                wire division_t step=next_pair(partial,trial,triple);
+                always_ff @(posedge clk) begin
+                    if (norm_valid_q[0])
+                        partial<={first.remainder,14'b0,first.quotient[15:14]};
+                    else if (|norm_valid_q[DIV_STAGES-2:1]) partial<=step;
+                end
+                always_ff @(posedge clk or negedge rst_n) begin
+                    if (!rst_n) attn_out_q[h][d]<='0;
+                    else if (norm_valid_q[DIV_STAGES-1])
+                        attn_out_q[h][d]<=step.quotient ^ 16'h8000;
+                end
+            end
+        end
+    end else for (genvar h = 0; h < GQA_RATIO; h++) begin : gen_normalize
         // One denominator pipeline is shared by all lanes in this head.
         logic [32:0] divisor_q [0:DIV_STAGES-1];
         always_ff @(posedge clk) begin

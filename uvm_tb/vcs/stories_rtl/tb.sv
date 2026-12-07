@@ -122,6 +122,38 @@ module tb_stories;
             seen[expected]=1;
         end
     end
+    // Independent FIFO of accepted rescale operations. Compare the
+    // unrounded product and the complete retired tag across head stalls.
+    logic signed [31:0] scale_image[3512];
+    logic [46:0] expected_rows[$];
+    always @(posedge clk) begin : check_retirement
+        if (!rst_n) expected_rows.delete();
+        else begin
+            if (dut.write_scale) scale_image[cfg_addr_i]=cfg_data_i[31:0];
+            if (dut.emit) begin
+                logic [46:0] item;
+                if (!expected_rows.size()) `uvm_fatal("PIPE","retirement without issue")
+                item=expected_rows.pop_front();
+                if ({dut.layer,dut.matrix,dut.row,dut.projected}!==item)
+                    `uvm_fatal("PIPE","incorrect result, matrix, layer or row tag")
+            end
+            if (dut.issue) begin
+                logic signed [79:0] full_product,rounded;
+                logic [31:0] result;
+                if (dut.row_scale!==scale_image[dut.scale_addr])
+                    `uvm_fatal("PIPE","scale response misaligned")
+                full_product=$signed(dut.total)*$signed(scale_image[dut.scale_addr]);
+                if (full_product[79:63]!=={17{full_product[63]}})
+                    `uvm_fatal("PIPE","model product exceeds 64 bits")
+                rounded=(full_product+8388608)>>>24;
+                result=rounded>2147483647 ? 32'h7fffffff :
+                       rounded< -80'sd2147483648 ? 32'h80000000 : rounded[31:0];
+                expected_rows.push_back({dut.layer,dut.matrix,dut.issue_row,result});
+            end
+            if (expected_rows.size()>3 || (out_valid_o && expected_rows.size()!=0))
+                `uvm_fatal("PIPE","incorrect pipeline occupancy")
+        end
+    end
     stories_status status();
     always #5 clk=~clk;
     int trace,cycle,reads,logits,retired,transactions;
@@ -135,8 +167,20 @@ module tb_stories;
         uvm_config_db#(virtual stories_status)::set(null,"*","status",status);
         run_test();
     end
+    bit [511:0] blocked_rows;
+    int blocked_cycles;
     always @(negedge clk) begin
         logit_ready_i=!force_block && (!stalls || cycle%5<3);
+        // Hold every head row, including the last row of every group and
+        // the very last logit, long enough for a following dot to finish.
+        if (capture && stalls && pos_o==0 && logit_valid_o && !blocked_rows[logit_id_o]) begin
+            logit_ready_i=0;
+            blocked_cycles++;
+            if (blocked_cycles>=17+(logit_id_o%7)) begin
+                blocked_rows[logit_id_o]=1;
+                blocked_cycles=0;
+            end
+        end
         out_ready_i=!stalls || cycle%7==0;
     end
     always @(posedge clk) begin
@@ -171,29 +215,43 @@ module tb_stories;
                     `uvm_fatal("X","unknown intermediate")
                 $fdisplay(trace,"T %0d %0d %0d %0d",dut.tap_layer,dut.tap_kind,dut.tap_index,$signed(dut.tap_data));
             end
+            if ($isunknown(dut.group_valid) || (|dut.group_valid && !(&dut.group_valid)))
+                `uvm_fatal("KV","Flash groups did not complete together")
             if (dut.store_event) begin
-                int h;
-                h=4*dut.layer+dut.grp;
-                if (written[h]+1!=pos_o || dut.write_addr!==14'(512*h+pos_o))
-                    `uvm_fatal("KV","append address")
-                written[h]=pos_o; next_read[h]=0;
-                shadow[dut.write_addr]={dut.value[128*dut.grp+:128],dut.key[128*dut.grp+:128]};
-                $fdisplay(trace,"S %0d %0d %0d %064h %064h",dut.layer,dut.grp,pos_o,
-                    dut.query[256*dut.grp+:256],shadow[dut.write_addr]);
+                if (dut.kv_addr!=={dut.layer,pos_o}) `uvm_fatal("KV","physical append address")
+                for (int g=0;g<4;g++) begin
+                    int h;
+                    h=4*dut.layer+g;
+                    if (written[h]+1!=pos_o) `uvm_fatal("KV","append order")
+                    written[h]=pos_o; next_read[h]=0;
+                    shadow[512*h+pos_o]={dut.value[128*g+:128],dut.key[128*g+:128]};
+                    $fdisplay(trace,"S %0d %0d %0d %064h %064h",dut.layer,g,pos_o,
+                        dut.query[256*g+:256],shadow[512*h+pos_o]);
+                end
+            end
+            if (dut.prefetch) begin
+                int expected;
+                expected=dut.scan_event ? dut.scan_pos+1 : 0;
+                if (expected>pos_o || dut.kv_addr!==12'(512*dut.layer+expected))
+                    `uvm_fatal("KV","physical read address")
             end
             if (dut.scan_event) begin
-                int h;
-                h=4*dut.layer+dut.grp;
-                if (written[h]!=pos_o || next_read[h]>pos_o ||
-                    dut.read_addr!==14'(512*h+next_read[h]) ||
-                    $isunknown(dut.history) || dut.history!==shadow[dut.read_addr])
-                    `uvm_fatal("KV","read address, order or data")
-                next_read[h]++; reads++;
+                for (int g=0;g<4;g++) begin
+                    int h;
+                    h=4*dut.layer+g;
+                    if (written[h]!=pos_o || next_read[h]>pos_o ||
+                        dut.scan_pos!==9'(next_read[h]) || $isunknown(dut.history[g]) ||
+                        dut.history[g]!==shadow[512*h+next_read[h]])
+                        `uvm_fatal("KV","read address, order or data")
+                    next_read[h]++; reads++;
+                end
             end
             if (dut.attention_event) begin
-                if (next_read[4*dut.layer+dut.grp]!=pos_o+1 || $isunknown(dut.attention))
-                    `uvm_fatal("KV","incomplete scan or unknown attention")
-                $fdisplay(trace,"F %0d %0d %064h",dut.layer,dut.grp,dut.attention);
+                for (int g=0;g<4;g++) begin
+                    if (next_read[4*dut.layer+g]!=pos_o+1 || $isunknown(dut.attention[g]))
+                        `uvm_fatal("KV","incomplete scan or unknown attention")
+                    $fdisplay(trace,"F %0d %0d %064h",dut.layer,g,dut.attention[g]);
+                end
             end
             if (logit_valid_o && logit_ready_i) begin
                 if ($isunknown({logit_id_o,logit_o}) || logit_id_o!=logits)
@@ -312,6 +370,10 @@ module tb_stories;
                 `uvm_fatal("COUNT","incomplete request")
         end
         if (!requests) `uvm_fatal("COUNT","empty suite")
+        if (name=="smoke") begin
+            if (!(&blocked_rows)) `uvm_fatal("STALL","missing long stall on a vocabulary row")
+            $display("STORIES_STALL_PASS rows=512 min_cycles=17");
+        end
         $fclose(f); $fclose(trace); status.finished=1;
     end
 endmodule

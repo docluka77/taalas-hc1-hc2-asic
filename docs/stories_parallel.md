@@ -1,5 +1,7 @@
 # Stories260K with parallel rows and synchronous SRAM
 
+> Historical four-row baseline. Use [80ab5ed](https://github.com/docluka77/taalas-hc1-hc2-asic/tree/80ab5ede56f4b97282c0012f8b2338d869e47d35) for the commands below. See the [current pipeline results](stories_pipeline.md) for parallel KV and Flash Decode.
+
 The [decoder](../rtl_v3/taalas_stories260k_top.sv) runs a single sequence through embedding, five Transformer layers, cached causal attention, the vocabulary projection and greedy feedback. The checkpoint has width 64, FFN width 172, eight query heads, four KV groups, vocabulary 512 and context 512. The host programs the weights, supplies tokenized prompts and drains logits and answers. The separate HC1 and reticle experiments have different arithmetic and interfaces.
 
 Use four rows and INT8 for the smallest parallel implementation tested here. Four rows with an INT10 head cost another 2.377 mm² in this library and improve agreement with FP32 on the validation slice. Both have the same cycle schedule. See the [interface and image format](../uvm_tb/vcs/stories_rtl/README.md), [machine-readable results](benchmark_data/stories_parallel.json) and [original asynchronous engine](stories260k_rtl.md).

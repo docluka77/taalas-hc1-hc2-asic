@@ -22,7 +22,7 @@ module taalas_stories260k_top #(
     output logic error_o, busy_o
 );
     typedef enum logic [4:0] {IDLE,INPUT_ID,EMBED,NORM_SUM,ROOT,RECIP,NORM_APPLY,
-        FETCH,DOT,EMIT,ROTATE,STORE,SCAN_PRIME,SCAN,WAIT_ATTN,ACT,EMBED_PRIME,NORM_DRAIN,ACT_DRAIN,RETIRE} state_t;
+        FETCH,DOT,EMIT,ROTATE,STORE,SCAN_PRIME,SCAN,WAIT_ATTN,ACT,EMBED_PRIME,NORM_DRAIN,DRAIN,RETIRE,DOT_DRAIN,VARIANCE} state_t;
     typedef enum logic [2:0] {Q,K,V,O,GATE,UP,DOWN,HEAD} matrix_t;
     state_t state;
     matrix_t matrix;
@@ -37,7 +37,10 @@ module taalas_stories260k_top #(
     logic stop_eos;
     logic [2:0] layer;
     logic [8:0] idx,row,scan_pos;
-    logic [1:0] grp;
+    logic [8:0] issue_row;
+    logic [2:0] scale_valid;
+    logic [8:0] tag0,tag1;
+    logic signed [31:0] projected;
     logic [3:0] beat;
     logic [13:0] weight_addr;
     logic [11:0] scale_addr;
@@ -66,7 +69,7 @@ module taalas_stories260k_top #(
     assign cfg_ready_o=rst_n && !busy_o;
     assign cmd_ready_o=cfg_ready_o && !cfg_valid_i;
     assign in_ready_o=rst_n && state==INPUT_ID;
-    assign logit_valid_o=rst_n && state==EMIT && matrix==HEAD;
+    assign logit_valid_o=rst_n && scale_valid[2] && matrix==HEAD;
     assign logit_id_o=row;
     assign out_valid_o=rst_n && state==RETIRE;
     assign answer_o=pos_o>=first_answer;
@@ -82,8 +85,15 @@ module taalas_stories260k_top #(
     wire write_emb=load && cfg_space_i==2, write_gamma=load && cfg_space_i==3;
     wire write_phase=load && cfg_space_i==4, write_sig=load && cfg_space_i==5;
     wire write_hi=load && cfg_space_i==6;
-    wire emit=state==EMIT && (matrix!=HEAD || logit_ready_i);
-    wire [1:0] lane=MAC_ROWS==4 ? row[1:0] : 0;
+    // Keep the matrix and layer stable through the last accepted row.
+    // A stalled head freezes all scale stages. The next dot group may
+    // finish independently, but cannot issue into the blocked pipeline.
+    wire advance=!logit_valid_o || logit_ready_i;
+    wire issue=state==EMIT && advance;
+    wire emit=scale_valid[2] && advance;
+    wire [8:0] end_row=(matrix==K || matrix==V) ? 31 :
+                       (matrix==GATE || matrix==UP) ? 171 : (matrix==HEAD ? 511 : 63);
+    wire [1:0] lane=MAC_ROWS==4 ? issue_row[1:0] : 0;
     wire last_lane=lane==2'(MAC_ROWS-1);
     wire final_beat=beat==(matrix==DOWN ? 10 : 3);
 
@@ -119,9 +129,12 @@ module taalas_stories260k_top #(
         assign mapped=(|hit) ? {code[13:12],12'(a[11:0]-code[11:0])} :
                               {a[3:2],a[13:4],a[1:0]};
     end
-    wire fetch=state==FETCH || (state==DOT && !final_beat);
+    wire restart=issue && last_lane && issue_row!=end_row;
+    wire fetch=state==FETCH || restart || (state==DOT && !final_beat);
     wire [511:0] vector_word;
     for (genvar i=0;i<16;i++) assign vector_word[32*i+:32]=vec[16*beat+i];
+    logic [511:0] vector_q;
+    always_ff @(posedge clk) if (state==DOT) vector_q<=vector_word;
     wire signed [47:0] partial[MAC_ROWS];
     for (genvar r=0;r<MAC_ROWS;r++) begin : rows
         wire wr=write_w && (MAC_ROWS==1 || mapped[13:12]==2'(r));
@@ -137,17 +150,25 @@ module taalas_stories260k_top #(
             taalas_stories_sram #(.DEPTH(2048/MAC_ROWS),.WIDTH(32)) high_planes(
                 clk,wh||(fetch && matrix==HEAD),wh,wh ? host : next_high,cfg_data_i[31:0],high);
         end else assign high='0;
-        taalas_stories_mac #(.B(HEAD_BITS)) mac(vector_word,low,high,
+        logic [127:0] low_q;
+        logic [31:0] high_q;
+        always_ff @(posedge clk) if (state==DOT) begin
+            low_q<=low;
+            high_q<=high;
+        end
+        taalas_stories_mac #(.B(HEAD_BITS)) mac(vector_q,low_q,high_q,
             HEAD_BITS==10 && matrix==HEAD,partial[r]);
-        always_ff @(posedge clk) if (state==DOT)
-            sums[r]<=beat==0 ? partial[r] : sums[r]+partial[r];
+        always_ff @(posedge clk) begin
+            if (state==DOT && beat!=0)
+                sums[r]<=beat==1 ? partial[r] : sums[r]+partial[r];
+            if (state==DOT_DRAIN) sums[r]<=sums[r]+partial[r];
+        end
     end
-    // Only one result per cycle leaves the group. Share the rescaler and
-    // prefetch its next scale only when retirement advances.
+    // Prime the synchronous scale while accumulating the last beat.
     wire signed [31:0] row_scale;
     taalas_stories_sram #(.DEPTH(3512),.WIDTH(32)) scales(
-        clk,write_scale||(state==DOT && final_beat)||(emit && !last_lane),write_scale,
-        write_scale ? cfg_addr_i[11:0] : scale_addr+12'(emit),cfg_data_i[31:0],row_scale);
+        clk,write_scale||state==DOT_DRAIN||(issue && !last_lane),write_scale,
+        write_scale ? cfg_addr_i[11:0] : scale_addr+12'(issue),cfg_data_i[31:0],row_scale);
     wire signed [31:0] embed_word,gain;
     wire [5:0] emb_next=state==EMBED_PRIME ? 0 : idx[5:0]+6'd1;
     taalas_stories_sram #(.DEPTH(32768),.WIDTH(32)) embeddings(
@@ -171,7 +192,9 @@ module taalas_stories260k_top #(
     wire [31:0] trial=root | (32'b1<<root_bit);
     wire [63:0] trial_sq=trial*trial;
     wire signed [31:0] xi=x[idx[5:0]];
-    wire signed [63:0] square=xi*xi;
+    // Issue 64 squares. On index 64 only drain the last registered term.
+    logic signed [63:0] square;
+    always_ff @(posedge clk) if (state==NORM_SUM && idx<64) square<=xi*xi;
     wire [69:0] next_squares=squares+{6'b0,square};
     wire [5:0] gain_next=state==RECIP ? 0 : idx[5:0]+6'd1;
     wire [9:0] gamma_addr=(layer==5 ? 10'd640 : {layer,7'b0}+
@@ -179,73 +202,111 @@ module taalas_stories260k_top #(
     taalas_stories_sram #(.DEPTH(704),.WIDTH(32)) gamma(
         clk,write_gamma||(state==RECIP && root_bit==0)||(state==NORM_APPLY && idx<63),write_gamma,
         write_gamma ? cfg_addr_i[9:0] : gamma_addr,cfg_data_i[31:0],gain);
-    wire signed [31:0] weighted=q16(64'(xi)*64'(gain));
+    logic signed [31:0] xi_q,gain_q;
+    always_ff @(posedge clk) if (state==NORM_APPLY) begin
+        xi_q<=xi;
+        gain_q<=gain;
+    end
+    wire signed [31:0] weighted=q16(64'(xi_q)*64'(gain_q));
     // Keep the gamma SRAM and gain multiply out of the reciprocal multiply.
     // Preserve the original rounding point and drain lane 63 before the MAC.
     logic signed [31:0] weighted_q;
-    always_ff @(posedge clk) if (state==NORM_APPLY) weighted_q<=weighted;
+    always_ff @(posedge clk) if (state==NORM_APPLY || state==NORM_DRAIN) weighted_q<=weighted;
     wire signed [63:0] norm_product=weighted_q*$signed({1'b0,reciprocal});
     wire signed [31:0] normalized=sat((norm_product+8388608)>>>24);
 
     wire signed [47:0] total=sums[MAC_ROWS==1 ? 0 : int'(lane)];
-    wire signed [63:0] scaled=total*row_scale;
-    wire signed [31:0] projected=sat((scaled+8388608)>>>24);
+    logic signed [47:0] total_q;
+    logic signed [31:0] scale_q;
+    logic signed [63:0] product_q;
+    // Preserve the original signed 64-bit product and single Q24 rounding.
+    // Tags advance with data, including bubbles between groups.
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) scale_valid<='0;
+        else if (advance) scale_valid<={scale_valid[1:0],issue};
+    end
+    always_ff @(posedge clk) if (advance) begin
+        if (issue) begin
+            total_q<=total; scale_q<=row_scale; tag0<=issue_row;
+        end
+        if (scale_valid[0]) begin
+            product_q<=total_q*scale_q; tag1<=tag0;
+        end
+        if (scale_valid[1]) begin
+            projected<=sat((product_q+8388608)>>>24); row<=tag1;
+        end
+    end
     wire signed [31:0] residual=sat(64'($signed(x[row[5:0]]))+64'(projected));
     assign logit_o=projected;
-    wire [8:0] end_row=(matrix==K || matrix==V) ? 31 :
-                       (matrix==GATE || matrix==UP) ? 171 : (matrix==HEAD ? 511 : 63);
     wire [63:0] cs;
     wire [1:0] phase_next=state==ROTATE ? idx[1:0]+2'd1 : 0;
     taalas_stories_sram #(.DEPTH(2048),.WIDTH(64)) phases(
         clk,write_phase||(emit && matrix==V && row==31)||(state==ROTATE && idx<47),write_phase,
         write_phase ? cfg_addr_i[10:0] : {pos_o,phase_next},cfg_data_i[63:0],cs);
-    wire signed [31:0] co=cs[31:0],si=cs[63:32];
-    wire [5:0] pair_idx=state==ROTATE ? idx[5:0] : 0;
-    wire signed [31:0] even=qk[2*pair_idx],odd=qk[2*pair_idx+1];
-    wire signed [15:0] rot_a=q8(q16(64'(even)*co-64'(odd)*si));
-    wire signed [15:0] rot_b=q8(q16(64'(even)*si+64'(odd)*co));
-    wire signed [31:0] g=gate[idx[7:0]];
-    wire [7:0] next_gate=state==ACT && idx<171 ? idx[7:0]+8'd1 : 0;
-    wire signed [63:0] lut_index=((64'($signed(gate[next_gate]))+512)>>>10)+768;
-    wire [10:0] lut_addr=lut_index<0 ? 0 : (lut_index>1536 ? 11'd1536 : lut_index[10:0]);
-    // Endpoints round to exactly 0 and 65536.
+    wire [5:0] pair_idx=idx<48 ? idx[5:0] : 0;
+    logic signed [31:0] even_q,odd_q,co_q,si_q;
+    logic signed [63:0] ec,os,es,oc;
+    always_ff @(posedge clk) if (state==ROTATE) begin
+        even_q<=qk[2*pair_idx]; odd_q<=qk[2*pair_idx+1];
+        co_q<=cs[31:0]; si_q<=cs[63:32];
+        ec<=even_q*co_q; os<=odd_q*si_q;
+        es<=even_q*si_q; oc<=odd_q*co_q;
+    end
+    wire signed [15:0] rot_a=q8(q16(ec-os));
+    wire signed [15:0] rot_b=q8(q16(es+oc));
+    // ACT issues a gate/up pair, computes a registered lookup address,
+    // captures the synchronous response and rounds SiLU before the up MAC.
+    logic signed [31:0] g0,g1,g2,u0,u1,u2,swish_q,up_q;
+    logic [10:0] lut_addr;
+    logic [16:0] sig_q;
+    wire signed [63:0] lut_index=((64'(g0)+512)>>>10)+768;
     wire [16:0] sig;
     taalas_stories_sram #(.DEPTH(1537),.WIDTH(17)) sigmoid(
-        clk,write_sig||(emit && matrix==UP && row==171)||(state==ACT && idx<171),write_sig,
+        clk,write_sig||(state==ACT && idx>=2 && idx<174),write_sig,
         write_sig ? cfg_addr_i[10:0] : lut_addr,cfg_data_i[16:0],sig);
-    wire signed [31:0] swish=q16(64'(g)*$signed({1'b0,sig}));
-    // Cut the sigmoid SRAM -> two multipliers path at the rounded SiLU.
-    // Delay the matching up lane with it, including the final lane.
-    logic signed [31:0] swish_q,up_q;
+    logic signed [31:0] g3,u3;
     always_ff @(posedge clk) if (state==ACT) begin
-        swish_q<=swish;
-        up_q<=up[idx[7:0]];
+        if (idx<172) begin g0<=gate[idx]; u0<=up[idx]; end
+        lut_addr<=lut_index<0 ? 0 : (lut_index>1536 ? 11'd1536 : lut_index[10:0]);
+        g1<=g0; g2<=g1; g3<=g2;
+        u1<=u0; u2<=u1; u3<=u2;
+        sig_q<=sig;
+        swish_q<=q16(64'(g3)*$signed({1'b0,sig_q}));
+        up_q<=u3;
     end
     wire signed [31:0] activated=q16(64'(swish_q)*64'(up_q));
-    wire [13:0] write_addr={layer,grp,pos_o};
-    wire [13:0] read_addr={layer,grp,scan_pos};
-    // Issue one cycle before consumption. The final beat never reads past
-    // the live prefix. Four layers occupy the main bank, layer 4 the tail.
+    // Each group stores five layers of 512 positions. All four banks
+    // append together, then advance in lockstep at one position per cycle.
     wire append=state==STORE && rst_n;
     wire prefetch=state==SCAN_PRIME || (state==SCAN && scan_pos<pos_o);
     wire [8:0] next_pos=state==SCAN_PRIME ? 0 : scan_pos+9'd1;
-    wire [13:0] kv_addr=append ? write_addr : {layer,grp,next_pos};
-    wire [255:0] kv_in={value[128*grp+:128],key[128*grp+:128]};
-    wire [255:0] main_word,tail_word;
-    taalas_stories_sram #(.DEPTH(8192),.WIDTH(256)) kv_main(
-        clk,(append||prefetch)&&!kv_addr[13],append,kv_addr[12:0],kv_in,main_word);
-    taalas_stories_sram #(.DEPTH(2048),.WIDTH(256)) kv_tail(
-        clk,(append||prefetch)&&kv_addr[13],append,kv_addr[10:0],kv_in,tail_word);
-    wire [255:0] history=read_addr[13] ? tail_word : main_word;
-    wire attention_valid;
-    wire [255:0] attention;
-    taalas_flash_decode_attention #(.HEAD_DIM(8),.GQA_RATIO(2)) flash(
-        .clk(clk),.rst_n(rst_n),.start_seq_i(1'b0),.kv_valid_i(state==SCAN),
-        .kv_last_i(scan_pos==pos_o),.q_heads_i(query[256*grp+:256]),
-        .k_shared_i(history[127:0]),.v_shared_i(history[255:128]),
-        .scale_log2e_q8_8_i(16'd131),.log2e_scale_en_i(1'b0),
-        .step_valid_o(),.out_valid_o(attention_valid),.attn_out_o(attention),
-        .max_score_o(),.denom_sum_o());
+    wire [11:0] kv_addr={layer,append ? pos_o : next_pos};
+    wire [255:0] history[4],attention[4];
+    wire [3:0] group_valid;
+    wire attention_valid=&group_valid;
+    logic history_valid,history_last;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin history_valid<=0; history_last<=0; end
+        else begin
+            history_valid<=state==SCAN;
+            history_last<=state==SCAN && scan_pos==pos_o;
+        end
+    end
+    for (genvar h=0;h<4;h++) begin : kv_group
+        wire [255:0] kv_in={value[128*h+:128],key[128*h+:128]};
+        taalas_stories_sram #(.DEPTH(2560),.WIDTH(256)) cache(
+            clk,append||prefetch,append,kv_addr,kv_in,history[h]);
+        logic [255:0] data_q;
+        always_ff @(posedge clk) if (state==SCAN) data_q<=history[h];
+        taalas_flash_decode_attention #(.HEAD_DIM(8),.GQA_RATIO(2),
+            .PIPELINE_SCORE(1),.SINGLE_SEQUENCE(1)) flash(
+            .clk(clk),.rst_n(rst_n),.start_seq_i(1'b0),.kv_valid_i(history_valid),
+            .kv_last_i(history_last),.q_heads_i(query[256*h+:256]),
+            .k_shared_i(data_q[127:0]),.v_shared_i(data_q[255:128]),
+            .scale_log2e_q8_8_i(16'd131),.log2e_scale_en_i(1'b0),
+            .step_valid_o(),.out_valid_o(group_valid[h]),.attn_out_o(attention[h]),
+            .max_score_o(),.denom_sum_o());
+    end
     logic [2:0] tap_layer;
     wire embedding_event=state==EMBED && idx==0;
     wire projection_event=emit && (matrix==O || matrix==DOWN);
@@ -256,7 +317,7 @@ module taalas_stories260k_top #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state<=IDLE; error_o<=0; tap<=0; token_o<=0; pos_o<=0;
-            idx<=0; row<=0; beat<=0; grp<=0; layer<=0; scan_pos<=0;
+            idx<=0; issue_row<=0; beat<=0; layer<=0; scan_pos<=0;
             first_answer<=0; last_pos<=0; stop_eos<=0; eos<=0;
             weight_addr<=0; scale_addr<=0; matrix<=Q; input_id<=0;
             best<=0; squares<=0; root<=0; root_bit<=0;
@@ -290,11 +351,14 @@ module taalas_stories260k_top #(
                     end else idx<=idx+1'b1;
                 end
                 NORM_SUM: begin
-                    squares<=next_squares;
-                    if (idx==63) begin
-                        variance<=next_squares[69:6]+64'd42950;
-                        root<=0; root_bit<=31; idx<=0; state<=ROOT;
+                    if (idx!=0) squares<=next_squares;
+                    if (idx==64) begin
+                        root<=0; root_bit<=31; idx<=0; state<=VARIANCE;
                     end else idx<=idx+1'b1;
+                end
+                VARIANCE: begin
+                    variance<=squares[69:6]+64'd42950;
+                    state<=ROOT;
                 end
                 ROOT: begin
                     if (trial_sq<=variance) root<=trial;
@@ -313,74 +377,38 @@ module taalas_stories260k_top #(
                     if (root_bit==0) state<=NORM_APPLY;
                     else root_bit<=root_bit-1'b1;
                 end
-                NORM_APPLY: begin
-                    if (idx!=0) begin
-                        vec[idx[7:0]-1'b1]<=normalized;
-                        observe(matrix==Q ? 1 : (matrix==GATE ? 7 : 13),idx-1'b1,normalized);
+                NORM_APPLY,NORM_DRAIN: begin
+                    if (idx>=2) begin
+                        vec[idx-2]<=normalized;
+                        observe(matrix==Q ? 1 : (matrix==GATE ? 7 : 13),idx-2,normalized);
                     end
                     if (idx==63) state<=NORM_DRAIN;
-                    else idx<=idx+1'b1;
-                end
-                NORM_DRAIN: begin
-                    vec[63]<=normalized;
-                    observe(matrix==Q ? 1 : (matrix==GATE ? 7 : 13),9'd63,normalized);
-                    idx<=0; row<=0; beat<=0; state<=FETCH;
+                    if (idx==65) begin
+                        idx<=0; issue_row<=0; beat<=0; state<=FETCH;
+                    end else idx<=idx+1'b1;
                 end
                 FETCH: begin
                     weight_addr<=weight_addr+1'b1;
                     beat<=0; state<=DOT;
                 end
                 DOT: begin
-                    if (final_beat) state<=EMIT;
+                    if (final_beat) state<=DOT_DRAIN;
                     else begin beat<=beat+1'b1; weight_addr<=weight_addr+1'b1; end
                 end
-                EMIT: if (matrix!=HEAD || logit_ready_i) begin
+                DOT_DRAIN: state<=EMIT;
+                EMIT: if (issue) begin
                     scale_addr<=scale_addr+1'b1;
-                    row<=(row==end_row) ? 0 : row+1'b1;
-                    if (last_lane) state<=FETCH;
-                    case (matrix)
-                        Q: begin
-                            qk[row[6:0]]<=projected; observe(2,row,projected);
-                            if (row==63) matrix<=K;
-                        end
-                        K: begin
-                            qk[64+row]<=projected; observe(3,row,projected);
-                            if (row==31) matrix<=V;
-                        end
-                        V: begin
-                            value[16*row+:16]<=q8(projected); observe(4,row,projected);
-                            if (row==31) begin idx<=0; state<=ROTATE; end
-                        end
-                        O: begin
-                            x[row[5:0]]<=residual; observe(6,row,residual);
-                            if (row==63) begin matrix<=GATE; squares<=0; idx<=0; state<=NORM_SUM; end
-                        end
-                        GATE: begin
-                            gate[row[7:0]]<=projected; observe(8,row,projected);
-                            if (row==171) matrix<=UP;
-                        end
-                        UP: begin
-                            up[row[7:0]]<=projected; observe(9,row,projected);
-                            if (row==171) begin idx<=0; state<=ACT; end
-                        end
-                        DOWN: begin
-                            x[row[5:0]]<=residual; observe(11,row,residual);
-                            if (row==63) begin
-                                matrix<=layer==4 ? HEAD : Q;
-                                layer<=layer+1'b1; idx<=0; squares<=0; state<=NORM_SUM;
-                            end
-                        end
-                        HEAD: begin
-                            if (row==511) state<=RETIRE;
-                            if (row==0 || projected>best) begin best<=projected; token_o<=row; end
-                        end
-                        default: begin error_o<=1; state<=IDLE; end
-                    endcase
+                    issue_row<=issue_row==end_row ? 0 : issue_row+1'b1;
+                    if (issue_row==end_row) state<=DRAIN;
+                    else if (restart) begin
+                        weight_addr<=weight_addr+1'b1; beat<=0; state<=DOT;
+                    end
                 end
+                DRAIN: ; // Last retirement selects the next matrix or phase.
                 ROTATE: begin
-                    if (idx<32) query[32*idx+:32]<={rot_b,rot_a};
-                    else key[32*(idx-32)+:32]<={rot_b,rot_a};
-                    if (idx==47) begin idx<=0; grp<=0; state<=STORE; end
+                    if (idx>=2 && idx<34) query[32*(idx-2)+:32]<={rot_b,rot_a};
+                    if (idx>=34) key[32*(idx-34)+:32]<={rot_b,rot_a};
+                    if (idx==49) begin idx<=0; state<=STORE; end
                     else idx<=idx+1'b1;
                 end
                 STORE: begin scan_pos<=0; state<=SCAN_PRIME; end
@@ -390,23 +418,19 @@ module taalas_stories260k_top #(
                     else scan_pos<=scan_pos+1'b1;
                 end
                 WAIT_ATTN: if (attention_valid) begin
-                    for (int i=0;i<16;i++)
-                        vec[16*grp+i]<=$signed({{8{attention[16*i+15]}},attention[16*i+:16],8'b0});
-                    if (grp==3) begin matrix<=O; state<=FETCH; end
-                    else begin grp<=grp+1'b1; state<=STORE; end
+                    for (int h=0;h<4;h++)
+                        for (int i=0;i<16;i++)
+                            vec[16*h+i]<=$signed({{8{attention[h][16*i+15]}},attention[h][16*i+:16],8'b0});
+                    matrix<=O; state<=FETCH;
                 end
                 ACT: begin
-                    if (idx!=0) begin
-                        vec[idx[7:0]-1'b1]<=activated;
-                        observe(10,idx-1'b1,activated);
+                    if (idx>=5) begin
+                        vec[idx-5]<=activated; observe(10,idx-5,activated);
                     end
-                    if (idx==171) state<=ACT_DRAIN;
-                    else idx<=idx+1'b1;
-                end
-                ACT_DRAIN: begin
-                    vec[171]<=activated; observe(10,9'd171,activated);
-                    for (int i=172;i<176;i++) vec[i]<=0;
-                    idx<=0; matrix<=DOWN; state<=FETCH;
+                    if (idx==176) begin
+                        for (int i=172;i<176;i++) vec[i]<=0;
+                        idx<=0; matrix<=DOWN; state<=FETCH;
+                    end else idx<=idx+1'b1;
                 end
                 RETIRE: if (out_ready_i) begin
                     if (last_o) state<=IDLE;
@@ -419,6 +443,46 @@ module taalas_stories260k_top #(
                 end
                 default: begin error_o<=1; state<=IDLE; end
             endcase
+            if (emit) begin
+                case (matrix)
+                    Q: begin
+                        qk[row[6:0]]<=projected; observe(2,row,projected);
+                        if (row==63) begin matrix<=K; state<=FETCH; end
+                    end
+                    K: begin
+                        qk[64+row]<=projected; observe(3,row,projected);
+                        if (row==31) begin matrix<=V; state<=FETCH; end
+                    end
+                    V: begin
+                        value[16*row+:16]<=q8(projected); observe(4,row,projected);
+                        if (row==31) begin idx<=0; state<=ROTATE; end
+                    end
+                    O: begin
+                        x[row[5:0]]<=residual; observe(6,row,residual);
+                        if (row==63) begin matrix<=GATE; squares<=0; idx<=0; state<=NORM_SUM; end
+                    end
+                    GATE: begin
+                        gate[row[7:0]]<=projected; observe(8,row,projected);
+                        if (row==171) begin matrix<=UP; state<=FETCH; end
+                    end
+                    UP: begin
+                        up[row[7:0]]<=projected; observe(9,row,projected);
+                        if (row==171) begin idx<=0; state<=ACT; end
+                    end
+                    DOWN: begin
+                        x[row[5:0]]<=residual; observe(11,row,residual);
+                        if (row==63) begin
+                            matrix<=layer==4 ? HEAD : Q;
+                            layer<=layer+1'b1; idx<=0; squares<=0; state<=NORM_SUM;
+                        end
+                    end
+                    HEAD: begin
+                        if (row==511) state<=RETIRE;
+                        if (row==0 || projected>best) begin best<=projected; token_o<=row; end
+                    end
+                    default: begin error_o<=1; state<=IDLE; end
+                endcase
+            end
         end
     end
 endmodule

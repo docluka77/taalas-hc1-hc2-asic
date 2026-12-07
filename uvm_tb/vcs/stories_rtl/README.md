@@ -1,13 +1,15 @@
 # Stories260K hardware interface
 
-See the [parallel engine results and reproduction commands](../../../docs/stories_parallel.md) and the [original single-row results](../../../docs/stories260k_rtl.md).
+See the [pipelined decoder and four-group results](../../../docs/stories_pipeline.md), the [earlier parallel engine](../../../docs/stories_parallel.md) and the [original single-row results](../../../docs/stories260k_rtl.md).
 The [decoder](../../../rtl_v3/taalas_stories260k_top.sv) takes a static model image, a command and prompt IDs. Python tokenizes input, consumes traces and decodes output text. The simulation receives no target distributions or continuation IDs.
 
 ## Build options
 
 `MAC_ROWS` selects one or four output rows at elaboration. Each row multiplies 16 activations per beat. `HEAD_BITS` selects 8 or 10 at elaboration. Transformer weights stay INT8. The defaults are four rows and an INT8 head. The runner records both parameters and any vendor source hashes in `hardware.json`. The prompt CLI uses that file to choose the correct image format. Recompile to change geometry or head width.
 
-All seven original stores now have one-edge synchronous reads. Embedding and KV have explicit priming states. Gain, phase and sigmoid reads prefetch the next lane. The MAC reads a group, accumulates one signed 48-bit sum per row, then emits one result per cycle through a shared rescaler. A blocked output freezes the active row and its scale. RMSNorm registers the rounded gain product before reciprocal multiplication. SwiGLU registers the rounded SiLU and its matching up lane. Both pipelines drain the last value before switching operations.
+All large stores have one-edge synchronous reads. Four MAC rows share a registered rescaler. Each accepted sum travels with its row number through multiplication and Q24 rounding. The matrix and layer remain fixed until the last row retires. A blocked logit freezes the scale pipeline. The next dot group can finish but cannot overwrite a pending result. The retirement monitor checks an independent FIFO of full-width products, IDs and projected results.
+
+Each KV group has a separate 256-bit bank indexed by layer × 512 + position. A common address issues the four reads. Their registered words feed four Flash instances, each with two query heads. All groups append before scanning the prefix. All four completions must coincide. The single-sequence Flash option delays the denominator update to the accumulator edge and reuses one two-bit divider step per output lane. It accepts consecutive KV beats. Wait for the output before starting another sequence in this mode. The default Flash mode retains the streaming divider for overlapping sequences.
 
 Define `TAALAS_STORIES_SG13` to bind the official IHP 8192×32 and 4096×16 single-port SRAMs. Their read data registers inside the macros. The generic backend implements the same latency. The host programs SRAM to serve as read-only weight storage during inference. There is no mask-programmed ROM, persistent storage across power loss or asynchronous array bypass. Small scratch vectors remain standard-cell logic after synthesis.
 

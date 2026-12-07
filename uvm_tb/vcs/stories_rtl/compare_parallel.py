@@ -60,7 +60,7 @@ def analyze(root,name,expected):
         case=root/f'{i+1:02d}_stories_test_{8600+i}'
         check_uvm((case/'sim.log').read_text(),r)
         trace=case/'events.txt'
-        timing(trace,r)
+        timing(trace,r,slope=20)
         r['semantic_sha256']=semantic(trace)
         if r['case']=='quality':
             r['body_sha256']=semantic(trace,True)
@@ -105,7 +105,7 @@ def main():
                 item['requests'][0]['answers']==512 and not item['stop_on_eos'],'BOS coverage')
         require(item['checkpoint']==old['checkpoint'] and item['tokenizer']==old['tokenizer'],'BOS assets')
         check_uvm((root/'sim.log').read_text(),item)
-        timing(root/'events.txt',item)
+        timing(root/'events.txt',item,slope=20)
         require(item['cycle_intercept']==result[name]['results'][2]['cycle_intercept'],'BOS timing')
         item['trace_sha256']=digest(root/'events.txt')
         result[name]['bos_only']={k:v for k,v in item.items() if k!='errors_vs_fp32'}

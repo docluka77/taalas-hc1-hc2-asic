@@ -78,7 +78,7 @@ def position(lines,pos):
     stages=defaultdict(list)
     logits=[]
     groups=0
-    pending=False
+    stores=0
     for line in lines:
         f=line.split()
         if f[0]=='T':
@@ -88,24 +88,23 @@ def position(lines,pos):
             target.append(v)
         elif f[0]=='S':
             l,h,p=map(int,f[1:4])
-            require(len(f)==6 and (l,h)==divmod(groups,4) and p==pos and not pending,'KV write order')
+            require(len(f)==6 and (l,h)==divmod(stores,4) and p==pos and stores//4==groups//4,'KV write order')
             stages[l,'qrot'].extend(unpack(f[4]))
             kv=unpack(f[5])
             stages[l,'key'].extend(kv[:8])
             stages[l,'value'].extend(kv[8:])
-            pending=True
+            stores+=1
         elif f[0]=='F':
             l,h=map(int,f[1:3])
-            require(len(f)==4 and pending and (l,h)==divmod(groups,4),'attention order')
+            require(len(f)==4 and stores>groups and (l,h)==divmod(groups,4),'attention order')
             stages[l,'attention'].extend(unpack(f[3]))
             groups+=1
-            pending=False
         elif f[0]=='L':
             i,v=map(int,f[1:])
             require(i==len(logits) and -2**31<=v<2**31,'logit order or width')
             logits.append(v)
         elif f[0]=='R':
-            require(groups==20 and not pending and len(logits)==512,'incomplete position')
+            require(groups==stores==20 and len(logits)==512,'incomplete position')
             return stages,np.array(logits,dtype=np.int64),list(map(int,f[1:]))
         else:
             raise ValueError(f'unexpected event {f[:3]}')
