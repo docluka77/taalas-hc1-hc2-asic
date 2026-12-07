@@ -1,5 +1,7 @@
 # Stories260K VCS model binding
 
+For autonomous RTL inference and a prompt CLI, use the [complete decoder](../../../docs/stories260k_rtl.md). This directory preserves the earlier host-assisted experiments.
+
 See the [benchmark comparison](../../../docs/official_benchmark_comparison.md) for the matched six-mode study and reproduction commands.
 
 Use the MIT-licensed [Stories260K checkpoint and SentencePiece tokenizer](https://huggingface.co/karpathy/tinyllamas/tree/main/stories260K). The driver checks SHA-256 before loading `stories260K.bin` and `tok512.model`. The original model has five layers, width 64, eight query heads, four KV heads and a 512-token vocabulary. VCS, the bundled UVM 1.2, Python with CPU PyTorch, NumPy and SentencePiece, and Linux named pipes are required.

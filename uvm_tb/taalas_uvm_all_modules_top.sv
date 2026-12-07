@@ -877,7 +877,7 @@ module taalas_uvm_all_modules_top (
     // -------------------------------------------------------------------------
     // M15: Full-Chip Top-Level ASIC Hierarchy Instance (4-Layer Daisy Chain)
     // -------------------------------------------------------------------------
-    taalas_hc1_chip_top #(
+    taalas_hc1_chip_top #(.LEGACY_EMBED8(1),
         .NUM_LAYERS_PARAM (4),
         .FLIT_WIDTH       (128),
         .HIDDEN_DIM       (16),

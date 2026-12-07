@@ -33,6 +33,9 @@ module taalas_hc1_32layer_reticle_top #(
     parameter bit KV_ECC_PIPELINE = 1'b0,
     parameter int LAYER_BASE = 0,
     parameter bit C2C_PARTITION = 1'b0,
+    // Only historical 256-entry fixtures may discard upper ID bits.
+    parameter bit LEGACY_EMBED8 = 1'b0,
+    parameter EMBED_ROM_FILE = "",
     localparam int SLOT_W = $clog2(NUM_USERS)
 ) (
     input  logic                    clk,
@@ -391,9 +394,11 @@ module taalas_hc1_32layer_reticle_top #(
     // -------------------------------------------------------------------------
     // 3. Token Embedding Via-Mask ROM Lookup & Initial Flit Packetizer
     // -------------------------------------------------------------------------
+    localparam int EMBED_ROW_BITS = LEGACY_EMBED8 ? 6 : 18;
     taalas_via_mask_rom_macro #(
         .NUM_BANKS     (4),
-        .ROWS          (64),
+        .ROWS          (1 << EMBED_ROW_BITS),
+        .ROM_INIT_FILE (EMBED_ROM_FILE),
         .COLS          (512),
         .COLS_3B       (64),
         .OUTLIER_SLOTS (8),
@@ -407,8 +412,8 @@ module taalas_hc1_32layer_reticle_top #(
         .cs_en              (launch_fire),
         .precharge_en       (launch_fire),
         .sa_en              (launch_fire),
-        .bank_sel_i         (launch_tok_id[7:6]),
-        .addr_i             (launch_tok_id[5:0]),
+        .bank_sel_i         (launch_tok_id[EMBED_ROW_BITS +: 2]),
+        .addr_i             (launch_tok_id[EMBED_ROW_BITS-1:0]),
         .prog_en_i          (1'b0),
         .prog_bank_i        ('0),
         .prog_row_i         ('0),

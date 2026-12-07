@@ -52,7 +52,7 @@ module tb_partition8;
     logic [139:0] held_tx;
 
     partition_completion result();
-    taalas_hc1_32layer_reticle_top #(
+    taalas_hc1_32layer_reticle_top #(.LEGACY_EMBED8(1),
         .NUM_LAYERS_PARAM(LAYERS), .NUM_USERS(USERS), .KV_CONTEXT_DEPTH(DEPTH),
         .KV_ECC_PIPELINE(1'b1), .C2C_PARTITION(1'b1), .LAYER_BASE(BASE)
     ) dut (

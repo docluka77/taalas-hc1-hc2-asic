@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--memory-netlist',action='store_true',
                         help='keep inferred memory blocks in an integrated RTLIL netlist')
     parser.add_argument('--reticle',action='store_true')
+    parser.add_argument('--legacy-embed8', action='store_true', help='reproduce the historical 256-row ROM geometry')
     parser.add_argument('--layers',type=int)
     parser.add_argument("--context-depth",type=int,default=1024)
     parser.add_argument('--c2c-partition', action='store_true',
@@ -77,6 +78,8 @@ def main():
     (work/'source.sv').write_text('\n'.join(text))
     layers=args.layers if args.layers is not None else (32 if args.reticle else 4)
     params=f'-GNUM_LAYERS_PARAM={layers} -GKV_CONTEXT_DEPTH={args.context_depth}'
+    if args.legacy_embed8:
+        params += ' -GLEGACY_EMBED8=1'
     if args.c2c_partition:
         params += f' -GC2C_PARTITION=1 -GLAYER_BASE={args.layer_base}'
     if args.kv_pipeline or args.sg13_views:

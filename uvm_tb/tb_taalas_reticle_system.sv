@@ -48,7 +48,7 @@ package reticle_pkg;
 endpackage
 module tb_reticle_system;
  import uvm_pkg::*;import reticle_pkg::*;bit clk;always #5 clk=~clk;reticle_if v(clk);
- taalas_hc1_32layer_reticle_top dut(.clk(clk),.rst_n(v.rst_n),
+ taalas_hc1_32layer_reticle_top #(.LEGACY_EMBED8(1)) dut(.clk(clk),.rst_n(v.rst_n),
  .s_axi_awaddr('0),.s_axi_awvalid(1'b0),.s_axi_wdata('0),.s_axi_wstrb('0),.s_axi_wvalid(1'b0),.s_axi_bready(1'b1),
  .s_axi_araddr('0),.s_axi_arvalid(1'b0),.s_axi_rready(1'b1),
  .usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),

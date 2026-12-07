@@ -25,7 +25,10 @@ module taalas_hc1_chip_top #(
     parameter bit HC2_MXFP4_MODE   = 1'b0,
     parameter int KV_CONTEXT_DEPTH = 1024,
     parameter bit INTERLEAVE = 1'b1,
-    parameter bit KV_ECC_PIPELINE = 1'b0
+    parameter bit KV_ECC_PIPELINE = 1'b0,
+    // Only historical 256-entry fixtures may discard upper ID bits.
+    parameter bit LEGACY_EMBED8 = 1'b0,
+    parameter EMBED_ROM_FILE = ""
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -211,9 +214,11 @@ module taalas_hc1_chip_top #(
     // [STAGE-10 FIX BUG-HC1-008]: Gate tok_in_ready with !embed_rom_valid so 1-cycle ROM read cannot be overwritten
     assign tok_in_ready = core_rst_n && !kv_clear_busy_o && !c2c_ext_en_i && chip_en && (!embed_rom_valid) && (!embed_flit_valid_q || link_ready[0]);
 
+    localparam int EMBED_ROW_BITS = LEGACY_EMBED8 ? 6 : 18;
     taalas_via_mask_rom_macro #(
         .NUM_BANKS     (4),
-        .ROWS          (64),
+        .ROWS          (1 << EMBED_ROW_BITS),
+        .ROM_INIT_FILE (EMBED_ROM_FILE),
         .COLS          (512),
         .COLS_3B       (64),
         .OUTLIER_SLOTS (8),
@@ -227,8 +232,8 @@ module taalas_hc1_chip_top #(
         .cs_en              (tok_in_valid && tok_in_ready),
         .precharge_en       (tok_in_valid && tok_in_ready),
         .sa_en              (tok_in_valid && tok_in_ready),
-        .bank_sel_i         (tok_in_id[7:6]),
-        .addr_i             (tok_in_id[5:0]),
+        .bank_sel_i         (tok_in_id[EMBED_ROW_BITS +: 2]),
+        .addr_i             (tok_in_id[EMBED_ROW_BITS-1:0]),
         .prog_en_i          (1'b0),
         .prog_bank_i        ('0),
         .prog_row_i         ('0),

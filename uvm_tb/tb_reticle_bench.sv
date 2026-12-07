@@ -32,7 +32,7 @@ module tb_reticle_bench;
   logic [31:0] wd,rd;
   logic [19:0] result;
   logic [16*N-1:0] completed;
-  taalas_hc1_32layer_reticle_top #(.NUM_USERS(N),.QUEUED_USERS(1),.KV_CONTEXT_DEPTH(2048),.KV_ECC_PIPELINE(1)) dut(
+  taalas_hc1_32layer_reticle_top #(.LEGACY_EMBED8(1),.NUM_USERS(N),.QUEUED_USERS(1),.KV_CONTEXT_DEPTH(2048),.KV_ECC_PIPELINE(1)) dut(
     .clk(clk),.rst_n(rst_n),.usr_req_valid_i(valid),.usr_req_ready_o(ready),
     .usr_req_tok_id_i(ids),.usr_pause_i(pause),.inter_token_cooldown_i('0),
     .usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),

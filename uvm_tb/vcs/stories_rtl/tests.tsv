@@ -1,0 +1,4 @@
+stories_test	8600	+ROOT={work} +CASE=smoke
+stories_test	8601	+ROOT={work} +CASE=greedy
+stories_test	8602	+ROOT={work} +CASE=long
+stories_test	8603	+ROOT={work} +CASE=quality

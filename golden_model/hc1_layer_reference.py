@@ -147,7 +147,11 @@ def sample_token(packed, slot):
     return ((slot << 16) | ((scores[winner] & 4095) << 4) | winner) ^ 256
 
 
-def write(path,depth,count,offset=0,warm=False,users=8,feedback_seed=None,attention_models=None,first_slot=0,slot_feedback=False):
+def write(path,depth,count,offset=0,warm=False,users=8,feedback_seed=None,attention_models=None,first_slot=0,slot_feedback=False,
+          full_id=False,token_ids=None):
+    if token_ids is not None and (len(token_ids)!=count or offset or feedback_seed is not None or slot_feedback
+                                  or any(not 0<=t<2**20 for t in token_ids)):
+        raise ValueError("invalid directed token stream")
     if users<1 or users>8: raise ValueError("users must be in 1..8")
     if feedback_seed is not None and (not warm or users != 1):
         raise ValueError("feedback requires a single warm context")
@@ -160,11 +164,12 @@ def write(path,depth,count,offset=0,warm=False,users=8,feedback_seed=None,attent
     with path.open('w') as f:
         for t in range(offset,offset+count):
             if feedback_seed is None:
-                token = (0x35+t*73)%256
+                token = token_ids[t] if token_ids is not None else (0x35+t*73)%256
             slot=(first_slot+t%users)%8
             if slot_feedback:
                 token = next_ids[slot]
-            data=rom(0x5441e000,(token>>6)&3,token%64) % (1<<96)
+            row_bits=18 if full_id else 6
+            data=rom(0x5441e000,(token>>row_bits)&3,token%(1<<row_bits)) % (1<<96)
             for l in range(depth):
                 stages=layer(data,l,histories[l][slot] if warm else None,
                              attention_models[l] if attention_models is not None else attention)

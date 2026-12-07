@@ -9,7 +9,14 @@ from sample_reference import write_samples
 
 def main():
     output, depth, mode = Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
-    if mode == "embeddings":
+    if mode == "full_id":
+        # Hold the low byte constant while toggling each previously lost bit.
+        ids = [53, *[53 | (1 << bit) for bit in range(8,20)], 511, 0, (1 << 20)-1]
+        for name, opts in (("directed",dict(token_ids=ids)), ("feedback",dict(feedback_seed=309))):
+            path = output / (name + ".hex")
+            write(path, depth, 16, warm=True, users=1, full_id=True, **opts)
+            write_samples(path, depth, depth == 32, output / (name + "-samples.hex"))
+    elif mode == "embeddings":
         for group in range(16):
             write(output / ("embedding_%02d.hex" % group), depth, 16, offset=16*group)
     elif mode == "context":

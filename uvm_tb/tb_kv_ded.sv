@@ -37,14 +37,14 @@ module tb_kv_ded;
  localparam bit KV_PIPELINE = 1'b0;
 `endif
 `ifdef RETICLE
-    taalas_hc1_32layer_reticle_top #(.NUM_USERS(64), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(
+    taalas_hc1_32layer_reticle_top #(.LEGACY_EMBED8(1),.NUM_USERS(64), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(
         .usr_cfg_we_i(native_clear), .usr_cfg_slot_i(SLOT_W'(BAD_SLOT)),
         .usr_cfg_lora_rank_i('0), .usr_cfg_lora_alpha_i(16'd256),
         .usr_cfg_hc2_mode_i(1'b0), .usr_cfg_kv_clear_i(native_clear),
         .usr_req_valid_i('0), .usr_req_tok_id_i('0), .usr_pause_i('0),
         .inter_token_cooldown_i('0),
 `else
-    taalas_hc1_chip_top #(.KV_ECC_PIPELINE(KV_PIPELINE)) dut(
+    taalas_hc1_chip_top #(.LEGACY_EMBED8(1),.KV_ECC_PIPELINE(KV_PIPELINE)) dut(
 `endif
         .clk(clk), .rst_n(rst_n),
         .s_axi_awvalid(aw), .s_axi_wvalid(aw), .s_axi_awready(awready),

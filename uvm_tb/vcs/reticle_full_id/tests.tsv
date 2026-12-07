@@ -1,0 +1,2 @@
+layer_test	8702	+WARM +TRIALS=16 +GOLD={work}/directed.hex +SAMPLES={work}/directed-samples.hex
+layer_test	8703	+WARM +FEEDBACK +TRIALS=16 +GOLD={work}/feedback.hex +SAMPLES={work}/feedback-samples.hex

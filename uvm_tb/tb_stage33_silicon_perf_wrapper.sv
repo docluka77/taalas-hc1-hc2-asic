@@ -88,7 +88,7 @@ module tb_stage33_silicon_perf_wrapper (
     output logic [31:0]   hc2_gated_expert_cycles_o
 );
 
-    taalas_hc1_32layer_reticle_top #(
+    taalas_hc1_32layer_reticle_top #(.LEGACY_EMBED8(1),
         .NUM_LAYERS_PARAM (32),
         .NUM_USERS        (8),
         .FLIT_WIDTH       (128),

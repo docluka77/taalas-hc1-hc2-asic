@@ -297,13 +297,21 @@ module tb_layers;
  localparam bit KV_PIPELINE = 1'b0;
 `endif
  `ifdef RETICLE
- taalas_hc1_32layer_reticle_top #(.INTERLEAVE(INTERLEAVE), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),.usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),.usr_req_valid_i(v.users),.usr_req_ready_o(v.ready),.usr_req_tok_id_i(v.ids),.inter_token_cooldown_i('0),
+ taalas_hc1_32layer_reticle_top #(
+ `ifndef TAALAS_FULL_ID
+ .LEGACY_EMBED8(1),
+ `endif
+ .INTERLEAVE(INTERLEAVE), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),.usr_cfg_we_i(1'b0),.usr_cfg_slot_i('0),.usr_cfg_lora_rank_i('0),.usr_cfg_lora_alpha_i('0),.usr_cfg_hc2_mode_i(1'b0),.usr_cfg_kv_clear_i(1'b0),.usr_req_valid_i(v.users),.usr_req_ready_o(v.ready),.usr_req_tok_id_i(v.ids),.inter_token_cooldown_i('0),
  `else
  assign v.issue=dut.tok_in_valid && dut.tok_in_ready;
  assign v.issue_slot=dut.queued_slot;
  assign v.issue_pos=dut.queued_pos;
  assign v.issue_token=dut.tok_in_id;
- taalas_hc1_chip_top #(.INTERLEAVE(INTERLEAVE), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),
+ taalas_hc1_chip_top #(
+ `ifndef TAALAS_FULL_ID
+ .LEGACY_EMBED8(1),
+ `endif
+ .INTERLEAVE(INTERLEAVE), .KV_ECC_PIPELINE(KV_PIPELINE)) dut(.sampled_user_slot_o(v.sample_slot),.sampled_user_tok_pos_o(v.sample_pos),
  `endif
  .clk(clk),.rst_n(v.rst),.s_axi_awaddr(v.addr),.s_axi_awvalid(v.awvalid),.s_axi_awready(v.awready),.s_axi_wdata(v.data),.s_axi_wstrb(4'hf),.s_axi_wvalid(v.wvalid),.s_axi_wready(v.wready),.s_axi_bready(1'b1),.s_axi_bvalid(v.bvalid),.last_sampled_token_o(v.sample_id),.s_axi_araddr(v.araddr),.s_axi_arvalid(v.arvalid),.s_axi_arready(v.arready),.s_axi_rvalid(v.rvalid),.s_axi_rdata(v.rdata),.s_axi_rready(1'b1),
  .c2c_ext_en_i(1'b0),.c2c_tx_ready_i(1'b1),.c2c_rx_valid_i(1'b0),.c2c_rx_flit_i('0),.token_sampled_pulse_o(v.sampled));

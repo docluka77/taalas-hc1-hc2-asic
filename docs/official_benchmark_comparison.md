@@ -1,7 +1,12 @@
 # What the Taalas experiments establish
 
+> This report records the earlier reduced-reticle and host-assisted experiments.
+> The [complete Stories260K RTL run](stories260k_rtl.md) adds a separate five-layer decoder.
+> Both v3 HC1 tops now address all 20 token bits by default. The historical sweep
+> below explicitly selects the old 256-row image for reproducibility.
+
 The current RTL cannot reproduce the published HC1 score on the same model.
-There are three separate experiments here. The reticle runs a complete reduced
+This baseline covers three separate experiments. The reticle runs a complete reduced
 32-layer loop. The projection test exercises full matrix dimensions with
 generated operands. The trained checkpoint uses host code around two RTL
 kernels and an optional hardware vocabulary head. Combining their best numbers
@@ -70,7 +75,7 @@ Taalas internals.
 
 | Stage | Llama 3.1 8B requirement | Current implementation and consequence |
 | --- | --- | --- |
-| Token input | 128,256 vocabulary entries, 4,096 features per embedding | The [reticle](../rtl_v3/taalas_hc1_32layer_reticle_top.sv) indexes four banks of 64 generated rows with eight ID bits. Distinct IDs alias. |
+| Token input | 128,256 vocabulary entries, 4,096 features per embedding | The [reticle](../rtl_v3/taalas_hc1_32layer_reticle_top.sv) used four banks of 64 generated rows in this baseline. Distinct IDs alias in that configuration. |
 | Layer transport | Preserve all 4,096 features, possibly in multiple beats | A 128-bit flit has 96 payload bits. Only six 16-bit lanes cross this boundary. A full INT16 state would require 683 such beats without compression. |
 | Attention | 32 distinct queries, eight KV heads, head width 128, scaled RoPE and causal attention | The [tile](../rtl_v3/taalas_hc1_layer_tile.sv) reuses a small projection and broadcasts a rotated query four ways. A position holds 64 K bits and 64 V bits. Matching the fixed-point reference tests this reduced contract. |
 | Feed-forward | Independent gate and up projections to 14,336 features, activation, product and down projection | Fixed coefficients and a reused normalized up input omit the full trained matrices. Matching layer count alone does not establish model equivalence. |
@@ -110,7 +115,7 @@ these reduced operations. The same frequency would still leave the model
 and quality differences unresolved. Fifteen deliberate trace alterations
 were rejected across acceptance, issue, layer, retirement and host events.
 
-### Concurrency and the token alias
+### Concurrency and the historical token alias
 
 [Matched 32-in, 16-out sweep](benchmark_data/sweep.json). All cases use the
 same eight-slot design. Aggregate rate counts 15 intervals per active user
@@ -331,6 +336,8 @@ a single stream's peak rate mixes incompatible populations.
 
 ## Integration order and acceptance
 
+Steps 1 and 2 now have [small-model results](stories260k_rtl.md). Scaling those results to the target geometry remains open.
+
 1. Preserve complete token IDs through ingress, embedding, the result FIFO
    and autoregressive feedback. Replace the alias characterization with a
    positive check against real embedding rows when the new interface lands.
@@ -432,5 +439,5 @@ a successful process exit and the complete JSON receipt. A simulator PASS
 line alone only records transport completion. A trace digest identifies the
 particular file, including simulator ordering of simultaneous events. Compare
 semantic fields when using a different simulator. The high-ID diagnostic
-deliberately characterizes the current alias. Revisit that assertion when
-implementing a larger embedding store.
+deliberately characterizes the legacy fixture. Run `hc1_full_id` and
+`reticle_full_id` to check the default full-width addressing.

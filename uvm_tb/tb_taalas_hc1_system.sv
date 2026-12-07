@@ -95,7 +95,7 @@ package hc1_pkg;
 endpackage
 module tb_hc1_system;
  import uvm_pkg::*; import hc1_pkg::*;bit clk;always #5 clk=~clk;hc1_if v(clk);
- taalas_hc1_chip_top dut(.clk(clk),.rst_n(v.rst_n),.s_axi_awaddr(v.aw),.s_axi_awvalid(v.awv),.s_axi_awready(v.awr),
+ taalas_hc1_chip_top #(.LEGACY_EMBED8(1)) dut(.clk(clk),.rst_n(v.rst_n),.s_axi_awaddr(v.aw),.s_axi_awvalid(v.awv),.s_axi_awready(v.awr),
  .s_axi_wdata(v.wd),.s_axi_wstrb(v.st),.s_axi_wvalid(v.wv),.s_axi_wready(v.wr),
  .s_axi_bresp(v.br),.s_axi_bvalid(v.bv),.s_axi_bready(v.brdy),.s_axi_araddr(v.ar),.s_axi_arvalid(v.arv),.s_axi_arready(v.arr),
  .s_axi_rdata(v.rd),.s_axi_rresp(v.rr),.s_axi_rvalid(v.rv),.s_axi_rready(v.rrdy),
