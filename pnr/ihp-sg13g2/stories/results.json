@@ -1,0 +1,1048 @@
+{
+  "rtl_revision": "a96d4e9cf95554fa02c365e5607654448221a1ee",
+  "openroad": "v2.0-17598-ga008522d8",
+  "vcs": "O-2018.09-SP2 UVM 1.2",
+  "host": "64 logical CPUs, 62 GiB RAM. VCS on 58-59, OpenROAD on 60-63 during VCS. INT8 placement later used 58-59. At most six CPUs in aggregate. Single-thread BLAS, CPU only. The 1500 um repairs and INT10 CTS used three OpenROAD threads. The 350 um trial used four. The two CTS trials used separate three-CPU affinity sets (61-63 default, 58-60 clustered), each in a network-disabled Ubuntu 22.04 container with a 25 GiB memory limit.",
+  "scope": "RTL replay with IHP functional memories. Full-top placement and two INT10 clock trees. All STA uses estimated wires and zero external delays. No signoff or board measurements.",
+  "8": {
+    "floor": {
+      "bits": 8,
+      "small_srams": 106,
+      "large_srams": 4,
+      "io": 272,
+      "supply_pins": 330,
+      "connected_grids": [
+        "VDD",
+        "VSS"
+      ],
+      "failed_via_markers": 0,
+      "min_axis_clearance_um": 123.36,
+      "design_area_mm2": 42.814396,
+      "die_outline_mm2": 81
+    },
+    "rtl": {
+      "bits": 8,
+      "mapped": {
+        "inputs.json": "12e835b7bd2e37fa69f621b8b8b3e35e1bb5842216a5f4d9e36e17cc78a0e2fc",
+        "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+        "isolated.v": "5748eb21dbd39ae4d566c402e92052cad94fd26543a8b80252a6340fe8001285"
+      },
+      "cases": {
+        "smoke": {
+          "positions": 30,
+          "layer_outputs": 150,
+          "stage_lanes": 186840,
+          "stage_bits": 5518080,
+          "logits_checked": 15360,
+          "logit_bits": 491520,
+          "kv_group_reads": 2220,
+          "kv_group_writes": 600,
+          "fp32_top1_matches": 29,
+          "fp32_top5_overlap": 1.0,
+          "mean_kl_nats": 0.0004948908094085618,
+          "events_sha256": "a07c8ba7cb2b436e39d4b07b4d46795d9807c12f2244221bf99808b7df7ec709"
+        },
+        "greedy": {
+          "positions": 162,
+          "layer_outputs": 810,
+          "stage_lanes": 1008936,
+          "stage_bits": 29797632,
+          "logits_checked": 82944,
+          "logit_bits": 2654208,
+          "kv_group_reads": 132920,
+          "kv_group_writes": 3240,
+          "fp32_top1_matches": 160,
+          "fp32_top5_overlap": 0.980246913580247,
+          "mean_kl_nats": 0.0003673548010066605,
+          "events_sha256": "c2d481277b025ce1b94ff7031882d90b0623dbb34f0e16969eb5c5d8983811ac"
+        },
+        "long": {
+          "positions": 512,
+          "layer_outputs": 2560,
+          "stage_lanes": 3188736,
+          "stage_bits": 94175232,
+          "logits_checked": 262144,
+          "logit_bits": 8388608,
+          "kv_group_reads": 2626560,
+          "kv_group_writes": 10240,
+          "fp32_top1_matches": 503,
+          "fp32_top5_overlap": 0.980078125,
+          "mean_kl_nats": 0.0011263033520210488,
+          "events_sha256": "a87fb850c3669fcb1b318ceace5c48eb0e549efd30c755267ad13aaefa304457",
+          "mean_gap_cycles": 14059.5,
+          "last_gap_cycles": 14697
+        },
+        "quality": {
+          "positions": 1536,
+          "layer_outputs": 7680,
+          "stage_lanes": 9566208,
+          "stage_bits": 282525696,
+          "logits_checked": 786432,
+          "logit_bits": 25165824,
+          "kv_group_reads": 752640,
+          "kv_group_writes": 30720,
+          "fp32_top1_matches": 1523,
+          "fp32_top5_overlap": 0.9807291666666667,
+          "mean_kl_nats": 0.00042939460328795154,
+          "targets": 1536,
+          "rtl_next_correct": 1046,
+          "fp32_next_correct": 1048,
+          "fp32_ppl": 3.1217360329778767,
+          "rtl_ppl": 3.121356759493158,
+          "events_sha256": "27cd357877bde4fd8232c62376993d52b10a9efa8d477fecae1c457945bb37e5"
+        }
+      },
+      "model_sha256": {
+        "checkpoint": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+        "tokenizer": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+        "corpus": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+        "image": "cb7cb6b64f5dffdf2491ca0ec3b3db04c39a55326dea3471b4683ea5c128ef9b"
+      }
+    },
+    "legal": {
+      "stage": "legal",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "ideal",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1854154_",
+            "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+            "slack_ns": -161.9616,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1852991_",
+            "end": "_1852992_",
+            "slack_ns": 0.3226,
+            "status": "MET"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1854154_",
+            "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+            "slack_ns": -74.4247,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1852991_",
+            "end": "_1852992_",
+            "slack_ns": 0.2034,
+            "status": "MET"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "_1854154_",
+            "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+            "slack_ns": -44.0494,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1852991_",
+            "end": "_1852992_",
+            "slack_ns": 0.1361,
+            "status": "MET"
+          }
+        }
+      },
+      "design_area_mm2": 42.814396
+    },
+    "repair_1500um": {
+      "stage": "repair",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "ideal",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1885629_",
+            "end": "_1855695_",
+            "slack_ns": -21.5382,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "cfg_valid_i",
+            "end": "cmd_ready_o",
+            "slack_ns": 0.2857,
+            "status": "MET"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1885629_",
+            "end": "_1855695_",
+            "slack_ns": -10.4948,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "cfg_valid_i",
+            "end": "cmd_ready_o",
+            "slack_ns": 0.1838,
+            "status": "MET"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "_1885629_",
+            "end": "_1861327_",
+            "slack_ns": -3.6694,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "cfg_valid_i",
+            "end": "cmd_ready_o",
+            "slack_ns": 0.1214,
+            "status": "MET"
+          }
+        }
+      },
+      "design_area_mm2": 46.140392,
+      "inserted_buffers": 75155,
+      "resized_instances_reported": 286101,
+      "strict_graph": {
+        "before": {
+          "counts": {
+            "ports": 272,
+            "buffers": 62252,
+            "other_cells": 938542,
+            "nets": 940460,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "9156f8fba38cd9ad3c5f20330e6d904bf94f6706ca15d2c1a438e6268b89cf31",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "8032a66c68aafc8ea41a20bb7c7f2c6b638c20c83eabb9085474700c7f002fb3"
+          }
+        },
+        "after": {
+          "counts": {
+            "ports": 272,
+            "buffers": 138227,
+            "other_cells": 937722,
+            "nets": 939640,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "9615e296eccdbc6ef917c153a8816468b21f3b45da532f8275d5fcb8f185ffc8",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "5d0cd0243c9ee0a703bf730a4182c52714b6f2ca07ae04afa2e74ccf232c843d"
+          }
+        },
+        "match": false,
+        "identity_delays_contracted": false
+      },
+      "logical_graph": {
+        "before": {
+          "counts": {
+            "ports": 272,
+            "buffers": 71032,
+            "other_cells": 929762,
+            "nets": 931680,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "66e9fdf37168a2ff52b7fdf90a77fb882879c745ebeaf8c07a069db47c2bfda2",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "72b88357c4f049f3f3f27d711e23ceb781c07e3b1706e0be5a37ffe466a9a8f2"
+          }
+        },
+        "after": {
+          "counts": {
+            "ports": 272,
+            "buffers": 146187,
+            "other_cells": 929762,
+            "nets": 931680,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "66e9fdf37168a2ff52b7fdf90a77fb882879c745ebeaf8c07a069db47c2bfda2",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "72b88357c4f049f3f3f27d711e23ceb781c07e3b1706e0be5a37ffe466a9a8f2"
+          }
+        },
+        "match": true,
+        "identity_delays_contracted": true
+      },
+      "delay_cells": {
+        "original": 8780,
+        "changed": 848,
+        "missing": 0,
+        "substitutions": {
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_1": 365,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_16": 152,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_2": 137,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_4": 57,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_8": 109,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_dlygate4sd2_1": 28
+        }
+      }
+    }
+  },
+  "10": {
+    "floor": {
+      "bits": 10,
+      "small_srams": 114,
+      "large_srams": 4,
+      "io": 272,
+      "supply_pins": 354,
+      "connected_grids": [
+        "VDD",
+        "VSS"
+      ],
+      "failed_via_markers": 0,
+      "min_axis_clearance_um": 123.36,
+      "design_area_mm2": 45.212184,
+      "die_outline_mm2": 81
+    },
+    "rtl": {
+      "bits": 10,
+      "mapped": {
+        "inputs.json": "eb6948911dad04310e318989056acd9b50821f02d07a5b56e46eea676b26e15c",
+        "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+        "isolated.v": "7fe45f155a222f145405f0007b63be5f87ac5ff28e18a689bea31bcd5a781c9a"
+      },
+      "cases": {
+        "smoke": {
+          "positions": 30,
+          "layer_outputs": 150,
+          "stage_lanes": 186840,
+          "stage_bits": 5518080,
+          "logits_checked": 15360,
+          "logit_bits": 491520,
+          "kv_group_reads": 2220,
+          "kv_group_writes": 600,
+          "fp32_top1_matches": 29,
+          "fp32_top5_overlap": 0.9933333333333333,
+          "mean_kl_nats": 0.00036353010892604026,
+          "events_sha256": "845a2adf3ab86babff43d221f81cb06b4d7291e33968c56ebe0fa44bdd77d413"
+        },
+        "greedy": {
+          "positions": 162,
+          "layer_outputs": 810,
+          "stage_lanes": 1008936,
+          "stage_bits": 29797632,
+          "logits_checked": 82944,
+          "logit_bits": 2654208,
+          "kv_group_reads": 132920,
+          "kv_group_writes": 3240,
+          "fp32_top1_matches": 162,
+          "fp32_top5_overlap": 0.9827160493827161,
+          "mean_kl_nats": 0.00028797032300022517,
+          "events_sha256": "ba83095a435c5e082e8672ead714d6ba4e2a32260242222863345a9c8bca3bb7"
+        },
+        "long": {
+          "positions": 512,
+          "layer_outputs": 2560,
+          "stage_lanes": 3188736,
+          "stage_bits": 94175232,
+          "logits_checked": 262144,
+          "logit_bits": 8388608,
+          "kv_group_reads": 2626560,
+          "kv_group_writes": 10240,
+          "fp32_top1_matches": 501,
+          "fp32_top5_overlap": 0.98125,
+          "mean_kl_nats": 0.001027369000778974,
+          "events_sha256": "41201aa0ff79f0525d527fd1ac932b7ce558d73447ba4f31602dbed550e8266a",
+          "mean_gap_cycles": 14059.5,
+          "last_gap_cycles": 14697
+        },
+        "quality": {
+          "positions": 1536,
+          "layer_outputs": 7680,
+          "stage_lanes": 9566208,
+          "stage_bits": 282525696,
+          "logits_checked": 786432,
+          "logit_bits": 25165824,
+          "kv_group_reads": 752640,
+          "kv_group_writes": 30720,
+          "fp32_top1_matches": 1529,
+          "fp32_top5_overlap": 0.9834635416666667,
+          "mean_kl_nats": 0.0003564518010844705,
+          "targets": 1536,
+          "rtl_next_correct": 1047,
+          "fp32_next_correct": 1048,
+          "fp32_ppl": 3.1217360329778767,
+          "rtl_ppl": 3.120426342754607,
+          "events_sha256": "1c5a0d4510f07d335662f174f7b345aee9e2e25e96d25245b4fa71137c5c0419"
+        }
+      },
+      "model_sha256": {
+        "checkpoint": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+        "tokenizer": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+        "corpus": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+        "image": "0ebc93a36010266deb91e42189f965d938122466ac5a1a82853e6c6bd7c0bcbb"
+      }
+    },
+    "legal": {
+      "stage": "legal",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "ideal",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1918342_",
+            "end": "kv_group[3].cache.depth[0].width_bank[7].narrow.ram/ram",
+            "slack_ns": -319.3853,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1950046_",
+            "end": "_1915745_",
+            "slack_ns": 0.3067,
+            "status": "MET"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1918342_",
+            "end": "kv_group[3].cache.depth[0].width_bank[7].narrow.ram/ram",
+            "slack_ns": -258.1819,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1950046_",
+            "end": "_1915745_",
+            "slack_ns": 0.1938,
+            "status": "MET"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "_1918342_",
+            "end": "kv_group[3].cache.depth[0].width_bank[15].narrow.ram/ram",
+            "slack_ns": -207.8656,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1950046_",
+            "end": "_1915745_",
+            "slack_ns": 0.1297,
+            "status": "MET"
+          }
+        }
+      },
+      "design_area_mm2": 45.212184
+    },
+    "repair_1500um": {
+      "stage": "repair",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "ideal",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1924144_",
+            "end": "_1954921_",
+            "slack_ns": -16.2677,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936464_",
+            "end": "kv_group[2].cache.depth[0].width_bank[15].narrow.ram/ram",
+            "slack_ns": -0.0609,
+            "status": "VIOLATED"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1949422_",
+            "end": "_1935788_",
+            "slack_ns": -5.8528,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936464_",
+            "end": "kv_group[2].cache.depth[0].width_bank[15].narrow.ram/ram",
+            "slack_ns": -0.0219,
+            "status": "VIOLATED"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "logit_ready_i",
+            "end": "_1936346_",
+            "slack_ns": -0.476,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936463_",
+            "end": "kv_group[2].cache.depth[0].width_bank[15].narrow.ram/ram",
+            "slack_ns": -0.0016,
+            "status": "VIOLATED"
+          }
+        }
+      },
+      "design_area_mm2": 48.790976,
+      "inserted_buffers": 80689,
+      "resized_instances_reported": 302658,
+      "strict_graph": {
+        "before": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 969405,
+            "buffers": 64822,
+            "nets": 971443,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "f1e3d11c55c994a51e186e1e9317a289e03a4405ad98065a52fcdcf4dee5b5fb",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "6e92f01fb06f9b800b459fb15eef860b2751920eeb6cf20f99e89b2df1edfe22"
+          }
+        },
+        "after": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 968678,
+            "buffers": 146238,
+            "nets": 970716,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "20d2f15984a6612a58f406578dce3b3a05d45b732cdb0eef48ad5286b366cc35",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "bb1e458c9b9704d7198a78632dc8a83bb54b388fafb290102507887d93adf101"
+          }
+        },
+        "match": false,
+        "identity_delays_contracted": false
+      },
+      "logical_graph": {
+        "before": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 960001,
+            "buffers": 74226,
+            "nets": 962039,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "024267f7de32b3934b9ecd9f33eae21154feeae376bc03a8c00e444eb0278329",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "e8906d0f470116ea060c1d0271acb493f30b045b45b01e68bf2e22312ee8636d"
+          }
+        },
+        "after": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 960001,
+            "buffers": 154915,
+            "nets": 962039,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "024267f7de32b3934b9ecd9f33eae21154feeae376bc03a8c00e444eb0278329",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "e8906d0f470116ea060c1d0271acb493f30b045b45b01e68bf2e22312ee8636d"
+          }
+        },
+        "match": true,
+        "identity_delays_contracted": true
+      },
+      "delay_cells": {
+        "original": 9404,
+        "changed": 740,
+        "missing": 0,
+        "substitutions": {
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_1": 275,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_16": 157,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_2": 149,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_4": 77,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_8": 69,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_dlygate4sd2_1": 13
+        }
+      }
+    },
+    "repair_350um": {
+      "stage": "repair",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "ideal",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1950045_",
+            "end": "_1919130_",
+            "slack_ns": -28.9318,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936464_",
+            "end": "kv_group[2].cache.depth[0].width_bank[15].narrow.ram/ram",
+            "slack_ns": 0.1675,
+            "status": "MET"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1950045_",
+            "end": "_1919130_",
+            "slack_ns": -14.7407,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936464_",
+            "end": "kv_group[2].cache.depth[0].width_bank[15].narrow.ram/ram",
+            "slack_ns": 0.1211,
+            "status": "MET"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "_1950045_",
+            "end": "_1919130_",
+            "slack_ns": -6.2344,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936464_",
+            "end": "kv_group[2].cache.depth[0].width_bank[15].narrow.ram/ram",
+            "slack_ns": 0.0893,
+            "status": "MET"
+          }
+        }
+      },
+      "design_area_mm2": 52.470012,
+      "inserted_buffers": 223721,
+      "resized_instances_reported": 308585,
+      "strict_graph": {
+        "before": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 969405,
+            "buffers": 64822,
+            "nets": 971443,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "f1e3d11c55c994a51e186e1e9317a289e03a4405ad98065a52fcdcf4dee5b5fb",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "6e92f01fb06f9b800b459fb15eef860b2751920eeb6cf20f99e89b2df1edfe22"
+          }
+        },
+        "after": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 968681,
+            "buffers": 289267,
+            "nets": 970719,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "b0537e268abe021e895bc428c370aa980ac5995cd15a5dd89ad73f241a381786",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "cd614af5ed3793c44c1b8aa75bdd7aa066eebbc04a5ef5901138cc15fc983889"
+          }
+        },
+        "match": false,
+        "identity_delays_contracted": false
+      },
+      "logical_graph": {
+        "before": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 960001,
+            "buffers": 74226,
+            "nets": 962039,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "024267f7de32b3934b9ecd9f33eae21154feeae376bc03a8c00e444eb0278329",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "e8906d0f470116ea060c1d0271acb493f30b045b45b01e68bf2e22312ee8636d"
+          }
+        },
+        "after": {
+          "counts": {
+            "ports": 272,
+            "other_cells": 960001,
+            "buffers": 297947,
+            "nets": 962039,
+            "disconnected": 0
+          },
+          "signatures": {
+            "cells": "024267f7de32b3934b9ecd9f33eae21154feeae376bc03a8c00e444eb0278329",
+            "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "nets": "e8906d0f470116ea060c1d0271acb493f30b045b45b01e68bf2e22312ee8636d"
+          }
+        },
+        "match": true,
+        "identity_delays_contracted": true
+      },
+      "delay_cells": {
+        "original": 9404,
+        "changed": 737,
+        "missing": 0,
+        "substitutions": {
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_1": 297,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_16": 122,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_2": 146,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_4": 56,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_buf_8": 103,
+          "sg13g2_dlygate4sd3_1 -> sg13g2_dlygate4sd2_1": 13
+        }
+      }
+    },
+    "hold_1500um": {
+      "stage": "hold",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "ideal",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1924144_",
+            "end": "_1954921_",
+            "slack_ns": -16.2677,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936110_",
+            "end": "kv_group[0].cache.depth[0].width_bank[11].narrow.ram/ram",
+            "slack_ns": 0.1591,
+            "status": "MET"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1949422_",
+            "end": "_1935788_",
+            "slack_ns": -5.8528,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936110_",
+            "end": "kv_group[0].cache.depth[0].width_bank[11].narrow.ram/ram",
+            "slack_ns": 0.1291,
+            "status": "MET"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "logit_ready_i",
+            "end": "_1936346_",
+            "slack_ns": -0.476,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1936110_",
+            "end": "kv_group[0].cache.depth[0].width_bank[11].narrow.ram/ram",
+            "slack_ns": 0.104,
+            "status": "MET"
+          }
+        }
+      },
+      "design_area_mm2": 48.791004,
+      "signal_check": {
+        "records": 1115188,
+        "restored": [
+          "kv_group\\[0\\].cache.depth\\[0\\].width_bank\\[7\\].narrow.ram/boundary_A_DIN_7_0",
+          "kv_group\\[2\\].cache.depth\\[0\\].width_bank\\[15\\].narrow.ram/boundary_A_DIN_2_0",
+          "kv_group\\[2\\].cache.depth\\[0\\].width_bank\\[15\\].narrow.ram/boundary_A_DIN_3_0"
+        ],
+        "identical_named_signal_connections": true
+      }
+    },
+    "cts": {
+      "stage": "cts",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "propagated",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1949430_",
+            "end": "_1935482_",
+            "slack_ns": -16.3959,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "token_i[2]",
+            "end": "_1917989_",
+            "slack_ns": -14.3454,
+            "status": "VIOLATED"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1950410_",
+            "end": "logit_valid_o",
+            "slack_ns": -7.9459,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "token_i[5]",
+            "end": "_1917992_",
+            "slack_ns": -13.1769,
+            "status": "VIOLATED"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "_1950410_",
+            "end": "logit_valid_o",
+            "slack_ns": -5.3048,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "token_i[5]",
+            "end": "_1917992_",
+            "slack_ns": -12.4558,
+            "status": "VIOLATED"
+          }
+        }
+      },
+      "design_area_mm2": 49.250568,
+      "clock_connectivity": {
+        "original_records": 1115188,
+        "added_buffers": 9474,
+        "unused_output_loads": 5097,
+        "original_sinks": {
+          "CLK": 40177,
+          "A_CLK": 118
+        },
+        "buffer_depth_histogram": {
+          "15": 40295
+        },
+        "unchanged_nonclock_signals": true
+      },
+      "audit_wrapper": "OpenROAD completed. Independent log audit passed.",
+      "internal": {
+        "stage": "internal",
+        "period_ns": 20,
+        "parasitics": "placement estimate",
+        "clock": "propagated",
+        "all_reported_paths_met": false,
+        "corners": {
+          "ss": {
+            "setup": {
+              "start": "_1949430_",
+              "end": "_1935482_",
+              "slack_ns": -16.3959,
+              "status": "VIOLATED"
+            },
+            "hold": {
+              "start": "_1949318_",
+              "end": "kv_group[1].cache.depth[0].width_bank[5].narrow.ram/ram",
+              "slack_ns": -4.2382,
+              "status": "VIOLATED"
+            }
+          },
+          "tt": {
+            "setup": {
+              "start": "_1949430_",
+              "end": "_1935788_",
+              "slack_ns": -6.6148,
+              "status": "VIOLATED"
+            },
+            "hold": {
+              "start": "_1949318_",
+              "end": "kv_group[1].cache.depth[0].width_bank[5].narrow.ram/ram",
+              "slack_ns": -4.7248,
+              "status": "VIOLATED"
+            }
+          },
+          "ff": {
+            "setup": {
+              "start": "_1949430_",
+              "end": "_1935788_",
+              "slack_ns": -0.9997,
+              "status": "VIOLATED"
+            },
+            "hold": {
+              "start": "_1949318_",
+              "end": "kv_group[1].cache.depth[0].width_bank[5].narrow.ram/ram",
+              "slack_ns": -4.9129,
+              "status": "VIOLATED"
+            }
+          }
+        }
+      },
+      "post_cts_power": {
+        "connected_grids": [
+          "VDD",
+          "VSS"
+        ],
+        "placement_checked": true
+      },
+      "slow_internal_hold": {
+        "endpoint": "kv_group[1].cache.depth[0].width_bank[5].narrow.ram/ram",
+        "pin": "A_ADDR[6]",
+        "transition": "rise",
+        "clock_slew_ns": 7.3836,
+        "data_slew_ns": 0.0882,
+        "clock_axis_ns": [
+          0.008,
+          0.5952
+        ],
+        "data_axis_ns": [
+          0.008,
+          0.5952
+        ],
+        "outside_table": true,
+        "reported_hold_ns": 7.625,
+        "reconstructed_hold_ns": 7.624941
+      }
+    },
+    "cts_cluster": {
+      "stage": "cts",
+      "period_ns": 20,
+      "parasitics": "placement estimate",
+      "clock": "propagated",
+      "all_reported_paths_met": false,
+      "corners": {
+        "ss": {
+          "setup": {
+            "start": "_1944585_",
+            "end": "_1954921_",
+            "slack_ns": -16.3467,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1949319_",
+            "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+            "slack_ns": -18.1176,
+            "status": "VIOLATED"
+          }
+        },
+        "tt": {
+          "setup": {
+            "start": "_1950410_",
+            "end": "logit_valid_o",
+            "slack_ns": -6.7229,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1949318_",
+            "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+            "slack_ns": -17.2612,
+            "status": "VIOLATED"
+          }
+        },
+        "ff": {
+          "setup": {
+            "start": "_1950410_",
+            "end": "logit_valid_o",
+            "slack_ns": -4.1126,
+            "status": "VIOLATED"
+          },
+          "hold": {
+            "start": "_1949318_",
+            "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+            "slack_ns": -16.6285,
+            "status": "VIOLATED"
+          }
+        }
+      },
+      "design_area_mm2": 49.367,
+      "clock_connectivity": {
+        "original_records": 1115188,
+        "added_buffers": 10342,
+        "unused_output_loads": 6390,
+        "original_sinks": {
+          "CLK": 40177,
+          "A_CLK": 118
+        },
+        "buffer_depth_histogram": {
+          "16": 1150,
+          "17": 39145
+        },
+        "unchanged_nonclock_signals": true
+      },
+      "audit_wrapper": "Outer shell tail failed after OpenROAD completed. Independent log audit passed.",
+      "internal": {
+        "stage": "internal",
+        "period_ns": 20,
+        "parasitics": "placement estimate",
+        "clock": "propagated",
+        "all_reported_paths_met": false,
+        "corners": {
+          "ss": {
+            "setup": {
+              "start": "_1944585_",
+              "end": "_1954921_",
+              "slack_ns": -16.3467,
+              "status": "VIOLATED"
+            },
+            "hold": {
+              "start": "_1949319_",
+              "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+              "slack_ns": -18.1176,
+              "status": "VIOLATED"
+            }
+          },
+          "tt": {
+            "setup": {
+              "start": "_1949422_",
+              "end": "_1935824_",
+              "slack_ns": -6.1737,
+              "status": "VIOLATED"
+            },
+            "hold": {
+              "start": "_1949318_",
+              "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+              "slack_ns": -17.2612,
+              "status": "VIOLATED"
+            }
+          },
+          "ff": {
+            "setup": {
+              "start": "_1949422_",
+              "end": "_1935824_",
+              "slack_ns": -0.5508,
+              "status": "VIOLATED"
+            },
+            "hold": {
+              "start": "_1949318_",
+              "end": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+              "slack_ns": -16.6285,
+              "status": "VIOLATED"
+            }
+          }
+        }
+      },
+      "post_cts_power": {
+        "connected_grids": [
+          "VDD",
+          "VSS"
+        ],
+        "placement_checked": true
+      },
+      "slow_internal_hold": {
+        "endpoint": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "pin": "A_ADDR[7]",
+        "transition": "rise",
+        "clock_slew_ns": 18.5467,
+        "data_slew_ns": 0.1097,
+        "clock_axis_ns": [
+          0.008,
+          0.5952
+        ],
+        "data_axis_ns": [
+          0.008,
+          0.5952
+        ],
+        "outside_table": true,
+        "reported_hold_ns": 18.6731,
+        "reconstructed_hold_ns": 18.672454
+      }
+    }
+  },
+  "physical_inputs_sha256": {
+    "sg13g2_tech.lef": "fb6f0aa5647efc822ad6551a11b57002a278d7d3f98ac20a12cb9f7a65e81d2d",
+    "sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "make_tracks.tcl": "5fe971399d10921f2f1b06a3dbdcab0dd95446755e640f16de7bd153f5ceac6f",
+    "setRC.tcl": "286edf3042ecbbd6c2741d931e7dac5983dbccdff0af9a7e7c2c6bc975fd061a"
+  }
+}

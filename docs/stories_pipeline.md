@@ -22,6 +22,8 @@ The differential simulation compares output validity, attention lanes, final max
 
 ## Results
 
+The 20 ns results below use pre-layout timing. The subsequent [full-top OpenROAD runs](../pnr/ihp-sg13g2/stories/README.md) expose setup violations with placement wire estimates. Treat the 50 MHz throughput as conditional.
+
 ### Functional regression
 
 VCS-MX O-2018.09-SP2 and UVM 1.2 ran both four-row configurations with vendor SRAM models. Each precision covers four suites and an additional BOS-only run. Together they check 5,504 positions, 27,520 layer outputs, 34,278,912 intermediate lanes, 12,281,800 KV group reads and 2,818,048 signed logits. The counts include repeated values and transactions. Each main suite set also sweeps all embedding IDs, tests invalid requests and reset, and compares ordered and shuffled image programming. The stalled request holds each of the 512 logit IDs for at least 17 cycles. The original output order and values must survive these holds. Each precision rejects all twelve deliberate trace corruptions.
