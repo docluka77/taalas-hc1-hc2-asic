@@ -50,6 +50,17 @@ and could replace a low concurrency count with 31. The HC2 estimate assumes
 The scenario now preserves observed counters and labels the output. Treat
 archived JSON, charts and papers that used the old values as historical.
 
+Rebuilding the historical wrapper with Verilator 5.037 and GCC 14.2 exposed
+a second problem. It observed just **16** single-stream sample pulses over
+64 stimulus iterations and **16** of 32 requested multi-user samples.
+[The wrapper](../uvm_tb/tb_stage33_silicon_perf_wrapper.sv) ties the AXI
+read-valid input low. The 16-entry egress FIFO cannot drain and the reticle
+gates final normalization on its ready signal. The new VCS driver reads
+each result and rejects incomplete runs. The historical scenario remains
+available to inspect its assumptions and emits `SCENARIO_ONLY`. Its current
+66-cycle tile input gives a different projected HC1 rate. Neither that
+projection nor the partial sample counts are used in the tables below.
+
 ## Audit of the actual datapath
 
 The [model card](https://dev.meta.ai/llama/docs/model-cards-and-prompt-formats/llama3_1)

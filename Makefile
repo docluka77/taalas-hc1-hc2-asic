@@ -32,7 +32,7 @@ help:
 	@echo "  make lint          - Run Verilator strict lint across all 23 RTL modules"
 	@echo "  make uvm-lockstep  - Build & run 25,008,003-txn C++ Lockstep UVM across all 23 modules"
 	@echo "  make uvm-sv        - Build & run Native SV Accellera uvm-core-2020.3.1 (51,205 items)"
-	@echo "  make perf-sim      - Build & run Cycle-Accurate Verilator Perf/Energy Sim (HC1 & HC2)"
+	@echo "  make perf-sim      - Run historical HC1/HC2 performance and energy scenario"
 	@echo "  make formal        - Run 19/19 Yosys unbounded Formal SAT proofs (Q.E.D.)"
 	@echo "  make gate-equiv    - Run 21/21 Post-Synthesis Gate-Level Equivalence (9,785 $equiv cells)"
 	@echo "  make mutants       - Run 200-Mutant Fault Injection Campaign (200/200 killed)"
@@ -76,15 +76,7 @@ uvm-sv:
 	./$(UVM_DIR)/obj_sv_uvm_v3_hc2/Vtb_sv_uvm_taalas_v3_hc2
 
 perf-sim:
-	$(VERILATOR) -Wno-fatal --cc --exe --build -j 8 -O3 \
-		--top-module tb_stage33_silicon_perf_wrapper \
-		-I$(RTL_V3_DIR) -I$(RTL_HC2_DIR) \
-		-CFLAGS "-O3 -std=c++17" \
-		$(UVM_DIR)/tb_stage33_silicon_perf_wrapper.sv \
-		$(UVM_DIR)/tb_stage33_silicon_perf_energy_sim.cpp \
-		--Mdir $(UVM_DIR)/obj_dir_stage33_perf \
-		-o Vtb_stage33_silicon_perf_wrapper
-	./$(UVM_DIR)/obj_dir_stage33_perf/Vtb_stage33_silicon_perf_wrapper
+	VERILATOR_BIN="$(VERILATOR)" python3 -B scripts/run_stage33_silicon_perf_energy_sim.py
 
 formal:
 	$(YOSYS) -q -s $(FORMAL_DIR)/prove_stage23_audit_fixes.ys

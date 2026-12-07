@@ -1,5 +1,11 @@
 # Stages 32–35: Exhaustive GitHub File-by-File Audit, Cycle-Accurate Verilator Silicon Performance/Energy Simulation & 25M-Txn / 200-Mutant Verification Closure
 
+> **Historical scenario.** The throughput and energy figures below use
+> assumed clock rates, folding and activity. The old driver also replaced
+> some observed counters. See the [current benchmark comparison](official_benchmark_comparison.md)
+> for independently checked retirement traces, model quality and timing.
+
+
 - **Repository URL**: [https://github.com/docluka77/taalas-hc1-hc2-asic](https://github.com/docluka77/taalas-hc1-hc2-asic)
 - **Audit & Simulation Engine**: `Verilator 5.054` (Cycle-Accurate C++ & Accellera IEEE 1800.2 `uvm-core-2020.3.1`), `Yosys 0.33+` (Formal SAT & Gate-Level Equivalence), `Python 3.10+`
 - **Overall Status**: **`100% VERIFIED (`0` File Defects, `0` UVM Errors, `0.00%` Throughput Error, `0.29%` Energy Error, `200/200` Mutants Killed)`**

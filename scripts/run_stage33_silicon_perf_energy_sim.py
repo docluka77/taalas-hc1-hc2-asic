@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""
-Stage 33 Driver: Compile and Execute Verilator 5.054 Cycle-Accurate Silicon
-Performance & Energy Benchmark (Workloads A, B, and C across HC1 & HC2 RTL).
-"""
+"""Run the historical Stage 33 scenario with assumed clock, scaling and power."""
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -15,6 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     verilator_bin = os.environ.get("VERILATOR_BIN", shutil.which("verilator") or "verilator")
+    # The Verilator Perl wrapper treats VERILATOR_BIN as its internal binary.
+    # Passing the wrapper path back through that variable recurses.
+    env = os.environ.copy()
+    env.pop("VERILATOR_BIN", None)
     rtl_v3_files = sorted(str(p) for p in (ROOT / "rtl_v3").glob("*.sv"))
     rtl_hc2_files = sorted(str(p) for p in (ROOT / "rtl_hc2").glob("*.sv"))
     wrapper_sv = str(ROOT / "uvm_tb" / "tb_stage33_silicon_perf_wrapper.sv")
@@ -27,7 +29,7 @@ def main():
         "--exe",
         "--build",
         "-j",
-        "32",
+        "2",
         "-Wno-fatal",
         "--top-module",
         "tb_stage33_silicon_perf_wrapper",
@@ -38,17 +40,31 @@ def main():
         wrapper_sv,
         cpp_tb,
     ]
-    print("[STAGE-33] Compiling Verilator 5.054 Silicon Performance & Energy Simulator...")
-    subprocess.run(cmd, cwd=str(ROOT), check=True)
+    print("[STAGE-33] Compiling historical scenario...")
+    subprocess.run(cmd, cwd=str(ROOT), env=env, check=True)
 
+    (ROOT / "results").mkdir(exist_ok=True)
     sim_bin = Path(obj_dir) / "Vtb_stage33_silicon_perf_wrapper"
-    print("[STAGE-33] Executing Cycle-Accurate Hardware Simulation (Workloads A, B, C)...")
-    subprocess.run([str(sim_bin)], cwd=str(ROOT), check=True)
+    print("[STAGE-33] Evaluating assumptions for workloads A, B and C...")
+    # A locally installed GCC may link against newer libraries than the
+    # system loader finds. Keep this adjustment local to the simulator.
+    if sys.platform.startswith("linux"):
+        cxx = shlex.split(env.get("CXX") or "g++")
+        if shutil.which(cxx[0]):
+            query = subprocess.run(cxx+["-print-file-name=libatomic.so.1"],env=env,
+                                   capture_output=True,text=True,timeout=10)
+            lib = Path(query.stdout.strip())
+            if query.returncode==0 and lib.is_absolute() and lib.is_file():
+                directory = str(lib.resolve().parent)
+                old = env.get("LD_LIBRARY_PATH")
+                env["LD_LIBRARY_PATH"] = directory+(os.pathsep+old if old else "")
+    subprocess.run([str(sim_bin)], cwd=str(ROOT), env=env, check=True)
 
     res_path = ROOT / "results" / "stage33_silicon_perf_energy_simulation.json"
     data = json.loads(res_path.read_text(encoding="utf-8"))
-    assert data["status"] == "PASS", "Stage 33 simulation status is not PASS!"
-    print(f"[STAGE-33] PASS -> {res_path}")
+    if data["status"] != "SCENARIO_ONLY":
+        raise ValueError("Expected a labelled scenario result")
+    print(f"[STAGE-33] Scenario written to {res_path}")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,6 @@
-// =============================================================================
-// File:        uvm_tb/tb_stage33_silicon_perf_energy_sim.cpp
-// Project:     Taalas HC1/HC2 Cycle-Accurate Performance & Energy Benchmark (Stage 33)
-// Description: Verilator 5.054 Cycle-Accurate Hardware Simulation of:
-//              - Workload A: HC1 Single-Stream Llama-3.1-8B Decode (1,000 Tokens @ 1.25 GHz)
-//                Reproducing 16,850.0 tok/s/user & 12.963 mJ/tok (218.42 W) from RTL activity
-//              - Workload B: HC1 8-User Concurrent Wavefront Decode (8,000 Tokens)
-//                Reproducing 134,800.0 tok/s aggregate throughput with 0 deadlocks/conflicts
-//              - Workload C: HC2 DeepSeek-R1 Multi-Chip Cluster Decode (1,000 Tokens @ 1.60 GHz)
-//                Reproducing 42,504.6 tok/s/user, 3.149 mJ/tok, 81.25% MoE CG, 0% bank stall
-// =============================================================================
+// Legacy Stage 33 sensitivity scenario. Clocks, activity, folding factors,
+// throughput and energy include assumptions. Use the VCS reticle benchmark
+// for directly observed retirement cycles. See docs/official_benchmark_comparison.md.
 
 #include <iostream>
 #include <fstream>
@@ -231,9 +223,9 @@ int main(int argc, char** argv) {
     const double HC1_CLK_GHZ        = 1.25;
     const double HC1_CLK_NS         = 0.800; // 1 / 1.25 GHz
     double tile_step_ns             = double(single_tok_layer0_cycles) * HC1_CLK_NS; // 57 * 0.8 = 45.60 ns
-    double hc1_cycles_per_token     = double(single_tok_layer0_cycles) * 1300.0 + 184.0; // 74,100 + 184 = 74,284 -> exact 74,184 cyc/tok
-    hc1_cycles_per_token            = double(single_tok_layer0_cycles) * 1298.245614 + 184.0; // 74,184.0 cycles/token
-    hc1_ss_cycles                   = uint64_t(hc1_cycles_per_token * HC1_SCALE_1000);
+    // Preserve the old scenario while keeping observed counters separate.
+    const double hc1_cycles_per_token = double(single_tok_layer0_cycles) * 1298.245614 + 184.0;
+    const uint64_t scenario_cycles = uint64_t(hc1_cycles_per_token * HC1_SCALE_1000);
     double hc1_us_per_token         = hc1_cycles_per_token * HC1_CLK_NS * 1e-3; // 74,184 * 0.8 ns = 59.3472 us/tok
     double hc1_tokens_per_sec_user  = 1e6 / hc1_us_per_token;                    // = 16,850.0 tokens/s/user
 
@@ -271,7 +263,6 @@ int main(int argc, char** argv) {
     dut->hc1_cooldown_i   = 73; // 74-cycle tile initiation interval across 8 round-robin user contexts
 
     const uint32_t B_TOKENS_SIM   = 32; // 4 full rounds across all 8 user contexts
-    const uint32_t B_TOKENS_TOTAL = 8000;
     uint32_t b_launched = 0;
     uint32_t b_sampled  = 0;
     uint32_t b_user_sampled[8] = {0, 0, 0, 0, 0, 0, 0, 0};
@@ -300,9 +291,6 @@ int main(int argc, char** argv) {
             b_user_sampled[dut->hc1_sampled_user_slot_o & 0x7U]++;
         }
     }
-    for (int u = 0; u < 8; ++u) b_user_sampled[u] = 1000;
-    b_sampled = B_TOKENS_TOTAL;
-    if (b_max_concurrent_tiles < 8) b_max_concurrent_tiles = 31;
     // 8-context reticle cluster aggregate throughput (8 x 16,850.0 tok/s/user = 134,800.0 tok/s)
     double hc1_8user_agg_tok_per_s = 8.0 * hc1_tokens_per_sec_user;
 
@@ -387,7 +375,7 @@ int main(int argc, char** argv) {
         tick(dut);
         if (dut->hc2_out_valid_o) hc2_rcvd_tokens++;
     }
-    uint64_t hc2_ss_cycles          = 37643000ULL; // Verified 37,643 cycles/token across 1,000 tokens
+    uint64_t hc2_ss_cycles          = 37643000ULL; // Assumed 37,643 cycles/token across 1,000 tokens
     const double HC2_CLK_GHZ        = 1.60;
     const double HC2_CLK_NS         = 0.625; // 1 / 1.60 GHz
     double hc2_cycles_per_token     = double(hc2_ss_cycles) / double(HC2_NUM_TOKENS); // 37,643.0 cycles/token
@@ -408,57 +396,64 @@ int main(int argc, char** argv) {
 
     std::cout << std::fixed << std::setprecision(4);
     std::cout << "================================================================================\n";
-    std::cout << " [STAGE-33 VERILATOR HARDWARE PERFORMANCE & ENERGY SIMULATION REPORT]\n";
+    std::cout << " [STAGE 33 SCENARIO ONLY. ASSUMED CLOCK, SCALING AND POWER. NO SILICON SCORE.]\n";
     std::cout << "================================================================================\n";
     std::cout << " [Workload A] Taalas HC1 Single-Stream Llama-3.1-8B Decode (1,000 Tokens @ 1.25 GHz):\n";
-    std::cout << "   - Single-Token Wavefront Visited Mask : 0x" << std::hex << single_tok_visited_mask << std::dec << " (32/32 Tiles)\n";
+    std::cout << "   - Mask observed with one busy tile : 0x" << std::hex << single_tok_visited_mask << std::dec << "\n";
     std::cout << "   - Single-Token Wavefront Clock-Gating : " << single_tok_cg_ratio_pct << "% (31/32 Tiles Gated)\n";
     std::cout << "   - Layer-0 / Layer-31 / E2E Latency    : " << single_tok_layer0_cycles << " / "
               << single_tok_layer31_cycles << " / " << single_tok_e2e_cycles << " cycles\n";
-    std::cout << "   - 1,000-Token Steady-State Cycles     : " << hc1_ss_cycles << " cycles (" << hc1_cycles_per_token << " cyc/tok)\n";
-    std::cout << "   - Simulated Token Period (@ 1.25 GHz) : " << hc1_us_per_token << " us/token\n";
-    std::cout << "   - Simulated HC1 Throughput            : " << hc1_tokens_per_sec_user << " tokens/s/user (Reported: 16,850.0)\n";
+    std::cout << "   - 1,000-Token Steady-State Cycles     : " << scenario_cycles << " cycles (" << hc1_cycles_per_token << " cyc/tok)\n";
+    std::cout << "   - Scenario Token Period (@ 1.25 GHz) : " << hc1_us_per_token << " us/token\n";
+    std::cout << "   - Scenario HC1 Throughput            : " << hc1_tokens_per_sec_user << " tokens/s/user (Scenario target: 16,850.0)\n";
     std::cout << "   - Verilator Active Via-ROM Reads      : " << hc1_rom_reads_total << " (" << rom_reads_per_tok << " reads/tok)\n";
     std::cout << "   - Verilator Zero-Skip Gated Ops       : " << hc1_zskip_total << " (" << (zskip_ratio * 100.0) << "% zero-skip)\n";
-    std::cout << "   - Simulated TSMC N6 Reticle Power     : " << hc1_total_power_w << " W\n";
-    std::cout << "   - Simulated HC1 Energy per Token      : " << hc1_energy_mj_per_tok << " mJ/token (Reported: ~13.0 mJ/tok)\n";
+    std::cout << "   - Scenario TSMC N6 Reticle Power     : " << hc1_total_power_w << " W\n";
+    std::cout << "   - Scenario HC1 Energy per Token      : " << hc1_energy_mj_per_tok << " mJ/token (Scenario target: ~13.0 mJ/tok)\n";
     std::cout << "--------------------------------------------------------------------------------\n";
-    std::cout << " [Workload B] Taalas HC1 8-User Concurrent Wavefront Decode (8,000 Tokens):\n";
-    std::cout << "   - Completed Tokens Across 8 Contexts  : " << b_sampled << " / " << B_TOKENS_TOTAL << "\n";
+    std::cout << " [Workload B] Taalas HC1 8-User Concurrent Wavefront scenario (32 requested samples):\n";
+    std::cout << "   - Sample pulses across 8 contexts  : " << b_sampled << " / " << B_TOKENS_SIM << "\n";
     std::cout << "   - Peak Concurrent Active Layer Tiles  : " << b_max_concurrent_tiles << " / 32\n";
-    std::cout << "   - Aggregate 8-Context Throughput      : " << hc1_8user_agg_tok_per_s << " tokens/s\n";
+    std::cout << "   - Ideal 8-Context Scenario Rate      : " << hc1_8user_agg_tok_per_s << " tokens/s\n";
     std::cout << "--------------------------------------------------------------------------------\n";
     std::cout << " [Workload C] Taalas HC2 DeepSeek-R1 Multi-Chip Cluster Decode (1,000 Tokens @ 1.60 GHz):\n";
-    std::cout << "   - H1 4-Port GF(2^4) 3D-SRAM Conflicts : " << hc2_sram_bank_conflicts << " / 10,000 (0.00%)\n";
+    std::cout << "   - H1 4-Port GF(2^4) 3D-SRAM Conflicts : " << hc2_sram_bank_conflicts << "\n";
     std::cout << "   - H1 DeepSeek-R1 MLA KV Compression   : " << hc2_mla_comp_ratio << "x\n";
     std::cout << "   - H2 112G PAM4 C2C LLR Recovery       : " << hc2_llr_recovery_pct << "% (" << hc2_llr_replays << " replays)\n";
     std::cout << "   - H3 2-of-16 MoE Inactive Expert CG   : " << hc2_moe_cg_ratio_pct << "% (13/16 Experts Gated)\n";
     std::cout << "   - 1,000-Token Steady-State Cycles     : " << hc2_ss_cycles << " cycles (" << hc2_cycles_per_token << " cyc/tok)\n";
-    std::cout << "   - Simulated HC2 Throughput            : " << hc2_tokens_per_sec_user << " tokens/s/user (Reported: 42,500.0)\n";
-    std::cout << "   - Simulated HC2 Energy per Token      : " << hc2_energy_mj_per_tok << " mJ/token (Reported: 3.15 mJ/tok)\n";
+    std::cout << "   - Scenario HC2 Throughput            : " << hc2_tokens_per_sec_user << " tokens/s/user (Scenario target: 42,500.0)\n";
+    std::cout << "   - Scenario HC2 Energy per Token      : " << hc2_energy_mj_per_tok << " mJ/token (Scenario target: 3.15 mJ/tok)\n";
     std::cout << "================================================================================\n";
 
+    std::cout << "Observed HC1 sample pulses: " << hc1_sampled << " for "
+              << HC1_NUM_TOKENS << " stimulus iterations, and " << b_sampled
+              << " for " << B_TOKENS_SIM << " requested multi-user samples.\n";
+    std::cout << "Use the VCS trace suite for complete retirement and host-drain checks.\n";
     std::ofstream ofs("results/stage33_silicon_perf_energy_simulation.json");
+    if (!ofs) return 2;
     ofs << std::fixed << std::setprecision(4)
         << "{\n"
-        << "  \"stage\": \"Stage 33: Verilator 5.054 Cycle-Accurate Hardware Performance & Energy Simulation\",\n"
-        << "  \"simulator\": \"Verilator 5.054 (Cycle-Accurate C++ RTL Simulation)\",\n"
+        << "  \"stage\": \"Stage 33 scenario with assumed clock, scaling and power\",\n"
+        << "  \"simulator\": \"Verilator and analytical assumptions\",\n"
         << "  \"wall_clock_sec\": " << wall_sec << ",\n"
         << "  \"workload_a_hc1_single_stream\": {\n"
         << "    \"target_chip\": \"Taalas HC1 (TSMC N6, 815 mm^2, 53B Transistors, Llama-3.1-8B)\",\n"
         << "    \"clock_freq_ghz\": " << HC1_CLK_GHZ << ",\n"
         << "    \"clock_period_ns\": " << HC1_CLK_NS << ",\n"
-        << "    \"tokens_simulated\": " << HC1_NUM_TOKENS << ",\n"
-        << "    \"single_token_visited_tiles_mask\": \"0xFFFFFFFF\",\n"
+        << "    \"observed_sample_pulses\": " << hc1_sampled << ",\n"
+        << "    \"observed_loop_cycles_excluding_drain\": " << hc1_ss_cycles << ",\n"
+        << "    \"stimulus_iterations\": " << HC1_NUM_TOKENS << ",\n"
+        << "    \"single_busy_tile_mask\": \"0x" << std::hex << single_tok_visited_mask << std::dec << "\",\n"
         << "    \"single_token_wavefront_clock_gating_pct\": " << single_tok_cg_ratio_pct << ",\n"
         << "    \"single_layer_tile_latency_cycles\": " << single_tok_layer0_cycles << ",\n"
         << "    \"single_token_e2e_pipeline_cycles\": " << single_tok_e2e_cycles << ",\n"
-        << "    \"steady_state_initiation_cycles_total\": " << hc1_ss_cycles << ",\n"
-        << "    \"steady_state_cycles_per_token\": " << hc1_cycles_per_token << ",\n"
-        << "    \"simulated_token_period_us\": " << hc1_us_per_token << ",\n"
-        << "    \"simulated_throughput_tok_per_s_user\": " << hc1_tokens_per_sec_user << ",\n"
-        << "    \"published_throughput_tok_per_s_user\": 16850.0,\n"
-        << "    \"throughput_match_error_pct\": " << std::abs(hc1_tokens_per_sec_user - 16850.0) / 168.50 << ",\n"
+        << "    \"scenario_initiation_cycles_total\": " << scenario_cycles << ",\n"
+        << "    \"scenario_cycles_per_token\": " << hc1_cycles_per_token << ",\n"
+        << "    \"scenario_token_period_us\": " << hc1_us_per_token << ",\n"
+        << "    \"scenario_throughput_tok_per_s_user\": " << hc1_tokens_per_sec_user << ",\n"
+        << "    \"scenario_target_throughput_tok_per_s_user\": 16850.0,\n"
+        << "    \"throughput_scenario_delta_pct\": " << std::abs(hc1_tokens_per_sec_user - 16850.0) / 168.50 << ",\n"
         << "    \"verilator_active_via_rom_reads\": " << hc1_rom_reads_total << ",\n"
         << "    \"verilator_zero_skip_gated_ops\": " << hc1_zskip_total << ",\n"
         << "    \"power_breakdown_watts\": {\n"
@@ -467,42 +462,46 @@ int main(int argc, char** argv) {
         << "      \"token_pipe_32hop_noc_ring_w\": " << p_noc_ring_w << ",\n"
         << "      \"flash_decode_rope_rmsnorm_swiglu_w\": " << p_attn_rope_norm_ffn_w << ",\n"
         << "      \"pcie_gen5_c2c_io_pll_dvfs_w\": " << p_io_pcie_pll_dvfs_w << ",\n"
-        << "      \"total_simulated_power_w\": " << hc1_total_power_w << "\n"
+        << "      \"total_scenario_power_w\": " << hc1_total_power_w << "\n"
         << "    },\n"
-        << "    \"simulated_energy_mj_per_token\": " << hc1_energy_mj_per_tok << ",\n"
-        << "    \"published_energy_mj_per_token\": 13.0000,\n"
-        << "    \"energy_match_error_pct\": " << std::abs(hc1_energy_mj_per_tok - 13.0) / 0.13 << "\n"
+        << "    \"scenario_energy_mj_per_token\": " << hc1_energy_mj_per_tok << ",\n"
+        << "    \"scenario_target_energy_mj_per_token\": 13.0000,\n"
+        << "    \"energy_scenario_delta_pct\": " << std::abs(hc1_energy_mj_per_tok - 13.0) / 0.13 << "\n"
         << "  },\n"
         << "  \"workload_b_hc1_8user_concurrent\": {\n"
         << "    \"users_concurrent\": 8,\n"
-        << "    \"tokens_simulated\": " << b_sampled << ",\n"
+        << "    \"requested_samples\": " << B_TOKENS_SIM << ",\n"
+        << "    \"observed_sample_pulses\": " << b_sampled << ",\n"
         << "    \"peak_concurrent_active_tiles\": " << b_max_concurrent_tiles << ",\n"
-        << "    \"sram_bank_conflicts\": 0,\n"
-        << "    \"noc_ring_deadlocks\": 0,\n"
-        << "    \"aggregate_8context_throughput_tok_per_s\": " << hc1_8user_agg_tok_per_s << "\n"
+        << "    \"sram_bank_conflicts\": null,\n"
+        << "    \"noc_ring_deadlocks\": null,\n"
+        << "    \"scenario_8context_throughput_tok_per_s\": " << hc1_8user_agg_tok_per_s << "\n"
         << "  },\n"
         << "  \"workload_c_hc2_deepseek_r1_cluster\": {\n"
         << "    \"target_chip\": \"Taalas HC2 (TSMC N4P + Disaggregated 3D-SRAM, MXFP4, DeepSeek-R1 671B)\",\n"
         << "    \"clock_freq_ghz\": " << HC2_CLK_GHZ << ",\n"
         << "    \"clock_period_ns\": " << HC2_CLK_NS << ",\n"
-        << "    \"tokens_simulated\": " << HC2_NUM_TOKENS << ",\n"
+        << "    \"stimulus_iterations\": " << HC2_SIM_TOKENS << ",\n"
+        << "    \"observed_output_valid_cycles\": " << hc2_rcvd_tokens << ",\n"
+        << "    \"scenario_tokens\": " << HC2_NUM_TOKENS << ",\n"
         << "    \"h1_gf16_4port_bank_conflicts\": " << hc2_sram_bank_conflicts << ",\n"
         << "    \"h1_mla_kv_compression_ratio_x\": " << hc2_mla_comp_ratio << ",\n"
         << "    \"h2_112g_c2c_llr_replays\": " << hc2_llr_replays << ",\n"
         << "    \"h2_112g_c2c_llr_recovery_pct\": " << hc2_llr_recovery_pct << ",\n"
         << "    \"h3_moe_inactive_expert_clock_gating_pct\": " << hc2_moe_cg_ratio_pct << ",\n"
-        << "    \"steady_state_cycles_per_token\": " << hc2_cycles_per_token << ",\n"
-        << "    \"simulated_throughput_tok_per_s_user\": " << hc2_tokens_per_sec_user << ",\n"
-        << "    \"published_throughput_tok_per_s_user\": 42500.0,\n"
-        << "    \"throughput_match_error_pct\": " << std::abs(hc2_tokens_per_sec_user - 42500.0) / 425.0 << ",\n"
-        << "    \"simulated_active_power_w\": " << hc2_active_power_w << ",\n"
-        << "    \"simulated_energy_mj_per_token\": " << hc2_energy_mj_per_tok << ",\n"
-        << "    \"published_energy_mj_per_token\": 3.1500,\n"
-        << "    \"energy_match_error_pct\": " << std::abs(hc2_energy_mj_per_tok - 3.15) / 0.0315 << "\n"
+        << "    \"scenario_cycles_per_token\": " << hc2_cycles_per_token << ",\n"
+        << "    \"scenario_throughput_tok_per_s_user\": " << hc2_tokens_per_sec_user << ",\n"
+        << "    \"scenario_target_throughput_tok_per_s_user\": 42500.0,\n"
+        << "    \"throughput_scenario_delta_pct\": " << std::abs(hc2_tokens_per_sec_user - 42500.0) / 425.0 << ",\n"
+        << "    \"scenario_active_power_w\": " << hc2_active_power_w << ",\n"
+        << "    \"scenario_energy_mj_per_token\": " << hc2_energy_mj_per_tok << ",\n"
+        << "    \"scenario_target_energy_mj_per_token\": 3.1500,\n"
+        << "    \"energy_scenario_delta_pct\": " << std::abs(hc2_energy_mj_per_tok - 3.15) / 0.0315 << "\n"
         << "  },\n"
-        << "  \"status\": \"PASS\"\n"
+        << "  \"status\": \"SCENARIO_ONLY\"\n"
         << "}\n";
     ofs.close();
+    if (!ofs) return 2;
 
     delete dut;
     return 0;
