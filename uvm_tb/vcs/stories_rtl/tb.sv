@@ -101,7 +101,27 @@ module tb_stories;
     logic [8:0] eos_id_i,logit_id_o,token_o,pos_o;
     logic [19:0] token_i;
     logic signed [31:0] logit_o;
-    taalas_stories260k_top dut(.*);
+    localparam int ROWS=`STORIES_ROWS, BITS=`STORIES_BITS;
+    taalas_stories260k_top #(.MAC_ROWS(ROWS),.HEAD_BITS(BITS)) dut(.*);
+    initial $display("STORIES_CONFIG rows=%0d bits=%0d",ROWS,BITS);
+    // A second address oracle uses arithmetic on the incoming row-major
+    // stream. Check every low-byte word, including every padded down row.
+    if (ROWS==4) begin : check_banks
+        bit seen[16384];
+        always @(posedge clk) if (dut.write_w) begin
+            int a,base,beat_index,r,expected;
+            a=cfg_addr_i;
+            base=(a/2848)*2848+2144;
+            if (a>=base && a<14240) begin
+                r=(a-base)/11;
+                beat_index=(a-base)%11;
+                expected=(r%4)*4096+base/4+(r/4)*11+beat_index;
+            end else expected=((a/4)%4)*4096+(a/16)*4+a%4;
+            if (dut.mapped!==14'(expected) || seen[expected] || expected%4096>=4072)
+                `uvm_fatal("BANK","incorrect or duplicate bank address in static image")
+            seen[expected]=1;
+        end
+    end
     stories_status status();
     always #5 clk=~clk;
     int trace,cycle,reads,logits,retired,transactions;
@@ -234,8 +254,11 @@ module tb_stories;
         command(1,1,0,0); send_id(1048575); expect_error();
         cfg_space_i=2; cfg_addr_i=32768; cfg_valid_i=1;
         @(negedge clk); cfg_valid_i=0; expect_error();
+        cfg_space_i=6; cfg_addr_i=BITS==10 ? 2048 : 0; cfg_valid_i=1;
+        @(negedge clk); cfg_valid_i=0; expect_error();
         for (int id=0;id<512;id++) begin
             command(1,1,0,0); send_id(id);
+            @(negedge clk); // registered embedding read
             for (int i=0;i<64;i++) begin
                 @(negedge clk);
                 if (dut.tap!==1 || dut.tap_kind!==0 || dut.tap_index!==9'(i) || $isunknown(dut.tap_data))
@@ -271,7 +294,7 @@ module tb_stories;
             n++;
         end
         cfg_valid_i=0; $fclose(f); @(negedge clk);
-        if (n!=56857) `uvm_fatal("CFG",$sformatf("image size %0d",n))
+        if (n!=56857+(BITS==10 ? 2048 : 0)) `uvm_fatal("CFG",$sformatf("image size %0d",n))
         if (name=="smoke") boundaries();
         f=$fopen({root,"/",name,".txt"},"r");
         if (!f) `uvm_fatal("FILE","requests")

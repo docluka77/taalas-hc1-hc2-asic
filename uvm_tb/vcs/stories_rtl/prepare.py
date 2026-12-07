@@ -28,11 +28,22 @@ def load():
     return read_checkpoint(root/'stories260K.bin'), sp.SentencePieceProcessor(model_file=str(model))
 
 
-def image(p, out):
-    words,scales = [],[]
+def hardware(root):
+    return json.loads((root/'hardware.json').read_text())
+
+
+def image(p, out, bits=8):
+    words,scales,high = [],[],[]
     matrices = [p[k][l] for l in range(5) for k in ('q','k','v','o','gate','up','down')]
-    for m in matrices+[p['emb']]:
-        q,scale = quantize(m)
+    for i,m in enumerate(matrices+[p['emb']]):
+        if i==len(matrices) and bits==10:
+            scale=m.abs().amax(dim=1,keepdim=True).clamp_min(1e-12)/511
+            wide=(m/scale).round().clamp(-511,511).to(torch.int32)
+            for word in wide.reshape(-1,16).tolist():
+                high.append(sum(((v>>8)&3)<<(2*j) for j,v in enumerate(word)))
+            q=wide.to(torch.int8)
+        else:
+            q,scale = quantize(m)
         q = torch.nn.functional.pad(q,(0,(-q.shape[1])%16))
         words.extend(int.from_bytes(v.tobytes(),'little') for v in q.numpy().reshape(-1,16))
         scales.extend(torch.round(scale.flatten()*2**24).int().tolist())
@@ -48,6 +59,9 @@ def image(p, out):
     lut = [round(65536/(1+math.exp(-i/64))) for i in range(-768,769)]
     spaces = [words,scales,fixed(p['emb']),fixed(torch.cat(norm)),phase,lut]
     assert list(map(len,spaces))==[16288,3512,32768,704,2048,1537]
+    if bits==10:
+        assert len(high)==2048
+        spaces.append(high)
     with (out/'image.txt').open('w') as f:
         for bank,values in enumerate(spaces):
             for i,v in enumerate(values):
@@ -81,7 +95,7 @@ def requests(tok):
 if __name__=='__main__':
     out = Path(sys.argv[1])
     params,tok = load()
-    image(params,out)
+    image(params,out,hardware(out)["head_bits"])
     cases,sha = requests(tok)
     for case,items in cases.items():
         with (out/(case+'.txt')).open('w') as f:

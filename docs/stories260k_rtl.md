@@ -1,5 +1,7 @@
 # Stories260K from prompt IDs to generated tokens in RTL
 
+> Historical baseline at [7e46700](https://github.com/docluka77/taalas-hc1-hc2-asic/tree/7e467001267344f9a601a717efe614d186a0b15f). Use that revision for the commands and numbers below. The [current decoder](stories_parallel.md) uses synchronous memory and supports four parallel rows and a wider head.
+
 The [decoder](../rtl_v3/taalas_stories260k_top.sv) runs the five trained Transformer layers, KV history, tied vocabulary projection and greedy feedback in hardware simulation. Once the host loads weights and sends the prompt, it only needs to drain outputs. Text tokenization and detokenization run on the host. The [interface notes](../uvm_tb/vcs/stories_rtl/README.md) specify the complete image format, arithmetic and handshake contract.
 
 This is a dedicated single-stream top. The earlier HC1 and 32-layer reticle have a 96-bit activation payload, different layer arithmetic and a reduced sampler. They now preserve the complete token address by default. They still run their own reduced model. The 64-user scheduler, ECC status and physical partition results from those designs do not transfer to this decoder.

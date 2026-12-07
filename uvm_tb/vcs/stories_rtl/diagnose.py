@@ -10,8 +10,8 @@ from prepare import assets, load, requests, CHECKPOINT_SHA, TOKENIZER_SHA
 from reference import checkpoint, weights, Float, Fixed
 
 
-def dequant(x):
-    q,s=weights(x)
+def dequant(x,bits=8):
+    q,s=weights(x,bits)
     return (q*s[:,None]/2**24).astype(np.float32)
 
 
@@ -27,7 +27,8 @@ def main():
     p=checkpoint(assets()/'stories260K.bin')
     matrices=('q','k','v','o','gate','up','down')
     approx={k:np.stack([dequant(layer) for layer in p[k]]) for k in matrices}
-    head=dequant(p['emb'])
+    bits=receipt.get('hardware',{}).get('head_bits',8)
+    head=dequant(p['emb'],bits)
     results=[]
     row=next(r for r in receipt['results'] if r['case']=='greedy')
     for spec,run in zip(cases['greedy'],row['requests']):
@@ -47,7 +48,7 @@ def main():
             save('blocks_only' if quant else 'fp32',logits)
             save('all_matrix_weights' if quant else 'head_only',head@stages[5,13])
         # Hold the complete fixed decoder history constant, change only the final projection.
-        model=Fixed(p)
+        model=Fixed(p,bits)
         for token in history:
             stages,logits=model.step(token)
         save('fixed_blocks_float_head',p['emb']@(stages[5,13]/65536.))

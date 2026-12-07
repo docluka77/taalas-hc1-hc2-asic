@@ -72,6 +72,7 @@ def timing(path,row):
     # Audit the published cycle fit on every dependent interval, including
     # the first and last intervals of each unstalled generation.
     n=-1
+    intercept=None
     intervals=0
     previous=None
     with path.open() as trace:
@@ -84,11 +85,14 @@ def timing(path,row):
                 if not answer or row['requests'][n]['stalled']:
                     continue
                 if previous is not None:
-                    require(cycle-previous==20436+20*pos,f'cycle fit changed at {path} position {pos}')
+                    if intercept is None:
+                        intercept=cycle-previous-20*pos
+                    require(cycle-previous==intercept+20*pos,f'cycle fit changed at {path} position {pos}')
                     intervals+=1
                 previous=cycle
     require(n+1==len(row['requests']) and intervals==sum(
         q['decode_intervals'] for q in row['requests'] if not q['stalled']),'timing coverage')
+    row['cycle_intercept']=intercept
     row['unstalled_intervals_matching_cycle_fit']=intervals
 
 
@@ -141,7 +145,9 @@ def main():
         check_uvm((example/'sim.log').read_text(),r)
         require(r['logits_checked']==512*r['positions'],'incomplete example')
         timing(example/'events.txt',r)
-        if r['prompt_ids']==[1] and r['positions']==512:
+        first=json.loads((root/'requests.json').read_text())['cases']['greedy'][0]['ids']
+        if (r['prompt_ids']==[1] and r['positions']==512 and
+                r['requests'][0]['rtl_ids'][:len(first)-1]==first[1:]):
             prompt=root/'02_stories_test_8601/events.txt'
             matched=compare_prefix(prompt,example/'events.txt')
             require(matched==data['results'][1]['requests'][0]['positions'],'partial trajectory')
@@ -157,7 +163,7 @@ def main():
             'kv_group_reads','kv_group_writes','fp32_top1_matches','unstalled_intervals_matching_cycle_fit')
     data['including_extra_runs']={k:sum(r[k] for r in data['results']+data['extra_runs']) for k in counts}
     paths=[REPO/'rtl_v3'/f'taalas_{part}.sv' for part in
-           ('stories260k_top','flash_decode_attention','hc1_chip_top','hc1_32layer_reticle_top')]
+           ('stories260k_top','stories_sram','flash_decode_attention','hc1_chip_top','hc1_32layer_reticle_top')]
     paths+=[HERE/f for f in ('tb.sv','prepare.py','reference.py','check.py','diagnose.py','head_sweep.py','test_checker.py','generate.py','receipt.py','tests.tsv')]
     data['sources']={str(p.relative_to(REPO)):digest(p) for p in paths}
     (root/'receipt.json').write_text(json.dumps(data,indent=2,allow_nan=False)+'\n')

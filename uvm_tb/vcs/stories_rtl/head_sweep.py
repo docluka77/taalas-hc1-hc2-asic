@@ -57,7 +57,7 @@ def main():
         dots=x@q.T
         require(int(np.abs(dots).max())*int(scale.max())+2**23<2**63,'overflow')
         logits=sat((dots*scale+2**23)//2**24)
-        if bits==8:
+        if bits==receipt.get('hardware',{}).get('head_bits',8):
             same(logits.ravel(),observed.ravel(),'reconstructed baseline head')
         table[str(bits)]=score(logits/65536.)
     table['floating_head']=score((x/65536.)@p['emb'].T)

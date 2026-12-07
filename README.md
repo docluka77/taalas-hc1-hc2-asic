@@ -1,6 +1,6 @@
 # Taalas HC1 and HC2 architecture experiments
 
-**[Run Stories260K end to end in RTL](docs/stories260k_rtl.md)** · [Decoder](rtl_v3/taalas_stories260k_top.sv) · [VCS/UVM and references](uvm_tb/vcs/stories_rtl)
+**[Stories260K parallel MAC, synchronous SRAM and INT8/INT10 results](docs/stories_parallel.md)** · [Decoder](rtl_v3/taalas_stories260k_top.sv) · [VCS/UVM and references](uvm_tb/vcs/stories_rtl)
 
 **[Benchmark results, official comparison and reproduction commands](docs/official_benchmark_comparison.md)**
 

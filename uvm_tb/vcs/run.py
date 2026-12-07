@@ -111,6 +111,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="new directory for this run")
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=1)
     parser.add_argument("--coverage", action="store_true")
+    parser.add_argument("--stories-rows",type=int,choices=(1,4),default=4)
+    parser.add_argument("--head-bits",type=int,choices=(8,10),default=8)
+    parser.add_argument("--stories-sg13",type=Path,help="IHP functional SRAM views for stories_rtl")
     parser.add_argument("--kv-pipeline", action="store_true",
                         help="verify the registered ECC-to-Flash boundary on supported HC1 and reticle suites")
     parser.add_argument("--kv-sg13", type=Path, metavar="VIEW_DIR",
@@ -167,6 +170,20 @@ def main():
                 command.extend(shlex.split((suite / "compile.args").read_text()))
             if args.coverage:
                 command.extend(["-cm", METRICS, "-cm_dir", str(build / "compile.vdb")])
+            if name=="stories_rtl":
+                command.extend([f"+define+STORIES_ROWS={args.stories_rows}",
+                                f"+define+STORIES_BITS={args.head_bits}"])
+                models={}
+                if args.stories_sg13:
+                    views=args.stories_sg13.resolve(strict=True)
+                    command.extend(["+define+TAALAS_STORIES_SG13","+define+FUNCTIONAL","+incdir+"+str(views)])
+                    for suffix in ("core_behavioral","core_behavioral_bm_bist",
+                                   "8192x32_c4","4096x16_c3_bm_bist"):
+                        path=views/("RM_IHPSG13_1P_"+suffix+".v")
+                        models[path.name]=hashlib.sha256(path.read_bytes()).hexdigest()
+                        command.append(str(path))
+                (build/"hardware.json").write_text(json.dumps(dict(rows=args.stories_rows,
+                    head_bits=args.head_bits,macro_models=models),indent=2)+"\n")
             command.extend(kv_flags)
             command.extend(sources(suite / "sources.f"))
             command.extend(kv_sources)

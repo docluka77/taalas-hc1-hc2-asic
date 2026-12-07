@@ -7,7 +7,7 @@ import subprocess
 import time
 
 from check import check_case, check_uvm
-from prepare import assets, image, load, CHECKPOINT_SHA, TOKENIZER_SHA
+from prepare import hardware, assets, image, load, CHECKPOINT_SHA, TOKENIZER_SHA
 from reference import checkpoint
 
 
@@ -26,7 +26,8 @@ def main():
         ap.error(f'prompt has {len(ids)} IDs including BOS, require 1 <= tokens <= {513-len(ids)}')
     root=args.out.resolve()
     root.mkdir(parents=True,exist_ok=False)
-    image(params,root)
+    hw=hardware(args.build)
+    image(params,root,hw['head_bits'])
     req=dict(name='custom',ids=ids,outputs=args.tokens,stop=not args.ignore_eos,stall=False,targets=[])
     with (root/'custom.txt').open('w') as f:
         print(len(ids),args.tokens,int(req['stop']),tok.eos_id(),0,*ids,file=f)
@@ -37,9 +38,9 @@ def main():
         subprocess.run(command,cwd=root,stdout=log,stderr=subprocess.STDOUT,timeout=1800,check=True)
     elapsed=time.monotonic()-start
     log=(root/'sim.log').read_text()
-    result=check_case(root/'events.txt','greedy',[req],checkpoint(assets()/'stories260K.bin'),tok)
+    result=check_case(root/'events.txt','greedy',[req],checkpoint(assets()/'stories260K.bin'),tok,hw['head_bits'])
     check_uvm(log,result)
-    result.update(case='custom',stop_on_eos=req['stop'],answer_limit=args.tokens,prompt_text=args.prompt,prompt_ids=ids,checkpoint=CHECKPOINT_SHA,
+    result.update(case='custom',hardware=hw,stop_on_eos=req['stop'],answer_limit=args.tokens,prompt_text=args.prompt,prompt_ids=ids,checkpoint=CHECKPOINT_SHA,
                   tokenizer=TOKENIZER_SHA,image=hashlib.sha256((root/'image.txt').read_bytes()).hexdigest(),
                   simulator_wall_seconds=elapsed)
     (root/'verified.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')

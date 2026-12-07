@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from prepare import assets, load, requests, CHECKPOINT_SHA, TOKENIZER_SHA
+from prepare import hardware, assets, load, requests, CHECKPOINT_SHA, TOKENIZER_SHA
 from reference import checkpoint, Fixed, Float
 
 NAMES={0:'embedding',1:'attention_norm',2:'q',3:'k',4:'v',5:'output_projection',6:'attention_residual',
@@ -112,7 +112,7 @@ def position(lines,pos):
     raise ValueError('missing retirement')
 
 
-def check_case(path,case,items,p,tok):
+def check_case(path,case,items,p,tok,bits=8):
     errors=Errors()
     results=[]
     total=correct=agree=overlap=fp_correct=targets=reads=stage_lanes=stage_bits=0
@@ -121,7 +121,7 @@ def check_case(path,case,items,p,tok):
     signatures={}
     with path.open() as lines:
         if case=='smoke':
-            embeddings=Fixed(p).emb
+            embeddings=Fixed(p,bits).emb
             for i in range(512):
                 for j in range(64):
                     require(fields(lines,'E',3)==[i,j,int(embeddings[i,j])],f'embedding {i}/{j}')
@@ -133,7 +133,7 @@ def check_case(path,case,items,p,tok):
             eos=r.get('eos',tok.eos_id())
             start,=fields(lines,'B',1)
             require(start>previous,'command order')
-            fixed,fp=Fixed(p),Float(p)
+            fixed,fp=Fixed(p,bits),Float(p)
             split=None
             answer_times=[]
             answer_ids=[]
@@ -253,6 +253,7 @@ def main():
     parser.add_argument('--case',choices=CASES,help='diagnostic replay of one completed case')
     a=parser.parse_args()
     root=a.build
+    hw=hardware(root)
     _,tok=load()
     cases,sha=requests(tok)
     spec=json.loads((root/'requests.json').read_text())
@@ -266,7 +267,8 @@ def main():
             continue
         path=root/f'{i+1:02d}_stories_test_{8600+i}'
         log=(path/'sim.log').read_text()
-        row=check_case(path/'events.txt',case,cases[case],p,tok)
+        require(f"STORIES_CONFIG rows={hw['rows']} bits={hw['head_bits']}" in log,'simulator configuration')
+        row=check_case(path/'events.txt',case,cases[case],p,tok,hw['head_bits'])
         check_uvm(log,row)
         rows.append(row)
         (path/'metrics.json').write_text(json.dumps(row,indent=2,allow_nan=False)+'\n')
@@ -274,7 +276,7 @@ def main():
     if not a.case:
         require(len(rows)==4,'missing case')
         spec.pop('cases')
-        (root/'verified.json').write_text(json.dumps(dict(spec,results=rows),indent=2,allow_nan=False)+'\n')
+        (root/'verified.json').write_text(json.dumps(dict(spec,hardware=hw,results=rows),indent=2,allow_nan=False)+'\n')
 
 
 if __name__=='__main__':

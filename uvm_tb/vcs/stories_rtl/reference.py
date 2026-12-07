@@ -61,8 +61,8 @@ def rms(x,gamma):
     return sat((mul(x,gamma)*inv+(1<<23))//(1<<24))
 
 
-def weights(a):
-    step = np.maximum(np.max(np.abs(a),axis=1,keepdims=True),np.float32(1e-12))/np.float32(127)
+def weights(a,bits=8):
+    step = np.maximum(np.max(np.abs(a),axis=1,keepdims=True),np.float32(1e-12))/np.float32((1<<(bits-1))-1)
     return np.rint(a/step).astype(np.int64), np.rint(step[:,0]*(1<<24)).astype(np.int64)
 
 
@@ -86,12 +86,12 @@ def attention(q,k,v):
 
 
 class Fixed:
-    def __init__(self,p):
+    def __init__(self,p,bits=8):
         self.emb=fixed(p['emb'])
         self.g={k:fixed(p[k]) for k in ('attnorm','ffnnorm','norm')}
         self.w={(l,k):weights(p[k][l]) for l in range(5)
                 for k in ('q','k','v','o','gate','up','down')}
-        self.w[5,'head']=weights(p['emb'])
+        self.w[5,'head']=weights(p['emb'],bits)
         self.kv=np.empty((5,2,512,4,8),dtype=np.int64)
         self.pos=0
 

@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 
 from check import check_case, require
-from prepare import assets, load, requests
+from prepare import hardware, assets, load, requests
 from reference import checkpoint
 
 
@@ -17,7 +17,7 @@ def main():
     cases,_=requests(tok)
     params=checkpoint(assets()/'stories260K.bin')
     def check(path):
-        return check_case(path,'smoke',cases['smoke'],params,tok)
+        return check_case(path,'smoke',cases['smoke'],params,tok,hardware(root)['head_bits'])
     check(root/'01_stories_test_8600/events.txt')
     mutations=[('embedding','E',3),('feedback_id','D',2),('norm','T 0 1',4),
                ('output_projection','T 0 5',4),('down','T 0 12',4),

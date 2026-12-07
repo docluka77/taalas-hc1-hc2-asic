@@ -1,0 +1,68 @@
+// Single-port, one-edge read. The portable backend deliberately has the same
+// latency. Consumers use dout only on a qualified response. No array reset.
+module taalas_stories_sram #(
+    parameter int DEPTH=4096, WIDTH=32,
+    localparam int AW=$clog2(DEPTH)
+) (
+    input logic clk,en,we,
+    input logic [AW-1:0] addr,
+    input logic [WIDTH-1:0] din,
+    output logic [WIDTH-1:0] dout
+);
+`ifdef TAALAS_STORIES_SG13
+    // Use the two families with complete slow/typical/fast views.
+    localparam int MW=DEPTH<=4096 ? 16 : 32;
+    localparam int MA=MW==16 ? 12 : 13;
+    localparam int NW=(WIDTH+MW-1)/MW, ND=(DEPTH+(1<<MA)-1)>>MA;
+    localparam int SW=ND==1 ? 1 : $clog2(ND);
+    wire [SW-1:0] slice=SW'(addr>>MA);
+    wire [NW*MW-1:0] padded=(NW*MW)'(din);
+    wire [NW*MW-1:0] data[ND];
+    logic [SW-1:0] selected;
+    always_ff @(posedge clk) if (en && !we) selected<=slice;
+    assign dout=WIDTH'(data[ND==1 ? 0 : selected]);
+    for (genvar d=0;d<ND;d++) begin : depth
+        wire ce=en && slice==SW'(d);
+        for (genvar w=0;w<NW;w++) begin : width_bank
+            if (MW==32) begin : wide
+                RM_IHPSG13_1P_8192x32_c4 ram(
+                    .A_CLK(clk),.A_MEN(ce),.A_WEN(we),.A_REN(!we),.A_DLY(1'b1),
+                    .A_ADDR(13'(addr)),.A_DIN(padded[w*MW+:MW]),.A_DOUT(data[d][w*MW+:MW]));
+            end else begin : narrow
+                RM_IHPSG13_1P_4096x16_c3_bm_bist ram(
+                    .A_CLK(clk),.A_MEN(ce),.A_WEN(we),.A_REN(!we),.A_DLY(1'b1),
+                    .A_ADDR(12'(addr)),.A_DIN(padded[w*MW+:MW]),.A_DOUT(data[d][w*MW+:MW]),
+                    .A_BM(16'hffff),.A_BIST_CLK(1'b0),.A_BIST_EN(1'b0),.A_BIST_MEN(1'b0),
+                    .A_BIST_WEN(1'b0),.A_BIST_REN(1'b0),.A_BIST_ADDR(12'b0),
+                    .A_BIST_DIN(16'b0),.A_BIST_BM(16'b0));
+            end
+        end
+    end
+`else
+    logic [WIDTH-1:0] mem[0:DEPTH-1];
+    always_ff @(posedge clk) if (en) begin
+        if (we) mem[addr]<=din;
+        else dout<=mem[addr];
+    end
+`endif
+endmodule
+
+// A 16-lane dot beat. Explicit signed 32 x B products and a balanced sum.
+// The 48-bit accumulator covers 176 products even at full signed INT10 range.
+module taalas_stories_mac #(parameter int B=8)(
+    input logic [511:0] vector_i,
+    input logic [127:0] low_i,
+    input logic [31:0] high_i,
+    input logic wide_i,
+    output logic signed [47:0] partial_o
+);
+    wire signed [47:0] tree[1:31];
+    for (genvar i=0;i<16;i++) begin : product
+        wire signed [7:0] lo=low_i[8*i+:8];
+        wire signed [B-1:0] w=wide_i ? B'({high_i[2*i+:2],lo}) : B'($signed(lo));
+        wire signed [31:0] x=vector_i[32*i+:32];
+        assign tree[16+i]=x*w;
+    end
+    for (genvar i=1;i<16;i++) assign tree[i]=tree[2*i]+tree[2*i+1];
+    assign partial_o=tree[1];
+endmodule
