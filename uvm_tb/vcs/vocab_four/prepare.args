@@ -1,0 +1,1 @@
+uvm_tb/vcs/llama_projection/prepare.py --classifier-only

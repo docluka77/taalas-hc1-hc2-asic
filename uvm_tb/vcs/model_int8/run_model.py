@@ -50,9 +50,47 @@ def read_checkpoint(path):
     return params
 
 
-def quantize(x):
-    step = x.abs().amax(dim=-1,keepdim=True).clamp_min(1e-12)/127
-    return (x/step).round().clamp(-127,127).to(torch.int8),step
+def quantize(x, limit=127):
+    step = x.abs().amax(dim=-1,keepdim=True).clamp_min(1e-12)/limit
+    return (x/step).round().clamp(-limit,limit).to(torch.int8),step
+
+
+def error_split(matrix):
+    """Fit scales per row using weights alone, with the same exception budget."""
+    count = (matrix.shape[1]+15)//16
+    # Include the magnitude baseline in the search so row SSE cannot regress.
+    baseline = weight_planes(matrix, "mixed36")
+    best = ((matrix-sum(q*step for q,step in baseline))**2).sum(1,keepdim=True)
+    peak = matrix.abs().amax(dim=1, keepdim=True).clamp_min(1e-12)
+    for i in range(1, 41):
+        step = peak*(i/40)/3
+        coarse = (matrix/step).round().clamp(-3,3).to(torch.int8)
+        error = (matrix-coarse*step).abs()
+        select = error.argsort(dim=1, descending=True, stable=True)[:, :count]
+        mask = torch.zeros_like(matrix, dtype=torch.bool).scatter_(1, select, True)
+        coarse = coarse.masked_fill(mask, 0)
+        fine, scale = quantize(matrix.masked_fill(~mask, 0), 31)
+        loss = (matrix-coarse*step-fine*scale).square().sum(1,keepdim=True)
+        take = loss < best
+        baseline = [(torch.where(take,q,old),torch.where(take,sc,old_sc))
+                    for (old,old_sc),(q,sc) in zip(baseline,[(coarse,step),(fine,scale)])]
+        best = torch.minimum(best, loss)
+    return baseline
+
+
+def weight_planes(matrix, mode):
+    if mode == "mixed36_mse":
+        return error_split(matrix)
+    if mode != "mixed36":
+        return [quantize(matrix, {"int8":127, "int6":31, "int3":3}[mode])]
+    # Experimental split. Keep the largest 1/16 of each row in a separate
+    # signed six-bit plane with its own scale. Both planes use real RTL dots.
+    count = (matrix.shape[1]+15)//16
+    indices = matrix.abs().argsort(dim=1, descending=True, stable=True)[:, :count]
+    outliers = torch.zeros_like(matrix, dtype=torch.bool)
+    outliers.scatter_(1, indices, True)
+    return [quantize(matrix.masked_fill(outliers, 0), 3),
+            quantize(matrix.masked_fill(~outliers, 0), 31)]
 
 
 def words(array):
@@ -61,27 +99,45 @@ def words(array):
 
 
 class MatrixBinding:
-    def __init__(self, params, image):
+    def __init__(self, params, image, mode="int8", rtl_head=False):
+        self.rtl_head = rtl_head
+        self.ranked = self.rank_changes = self.classifier_calls = 0
+        self.last_token = None
         self.table = {}
         self.requests = self.dots = self.attentions = 0
         data = []
         matrices = [((name,l),params[name][l]) for name in ('q','k','v','o','gate','up','down')
                     for l in range(L)]
         for key, matrix in matrices+[(('emb',0),params['emb'])]:
-            q,step = quantize(matrix)
-            padded = np.pad(q.numpy(),((0,0),(0,(-matrix.shape[1])%16)))
-            self.table[key] = (len(data),padded,step.flatten())
-            data.extend(words(padded))
-        if len(data)>20000:
+            self.table[key] = []
+            encoding = mode
+            if mode=="mixed36_head6":
+                encoding = "int6" if key==("emb",0) else "mixed36_mse"
+            for q,step in weight_planes(matrix, encoding):
+                padded = np.pad(q.numpy(),((0,0),(0,(-matrix.shape[1])%16)))
+                self.table[key].append((len(data),padded,step.flatten()))
+                data.extend(words(padded))
+        capacity = 40000
+        if len(data)>capacity:
             raise ValueError('ROM image exceeds programmed depth')
-        image.write_text('\n'.join(data+['0']*(20000-len(data)))+'\n')
+        image.write_text('\n'.join(data+['0']*(capacity-len(data)))+'\n')
 
     def __call__(self, key, x):
-        offset, matrix, scale = self.table[key]
+        self.classifier_calls += int(key==("emb",0))
         q,step = quantize(x)
+        values = [self.project_plane(key, plane, q, step) for plane in self.table[key]]
+        return sum(values)
+
+    def project_plane(self, key, plane, q, step):
+        offset, matrix, scale = plane
         padded = np.pad(q.numpy(),(0,matrix.shape[1]-len(q)))
         rows,width = matrix.shape
         request = [f'{offset} {rows} {width//16}',*words(padded)]
+        rank = self.rtl_head and key==("emb",0)
+        if rank:
+            scales = (scale.double()/scale.max()*65535).round().to(torch.int64).numpy()
+            request[0] = f'{-3-offset} {rows} {width//16}'
+            request.extend(map(str, scales))
         self.request.write('\n'.join(request)+'\n')
         self.request.flush()
         result = np.array([int(self.response.readline()) for _ in range(rows)],dtype=np.int32)
@@ -89,7 +145,16 @@ class MatrixBinding:
         np.testing.assert_array_equal(result,expected,err_msg=str(key))
         self.requests+=1
         self.dots+=rows
-        return torch.from_numpy(result).float()*step*scale
+        logits = torch.from_numpy(result).float()*step*scale
+        if rank:
+            token,score = map(int,self.response.readline().split())
+            scores = expected.astype(np.int64)*scales
+            if token!=int(scores.argmax()) or score!=int(scores.max()):
+                raise ValueError("RTL vocabulary decision mismatch")
+            self.last_token = token
+            self.ranked += 1
+            self.rank_changes += int(token!=int(logits.argmax()))
+        return logits
 
 
     def attention(self, q, keys, values):
@@ -174,9 +239,12 @@ def evaluate_validation(params,binding,tokenizer,float_projection,path,stories):
         raise ValueError('insufficient records in validation text')
     sums=[0.,0.]
     positions=top1=top5=0
-    squared=max_error=0.
+    squared=max_error=kl_sum=0.
+    correct=[0,0]
+    paired_nll=[]
     for index in range(stories):
         # Spread the deterministic sample across the file.
+        before=sums.copy()
         text=records[index*len(records)//stories]
         tokens=[tokenizer.bos_id(),*tokenizer.encode(text)[:48]]
         ref,rtl=Decoder(params,float_projection),Decoder(params,binding)
@@ -188,9 +256,16 @@ def evaluate_validation(params,binding,tokenizer,float_projection,path,stories):
             delta=a-b
             squared+=float(delta.square().sum())
             max_error=max(max_error,float(delta.abs().max()))
-            sums[0]-=float(a.log_softmax(0)[target])
-            sums[1]-=float(b.log_softmax(0)[target])
+            log_ref,log_rtl=a.log_softmax(0),b.log_softmax(0)
+            kl_sum+=float((log_ref.exp()*(log_ref-log_rtl)).sum())
+            correct[0]+=int(a.argmax()==target)
+            correct[1]+=int(b.argmax()==target)
+            sums[0]-=float(log_ref[target])
+            sums[1]-=float(log_rtl[target])
+        paired_nll.append((sums[1]-before[1])-(sums[0]-before[0]))
     return dict(file_sha256=hashlib.sha256(raw).hexdigest(),stories=stories,positions=positions,
+                float_next_token_correct=correct[0],rtl_next_token_correct=correct[1],
+                mean_kl_nats=kl_sum/positions,story_delta_nll=paired_nll,
                 top1_match=top1,mean_top5_overlap=top5/(5*positions),
                 max_abs_error=max_error,logits_rmse=(squared/(V*positions))**0.5,
                 float_perplexity=float(np.exp(sums[0]/positions)),
@@ -224,7 +299,8 @@ def evaluate(params, binding, tokenizer, decode_steps, validation=None, stories=
         for decoder, logits in [(ref,a),(rtl,b)]:
             seq=[]
             for _ in range(decode_steps):
-                token=int(logits.argmax())
+                token=(binding.last_token if decoder is rtl and binding.rtl_head
+                       else int(logits.argmax()))
                 seq.append(token)
                 if token==tokenizer.eos_id(): break
                 logits=decoder.step(token)
@@ -249,7 +325,12 @@ def main():
     parser.add_argument('--stories',type=int,default=8,choices=range(1,33))
     parser.add_argument('--timeout',type=int,default=300,help='maximum live VCS session seconds')
     parser.add_argument('--decode',type=int,default=16,choices=range(1,65))
+    parser.add_argument('--weights',choices=('int8','int6','int3','mixed36','mixed36_mse','mixed36_head6'),default='int8')
+    parser.add_argument('--rtl-head',action='store_true',
+                        help='use hardware row scaling and greedy selection for single-plane weights')
     args=parser.parse_args()
+    if args.rtl_head and args.weights in ("mixed36","mixed36_mse"):
+        parser.error("--rtl-head requires a single classifier weight plane")
     if hashlib.sha256(args.tokenizer.read_bytes()).hexdigest()!=TOKENIZER_SHA:
         raise ValueError('unexpected tokenizer hash')
     tokenizer=sp.SentencePieceProcessor(model_file=str(args.tokenizer))
@@ -259,11 +340,12 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     env=dict(os.environ,TMPDIR=str(out),TMP=str(out),TEMP=str(out))
     params=read_checkpoint(args.checkpoint)
-    binding=MatrixBinding(params,out/'weights.hex')
+    binding=MatrixBinding(params,out/'weights.hex',args.weights,args.rtl_head)
     with (out/'compile.log').open('w') as log:
         subprocess.run(['vcs','-full64','-sverilog','-timescale=1ns/1ps','-ntb_opts','uvm-1.2','-top','tb_model_int8',
                         '-cc',env.get('VCS_CC','gcc'),'-cpp',env.get('VCS_CXX','g++'),
-                        str(ROOT/'rtl_v3/taalas_int8_dot.sv'),str(ROOT/'rtl_v3/taalas_flash_decode_attention.sv'),str(HERE/'tb.sv'),'-o','simv'],
+                        str(ROOT/'rtl_v3/taalas_int8_dot.sv'),str(ROOT/'rtl_v3/taalas_scaled_argmax.sv'),
+                        str(ROOT/'rtl_v3/taalas_vocab_projection.sv'),str(ROOT/'rtl_v3/taalas_flash_decode_attention.sv'),str(HERE/'tb.sv'),'-o','simv'],
                        cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=360)
     for name in ('request','response'):
         os.mkfifo(out/name)
@@ -297,7 +379,11 @@ def main():
         raise ValueError('UVM raised errors')
     if '[NEW_UVM_PASS]' not in transcript or f'outputs={binding.dots} attention={binding.attentions}' not in transcript:
         raise ValueError('incomplete simulation')
-    result.update(checkpoint_sha=CHECKPOINT_SHA,tokenizer_sha=TOKENIZER_SHA)
+    if args.rtl_head:
+        if binding.ranked!=binding.classifier_calls:
+            raise ValueError("incomplete classifier coverage")
+        result.update(rtl_head_decisions=binding.ranked,scale_rounding_changes=binding.rank_changes)
+    result.update(weight_mode=args.weights,checkpoint_sha=CHECKPOINT_SHA,tokenizer_sha=TOKENIZER_SHA)
     (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
     print(result['aggregate'],result['matrices'],result['dots'])
     if 'validation' in result: print(result['validation'])

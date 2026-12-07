@@ -1,0 +1,82 @@
+{
+  "matrices": [
+    {
+      "name": "q",
+      "rows": 4096,
+      "width": 4096,
+      "beats": 1048576,
+      "drain": 2,
+      "winner": 2604,
+      "score": 77678270245
+    },
+    {
+      "name": "k",
+      "rows": 1024,
+      "width": 4096,
+      "beats": 262144,
+      "drain": 2,
+      "winner": 1018,
+      "score": 59139726470
+    },
+    {
+      "name": "v",
+      "rows": 1024,
+      "width": 4096,
+      "beats": 262144,
+      "drain": 2,
+      "winner": 404,
+      "score": 55905923315
+    },
+    {
+      "name": "o",
+      "rows": 4096,
+      "width": 4096,
+      "beats": 1048576,
+      "drain": 2,
+      "winner": 2085,
+      "score": 66706476800
+    },
+    {
+      "name": "gate",
+      "rows": 14336,
+      "width": 4096,
+      "beats": 3670016,
+      "drain": 2,
+      "winner": 10696,
+      "score": 66191783490
+    },
+    {
+      "name": "up",
+      "rows": 14336,
+      "width": 4096,
+      "beats": 3670016,
+      "drain": 2,
+      "winner": 12252,
+      "score": 82533327772
+    },
+    {
+      "name": "down",
+      "rows": 4096,
+      "width": 14336,
+      "beats": 3670016,
+      "drain": 2,
+      "winner": 1540,
+      "score": 117137027917
+    },
+    {
+      "name": "classifier",
+      "rows": 128256,
+      "width": 4096,
+      "beats": 32833536,
+      "drain": 3,
+      "winner": 64468,
+      "score": 122859412713
+    }
+  ],
+  "four_bank": {
+    "beats": 8208384,
+    "drain": 5,
+    "winner": 64468,
+    "score": 122859412713
+  }
+}

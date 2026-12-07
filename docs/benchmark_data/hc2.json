@@ -1,0 +1,29 @@
+{
+  "link": [
+    {
+      "mode": "lanes",
+      "frames": 288,
+      "crc": 0,
+      "replays": 0,
+      "first_cycles": 13,
+      "span_cycles": 1221
+    },
+    {
+      "mode": "fault",
+      "frames": 288,
+      "crc": 21,
+      "replays": 21,
+      "first_cycles": 15,
+      "span_cycles": 1156
+    },
+    {
+      "mode": "fp",
+      "frames": 288,
+      "crc": 41,
+      "replays": 41,
+      "first_cycles": 15,
+      "span_cycles": 1352
+    }
+  ],
+  "scale_lane_results": 65536
+}

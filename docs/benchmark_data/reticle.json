@@ -1,0 +1,185 @@
+[
+  {
+    "slots": 8,
+    "prompt_offset": 0,
+    "host_ttft_cycles": [
+      2955
+    ],
+    "host_mean_gap_cycles": 2572.0,
+    "gap_increment_if_constant": 32,
+    "first_gap_cycles": [
+      2476
+    ],
+    "last_gap_cycles": [
+      2668
+    ],
+    "active": 1,
+    "prompt": 8,
+    "outputs_per_user": 8,
+    "positions_checked": 15,
+    "layer_vectors_checked": 480,
+    "host_reads_checked": 15,
+    "ttft_cycles": [
+      2954
+    ],
+    "decode_intervals": 7,
+    "mean_gap_cycles": 2572.0,
+    "p50_gap_cycles": 2572.0,
+    "p95_gap_cycles": 2658.4,
+    "min_gap_cycles": 2476,
+    "max_gap_cycles": 2668,
+    "user_tokens_per_cycle": [
+      0.00038880248833592535
+    ],
+    "aggregate_decode_tokens_per_cycle": 0.00038880248833592535,
+    "first_to_last_retirement_cycles": 18004,
+    "required_mhz_for_17k_mean_gap": 43.724000000000004,
+    "trace_sha256": "336cdd429547824e83ac523f7d45004a4baeb01023bb11352477acfec582a68d"
+  },
+  {
+    "slots": 8,
+    "prompt_offset": 0,
+    "host_ttft_cycles": [
+      5991,
+      6060,
+      6129,
+      6198,
+      6267,
+      6336,
+      6405,
+      6474
+    ],
+    "host_mean_gap_cycles": 2479.5,
+    "gap_increment_if_constant": 32,
+    "first_gap_cycles": [
+      2380,
+      2381,
+      2382,
+      2383,
+      2384,
+      2385,
+      2386,
+      2387
+    ],
+    "last_gap_cycles": [
+      2572,
+      2573,
+      2574,
+      2575,
+      2576,
+      2577,
+      2578,
+      2579
+    ],
+    "active": 8,
+    "prompt": 8,
+    "outputs_per_user": 8,
+    "positions_checked": 120,
+    "layer_vectors_checked": 3840,
+    "host_reads_checked": 120,
+    "ttft_cycles": [
+      5990,
+      6059,
+      6128,
+      6197,
+      6266,
+      6335,
+      6404,
+      6473
+    ],
+    "decode_intervals": 56,
+    "mean_gap_cycles": 2479.5,
+    "p50_gap_cycles": 2479.5,
+    "p95_gap_cycles": 2576.25,
+    "min_gap_cycles": 2380,
+    "max_gap_cycles": 2579,
+    "user_tokens_per_cycle": [
+      0.0004038772213247173,
+      0.0004037141703673799,
+      0.0004035512510088781,
+      0.0004033884630899556,
+      0.0004032258064516129,
+      0.00040306328093510683,
+      0.00040290088638195,
+      0.0004027386226339106
+    ],
+    "aggregate_decode_tokens_per_cycle": 0.003134796238244514,
+    "first_to_last_retirement_cycles": 17864,
+    "required_mhz_for_17k_mean_gap": 42.151500000000006,
+    "trace_sha256": "7dd04e7f71352ff22854c5b742231509c49423800a5b61c51e2e7cb77950eb24"
+  },
+  {
+    "slots": 8,
+    "prompt_offset": 0,
+    "host_ttft_cycles": [
+      23175
+    ],
+    "host_mean_gap_cycles": 7308.0,
+    "gap_increment_if_constant": 32,
+    "first_gap_cycles": [
+      6316
+    ],
+    "last_gap_cycles": [
+      8300
+    ],
+    "active": 1,
+    "prompt": 128,
+    "outputs_per_user": 64,
+    "positions_checked": 191,
+    "layer_vectors_checked": 6112,
+    "host_reads_checked": 191,
+    "ttft_cycles": [
+      23174
+    ],
+    "decode_intervals": 63,
+    "mean_gap_cycles": 7308.0,
+    "p50_gap_cycles": 7308.0,
+    "p95_gap_cycles": 8200.8,
+    "min_gap_cycles": 6316,
+    "max_gap_cycles": 8300,
+    "user_tokens_per_cycle": [
+      0.00013683634373289546
+    ],
+    "aggregate_decode_tokens_per_cycle": 0.00013683634373289546,
+    "first_to_last_retirement_cycles": 460404,
+    "required_mhz_for_17k_mean_gap": 124.236,
+    "trace_sha256": "c464880a1ff30515ee089a4cebddee174f5f0df286cbf8b789e347e32a5543c9"
+  },
+  {
+    "slots": 8,
+    "prompt_offset": 0,
+    "host_ttft_cycles": [
+      629319
+    ],
+    "host_mean_gap_cycles": 51340.0,
+    "gap_increment_if_constant": 32,
+    "first_gap_cycles": [
+      34988
+    ],
+    "last_gap_cycles": [
+      67692
+    ],
+    "active": 1,
+    "prompt": 1024,
+    "outputs_per_user": 1024,
+    "positions_checked": 2047,
+    "layer_vectors_checked": 65504,
+    "host_reads_checked": 2047,
+    "ttft_cycles": [
+      629318
+    ],
+    "decode_intervals": 1023,
+    "mean_gap_cycles": 51340.0,
+    "p50_gap_cycles": 51340.0,
+    "p95_gap_cycles": 66056.8,
+    "min_gap_cycles": 34988,
+    "max_gap_cycles": 67692,
+    "user_tokens_per_cycle": [
+      1.9477989871445266e-05
+    ],
+    "aggregate_decode_tokens_per_cycle": 1.9477989871445266e-05,
+    "first_to_last_retirement_cycles": 52520820,
+    "required_mhz_for_17k_mean_gap": 872.7800000000001,
+    "trace_sha256": "61e05310de3e8a470747bf0cbc621e5fc871b83cdc3342342c80425a65a71399"
+  }
+]

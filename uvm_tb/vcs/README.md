@@ -1,5 +1,12 @@
 # HC1 layer and HC2 multi-die VCS/UVM regression
 
+[Dependent 32-layer decode, vocabulary projection, quantization and HC2 timing](../../docs/official_benchmark_comparison.md)
+includes commands and measurement boundaries. Use `reticle_bench` for the
+long single-user loop, `reticle_sweep` for concurrency and ID aliasing,
+`scaled_argmax` and `vocab_stream` for pipeline edge cases, and
+`llama_projection` and `vocab_four` for the full matrix dimensions.
+
+
 [Eight-user throughput, feedback and FIFO backpressure tests](../../synth/hc1_datapath/online_softmax.md). This report identifies the measured RTL revisions, test traffic and synthesis boundaries.
 
 The golden models derive per-layer outputs, interlayer flits and sampled tokens from input tokens and the design's fixed coefficient layout. The runner generates the vectors in its output directory. HC1 and the reticle tests compare each 256-bit layer result and each 128-bit flit, then check the host FIFO. The reticle additionally checks the retired user and token position. The context suites cover interleaved users and sequential positions for one user. The embedding suites cover all 256 input ROM addresses in batches of sixteen.

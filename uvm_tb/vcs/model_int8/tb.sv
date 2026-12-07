@@ -18,7 +18,7 @@ class model_test extends uvm_test;
     endtask
 endclass
 module tb_model_int8;
-    localparam int WORDS=20000;
+    localparam int WORDS=40000;
     bit clk, rst_n, valid, first, last;
     always #5 clk=~clk;
     logic [127:0] x,w,weights[WORDS];
@@ -33,6 +33,16 @@ module tb_model_int8;
         .log2e_scale_en_i(1'b0),.out_valid_o(attention_valid),.attn_out_o(attended));
     logic result_valid;
     logic signed [31:0] result;
+    bit rank_input;
+    logic [15:0] row_scale;
+    logic rank_valid,rank_row;
+    logic [8:0] rank_id;
+    logic signed [47:0] rank_score;
+    logic signed [31:0] rank_dot;
+    taalas_vocab_projection #(.HIDDEN(64),.VOCAB(512)) head(
+        .clk(clk),.rst_n(rst_n),.valid_i(rank_input && valid),.activation_i(x),.weight_i(w),
+        .scale_i(row_scale),.row_valid_o(rank_row),.dot_o(rank_dot),.valid_o(rank_valid),
+        .token_o(rank_id),.score_o(rank_score));
     model_if status();
     taalas_int8_dot dut(.clk(clk),.rst_n(rst_n),.valid_i(valid),.first_i(first),.last_i(last),
         .activations_i(x),.weights_i(w),.valid_o(result_valid),.sum_o(result));
@@ -42,6 +52,8 @@ module tb_model_int8;
     end
     initial begin
         int request_fd,response_fd,offset,rows,chunks,operations,dots,attentions;
+        bit pending_row;
+        logic signed [31:0] pending_dot;
         logic [127:0] activation[64];
         string image,request_path,response_path;
         if (!$value$plusargs("ROM=%s",image) || !$value$plusargs("REQUEST=%s",request_path)
@@ -78,21 +90,46 @@ module tb_model_int8;
                 @(negedge clk);
                 continue;
             end
+            rank_input = offset<=-3;
+            if (rank_input) begin
+                offset=-3-offset;
+                if (rows!=512 || chunks!=4) `uvm_fatal("MODEL","classifier geometry")
+            end
             if (rows<1 || rows>512 || chunks<1 || chunks>64 || offset+rows*chunks>WORDS)
                 `uvm_fatal("MODEL","invalid matrix request")
             for (int j=0;j<chunks;j++)
                 if ($fscanf(request_fd,"%h",activation[j])!=1) `uvm_fatal("MODEL","short activation")
             for (int row=0;row<rows;row++) begin
+                if (rank_input) begin
+                    if ($fscanf(request_fd,"%d",row_scale)!=1)
+                        `uvm_fatal("MODEL","short classifier scales")
+                end
                 for (int j=0;j<chunks;j++) begin
                     valid=1;first=(j==0);last=(j==chunks-1);
                     x=activation[j];w=weights[offset+row*chunks+j];
                     @(negedge clk);
+                    if (rank_input && (rank_valid!==0 || rank_row!==pending_row || (pending_row && rank_dot!==pending_dot)))
+                        `uvm_fatal("MODEL","classifier row mismatch")
+                    pending_row=rank_input && last;
+                    pending_dot=result;
                     if (result_valid!==last || (last && $isunknown(result)))
                         `uvm_fatal("MODEL","invalid or unknown dot")
                 end
                 $fdisplay(response_fd,"%0d",result);
             end
             valid=0;
+            if (rank_input) begin
+                @(negedge clk);
+                if (rank_valid!==0 || rank_row!==1 || rank_dot!==pending_dot)
+                    `uvm_fatal("MODEL","last classifier row")
+                pending_row=0;
+                @(negedge clk);
+                if (rank_valid!==0 || rank_row!==0) `uvm_fatal("MODEL","early classifier")
+                @(negedge clk);
+                if (rank_valid!==1 || $isunknown({rank_id,rank_score}))
+                    `uvm_fatal("MODEL","invalid classifier")
+                $fdisplay(response_fd,"%0d %0d",rank_id,rank_score);
+            end
             $fflush(response_fd);
             operations++;dots+=rows;
         end

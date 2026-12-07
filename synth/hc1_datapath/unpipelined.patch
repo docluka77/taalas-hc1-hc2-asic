@@ -1,0 +1,35 @@
+--- taalas_vocab_projection.sv
++++ unpipelined.sv
+@@ -2,8 +2,6 @@
+ // padding the final beat with zeros. Repeat the activation for each row.
+ // Supply the unsigned row scale on its final beat. All scales share a
+ // binary point. The output consumer must accept every valid pulse.
+-// The final input beat is followed by one cycle to the row dot and three
+-// cycles to the winning token. The next frame can start immediately.
+ // Reset discards any partial frame. Consecutive frames need no idle cycle.
+ module taalas_vocab_projection #(
+     parameter int HIDDEN=4096, VOCAB=128256,
+@@ -44,20 +42,11 @@
+             end
+         end
+     end
+-    logic first_dot, last_dot;
+-    logic [15:0] scale_dot;
+-    // Align row metadata with the registered product stage, including
+-    // single-beat rows, bubbles and back-to-back frames.
+-    always_ff @(posedge clk) begin
+-        first_dot <= first_q;
+-        last_dot <= last_q;
+-        scale_dot <= scale_q;
+-    end
+-    taalas_int8_dot #(.REGISTER_PRODUCTS(1)) dot(.clk(clk),.rst_n(rst_n),.valid_i(valid_i),
++    taalas_int8_dot dot(.clk(clk),.rst_n(rst_n),.valid_i(valid_i),
+         .first_i(beat==0),.last_i(last_beat),.activations_i(activation_i),
+         .weights_i(weight_i),.valid_o(row_valid_o),.sum_o(dot_o));
+     taalas_scaled_argmax #(.ID_WIDTH(ID_WIDTH)) ranker(
+-        .clk(clk),.rst_n(rst_n),.valid_i(row_valid_o),.first_i(first_dot),
+-        .last_i(last_dot),.dot_i(dot_o),.scale_i(scale_dot),
++        .clk(clk),.rst_n(rst_n),.valid_i(row_valid_o),.first_i(first_q),
++        .last_i(last_q),.dot_i(dot_o),.scale_i(scale_q),
+         .valid_o(valid_o),.token_o(token_o),.score_o(score_o));
+ endmodule

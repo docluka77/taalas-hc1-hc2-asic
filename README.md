@@ -1,4 +1,8 @@
-# Taalas HC1 & HC2 — Full-Stack Hardwired ASIC Architecture, SystemVerilog RTL, UVM, Formal & Physical Implementation
+# Taalas HC1 and HC2 architecture experiments
+
+**[Benchmark results, official comparison and reproduction commands](docs/official_benchmark_comparison.md)**
+
+This independent project implements reduced-width research RTL. Full Llama 3.1 8B inference, production silicon equivalence and server energy remain unverified.
 
 [Reticle context scaling, reset distribution and pretrained model results](synth/hc1_datapath/scale64.md).
 
@@ -9,17 +13,14 @@
 [![Accellera SV UVM](https://img.shields.io/badge/Accellera_SV_UVM_2020.3.1-51,205_Items_PASS-2ea44f?style=for-the-badge)](uvm_tb/tb_sv_uvm_taalas_v3_hc2.sv)
 [![Gate Equivalence](https://img.shields.io/badge/Gate--Level_Equivalence-21/21_PROVEN_Q.E.D._(9,785_$equiv)-8a2be2?style=for-the-badge)](formal/run_stage20f_gate_equiv.py)
 [![Mutant Score](https://img.shields.io/badge/Mutation_Testing-200/200_(100%25_Killed)-ff6f00?style=for-the-badge)](formal/run_stage33_200mutants.py)
-[![Silicon Perf Sim](https://img.shields.io/badge/Cycle--Accurate_Perf_Sim-16,850_tok/s_(12.96_mJ)_|_42,505_tok/s_(3.15_mJ)-d93025?style=for-the-badge)](uvm_tb/tb_stage33_silicon_perf_energy_sim.cpp)
 [![Literature Audit](https://img.shields.io/badge/Literature_Reconciliation-120_Sources_(S01--S120)-00897b?style=for-the-badge)](docs/TAALAS_120SOURCES_AND_ULTRA_UVM_BIBLE.md)
 [![Paper PDF](https://img.shields.io/badge/IEEE_Paper_PDF-16_Pages-b31b1b?style=for-the-badge)](paper/taalas_hc1_arch_verif.pdf)
 
-> **End-to-End Silicon-Faithful Reproduction of the Taalas HC1 (`Meta-Llama-3.1-8B` Hardwired in 2 Programmable Via/Metal Mask Layers on TSMC N6 `815 mm²` `53B` Transistors) and Taalas HC2 (`OCP MXFP4` + Disaggregated `3D-SRAM` + `112G PAM4 C2C` + `DeepSeek-R1` MoE/MLA Multi-Chip Cluster).**
+## 1. Architecture gallery
 
----
-
-## 1. Executive Summary & Visual Architecture Gallery
-
-Modern Large Language Model (LLM) autoregressive decoding on general-purpose GPUs (`H100`/`B200`/`MI300X`) is bottlenecked by the **HBM Von Neumann memory wall**, spending $>85\%$ of active energy fetching static weights across HBM3e PHYs and silicon interposers. **Taalas HC1** eliminates external HBM entirely by compiling all **`8,030,261,248` (`8.03B`) parameters** of `Meta-Llama-3.1-8B` directly into **two custom back-end-of-line (BEOL) mask layers (`Via-2` and `Metal-3`)** on a monolithic **`815.0 mm²` TSMC N6 (`6nm`)** reticle die containing **`53.00 Billion` transistors** (`33.00B` in 1T Via-2 Mask-ROM, `18.50B` in on-die 6T SRAM with `(72,64)` SECDED ECC, and `1.50B` in multiplierless Canonical Signed Digit shift-add compute and control logic).
+The figures below illustrate earlier design hypotheses. Treat internal die breakdowns,
+model quality projections and power budgets in the historical reports as estimates.
+See the [routed KV slice](synth/hc1_datapath/sg13_kv/README.md) for measured implementation boundaries.
 
 <p align="center">
   <img src="paper/figures/fig_stage13_taalas_815mm2_floorplan.png" width="49%" alt="Taalas HC1 815mm2 Reticle Floorplan & Thermal/IR Map"/>
@@ -27,29 +28,27 @@ Modern Large Language Model (LLM) autoregressive decoding on general-purpose GPU
 </p>
 <p align="center">
   <img src="paper/figures/fig_stage14_llm_accuracy_efficiency.png" width="49%" alt="End-to-End Pretrained LLM Co-Simulation & Rank-16 LoRA"/>
-  <img src="paper/figures/fig_stage35_silicon_perf_energy_sim.png" width="49%" alt="Cycle-Accurate Verilator Performance & Activity-Driven Energy Simulation"/>
+  <img src="paper/figures/fig_stage35_silicon_perf_energy_sim.png" width="49%" alt="Historical throughput and energy scenario with assumed scaling"/>
 </p>
 
 ---
 
-## 2. First-Principles Silicon Reconciliation (`CHK-001`–`CHK-014` vs. `[S01]`–`[S120]`)
+## 2. Comparison with public results
 
-Every architectural invariant, quantization bit-budget, area/transistor/power breakdown, and latency equation has been cross-verified against **120 primary sources** (`[S01]`–`[S120]`, see [`docs/TAALAS_120SOURCES_AND_ULTRA_UVM_BIBLE.md`](docs/TAALAS_120SOURCES_AND_ULTRA_UVM_BIBLE.md) and [`docs/STAGE31_MASTER_METRICS_AND_LITERATURE_RECONCILIATION.md`](docs/STAGE31_MASTER_METRICS_AND_LITERATURE_RECONCILIATION.md)):
+| Metric | Public reference | Evidence in this repository |
+| --- | --- | --- |
+| Single-user decode | [HC1 product page](https://taalas.com/products/) reports 17k tokens/s on Llama 3.1 8B, 1k/1k | VCS counts cycles between dependent retirements of a reduced 32-layer design. Whole-chip frequency is unknown. |
+| Model and quality | [Taalas describes mixed 3-bit and 6-bit weights](https://taalas.com/the-path-to-ubiquitous-ai/) | Stories260K co-simulation measures quantization sensitivity. The production encoding and weights remain unknown. |
+| Area and energy | N6, 815 mm², 53B transistors, 2.5 kW server | The SG13G2 experiments cover a different process and smaller datapaths. Server energy per token needs simultaneous aggregate throughput and power. |
+| HC2 | No matching public score identified in these sources | Four-die transport, replay and arithmetic tests report frames and lane checks. |
 
-| Metric Category | Published Taalas HC1 / Literature Spec | Reproduced `rtl_v3` + `rtl_hc2` Silicon Metric | Reconciliation Status |
-| :--- | :--- | :--- | :--- |
-| **Process Node & Die Size** | TSMC N6 (`6nm`), `815 mm²` (`26.0 × 31.35 mm`) | **`815.0 mm²`** (`365 + 310 + 72 + 38 + 30 mm²` across 32 tiles) | **`0.00%` Error (`VERIFIED`)** |
-| **Total Transistor Budget** | `53.0 Billion` Transistors (`0` External HBM) | **`53.00B`** (`33.00B` 1T Via-ROM + `18.50B` 6T SRAM + `1.50B` Logic) | **`0.00%` Error (`VERIFIED`)** |
-| **Hardwired Model Parameters** | `Meta-Llama-3.1-8B` (`L=32`, `GQA 4:1`, `d=4096`) | **`8,030,261,248` (`8.03B`)** (`1.342B` Attn + `5.637B` FFN + `1.051B` Embed) | **`0` Param Error (`VERIFIED`)** |
-| **Effective Quantization Density** | Mixed `3-bit` Base CSD + `6-bit` Sparse Outlier | **`3.74835 b/w`** (`30.1002 Gbit` w/ $\beta_g$) / **`3.5625 b/w`** (`28.608 Gbit` sym) | **Dual-Mode Exact (`VERIFIED`)** |
-| **On-Die 6T SRAM Capacity** | `192 MB` Usable (`KV-Cache` + `Rank-16 LoRA`) | **`192.0 MB` Usable** (`128+32+32 MB`) / **`320 MB` Raw Macro** (w/ ECC) | **`0.00%` Error (`VERIFIED`)** |
-| **Single-Stream Throughput** | `~16,850 tokens/s/user` (`~17K tok/s`) | **`16,850 tokens/s/user`** @ `1.25 GHz` (`59.35 us/tok`, `45.6 ns` tile step) | **`0.00%` Error (`VERIFIED`)** |
-| **Card Power & Token Energy** | `200–250 W` PCIe Air-Cooled (`~13.0 mJ/tok`) | **`218.4 W`** (`96.4+54.8+36.2+18.0+13.0 W`) = **`12.96 mJ/token`** | **`0.31%` Delta (`VERIFIED`)** |
-| **Real LLM Perplexity Recovery** | Near-zero PPL loss w/ SRAM LoRA adapter | **`+3.96 dB` SQNR** gain, **`+0.008` to `+0.062` $\Delta$PPL** vs. `FP16` (`3,648` slices) | **100% Bit-Exact (`VERIFIED`)** |
+The Stage 33 scenario uses assumed scaling, clock and power. Its numerical agreement
+with selected targets cannot establish benchmark parity. Earlier tables and paper
+figures should be interpreted with this limitation.
 
 ---
 
-## 3. Master Inventory of All 23 Synthesizable SystemVerilog RTL Modules
+## 3. Historical inventory of 23 RTL modules
 
 All **23 SystemVerilog modules** (`19` in [`rtl_v3/`](rtl_v3/) and `4` in [`rtl_hc2/`](rtl_hc2/)) are 100% synchronous, Verilator 5.054 lint-clean (`0` warnings), synthesized across **3 open PDKs (`ASAP7 7nm`, `NanGate45`, `SkyWater Sky130HD`)**, and proven bit-identical to the Golden Reference Model:
 
@@ -81,14 +80,14 @@ All **23 SystemVerilog modules** (`19` in [`rtl_v3/`](rtl_v3/) and `4` in [`rtl_
 
 ---
 
-## 4. Verification, Formal Proof, Gate-Level Equivalence & Physical Sign-Off Scoreboard
+## 4. Historical verification results by test scope
 
 | Verification / Sign-Off Stage | Methodology & Engine | Scope & Coverage | Quantitative Result | Status |
 | :--- | :--- | :--- | :--- | :---: |
 | **1. Bit-Exact Golden Reference** | Python (`taalas_v3_hc2_exact_ref.py`) + C++17 (`taalas_golden_ref_lib.hpp`) | All `23/23` modules (`M01`–`M19`, `H1`–`H4`) | **`131,384 / 131,384` vectors (`0` mismatches)** | **PASS** |
 | **2. All-23 Lockstep C++ UVM** | Verilator 5.054 + C++17 Lockstep Scoreboard (`tb_stage29_all23_lockstep_uvm.cpp`) | All `23/23` modules, corner cases (`NaN`, overflow, credit starvation, SEU) | **`25,008,003` transactions (`0` errors, `100%` cov)** | **PASS** |
 | **3. Native SV Accellera UVM** | Verilator 5.054 `--timing` + Accellera `uvm-core-2020.3.1` (`tb_sv_uvm_taalas_v3_hc2.sv`) | Constrained-random `uvm_driver` / `uvm_monitor` / `uvm_scoreboard` | **`51,205` items (`UVM_ERROR=0, UVM_FATAL=0`)** | **PASS** |
-| **4. Cycle-Accurate Perf/Energy Sim** | Verilator 5.054 (`tb_stage33_silicon_perf_energy_sim.cpp`) on `M14`/`M16`/`H4` | HC1 (`1.25 GHz`, 1-User & 8-User Wavefront) + HC2 (`1.60 GHz` DeepSeek-R1) | **HC1: `16,850.0 tok/s` (`12.96 mJ/tok`) \| HC2: `42,504.6 tok/s` (`3.15 mJ/tok`)** | **PASS** |
+| **4. Stage 33 scenario** | Verilator and analytical assumptions | Selected HC1 and HC2 blocks | Modelled throughput and energy | Estimate |
 | **5. Multi-Subsystem Soak** | Closed-loop Reticle + DVFS + Scrubber + HC2 Cluster (`tb_stage20_10m_cycle_soak.cpp`) | `10M` + `50M` (`60,000,000` cumulative cycles) | **`60,000,000` cycles (`0` deadlocks, `0` uncorr SEU)** | **PASS** |
 | **6. Unbounded Formal SAT** | Yosys `sat -prove-asserts -tempinduct` (`prove_stage23_*.ys`, `prove_stage29_*.ys`) | `36` safety/liveness SVAs + `19/19` mathematical miter theorems | **`19/19 PROVEN Q.E.D.` (`0` counterexamples)** | **PASS** |
 | **7. Post-Synth Gate Equivalence** | Yosys `equiv_make` / `equiv_simple` / `equiv_induct` (`run_stage20f_gate_equiv.py`) | All `21/21` synthesizable RTL modules vs. gate-level netlists | **`21/21 PROVEN Q.E.D.` (`296,502` gates, `9,785` `$equiv`)** | **PASS** |
@@ -137,7 +136,7 @@ taalas-hc1-hc2-asic/
 - **Yosys 0.33+** (for formal SAT proofs, gate-level equivalence, and multi-PDK synthesis)
 - **OpenROAD v2.0+** (for RTL-to-DEF/SPEF physical placement, routing, and STA)
 
-### One-Click Verification & Sign-Off Commands
+### Historical build and verification commands
 ```bash
 # 1. Run 23-Module Bit-Exact Python Golden Reference Model (131,384 vectors, 0 mismatches)
 make ref-model
@@ -151,7 +150,7 @@ make uvm-lockstep
 # 4. Compile & Execute Native SystemVerilog Accellera uvm-core-2020.3.1 Testbench (51,205 items)
 make uvm-sv UVM_HOME=/path/to/uvm-core-2020.3.1
 
-# 5. Compile & Execute Cycle-Accurate Verilator Performance & Energy Simulation (HC1 16,850 tok/s, HC2 42,505 tok/s)
+# 5. Reproduce the historical scenario with assumed clocks and scaling
 make perf-sim
 
 # 6. Run All 19/19 Unbounded Yosys Formal SAT Proofs (Q.E.D.)

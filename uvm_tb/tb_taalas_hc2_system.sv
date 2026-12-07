@@ -61,9 +61,11 @@ package hc2_tests;
    if($test$plusargs("PAIRED")) $display("MAC%0d %0d %h %h %h %h",die,results[die],v.fp_lane[die],v.dot_lane[die],v.exp_lane[die],v.nan_lane[die]);
    results[die]++;
   endtask
+  int first_accept, first_retire, last_retire;
   task tick();
    logic [63:0] expected;
    @(posedge v.clk);
+   if(v.valid && v.ready && sent==0) first_accept=ticks;
    if(v.valid && v.ready) begin gold.push_back(v.word);history.push_back({v.id,v.pos,v.exponent,v.user_id,v.act});exponent_seen[v.exponent]=1;sent++;
     if($test$plusargs("PAIRED")) $display("ACCEPT %0d %h %h %h %h %h %h",sent-1,v.word,v.id,v.pos,v.user_id,v.act,v.exponent);
    end
@@ -80,6 +82,8 @@ package hc2_tests;
    end
    if(all_lanes) for(int d=0;d<4;d++) check_die(d);
    if(v.outvalid===1) begin
+    if(received==0) first_retire=ticks;
+    last_retire=ticks;
     if(gold.size()==0) `uvm_fatal("DUPLICATE","unexpected cluster output")
     expected=gold.pop_front();
     if(v.outword!==expected || v.seqno!==received[7:0])
@@ -136,6 +140,8 @@ package hc2_tests;
     if(v.rv[0]!==1 || v.dout[63:0]!==64'd1)
       `uvm_fatal("TOKEN_CONTEXT",$sformatf("accepted user=3 pos=0 data=1, KV returned %h",v.dout[63:0]))
    end
+   $display("HC2_LINK_TIMING frames=%0d first_latency_cycles=%0d retirement_span_cycles=%0d",
+            received,first_retire-first_accept,last_retire-first_retire);
    `uvm_info("NEW_UVM_PASS",$sformatf("mode=%s accepted=%0d delivered=%0d good=%0d crc=%0d replay=%0d",mode,sent,received,v.good,v.crc,v.replay),UVM_NONE)
    phase.drop_objection(this);
   endtask

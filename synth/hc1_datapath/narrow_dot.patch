@@ -1,0 +1,25 @@
+--- original_dot.sv
++++ narrow_dot.sv
+@@ -8,15 +8,19 @@
+     output logic signed [31:0] sum_o
+ );
+     logic signed [15:0] products[LANES];
+-    logic signed [31:0] beat_sum, accumulator, next_sum;
++    // A signed byte product fits in 16 bits. Only a complete row needs
++    // the wide accumulator. Extend the exact beat sum once at that boundary.
++    localparam int BEAT_WIDTH = 16 + $clog2(LANES);
++    logic signed [BEAT_WIDTH-1:0] beat_sum;
++    logic signed [31:0] accumulator, next_sum;
+     for (genvar lane=0; lane<LANES; lane++) begin : lanes
+         assign products[lane]=$signed(activations_i[lane*8+:8])*$signed(weights_i[lane*8+:8]);
+     end
+     always_comb begin
+         beat_sum=0;
+-        for (int lane=0; lane<LANES; lane++) beat_sum+=32'(products[lane]);
++        for (int lane=0; lane<LANES; lane++) beat_sum+=BEAT_WIDTH'(products[lane]);
+     end
+-    assign next_sum=(first_i ? 32'sd0 : accumulator)+beat_sum;
++    assign next_sum=(first_i ? 32'sd0 : accumulator)+32'(beat_sum);
+     always_ff @(posedge clk or negedge rst_n) begin
+         if (!rst_n) begin
+             accumulator<=0;

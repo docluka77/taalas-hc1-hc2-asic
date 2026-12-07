@@ -1,0 +1,93 @@
+{
+  "target_tps": 17000,
+  "scenario_mhz": 50,
+  "average_attended_positions": 1536.0,
+  "measured_reduced_cycles": 51340.0,
+  "non_scan_residual_cycles": 2188,
+  "reduced_ideal_scan_scenarios": [
+    {
+      "positions_per_layer_cycle": 1,
+      "ideal_cycles": 51340.0,
+      "hypothetical_tps": 973.8994935722634,
+      "required_mhz": 872.78
+    },
+    {
+      "positions_per_layer_cycle": 2,
+      "ideal_cycles": 26772.007820136852,
+      "hypothetical_tps": 1867.622344051161,
+      "required_mhz": 455.12413294232647
+    },
+    {
+      "positions_per_layer_cycle": 4,
+      "ideal_cycles": 14488.011730205279,
+      "hypothetical_tps": 3451.129177080778,
+      "required_mhz": 246.29619941348972
+    },
+    {
+      "positions_per_layer_cycle": 8,
+      "ideal_cycles": 8346.013685239492,
+      "hypothetical_tps": 5990.8840178908995,
+      "required_mhz": 141.88223264907137
+    },
+    {
+      "positions_per_layer_cycle": 16,
+      "ideal_cycles": 5275.014662756598,
+      "hypothetical_tps": 9478.646638277054,
+      "required_mhz": 89.67524926686217
+    },
+    {
+      "positions_per_layer_cycle": 32,
+      "ideal_cycles": 3739.5151515151515,
+      "hypothetical_tps": 13370.717318725487,
+      "required_mhz": 63.57175757575758
+    },
+    {
+      "positions_per_layer_cycle": 64,
+      "ideal_cycles": 2971.7653958944284,
+      "hypothetical_tps": 16825.015887551657,
+      "required_mhz": 50.52001173020528
+    },
+    {
+      "positions_per_layer_cycle": 66,
+      "ideal_cycles": 2948.242424242424,
+      "hypothetical_tps": 16959.25667064096,
+      "required_mhz": 50.12012121212121
+    },
+    {
+      "positions_per_layer_cycle": 67,
+      "ideal_cycles": 2937.4193548387098,
+      "hypothetical_tps": 17021.743905117506,
+      "required_mhz": 49.936129032258066
+    },
+    {
+      "positions_per_layer_cycle": 128,
+      "ideal_cycles": 2587.8905180840666,
+      "hypothetical_tps": 19320.75551519748,
+      "required_mhz": 43.99413880742914
+    }
+  ],
+  "full_dense_macs_per_token": 7504658432,
+  "full_mean_attention_macs_per_token": 402653184.0,
+  "full_equivalent_mac_per_s": 134424297472000.0,
+  "full_mac_per_cycle_at_scenario": 2688485.94944,
+  "full_kv_payload_by_bits": {
+    "4": {
+      "bytes_per_position": 32768,
+      "bytes_2048_one_user": 67108864,
+      "bytes_2048_64_users": 4294967296,
+      "logical_scan_bytes_per_s": 855638016000.0
+    },
+    "8": {
+      "bytes_per_position": 65536,
+      "bytes_2048_one_user": 134217728,
+      "bytes_2048_64_users": 8589934592,
+      "logical_scan_bytes_per_s": 1711276032000.0
+    },
+    "16": {
+      "bytes_per_position": 131072,
+      "bytes_2048_one_user": 268435456,
+      "bytes_2048_64_users": 17179869184,
+      "logical_scan_bytes_per_s": 3422552064000.0
+    }
+  }
+}
