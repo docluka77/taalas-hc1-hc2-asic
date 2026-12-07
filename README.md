@@ -1,5 +1,7 @@
 # Taalas HC1 and HC2 architecture experiments
 
+[Stories260K pipelined RoPE and parallel Flash feedback](docs/stories_feedback.md) · [SRAM clocks and hold repair](pnr/ihp-sg13g2/stories/clock_repair.md)
+
 [Stories260K full-top IHP placement, clock tree and bit-level regression](pnr/ihp-sg13g2/stories/README.md)
 
 **[Stories260K pipelined projection and four-group Flash Decode](docs/stories_pipeline.md)** · [Decoder](rtl_v3/taalas_stories260k_top.sv) · [VCS/UVM and references](uvm_tb/vcs/stories_rtl)

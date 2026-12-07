@@ -263,14 +263,27 @@ module taalas_flash_decode_attention #(
     always_comb begin
         for (int h=0; h<GQA_RATIO; h++) begin
             for (int d=0; d<HEAD_DIM; d++) begin
-                logic signed [48:0] operand, shifted_value;
-                logic signed [65:0] product;
-                operand = rescale_q[h] ? prior_acc_q[h][d] : 49'(value_q[d]);
-                shifted_value = 49'(value_q[d]) <<< 15;
-                product = operand * $signed({1'b0, factor_q[h]});
-                next_acc_d[h][d] = rescale_q[h]
-                    ? 49'((product + 66'sd16384) >>> 15) + shifted_value
-                    : prior_acc_q[h][d] + 49'(product);
+                if (SINGLE_SEQUENCE) begin
+                    // Compute both updates before the rescale select. Align V
+                    // and the rounding bit with the history product.
+                    logic signed [65:0] weighted_history, aligned_value, combined;
+                    logic signed [32:0] weighted_value;
+                    weighted_history = prior_acc_q[h][d] * $signed({1'b0, factor_q[h]});
+                    aligned_value = (66'(value_q[d]) <<< 30) + 66'sd16384;
+                    combined = weighted_history + aligned_value;
+                    weighted_value = value_q[d] * $signed({1'b0, factor_q[h]});
+                    next_acc_d[h][d] = rescale_q[h] ? combined[63:15]
+                        : prior_acc_q[h][d] + 49'(weighted_value);
+                end else begin
+                    logic signed [48:0] operand, shifted_value;
+                    logic signed [65:0] product;
+                    operand = rescale_q[h] ? prior_acc_q[h][d] : 49'(value_q[d]);
+                    shifted_value = 49'(value_q[d]) <<< 15;
+                    product = operand * $signed({1'b0, factor_q[h]});
+                    next_acc_d[h][d] = rescale_q[h]
+                        ? 49'((product + 66'sd16384) >>> 15) + shifted_value
+                        : prior_acc_q[h][d] + 49'(product);
+                end
             end
         end
     end

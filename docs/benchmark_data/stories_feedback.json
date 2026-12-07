@@ -1,0 +1,360 @@
+{
+  "base": "a169678c7f38c7bd5d4bca950187560cfff44072",
+  "scope": "VCS-MX O-2018.09-SP2 UVM 1.2, synchronous IHP models. Yosys 0.53+81 and OpenSTA, 20 ns ideal clock without interconnect.",
+  "resources": "CPU only. Affinity 58-60 for simulation and mapping, single CPU 58 for STA. Single-thread nested numerical libraries. Two make jobs.",
+  "feedback_vectors": 100770,
+  "flash_reuse": "FLASH_REUSE_PASS sequences=128 lanes=2048 beats=34333 resets=10",
+  "shared": [
+    "flash_pipeline flash_pipeline_test 88103 PASS",
+    "torch_flash_stream torch_flash_stream_test 677 PASS",
+    "torch_flash_stream torch_flash_stream_test 907 PASS"
+  ],
+  "variants": [
+    "serial10",
+    "portable8"
+  ],
+  "8": {
+    "bits": 8,
+    "mapped": {
+      "inputs.json": "f3354997dc962e3f769bcf31eec9c104447ebf6713d874c6e556666355e3c4a3",
+      "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+      "isolated.v": "60ac2a47e74b0ae89a541e55c5ef352e68f7a19a83dca937c9bdca33b11441ba"
+    },
+    "cases": {
+      "smoke": {
+        "positions": 30,
+        "layer_outputs": 150,
+        "stage_lanes": 186840,
+        "stage_bits": 5518080,
+        "logits_checked": 15360,
+        "logit_bits": 491520,
+        "kv_group_reads": 2220,
+        "kv_group_writes": 600,
+        "fp32_top1_matches": 29,
+        "fp32_top5_overlap": 1.0,
+        "mean_kl_nats": 0.0004948908094085618,
+        "events_sha256": "a07c8ba7cb2b436e39d4b07b4d46795d9807c12f2244221bf99808b7df7ec709"
+      },
+      "greedy": {
+        "positions": 162,
+        "layer_outputs": 810,
+        "stage_lanes": 1008936,
+        "stage_bits": 29797632,
+        "logits_checked": 82944,
+        "logit_bits": 2654208,
+        "kv_group_reads": 132920,
+        "kv_group_writes": 3240,
+        "fp32_top1_matches": 160,
+        "fp32_top5_overlap": 0.980246913580247,
+        "mean_kl_nats": 0.0003673548010066605,
+        "events_sha256": "c2d481277b025ce1b94ff7031882d90b0623dbb34f0e16969eb5c5d8983811ac"
+      },
+      "long": {
+        "positions": 512,
+        "layer_outputs": 2560,
+        "stage_lanes": 3188736,
+        "stage_bits": 94175232,
+        "logits_checked": 262144,
+        "logit_bits": 8388608,
+        "kv_group_reads": 2626560,
+        "kv_group_writes": 10240,
+        "fp32_top1_matches": 503,
+        "fp32_top5_overlap": 0.980078125,
+        "mean_kl_nats": 0.0011263033520210488,
+        "events_sha256": "a87fb850c3669fcb1b318ceace5c48eb0e549efd30c755267ad13aaefa304457",
+        "mean_gap_cycles": 14059.5,
+        "last_gap_cycles": 14697
+      },
+      "quality": {
+        "positions": 1536,
+        "layer_outputs": 7680,
+        "stage_lanes": 9566208,
+        "stage_bits": 282525696,
+        "logits_checked": 786432,
+        "logit_bits": 25165824,
+        "kv_group_reads": 752640,
+        "kv_group_writes": 30720,
+        "fp32_top1_matches": 1523,
+        "fp32_top5_overlap": 0.9807291666666667,
+        "mean_kl_nats": 0.00042939460328795154,
+        "targets": 1536,
+        "rtl_next_correct": 1046,
+        "fp32_next_correct": 1048,
+        "fp32_ppl": 3.1217360329778767,
+        "rtl_ppl": 3.121356759493158,
+        "events_sha256": "27cd357877bde4fd8232c62376993d52b10a9efa8d477fecae1c457945bb37e5"
+      }
+    },
+    "model_sha256": {
+      "checkpoint": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+      "tokenizer": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+      "corpus": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+      "image": "cb7cb6b64f5dffdf2491ca0ec3b3db04c39a55326dea3471b4683ea5c128ef9b"
+    },
+    "old": {
+      "logic_mm2": 11.746641362444,
+      "macro_mm2": 31.066161983999997,
+      "total_mm2": 42.81280334644399,
+      "timing": {
+        "slow_1p08V_125C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 2.9251,
+          "hold_ns": 0.095,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 58.56549672326046,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_1883436_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_1882706_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "typ_1p20V_25C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 9.027,
+          "hold_ns": 0.0597,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 91.13278046113186,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_1883436_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_1880938_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "fast_1p32V_m40C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 12.7478,
+          "hold_ns": 0.0404,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 137.88919224511181,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_1883436_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_1880938_ (rising edge-triggered flip-flop clocked by core)"
+        }
+      },
+      "netlist_sha256": "58415261403ec30471de26ae64c095a6b198ec3935110c9386b779e4c03bda29"
+    },
+    "new": {
+      "logic_mm2": 12.511220450469,
+      "macro_mm2": 31.066161983999997,
+      "total_mm2": 43.577382434469,
+      "timing": {
+        "slow_1p08V_125C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 3.0639,
+          "hold_ns": 0.1152,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 59.0454709171533,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_2047002_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_2045420_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "typ_1p20V_25C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 9.1339,
+          "hold_ns": 0.0725,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 92.0293389532583,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_2047002_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_2045420_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "fast_1p32V_m40C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 12.8326,
+          "hold_ns": 0.0484,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 139.52060719368248,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_2047002_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_2045420_ (rising edge-triggered flip-flop clocked by core)"
+        }
+      },
+      "netlist_sha256": "a5d0d88a9656bbb2cda14a022d1a93a93170b567ac763daa494a14d734f1e1c5"
+    },
+    "rtl_sha256": {
+      "taalas_flash_decode_attention.sv": "0bb06a25820bcff25bbb9bd2b3a0890244d1519f757a8ca0610b9342b6dd4c29",
+      "taalas_stories_sram.sv": "c98e34e38805231f3e1b3551a2a92fdd20259dd7f761509b3bf428bfb4f8ffcb",
+      "taalas_stories260k_top.sv": "ffcc689526d32c4947a866d59b41e442e234a29980f2221c32acb1211fbdec28"
+    }
+  },
+  "10": {
+    "bits": 10,
+    "mapped": {
+      "inputs.json": "10f5f625992734202fbad9970132c8356972e3f2ee045fab61eacc9ab368d189",
+      "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+      "isolated.v": "4bba44dcfbe7c1feb84cf3fb8dc43a2839e5d93fb6e262ca74de915931a97598"
+    },
+    "cases": {
+      "smoke": {
+        "positions": 30,
+        "layer_outputs": 150,
+        "stage_lanes": 186840,
+        "stage_bits": 5518080,
+        "logits_checked": 15360,
+        "logit_bits": 491520,
+        "kv_group_reads": 2220,
+        "kv_group_writes": 600,
+        "fp32_top1_matches": 29,
+        "fp32_top5_overlap": 0.9933333333333333,
+        "mean_kl_nats": 0.00036353010892604026,
+        "events_sha256": "845a2adf3ab86babff43d221f81cb06b4d7291e33968c56ebe0fa44bdd77d413"
+      },
+      "greedy": {
+        "positions": 162,
+        "layer_outputs": 810,
+        "stage_lanes": 1008936,
+        "stage_bits": 29797632,
+        "logits_checked": 82944,
+        "logit_bits": 2654208,
+        "kv_group_reads": 132920,
+        "kv_group_writes": 3240,
+        "fp32_top1_matches": 162,
+        "fp32_top5_overlap": 0.9827160493827161,
+        "mean_kl_nats": 0.00028797032300022517,
+        "events_sha256": "ba83095a435c5e082e8672ead714d6ba4e2a32260242222863345a9c8bca3bb7"
+      },
+      "long": {
+        "positions": 512,
+        "layer_outputs": 2560,
+        "stage_lanes": 3188736,
+        "stage_bits": 94175232,
+        "logits_checked": 262144,
+        "logit_bits": 8388608,
+        "kv_group_reads": 2626560,
+        "kv_group_writes": 10240,
+        "fp32_top1_matches": 501,
+        "fp32_top5_overlap": 0.98125,
+        "mean_kl_nats": 0.001027369000778974,
+        "events_sha256": "41201aa0ff79f0525d527fd1ac932b7ce558d73447ba4f31602dbed550e8266a",
+        "mean_gap_cycles": 14059.5,
+        "last_gap_cycles": 14697
+      },
+      "quality": {
+        "positions": 1536,
+        "layer_outputs": 7680,
+        "stage_lanes": 9566208,
+        "stage_bits": 282525696,
+        "logits_checked": 786432,
+        "logit_bits": 25165824,
+        "kv_group_reads": 752640,
+        "kv_group_writes": 30720,
+        "fp32_top1_matches": 1529,
+        "fp32_top5_overlap": 0.9834635416666667,
+        "mean_kl_nats": 0.0003564518010844705,
+        "targets": 1536,
+        "rtl_next_correct": 1047,
+        "fp32_next_correct": 1048,
+        "fp32_ppl": 3.1217360329778767,
+        "rtl_ppl": 3.120426342754607,
+        "events_sha256": "1c5a0d4510f07d335662f174f7b345aee9e2e25e96d25245b4fa71137c5c0419"
+      }
+    },
+    "model_sha256": {
+      "checkpoint": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+      "tokenizer": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+      "corpus": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+      "image": "0ebc93a36010266deb91e42189f965d938122466ac5a1a82853e6c6bd7c0bcbb"
+    },
+    "old": {
+      "logic_mm2": 12.083510048453002,
+      "macro_mm2": 33.12703008,
+      "total_mm2": 45.210540128453005,
+      "timing": {
+        "slow_1p08V_125C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 1.4021,
+          "hold_ns": 0.0902,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 53.769511611526035,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_1947741_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_1945503_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "typ_1p20V_25C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 8.0678,
+          "hold_ns": 0.057,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 83.80684199058011,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_1947741_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_1945503_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "fast_1p32V_m40C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 12.135,
+          "hold_ns": 0.0383,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 127.14558169103623,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_1947741_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_1945503_ (rising edge-triggered flip-flop clocked by core)"
+        }
+      },
+      "netlist_sha256": "0800f76d0d79cc523c722653c71d916decea7232a405ddba778c746f1a85788f"
+    },
+    "new": {
+      "logic_mm2": 12.864224066479002,
+      "macro_mm2": 33.12703008,
+      "total_mm2": 45.991254146478994,
+      "timing": {
+        "slow_1p08V_125C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 0.9778,
+          "hold_ns": 0.1018,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 52.570154871676245,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_2102222_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_2100419_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "typ_1p20V_25C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 7.8034,
+          "hold_ns": 0.0638,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 81.9900628043881,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_2102222_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_2100419_ (rising edge-triggered flip-flop clocked by core)"
+        },
+        "fast_1p32V_m40C": {
+          "slew_violations": 0,
+          "capacitance_violations": 0,
+          "setup_ns": 11.9786,
+          "hold_ns": 0.0429,
+          "setup_tns_ns": 0.0,
+          "setup_limit_mhz": 124.66651706684618,
+          "hold_start": "cfg_valid_i (input port clocked by core)",
+          "hold_end": "cmd_ready_o (output port clocked by core)",
+          "start": "_2102222_ (rising edge-triggered flip-flop clocked by core)",
+          "end": "_2099856_ (rising edge-triggered flip-flop clocked by core)"
+        }
+      },
+      "netlist_sha256": "14009e65f4f94ddd7caa8d03ad8767bd1440bdc4215edc14f4508f07fc97caf5"
+    },
+    "rtl_sha256": {
+      "taalas_flash_decode_attention.sv": "0bb06a25820bcff25bbb9bd2b3a0890244d1519f757a8ca0610b9342b6dd4c29",
+      "taalas_stories_sram.sv": "c98e34e38805231f3e1b3551a2a92fdd20259dd7f761509b3bf428bfb4f8ffcb",
+      "taalas_stories260k_top.sv": "ffcc689526d32c4947a866d59b41e442e234a29980f2221c32acb1211fbdec28"
+    }
+  }
+}

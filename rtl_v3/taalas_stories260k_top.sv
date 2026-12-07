@@ -239,21 +239,29 @@ module taalas_stories260k_top #(
     wire signed [31:0] residual=sat(64'($signed(x[row[5:0]]))+64'(projected));
     assign logit_o=projected;
     wire [63:0] cs;
-    wire [1:0] phase_next=state==ROTATE ? idx[1:0]+2'd1 : 0;
+    // The last V issue primes the phase SRAM. Three unstalled V drain
+    // cycles hide the added sum, Q16 and Q8 pipeline registers.
+    wire rotate_prime=issue && matrix==V && issue_row==31;
+    wire rotating=state==ROTATE || (state==DRAIN && matrix==V);
+    wire [1:0] phase_next=rotating ? idx[1:0]+2'd1 : 0;
     taalas_stories_sram #(.DEPTH(2048),.WIDTH(64)) phases(
-        clk,write_phase||(emit && matrix==V && row==31)||(state==ROTATE && idx<47),write_phase,
+        clk,write_phase||rotate_prime||(rotating && idx<47),write_phase,
         write_phase ? cfg_addr_i[10:0] : {pos_o,phase_next},cfg_data_i[63:0],cs);
     wire [5:0] pair_idx=idx<48 ? idx[5:0] : 0;
     logic signed [31:0] even_q,odd_q,co_q,si_q;
     logic signed [63:0] ec,os,es,oc;
-    always_ff @(posedge clk) if (state==ROTATE) begin
+    logic signed [63:0] rot_sum_a,rot_sum_b;
+    logic signed [31:0] rot_q16_a,rot_q16_b;
+    logic signed [15:0] rot_a,rot_b;
+    always_ff @(posedge clk) if (rotating) begin
         even_q<=qk[2*pair_idx]; odd_q<=qk[2*pair_idx+1];
         co_q<=cs[31:0]; si_q<=cs[63:32];
         ec<=even_q*co_q; os<=odd_q*si_q;
         es<=even_q*si_q; oc<=odd_q*co_q;
+        rot_sum_a<=ec-os; rot_sum_b<=es+oc;
+        rot_q16_a<=q16(rot_sum_a); rot_q16_b<=q16(rot_sum_b);
+        rot_a<=q8(rot_q16_a); rot_b<=q8(rot_q16_b);
     end
-    wire signed [15:0] rot_a=q8(q16(ec-os));
-    wire signed [15:0] rot_b=q8(q16(es+oc));
     // ACT issues a gate/up pair, computes a registered lookup address,
     // captures the synchronous response and rounds SiLU before the up MAC.
     logic signed [31:0] g0,g1,g2,u0,u1,u2,swish_q,up_q;
@@ -397,6 +405,7 @@ module taalas_stories260k_top #(
                 end
                 DOT_DRAIN: state<=EMIT;
                 EMIT: if (issue) begin
+                    if (rotate_prime) idx<=0;
                     scale_addr<=scale_addr+1'b1;
                     issue_row<=issue_row==end_row ? 0 : issue_row+1'b1;
                     if (issue_row==end_row) state<=DRAIN;
@@ -404,11 +413,11 @@ module taalas_stories260k_top #(
                         weight_addr<=weight_addr+1'b1; beat<=0; state<=DOT;
                     end
                 end
-                DRAIN: ; // Last retirement selects the next matrix or phase.
+                DRAIN: if (matrix==V) idx<=idx+1'b1;
                 ROTATE: begin
-                    if (idx>=2 && idx<34) query[32*(idx-2)+:32]<={rot_b,rot_a};
-                    if (idx>=34) key[32*(idx-34)+:32]<={rot_b,rot_a};
-                    if (idx==49) begin idx<=0; state<=STORE; end
+                    if (idx>=5 && idx<37) query[32*(idx-5)+:32]<={rot_b,rot_a};
+                    if (idx>=37) key[32*(idx-37)+:32]<={rot_b,rot_a};
+                    if (idx==52) begin idx<=0; state<=STORE; end
                     else idx<=idx+1'b1;
                 end
                 STORE: begin scan_pos<=0; state<=SCAN_PRIME; end
@@ -455,7 +464,7 @@ module taalas_stories260k_top #(
                     end
                     V: begin
                         value[16*row+:16]<=q8(projected); observe(4,row,projected);
-                        if (row==31) begin idx<=0; state<=ROTATE; end
+                        if (row==31) state<=ROTATE;
                     end
                     O: begin
                         x[row[5:0]]<=residual; observe(6,row,residual);
