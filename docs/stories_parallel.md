@@ -4,6 +4,8 @@ The [decoder](../rtl_v3/taalas_stories260k_top.sv) runs a single sequence throug
 
 Use four rows and INT8 for the smallest parallel implementation tested here. Four rows with an INT10 head cost another 2.377 mm² in this library and improve agreement with FP32 on the validation slice. Both have the same cycle schedule. See the [interface and image format](../uvm_tb/vcs/stories_rtl/README.md), [machine-readable results](benchmark_data/stories_parallel.json) and [original asynchronous engine](stories260k_rtl.md).
 
+The published hashes refer to [the exact tested source tree](https://github.com/docluka77/taalas-hc1-hc2-asic/tree/05b4a70909f662ae72cb1d589ff2bf6ec27988ac). A subsequent comment corrects the accumulator bound. For full-scale signed 32-bit activations, the largest supported bounds are 176 × 2³¹ × 128 for a padded INT8 down row and 64 × 2³¹ × 512 for an INT10 head row. Both fit signed 48 bits. Extending INT10 to down rows would require a separate width analysis.
+
 ## Data path
 
 * Each row consumes 16 signed products per beat. Four banks feed four independent 48-bit accumulators from one activation vector. A shared rescaler drains one row per cycle and holds its position across backpressure. The peak rises from 16 to 64 products per cycle. Fetch, output serialization, normalization and attention still cost cycles.

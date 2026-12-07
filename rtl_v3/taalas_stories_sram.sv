@@ -48,7 +48,9 @@ module taalas_stories_sram #(
 endmodule
 
 // A 16-lane dot beat. Explicit signed 32 x B products and a balanced sum.
-// The 48-bit accumulator covers 176 products even at full signed INT10 range.
+// Signed 48 bits cover both supported row bounds for full-scale int32 x.
+// Down has at most 176 INT8 products. Only the 64-term head can use INT10.
+// A hypothetical 176-term INT10 row would need a wider accumulator.
 module taalas_stories_mac #(parameter int B=8)(
     input logic [511:0] vector_i,
     input logic [127:0] low_i,
