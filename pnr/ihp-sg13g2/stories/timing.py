@@ -34,14 +34,19 @@ def worst(path, corner, sense, stage=None):
     return min(rows, key=lambda row: row['slack_ns'])
 
 
+PROPAGATED = ('cts', 'internal', 'local_clock', 'clock_sta', 'fix_hold', 'batch1', 'batch2', 'batch3', 'route_global', 'extracted')
+
+
 def collect(work, stage):
     corners = {}
     for corner in ('ss', 'tt', 'ff'):
         corners[corner] = {
             label: worst(work / f'{stage}.{corner}.{sense}.rpt', corner, sense, stage)
             for label, sense in [('setup', 'max'), ('hold', 'min')]}
-    return dict(stage=stage, period_ns=20, parasitics='placement estimate',
-                clock='propagated' if stage in ('cts', 'internal') else 'ideal',
+    return dict(stage=stage, period_ns=20, parasitics={
+                    'route_global': 'global routing estimate',
+                    'extracted': 'nominal routed SPEF'}.get(stage, 'placement estimate'),
+                clock='propagated' if stage in PROPAGATED else 'ideal',
                 all_reported_paths_met=all(row['status'] == 'MET'
                     for pair in corners.values() for row in pair.values()), corners=corners)
 
@@ -49,6 +54,6 @@ def collect(work, stage):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('work', type=Path)
-    p.add_argument('stage', choices=['legal', 'repair', 'hold', 'cts', 'internal'])
+    p.add_argument('stage', choices=['legal', 'repair', 'hold', *PROPAGATED])
     args = p.parse_args()
     print(json.dumps(collect(args.work, args.stage), indent=2))

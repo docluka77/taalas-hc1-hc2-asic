@@ -162,6 +162,16 @@ switch -- $stage {
             if {[file exists $report] && [file size $report]} {error "Disconnected $net"}
         }
     }
+    batch1 -
+    batch2 -
+    batch3 -
+    clock_sta -
+    fix_hold -
+    route_global -
+    route_detail -
+    extracted -
+    baseline_clock -
+    local_clock {source [file join $::env(SCRIPTS) clock.tcl]}
     pins {source [file join $::env(SCRIPTS) dump.tcl]}
     default {error "Unknown stage $stage"}
 }

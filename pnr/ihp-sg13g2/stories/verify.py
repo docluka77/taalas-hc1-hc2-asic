@@ -19,11 +19,11 @@ def require(test, message):
         raise ValueError(message)
 
 
-def check_map(mapped, views, corners, bits):
+def check_map(mapped, views, corners, bits, rtl=None):
     spec = json.loads((mapped / 'inputs.json').read_text())
     require((spec['rows'], spec['bits'], spec['period_ns'], spec['output_load_ff'])
             == (4, bits, 20, 5), 'unexpected mapping configuration')
-    rtl = Path(__file__).resolve().parents[3] / 'rtl_v3'
+    rtl = rtl or Path(__file__).resolve().parents[3] / 'rtl_v3'
     memories = ('RM_IHPSG13_1P_8192x32_c4', 'RM_IHPSG13_1P_4096x16_c3_bm_bist')
     required = {'taalas_flash_decode_attention.sv', 'taalas_stories_sram.sv',
                 'taalas_stories260k_top.sv'}
@@ -90,11 +90,12 @@ if __name__ == '__main__':
     for key in ('mapped', 'views', 'corners'):
         parser.add_argument('--' + key, type=Path, required=True)
     parser.add_argument('--bits', type=int, choices=(8, 10), required=True)
+    parser.add_argument('--rtl', type=Path, help='Exact source directory for a historical map')
     parser.add_argument('--new', type=Path)
     parser.add_argument('--old', type=Path)
     args = parser.parse_args()
     result = dict(bits=args.bits, mapped=check_map(
-        args.mapped, args.views, args.corners, args.bits))
+        args.mapped, args.views, args.corners, args.bits, args.rtl))
     if args.new or args.old:
         require(args.new and args.old, 'supply both simulation directories')
         result['cases'] = compare(args.new, args.old, args.bits)

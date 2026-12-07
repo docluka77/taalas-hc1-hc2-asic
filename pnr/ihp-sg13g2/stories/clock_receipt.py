@@ -1,0 +1,60 @@
+"""Collect one completed physical stage without mixing netlist revisions."""
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+
+from clock_limits import audit, bounds, CELLS, CORNERS
+from timing import collect
+from verify import digest
+
+
+def receipt(work, stage, bits, views, corners):
+    log = (work/f'{stage}.log').read_text()
+    if log.splitlines()[-1:] != [f'STORIES_STAGE_OK {bits} {stage}']:
+        raise ValueError('incomplete OpenROAD stage')
+    if re.search(r'(?m)^\[(ERROR|FATAL)',log):
+        raise ValueError('OpenROAD error')
+    mapped = json.loads((work/f'{stage}.inputs.json').read_text())
+    if mapped != json.loads((work/'floor.inputs.json').read_text()):
+        raise ValueError('map changed')
+    limits = {}
+    for corner,suffix in CORNERS.items():
+        root = views if corner=='tt' else corners
+        pairs = {bounds((root/(cell+'_'+suffix+'.lib')).read_text()) for cell in CELLS}
+        if len(pairs)!=1:
+            raise ValueError('different SRAM limits')
+        limits[corner] = pairs.pop()
+    path = work/f'{stage}.slew.tsv'
+    with path.open() as f:
+        slews = audit(csv.DictReader(f,delimiter='\t'),limits,78+4*bits)
+    area = re.findall(r'Design area ([\d.]+) u\^2',log)
+    if len(area)!=1:
+        raise ValueError('ambiguous area')
+    data = dict(stage=stage, bits=bits, mapped=mapped, area_mm2=float(area[0])/1e6,
+                clock_limits=slews, slew_report_sha256=digest(path))
+    if stage!='baseline_clock':
+        data['timing'] = collect(work,stage)
+        for c in CORNERS:
+            for sense in ('min','max'):
+                text = (work/f'{stage}.{c}.{sense}.rpt').read_text()
+                if 'clock network delay (propagated)' not in text:
+                    raise ValueError('missing propagated clock evidence')
+    if stage.startswith('batch'):
+        entries = re.findall(r'(?m)^DELAY_TOTAL (\d+) (\d+)$',log)
+        if len(entries)!=1:
+            raise ValueError('missing delay counts')
+        data['modified_sinks'],data['delay_cells'] = map(int,entries[0])
+    return data
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('work',type=Path)
+    p.add_argument('stage')
+    p.add_argument('views',type=Path)
+    p.add_argument('corners',type=Path)
+    p.add_argument('--bits',type=int,choices=(8,10),default=10)
+    a=p.parse_args()
+    print(json.dumps(receipt(a.work,a.stage,a.bits,a.views,a.corners),indent=2))

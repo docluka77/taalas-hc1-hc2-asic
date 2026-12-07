@@ -50,6 +50,16 @@ def graph(path, aliases):
             parent[n] = net
         return net
 
+    def kind_of(name, master, pins):
+        # Keep open-output CTS balancing cells as named terminals. Removing
+        # them would hide a load moved to an unrelated signal.
+        kind = aliases.get(master, master)
+        if kind is None and name.startswith('clkload'):
+            ports = dict(zip(pins[::2], pins[1::2]))
+            if set(ports) == {'A','X'} and ports['A'] and not ports['X']:
+                return master
+        return kind
+
     with path.open() as f:
         for line in f:
             tag, name, master, *pins = line.rstrip('\n').split('\t')
@@ -58,7 +68,7 @@ def graph(path, aliases):
                 continue
             if tag != 'I' or len(pins) % 2:
                 raise ValueError('bad instance ' + name)
-            if aliases.get(master, master) is not None:
+            if kind_of(name, master, pins) is not None:
                 counts['other_cells'] += 1
                 continue
             counts['buffers'] += 1
@@ -86,7 +96,7 @@ def graph(path, aliases):
             if tag == 'P':
                 attach(pins[0], 'P\t' + name + '\t' + master)
                 continue
-            kind = aliases.get(master, master)
+            kind = kind_of(name, master, pins)
             if kind is None:
                 continue
             cells.append(sha256((name + '\t' + kind).encode()).digest())

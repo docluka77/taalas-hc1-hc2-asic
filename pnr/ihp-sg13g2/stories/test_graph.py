@@ -29,6 +29,11 @@ class ConnectivityTest(unittest.TestCase):
             with self.subTest(change=new):
                 self.assertNotEqual(self.sig(self.base), self.sig(self.base.replace(old, new)))
 
+    def test_clock_load_is_preserved(self):
+        load = 'I\tclkload0\tbuf\tA\tn\tX\t\n'
+        self.assertNotEqual(self.sig(self.base), self.sig(self.base+load))
+        self.assertNotEqual(self.sig(self.base+load), self.sig(self.base+load.replace('\tn\t','\tq\t')))
+
     def test_invalid_buffer(self):
         for net in ('', 'n'):
             with self.assertRaises(ValueError):
