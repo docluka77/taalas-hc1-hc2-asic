@@ -51,8 +51,9 @@ map hashes and per-corner clock checks.
 | Isolate 3,948 weak drivers | −14.4687 | −5.4457 | −0.8064 | −8.6568 | −14.2341 | −2.3817 |
 | First hold batch, then isolate 25,642 long nets | −13.4377 | −4.6892 | −0.8060 | −4.1039 | −5.6829 | −1.3439 |
 | Rebuild deep data trees and repeat hold repair | −7.6168 | −1.1303 | +1.4897 | −4.1795 | −2.9131 | −0.7102 |
+| Shorten the matrix tree and isolate register outputs | −4.7624 | −0.1293 | +1.4908 | −4.0646 | −2.4545 | −0.7102 |
 
-The last step removed 32,160 identity buffers and inserted 43,088 in
+The deep-tree step removed 32,160 identity buffers and inserted 43,088 in
 158 data trees. Before this step the longest branch from history_valid
 passed through 68 buffers. Its 2,149 loads now use a tree split along
 the longer spatial dimension at each median. The limiting slow path
@@ -64,7 +65,7 @@ the final placement. The normalized signal graph matched the pre-repair
 clock tree after the final delay insertions.
 
 The first hold batch added 2,208 delays to 687 branches. After the data
-tree rebuild the second batch added 157 to 138 branches. Final placement
+tree rebuild the second batch added 157 to 138 branches. At batch2, placement
 hold slack is +0.0275 / +0.0871 / +0.0269 ns at SS / TT / FF. The cell
 and macro area sum grew from 50.856632 to 52.768144 mm². The die outline
 remains 81 mm². This area tradeoff bought 19.0581 ns of slow setup slack.
@@ -87,6 +88,23 @@ guides and timing reports separate. A historical detailed routing probe
 read the guides and reached pin access, with off-grid warnings on SRAM
 pins. It was stopped to allocate the host to the current design.
 
+## Preferred placement
+
+The `shorten` checkpoint replaces 96 buffers on matrix[7] with 145
+spatially grouped buffers serving 214 loads. It also isolates 3,457
+register outputs with at least one load farther than 420 µm. Compared
+with batch2, the cell and macro sum rises by 0.083936 mm² to 52.852080
+mm². Worst hold remains +0.0275 / +0.0871 / +0.0269 ns. All clock
+observations, the signal graph comparison and both supply connectivity
+checks pass again. Slow setup now runs from `_2103405_` to `_2083487_`.
+The 20 ns target remains open at SS and TT.
+
+Two alternatives were rejected. Moving gates along critical paths and
+adding repeaters yielded SS setup −7.8089 ns and hold −0.3439 ns.
+Adding repeaters broadly to branches above 1.45 mm on the preferred
+placement improved first-pair slack to −3.0780 ns but drove SS hold to
+−4.0742 ns. The worst short path entered the gamma SRAM from cfg_data_i.
+
 ## Reproduction
 
 Set MAP, VIEWS, CORNERS, OUT, OPENROAD and THREADS as in the base flow.
@@ -101,9 +119,12 @@ bash "$flow/run.sh" 10 drive
 bash "$flow/run.sh" 10 batch1 drive
 bash "$flow/run.sh" 10 span batch1
 bash "$flow/run.sh" 10 fanout
-bash "$flow/close.sh" 10 fanout
-checkpoint=batch2
+bash "$flow/run.sh" 10 batch2 fanout
+bash "$flow/run.sh" 10 shorten
+checkpoint=shorten
 bash "$flow/audit_releaf.sh" 10 "$checkpoint"
+bash "$flow/run.sh" 10 audit_power "$checkpoint"
+bash "$flow/close.sh" 10 "$checkpoint"
 ```
 
 Set checkpoint to the saved stage to audit. For a placement-only run,

@@ -57,7 +57,7 @@ def receipt(work, stage, bits, views, corners):
             if 'flash_partial' in paths and 'first_pair' not in paths:
                 raise ValueError('missing first pair report')
             data['slow_setup_groups'] = paths
-        if stage in ('drive','span'):
+        if stage in ('drive','span','shorten'):
             counts = re.findall(r'(?m)^SETUP_DRIVERS (\d+)$',log)
             if len(counts)!=1:
                 raise ValueError('missing driver count')
@@ -67,7 +67,7 @@ def receipt(work, stage, bits, views, corners):
                 text = (work/f'{stage}.{c}.{sense}.rpt').read_text()
                 if 'clock network delay (propagated)' not in text:
                     raise ValueError('missing propagated clock evidence')
-    if stage=='fanout':
+    if stage in ('fanout','shorten'):
         entries = re.findall(r'(?m)^DATA_TREES (\d+) (\d+) (\d+)$',log)
         if len(entries)!=1:
             raise ValueError('missing data tree counts')

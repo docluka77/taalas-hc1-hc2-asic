@@ -36,6 +36,7 @@ proc pin_slews {pins path} {
 set_propagated_clock [all_clocks]
 switch -- $stage {
     local_clock {source [file join $::env(SCRIPTS) local_clock.tcl]}
+    shorten -
     fanout {source [file join $::env(SCRIPTS) fanout.tcl]}
     drive {source [file join $::env(SCRIPTS) drive.tcl]}
     span {source [file join $::env(SCRIPTS) span.tcl]}

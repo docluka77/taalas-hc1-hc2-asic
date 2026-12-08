@@ -26,7 +26,7 @@ dict for {out input} $parents {
         set n [dict get $parents $n]
         if {[incr depth]>256} {error "cycle or unexpected depth"}
     }
-    if {$depth>=25 && $n ne "NULL"} {dict set roots $n 1}
+    if {$depth>=($stage eq "shorten" ? 8 : 25) && $n ne "NULL"} {dict set roots $n 1}
 }
 proc cluster {parent x y points} {
     set a [lsort -integer -index 0 $points]
@@ -47,7 +47,7 @@ proc cluster {parent x y points} {
     set net $parent
     for {set k 1} {$k<=$steps} {incr k} {
         lassign [branch $net [expr {$x+($tx-$x)*$k/$steps}] \
-                             [expr {$y+($ty-$y)*$k/$steps}] data_tree SIGNAL] net cx cy
+                             [expr {$y+($ty-$y)*$k/$steps}] $::prefix SIGNAL] net cx cy
     }
     if {$split} {
         cluster $net $cx $cy [lrange $a 0 [expr {$mid-1}]]
@@ -60,8 +60,10 @@ proc cluster {parent x y points} {
         }
     }
 }
+set prefix [expr {$stage eq "shorten" ? "matrix_tree" : "data_tree"}]
 set rebuilt 0
 foreach root [dict keys $roots] {
+    if {$stage eq "shorten" && ![regexp {^matrix\[} [$root getName]]} {continue}
     if {[$root getSigType] ne "SIGNAL" || [$root getName] in {clk rst_n}} {continue}
     set pending [list $root]
     set old {}
@@ -104,7 +106,7 @@ foreach root [dict keys $roots] {
     if {!$safe || ![llength $loads]} {continue}
     lassign [$source getAvgXY] ok x y
     if {!$ok} {error "missing driver geometry"}
-    lassign [branch $root $x $y data_tree SIGNAL] net cx cy
+    lassign [branch $root $x $y $::prefix SIGNAL] net cx cy
     cluster $net $cx $cy $loads
     foreach i $old {odb::dbInst_destroy $i; incr removed}
     foreach n $children {
@@ -116,6 +118,10 @@ foreach root [dict keys $roots] {
 }
 if {!$rebuilt} {error "no eligible deep trees"}
 puts "DATA_TREES $rebuilt $removed $nbuf"
+if {$stage eq "shorten"} {
+    source [file join $::env(SCRIPTS) shorten.tcl]
+    return
+}
 global_connect
 detailed_placement -max_displacement {400 400}
 check_placement
