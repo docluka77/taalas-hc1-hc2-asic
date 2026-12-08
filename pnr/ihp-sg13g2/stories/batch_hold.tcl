@@ -61,6 +61,9 @@ foreach inst [$block getInsts] {
         puts "DELAY_BRANCH $name/$pin $count"
         for {set j 0} {$j<$count} {incr j} {
             set id ${stage}_[incr total]
+            if {[$block findInst $id] ne "NULL" || [$block findNet ${id}_out] ne "NULL"} {
+                error "delay branch already present, use the next batch"
+            }
             set cell [odb::dbInst_create $block $master $id]
             set next [odb::dbNet_create $block ${id}_out]
             $cell setLocation [expr {$x+11000*(($j%5)-2)}] [expr {$y+4000*($j/5)}]

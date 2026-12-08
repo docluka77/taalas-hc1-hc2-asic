@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 import re
 
-from clock_limits import audit, bounds, CELLS, CORNERS
-from timing import collect
+from clock_limits import audit, bounds, flop_bounds, CELLS, CORNERS
+from timing import collect, worst
 from verify import digest
 
 
@@ -34,13 +34,44 @@ def receipt(work, stage, bits, views, corners):
         raise ValueError('ambiguous area')
     data = dict(stage=stage, bits=bits, mapped=mapped, area_mm2=float(area[0])/1e6,
                 clock_limits=slews, slew_report_sha256=digest(path))
+    flop_path = work/f'{stage}.flops.tsv'
+    counts = re.findall(r'(?m)^REGISTER_CLOCK_PINS (\d+)$',log)
+    if counts or flop_path.exists():
+        if len(counts)!=1:
+            raise ValueError('missing register count')
+        limits = {}
+        for c,suffix in CORNERS.items():
+            lib = (views if c=='tt' else corners)/('sg13g2_stdcell_'+suffix.replace('m55C','m40C')+'.lib')
+            limits[c] = flop_bounds(lib.read_text())
+        with flop_path.open() as f:
+            data['register_limits'] = audit(csv.DictReader(f,delimiter='\t'),limits,int(counts[0]),flops=True)
+        data['register_report_sha256'] = digest(flop_path)
     if stage!='baseline_clock':
         data['timing'] = collect(work,stage)
+        paths = {}
+        for group in ('first_pair','flash_partial','flash_feedback','key'):
+            report = work/f'{stage}.{group}.rpt'
+            if report.exists():
+                paths[group] = worst(report,'ss','max',stage)
+        if paths:
+            if 'flash_partial' in paths and 'first_pair' not in paths:
+                raise ValueError('missing first pair report')
+            data['slow_setup_groups'] = paths
+        if stage in ('drive','span'):
+            counts = re.findall(r'(?m)^SETUP_DRIVERS (\d+)$',log)
+            if len(counts)!=1:
+                raise ValueError('missing driver count')
+            data['isolated_drivers'] = int(counts[0])
         for c in CORNERS:
             for sense in ('min','max'):
                 text = (work/f'{stage}.{c}.{sense}.rpt').read_text()
                 if 'clock network delay (propagated)' not in text:
                     raise ValueError('missing propagated clock evidence')
+    if stage=='fanout':
+        entries = re.findall(r'(?m)^DATA_TREES (\d+) (\d+) (\d+)$',log)
+        if len(entries)!=1:
+            raise ValueError('missing data tree counts')
+        data['trees'],data['removed_buffers'],data['added_buffers'] = map(int,entries[0])
     if stage.startswith('batch'):
         entries = re.findall(r'(?m)^DELAY_TOTAL (\d+) (\d+)$',log)
         if len(entries)!=1:

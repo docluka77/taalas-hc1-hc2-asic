@@ -5,7 +5,17 @@ proc macro_slews {w tag expected} {
     if {[llength $pins] != $expected} {error "bad macro pin count"}
     # Force delay calculation before accessing the timing graph.
     report_checks -corner ss -path_delay min -digits 4 > $w/$tag.warm.rpt
-    set f [open $w/$tag.slew.tsv w]
+    pin_slews $pins $w/$tag.slew.tsv
+    set regs {}
+    foreach pin [get_pins -hierarchical *CLK] {
+        if {[string match */CLK [get_full_name $pin]]} {lappend regs $pin}
+    }
+    if {[llength $regs]+$expected != [llength [all_registers]]} {error "missing flop clocks"}
+    puts "REGISTER_CLOCK_PINS [llength $regs]"
+    pin_slews $regs $w/$tag.flops.tsv
+}
+proc pin_slews {pins path} {
+    set f [open $path w]
     puts $f "pin\tcorner\tedge\tbound\tslew_ns"
     foreach pin $pins {
         set vertices [$pin vertices]
@@ -26,6 +36,11 @@ proc macro_slews {w tag expected} {
 set_propagated_clock [all_clocks]
 switch -- $stage {
     local_clock {source [file join $::env(SCRIPTS) local_clock.tcl]}
+    fanout {source [file join $::env(SCRIPTS) fanout.tcl]}
+    drive {source [file join $::env(SCRIPTS) drive.tcl]}
+    span {source [file join $::env(SCRIPTS) span.tcl]}
+    spatial {source [file join $::env(SCRIPTS) spatial.tcl]}
+    releaf {source [file join $::env(SCRIPTS) releaf.tcl]}
     batch1 -
     batch2 -
     batch3 {source [file join $::env(SCRIPTS) batch_hold.tcl]}
@@ -42,13 +57,24 @@ switch -- $stage {
         check_placement
         set_routing_layers -signal Metal2-TopMetal2 -clock Metal3-TopMetal2
         global_route -congestion_iterations 30 -guide_file $w/route.guide \
-            -congestion_report_file $w/congestion.rpt -verbose
+            -congestion_report_iter_step 5 -congestion_report_file $w/congestion.rpt -verbose
         write_db $w/route_global.odb
     }
     route_detail {
         set_routing_layers -signal Metal2-TopMetal2 -clock Metal3-TopMetal2
+        # OpenROAD may retain empty synthesis placeholders. Never remove
+        # a connected net, even if it has a reserved name.
+        set block [ord::get_db_block]
+        foreach name {zero_ one_} {
+            set net [$block findNet $name]
+            if {$net eq "NULL"} {continue}
+            if {![llength [$net getITerms]] && ![llength [$net getBTerms]] &&
+                ![llength [$net getSWires]] && [$net getWire] eq "NULL"} {
+                odb::dbNet_destroy $net
+            }
+        }
         read_guides $w/route.guide
-        detailed_route -output_drc $w/drc.rpt -droute_end_iter 40 -verbose 1
+        detailed_route -output_drc $w/drc.rpt -drc_report_iter_step 1 -droute_end_iter 40 -verbose 1
         write_db $w/route_detail.odb
         if {![design_is_routed -verbose] || [file size $w/drc.rpt]} {error "incomplete or dirty route"}
     }
@@ -66,6 +92,21 @@ if {$stage eq "route_global"} {
     estimate_parasitics -placement
 }
 if {$stage ne "route_detail"} {
+    set groups [file join $::env(SCRIPTS) groups.tcl]
+    if {[file exists $groups]} {source $groups}
     macro_slews $w $stage $expected
     if {$stage ne "baseline_clock"} {timing $w $stage}
+    if {$stage in {route_global extracted}} {
+        # Capture every short endpoint while the routed parasitics are
+        # resident. Reloading a guide file alone loses those delays.
+        foreach c {ss tt ff} {
+            report_checks -corner $c -path_delay min -group_count 100000 -endpoint_count 1 \
+                -slack_max 0.025 -digits 5 -no_line_splits -format full \
+                > $w/$stage.$c.targets.rpt
+            foreach sense {min max} {
+                report_checks -corner $c -path_delay $sense -format full_clock_expanded \
+                    -digits 5 -fields {slew capacitance fanout} > $w/$stage.$c.$sense.expanded.rpt
+            }
+        }
+    }
 }

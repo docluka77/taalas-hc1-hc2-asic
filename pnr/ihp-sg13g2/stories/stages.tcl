@@ -50,19 +50,23 @@ switch -- $stage {
             -initial_place_max_fanout 200 -overflow 0.12
         write_db $w/gpl.odb
     }
+    legal_db -
     legal {
         detailed_placement
         check_placement
         global_connect
         write_db $w/legal.odb
-        estimate_parasitics -placement
-        timing $w legal
+        if {![string match *_db $stage]} {
+            estimate_parasitics -placement
+            timing $w legal
+        }
     }
     audit_legal {
         check_placement
         estimate_parasitics -placement
         timing $w audit_legal
     }
+    spread_db -
     spread {
         global_placement -incremental -density 0.52 -bin_grid_count 256 \
             -init_density_penalty 0.001 -reference_hpwl 5000000000 -overflow 0.08
@@ -71,8 +75,10 @@ switch -- $stage {
         check_placement
         global_connect
         write_db $w/repair.odb
-        estimate_parasitics -placement
-        timing $w repair
+        if {![string match *_db $stage]} {
+            estimate_parasitics -placement
+            timing $w repair
+        }
     }
     repair {
         estimate_parasitics -placement
@@ -89,8 +95,10 @@ switch -- $stage {
         check_placement
         global_connect
         write_db $w/repair.odb
-        estimate_parasitics -placement
-        timing $w repair
+        if {![string match *_db $stage]} {
+            estimate_parasitics -placement
+            timing $w repair
+        }
     }
     hold {
         set db [ord::get_db]
@@ -123,6 +131,7 @@ switch -- $stage {
         estimate_parasitics -placement
         timing $w hold
     }
+    cts_db -
     cts -
     cts_cluster {
         set options {}
@@ -137,8 +146,10 @@ switch -- $stage {
         check_placement
         global_connect
         write_db $w/cts.odb
-        estimate_parasitics -placement
-        timing $w cts
+        if {![string match *_db $stage]} {
+            estimate_parasitics -placement
+            timing $w cts
+        }
     }
     internal {
         set_propagated_clock [all_clocks]
@@ -153,15 +164,21 @@ switch -- $stage {
             }
         }
     }
+    audit_power -
     audit_cts {
         check_placement
         source [file join $::env(SCRIPTS) dump.tcl]
         foreach net {VDD VSS} {
-            set report $w/cts.$net.errors
+            set report $w/$::env(START).$net.errors
             check_power_grid -net $net -error_file $report
             if {[file exists $report] && [file size $report]} {error "Disconnected $net"}
         }
     }
+    fanout -
+    drive -
+    span -
+    spatial -
+    releaf -
     batch1 -
     batch2 -
     batch3 -

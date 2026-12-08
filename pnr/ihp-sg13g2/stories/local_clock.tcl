@@ -34,7 +34,8 @@ set leaves {}
 set macros {}
 foreach i [$block getInsts] {
     if {[[$i getMaster] isBlock]} {lappend macros $i}
-    if {![string match clkbuf_13_* [$i getName]]} {continue}
+    if {![string match clkbuf_* [$i getName]]} {continue}
+    if {![string match clknet_*__leaf_clk [[[$i findITerm X] getNet] getName]]} {continue}
     set pin [$i findITerm X]
     lassign [$pin getAvgXY] ok x y
     if {!$ok} {error "missing buffer geometry"}

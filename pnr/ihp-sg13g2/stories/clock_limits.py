@@ -26,7 +26,29 @@ def bounds(text):
     return max(a for a,b in axes), min(b for a,b in axes)
 
 
-def audit(rows, limits, expected):
+def flop_bounds(text):
+    """Require explicit, uniform limits on every CLK pin in this library."""
+    if not re.search(r'time_unit\s*:\s*"1ns"', text):
+        raise ValueError('expected nanoseconds')
+    blocks = re.findall(r'pin\s*\(\s*"?CLK"?\s*\)\s*\{([^{}]*)', text)
+    values = set()
+    for block in blocks:
+        # Nested test_cell pin declarations repeat direction only.
+        if re.search(r'direction\s*:',block) and not re.search(r'clock\s*:\s*true\s*;',block):
+            continue
+        matches = re.findall(r'max_transition\s*:\s*([0-9.eE+-]+)\s*;', block)
+        if len(matches) != 1 or not 0 < float(matches[0]) < math.inf:
+            raise ValueError('missing or invalid CLK limit')
+        values.add(float(matches[0]))
+    if len(values) != 1:
+        raise ValueError('expected a common CLK limit')
+    return 0., values.pop()
+
+
+def audit(rows, limits, expected, *, flops=False):
+    suffix = '/CLK' if flops else '/A_CLK'
+    if expected <= 0:
+        raise ValueError('empty sink set')
     seen = set()
     pins = set()
     result = {}
@@ -34,7 +56,7 @@ def audit(rows, limits, expected):
         pin, c, edge, bound = [row[k] for k in ('pin','corner','edge','bound')]
         key = pin, c, edge, bound
         value = float(row['slew_ns'])
-        if key in seen or not pin.endswith('/A_CLK') or not math.isfinite(value):
+        if key in seen or not pin.endswith(suffix) or not math.isfinite(value):
             raise ValueError('invalid or duplicate observation ' + str(key))
         seen.add(key)
         pins.add(pin)
@@ -52,8 +74,8 @@ def audit(rows, limits, expected):
         raise ValueError('incomplete or unexpected clock coverage')
     for group in result.values():
         group['failing_pins'] = len(group['failing_pins'])
-    return dict(macros=len(pins), observations=len(seen), corners=result,
-                passed=all(not g['out_of_range'] for g in result.values()))
+    return {'registers' if flops else 'macros': len(pins), 'observations': len(seen),
+            'corners': result, 'passed': all(not g['out_of_range'] for g in result.values())}
 
 
 if __name__ == '__main__':
