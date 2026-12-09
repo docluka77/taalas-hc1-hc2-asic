@@ -63,7 +63,8 @@ def receipt(work, stage, bits, views, corners):
     if stage!='baseline_clock':
         data['timing'] = collect(work,stage)
         paths = {}
-        for group in ('first_pair','flash_partial','flash_feedback','key'):
+        for group in ('first_pair','flash_partial','flash_feedback','key','square_input_q','square',
+                      'squares','variance','mac_group','mac_sum','total_q'):
             report = work/f'{stage}.{group}.rpt'
             if report.exists():
                 paths[group] = worst(report,'ss','max',stage)

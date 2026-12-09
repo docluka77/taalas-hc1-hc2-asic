@@ -11,16 +11,21 @@ class Groups(unittest.TestCase):
             root = Path(tmp)
             netlist = root/'isolated.v'
             names = ['key[0]', 'es[2]', 'kv_group[0].flash.prior_acc_q[1]',
-                     'kv_group[0].flash.gen_reuse.head[1].lane[0].partial[42]']
+                     'kv_group[0].flash.gen_reuse.head[1].lane[0].partial[42]',
+                     'square_input_q[31]', 'square[0]', 'sums[3] [42]',
+                     'genblk1[2].mac.groups[7].group_q[32]', 'total_q[11]']
             netlist.write_text(''.join(
                 f'  sg13g2_dfq_1 _{n}_ (\n    .Q(\\{net} )\n  );\n'
                 for n,net in enumerate(names)))
             self.assertEqual(groups(netlist)['flash_partial'], ['_3_'])
+            for n, group in enumerate(('square_input_q','square','mac_sum','mac_group','total_q'),4):
+                self.assertEqual(groups(netlist)[group], [f'_{n}_'])
             physical_groups(root,root/'report.tcl')
             script = (root/'report.tcl').read_text()
             self.assertIn('set sources [get_cells {_2_}]',script)
             self.assertIn('set sinks [get_cells {_3_}]',script)
             self.assertIn('-from $sources -to $sinks',script)
+            self.assertIn('$stage.mac_group.rpt',script)
             netlist.write_text('')
             with self.assertRaises(ValueError):
                 groups(netlist)

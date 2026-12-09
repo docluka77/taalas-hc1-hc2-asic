@@ -369,6 +369,22 @@ module taalas_flash_decode_attention #(
         return partial;
     endfunction
 
+    // Reduce three aligned operands to two without a serial carry.
+    // Evaluate both upper halves while the low 25 bits resolve. For
+    // subtraction, complement the shifted step and inject +1 at bit 0.
+    function automatic logic [50:0] trial_sum(
+        input logic [50:0] a,b,c, input logic cin
+    );
+        logic [50:0] parity,carry;
+        logic [25:0] lo,hi0,hi1;
+        parity=a^b^c;
+        carry=((a&b)|(a&c)|(b&c))<<1;
+        lo={1'b0,parity[24:0]}+{1'b0,carry[24:0]}+26'(cin);
+        hi0=parity[50:25]+carry[50:25];
+        hi1=parity[50:25]+carry[50:25]+26'd1;
+        return {lo[25] ? hi1 : hi0,lo[24:0]};
+    endfunction
+
     // The accumulator itself is the numerator register. On the next edge
     // evaluate the four possible remainders for the first two quotient
     // bits in parallel. For biased dividend B=A+floor(D/2)+32768D the
@@ -381,15 +397,16 @@ module taalas_flash_decode_attention #(
         a = 51'(numerator);
         half_d = $signed({18'b0,denominator}) >>> 1;
         step = $signed({18'b0,denominator}) <<< 14;
-        r0 = a + half_d + (step <<< 1);
-        r1 = a + half_d + step;
-        r2 = a + half_d;
-        r3 = a + half_d - step;
-        if (!r3[50]) return {r3[49:0],16'hc000};
-        if (!r2[50]) return {r2[49:0],16'h8000};
-        if (!r1[50]) return {r1[49:0],16'h4000};
-        if (!r0[50]) return {r0[49:0],16'h0000};
-        return '0;
+        r0 = trial_sum(a,half_d,step <<< 1,1'b0);
+        r1 = trial_sum(a,half_d,step,1'b0);
+        r2 = trial_sum(a,half_d,51'b0,1'b0);
+        r3 = trial_sum(a,half_d,~step,1'b1);
+        // Candidates decrease monotonically for every unsigned D,
+        // including zero. Select the last nonnegative interval.
+        return ({66{!r3[50]}} & {r3[49:0],16'hc000})
+             | ({66{!r2[50] && r3[50]}} & {r2[49:0],16'h8000})
+             | ({66{!r1[50] && r2[50]}} & {r1[49:0],16'h4000})
+             | ({66{!r0[50] && r1[50]}} & {r0[49:0],16'h0000});
     endfunction
 
     // Last KV at edge t, weights at t+1, registered sum at t+2,

@@ -156,11 +156,13 @@ module taalas_stories260k_top #(
             low_q<=low;
             high_q<=high;
         end
-        taalas_stories_mac #(.B(HEAD_BITS)) mac(vector_q,low_q,high_q,
+        taalas_stories_mac #(.B(HEAD_BITS)) mac(clk,state==DOT || state==DOT_DRAIN,vector_q,low_q,high_q,
             HEAD_BITS==10 && matrix==HEAD,partial[r]);
         always_ff @(posedge clk) begin
-            if (state==DOT && beat!=0)
-                sums[r]<=beat==1 ? partial[r] : sums[r]+partial[r];
+            // The registered four-product groups trail the SRAM by two
+            // beats. Keep the final group live through every stalled issue.
+            if (state==DOT && beat>=2)
+                sums[r]<=beat==2 ? partial[r] : sums[r]+partial[r];
             if (state==DOT_DRAIN) sums[r]<=sums[r]+partial[r];
         end
     end
@@ -192,9 +194,14 @@ module taalas_stories260k_top #(
     wire [31:0] trial=root | (32'b1<<root_bit);
     wire [63:0] trial_sq=trial*trial;
     wire signed [31:0] xi=x[idx[5:0]];
-    // Issue 64 squares. On index 64 only drain the last registered term.
+    // Cut the 64:1 selection off the multiplier. Index 64 computes
+    // lane 63. VARIANCE consumes that final square without an extra state.
+    logic signed [31:0] square_input_q;
     logic signed [63:0] square;
-    always_ff @(posedge clk) if (state==NORM_SUM && idx<64) square<=xi*xi;
+    always_ff @(posedge clk) if (state==NORM_SUM) begin
+        if (idx<64) square_input_q<=xi;
+        if (idx!=0) square<=square_input_q*square_input_q;
+    end
     wire [69:0] next_squares=squares+{6'b0,square};
     wire [5:0] gain_next=state==RECIP ? 0 : idx[5:0]+6'd1;
     wire [9:0] gamma_addr=(layer==5 ? 10'd640 : {layer,7'b0}+
@@ -215,7 +222,9 @@ module taalas_stories260k_top #(
     wire signed [63:0] norm_product=weighted_q*$signed({1'b0,reciprocal});
     wire signed [31:0] normalized=sat((norm_product+8388608)>>>24);
 
-    wire signed [47:0] total=sums[MAC_ROWS==1 ? 0 : int'(lane)];
+    wire signed [47:0] completed[MAC_ROWS];
+    for (genvar r=0;r<MAC_ROWS;r++) assign completed[r]=sums[r]+partial[r];
+    wire signed [47:0] total=completed[MAC_ROWS==1 ? 0 : int'(lane)];
     logic signed [47:0] total_q;
     logic signed [31:0] scale_q;
     logic signed [63:0] product_q;
@@ -359,13 +368,13 @@ module taalas_stories260k_top #(
                     end else idx<=idx+1'b1;
                 end
                 NORM_SUM: begin
-                    if (idx!=0) squares<=next_squares;
+                    if (idx>=2) squares<=next_squares;
                     if (idx==64) begin
                         root<=0; root_bit<=31; idx<=0; state<=VARIANCE;
                     end else idx<=idx+1'b1;
                 end
                 VARIANCE: begin
-                    variance<=squares[69:6]+64'd42950;
+                    variance<=next_squares[69:6]+64'd42950;
                     state<=ROOT;
                 end
                 ROOT: begin
