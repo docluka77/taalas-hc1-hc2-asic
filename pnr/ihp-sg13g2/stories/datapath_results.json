@@ -1,0 +1,898 @@
+{
+  "period_ns": 20,
+  "stage": "mapped, ideal wires and clocks",
+  "heads": {
+    "10": {
+      "before": {
+        "mapped": {
+          "inputs.json": "10f5f625992734202fbad9970132c8356972e3f2ee045fab61eacc9ab368d189",
+          "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+          "isolated.v": "4bba44dcfbe7c1feb84cf3fb8dc43a2839e5d93fb6e262ca74de915931a97598"
+        },
+        "rtl": {
+          "taalas_flash_decode_attention.sv": "0bb06a25820bcff25bbb9bd2b3a0890244d1519f757a8ca0610b9342b6dd4c29",
+          "taalas_stories_sram.sv": "c98e34e38805231f3e1b3551a2a92fdd20259dd7f761509b3bf428bfb4f8ffcb",
+          "taalas_stories260k_top.sv": "ffcc689526d32c4947a866d59b41e442e234a29980f2221c32acb1211fbdec28"
+        },
+        "total_mm2": 45.991254146478994,
+        "macro_mm2": 33.12703008,
+        "timing": {
+          "slow_1p08V_125C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 0.9778,
+            "hold_ns": 0.1018,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 52.570154871676245,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2102222_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2100419_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "typ_1p20V_25C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 7.8034,
+            "hold_ns": 0.0638,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 81.9900628043881,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2102222_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2100419_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "fast_1p32V_m40C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 11.9786,
+            "hold_ns": 0.0429,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 124.66651706684618,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2102222_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2099856_ (rising edge-triggered flip-flop clocked by core)"
+          }
+        },
+        "slow_groups": {
+          "ec": {
+            "registers": 64,
+            "start": "_2093293_",
+            "end": "_2103791_",
+            "slack_ns": 5.8153
+          },
+          "es": {
+            "registers": 64,
+            "start": "_2104740_",
+            "end": "_2104249_",
+            "slack_ns": 5.5988
+          },
+          "first_pair": {
+            "registers": 4096,
+            "start": "_2105375_",
+            "end": "_2102757_",
+            "slack_ns": 5.7587
+          },
+          "flash_feedback": {
+            "registers": 3136,
+            "start": "_2097238_",
+            "end": "_2069502_",
+            "slack_ns": 4.9204
+          },
+          "flash_partial": {
+            "registers": 4096,
+            "start": "_2105375_",
+            "end": "_2102757_",
+            "slack_ns": 5.7587
+          },
+          "key": {
+            "registers": 512,
+            "start": "_2074089_",
+            "end": "_2095306_",
+            "slack_ns": 11.5428
+          },
+          "mac_sum": {
+            "registers": 192,
+            "start": "_2105264_",
+            "end": "_2083131_",
+            "slack_ns": 3.6792
+          },
+          "oc": {
+            "registers": 64,
+            "start": "_2098521_",
+            "end": "_2104313_",
+            "slack_ns": 5.5577
+          },
+          "os": {
+            "registers": 64,
+            "start": "_2104739_",
+            "end": "_2074590_",
+            "slack_ns": 5.667
+          },
+          "query": {
+            "registers": 1024,
+            "start": "_2074089_",
+            "end": "_2096559_",
+            "slack_ns": 11.4352
+          },
+          "rot_a": {
+            "registers": 16,
+            "start": "_2104496_",
+            "end": "_2074465_",
+            "slack_ns": 14.8534
+          },
+          "rot_b": {
+            "registers": 16,
+            "start": "_2104521_",
+            "end": "_2104562_",
+            "slack_ns": 15.7297
+          },
+          "rot_q16_a": {
+            "registers": 25,
+            "start": "_2104452_",
+            "end": "_2104503_",
+            "slack_ns": 11.2277
+          },
+          "rot_q16_b": {
+            "registers": 25,
+            "start": "_2104018_",
+            "end": "_2104528_",
+            "slack_ns": 11.3059
+          },
+          "rot_sum_a": {
+            "registers": 49,
+            "start": "_2074528_",
+            "end": "_2104494_",
+            "slack_ns": 7.9599
+          },
+          "rot_sum_b": {
+            "registers": 49,
+            "start": "_2104250_",
+            "end": "_2104059_",
+            "slack_ns": 7.5877
+          },
+          "square": {
+            "registers": 63,
+            "start": "_2074089_",
+            "end": "_2074085_",
+            "slack_ns": 2.7401
+          },
+          "squares": {
+            "registers": 70,
+            "start": "_2074243_",
+            "end": "_2074311_",
+            "slack_ns": 9.8777
+          },
+          "total_q": {
+            "registers": 48,
+            "start": "_2105264_",
+            "end": "_2083262_",
+            "slack_ns": 15.8036
+          },
+          "variance": {
+            "registers": 64,
+            "start": "_2074249_",
+            "end": "_2103046_",
+            "slack_ns": 9.8159
+          }
+        }
+      },
+      "after": {
+        "mapped": {
+          "inputs.json": "8fd96e00b931f14304bb64595585bc6c7dd5e2adeaf6421d2adc3d46647cc70e",
+          "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+          "isolated.v": "779915a2cedd2b189ce7497ae8fdfeda7e310de26d507bce3b33153b8dbaa603"
+        },
+        "rtl": {
+          "taalas_flash_decode_attention.sv": "2084bd0c8bcc542d8b0a03b4ecbcf7fe6eadcd56e02a40da640bc78d4f83a305",
+          "taalas_stories_sram.sv": "86a77e28951f0ef4735cbb71dade10609dd9e6d65527ec034e788a298eb3bc56",
+          "taalas_stories260k_top.sv": "08702182037c2471627e9df80d4cce4e3e775e12899f77dd22783f9ae497d4ec"
+        },
+        "total_mm2": 45.733204697462,
+        "macro_mm2": 33.12703008,
+        "timing": {
+          "slow_1p08V_125C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 0.4225,
+            "hold_ns": 0.0911,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 51.07904482186183,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2040601_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2025640_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "typ_1p20V_25C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 7.3297,
+            "hold_ns": 0.0576,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 78.92472948548968,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2040601_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2025640_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "fast_1p32V_m40C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 11.6309,
+            "hold_ns": 0.0387,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 119.48716110453933,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2040601_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2025640_ (rising edge-triggered flip-flop clocked by core)"
+          }
+        },
+        "slow_groups": {
+          "ec": {
+            "registers": 64,
+            "start": "_2024327_",
+            "end": "_2007048_",
+            "slack_ns": 5.0327
+          },
+          "es": {
+            "registers": 64,
+            "start": "_2007998_",
+            "end": "_2007524_",
+            "slack_ns": 5.5855
+          },
+          "first_pair": {
+            "registers": 4096,
+            "start": "_2016291_",
+            "end": "_2017444_",
+            "slack_ns": 9.2048
+          },
+          "flash_denom": {
+            "registers": 256,
+            "start": "_2040601_",
+            "end": "_2025640_",
+            "slack_ns": 0.4225
+          },
+          "flash_feedback": {
+            "registers": 3136,
+            "start": "_2040601_",
+            "end": "_2022158_",
+            "slack_ns": 0.6302
+          },
+          "flash_partial": {
+            "registers": 4096,
+            "start": "_2027501_",
+            "end": "_2026982_",
+            "slack_ns": 7.1266
+          },
+          "key": {
+            "registers": 512,
+            "start": "_2024156_",
+            "end": "_2008868_",
+            "slack_ns": 15.7531
+          },
+          "mac_group": {
+            "registers": 704,
+            "start": "_2023957_",
+            "end": "_2024219_",
+            "slack_ns": 6.2149
+          },
+          "mac_sum": {
+            "registers": 192,
+            "start": "_2006020_",
+            "end": "_2039123_",
+            "slack_ns": 7.559
+          },
+          "oc": {
+            "registers": 64,
+            "start": "_2024327_",
+            "end": "_2007588_",
+            "slack_ns": 5.2581
+          },
+          "os": {
+            "registers": 64,
+            "start": "_2007998_",
+            "end": "_2024540_",
+            "slack_ns": 5.5465
+          },
+          "query": {
+            "registers": 1024,
+            "start": "_2024156_",
+            "end": "_2009959_",
+            "slack_ns": 15.7958
+          },
+          "residual_input_q": {
+            "registers": 32,
+            "start": "_2023957_",
+            "end": "_2026563_",
+            "slack_ns": 16.158
+          },
+          "rot_a": {
+            "registers": 16,
+            "start": "_2007771_",
+            "end": "_2024414_",
+            "slack_ns": 14.8534
+          },
+          "rot_b": {
+            "registers": 16,
+            "start": "_2007796_",
+            "end": "_2007826_",
+            "slack_ns": 15.6393
+          },
+          "rot_q16_a": {
+            "registers": 25,
+            "start": "_2007728_",
+            "end": "_2007778_",
+            "slack_ns": 11.6323
+          },
+          "rot_q16_b": {
+            "registers": 25,
+            "start": "_2007306_",
+            "end": "_2007801_",
+            "slack_ns": 11.2334
+          },
+          "rot_sum_a": {
+            "registers": 49,
+            "start": "_2024479_",
+            "end": "_2007769_",
+            "slack_ns": 7.8945
+          },
+          "rot_sum_b": {
+            "registers": 49,
+            "start": "_2007525_",
+            "end": "_2007347_",
+            "slack_ns": 7.7453
+          },
+          "square": {
+            "registers": 63,
+            "start": "_2024120_",
+            "end": "_2007111_",
+            "slack_ns": 6.0288
+          },
+          "square_input_q": {
+            "registers": 32,
+            "start": "_2024156_",
+            "end": "_2024142_",
+            "slack_ns": 16.7195
+          },
+          "squares": {
+            "registers": 70,
+            "start": "_2024225_",
+            "end": "_2024293_",
+            "slack_ns": 9.6794
+          },
+          "total_q": {
+            "registers": 48,
+            "start": "_2006020_",
+            "end": "_2007930_",
+            "slack_ns": 7.3173
+          },
+          "variance": {
+            "registers": 64,
+            "start": "_2024225_",
+            "end": "_2005481_",
+            "slack_ns": 6.3529
+          }
+        }
+      },
+      "cases": {
+        "smoke": {
+          "positions": 30,
+          "layer_outputs": 150,
+          "stage_lanes": 186840,
+          "stage_bits": 5518080,
+          "logits_checked": 15360,
+          "logit_bits": 491520,
+          "kv_group_reads": 2220,
+          "kv_group_writes": 600,
+          "fp32_top1_matches": 29,
+          "fp32_top5_overlap": 0.9933333333333333,
+          "mean_kl_nats": 0.00036353010892604026,
+          "events_sha256": "845a2adf3ab86babff43d221f81cb06b4d7291e33968c56ebe0fa44bdd77d413"
+        },
+        "greedy": {
+          "positions": 162,
+          "layer_outputs": 810,
+          "stage_lanes": 1008936,
+          "stage_bits": 29797632,
+          "logits_checked": 82944,
+          "logit_bits": 2654208,
+          "kv_group_reads": 132920,
+          "kv_group_writes": 3240,
+          "fp32_top1_matches": 162,
+          "fp32_top5_overlap": 0.9827160493827161,
+          "mean_kl_nats": 0.00028797032300022517,
+          "events_sha256": "ba83095a435c5e082e8672ead714d6ba4e2a32260242222863345a9c8bca3bb7"
+        },
+        "long": {
+          "positions": 512,
+          "layer_outputs": 2560,
+          "stage_lanes": 3188736,
+          "stage_bits": 94175232,
+          "logits_checked": 262144,
+          "logit_bits": 8388608,
+          "kv_group_reads": 2626560,
+          "kv_group_writes": 10240,
+          "fp32_top1_matches": 501,
+          "fp32_top5_overlap": 0.98125,
+          "mean_kl_nats": 0.001027369000778974,
+          "events_sha256": "41201aa0ff79f0525d527fd1ac932b7ce558d73447ba4f31602dbed550e8266a",
+          "mean_gap_cycles": 14059.5,
+          "last_gap_cycles": 14697
+        },
+        "quality": {
+          "positions": 1536,
+          "layer_outputs": 7680,
+          "stage_lanes": 9566208,
+          "stage_bits": 282525696,
+          "logits_checked": 786432,
+          "logit_bits": 25165824,
+          "kv_group_reads": 752640,
+          "kv_group_writes": 30720,
+          "fp32_top1_matches": 1529,
+          "fp32_top5_overlap": 0.9834635416666667,
+          "mean_kl_nats": 0.0003564518010844705,
+          "targets": 1536,
+          "rtl_next_correct": 1047,
+          "fp32_next_correct": 1048,
+          "fp32_ppl": 3.1217360329778767,
+          "rtl_ppl": 3.120426342754607,
+          "events_sha256": "1c5a0d4510f07d335662f174f7b345aee9e2e25e96d25245b4fa71137c5c0419"
+        }
+      },
+      "compared_bits": 448716800,
+      "model": {
+        "checkpoint": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+        "tokenizer": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+        "corpus": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+        "image": "0ebc93a36010266deb91e42189f965d938122466ac5a1a82853e6c6bd7c0bcbb"
+      }
+    },
+    "8": {
+      "before": {
+        "mapped": {
+          "inputs.json": "f3354997dc962e3f769bcf31eec9c104447ebf6713d874c6e556666355e3c4a3",
+          "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+          "isolated.v": "60ac2a47e74b0ae89a541e55c5ef352e68f7a19a83dca937c9bdca33b11441ba"
+        },
+        "rtl": {
+          "taalas_flash_decode_attention.sv": "0bb06a25820bcff25bbb9bd2b3a0890244d1519f757a8ca0610b9342b6dd4c29",
+          "taalas_stories_sram.sv": "c98e34e38805231f3e1b3551a2a92fdd20259dd7f761509b3bf428bfb4f8ffcb",
+          "taalas_stories260k_top.sv": "ffcc689526d32c4947a866d59b41e442e234a29980f2221c32acb1211fbdec28"
+        },
+        "total_mm2": 43.577382434469,
+        "macro_mm2": 31.066161983999997,
+        "timing": {
+          "slow_1p08V_125C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 3.0639,
+            "hold_ns": 0.1152,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 59.0454709171533,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2047002_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2045420_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "typ_1p20V_25C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 9.1339,
+            "hold_ns": 0.0725,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 92.0293389532583,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2047002_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2045420_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "fast_1p32V_m40C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 12.8326,
+            "hold_ns": 0.0484,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 139.52060719368248,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_2047002_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_2045420_ (rising edge-triggered flip-flop clocked by core)"
+          }
+        },
+        "slow_groups": {
+          "ec": {
+            "registers": 64,
+            "start": "_2018786_",
+            "end": "_2048409_",
+            "slack_ns": 5.5723
+          },
+          "es": {
+            "registers": 64,
+            "start": "_2049296_",
+            "end": "_2048867_",
+            "slack_ns": 5.5893
+          },
+          "first_pair": {
+            "registers": 4096,
+            "start": "_2014646_",
+            "end": "_2037566_",
+            "slack_ns": 6.0642
+          },
+          "flash_feedback": {
+            "registers": 3136,
+            "start": "_2041302_",
+            "end": "_2016708_",
+            "slack_ns": 4.7549
+          },
+          "flash_partial": {
+            "registers": 4096,
+            "start": "_2013928_",
+            "end": "_2042130_",
+            "slack_ns": 6.0141
+          },
+          "key": {
+            "registers": 512,
+            "start": "_2018498_",
+            "end": "_2039019_",
+            "slack_ns": 11.7893
+          },
+          "mac_sum": {
+            "registers": 192,
+            "start": "_2020817_",
+            "end": "_2027509_",
+            "slack_ns": 4.419
+          },
+          "oc": {
+            "registers": 64,
+            "start": "_2018786_",
+            "end": "_2048931_",
+            "slack_ns": 5.6603
+          },
+          "os": {
+            "registers": 64,
+            "start": "_2049293_",
+            "end": "_2018999_",
+            "slack_ns": 5.5044
+          },
+          "query": {
+            "registers": 1024,
+            "start": "_2018498_",
+            "end": "_2040445_",
+            "slack_ns": 12.0995
+          },
+          "rot_a": {
+            "registers": 16,
+            "start": "_2049114_",
+            "end": "_2018870_",
+            "slack_ns": 15.7928
+          },
+          "rot_b": {
+            "registers": 16,
+            "start": "_2049139_",
+            "end": "_2049169_",
+            "slack_ns": 15.6866
+          },
+          "rot_q16_a": {
+            "registers": 25,
+            "start": "_2049071_",
+            "end": "_2049121_",
+            "slack_ns": 11.2513
+          },
+          "rot_q16_b": {
+            "registers": 25,
+            "start": "_2048664_",
+            "end": "_2049142_",
+            "slack_ns": 11.55
+          },
+          "rot_sum_a": {
+            "registers": 49,
+            "start": "_2018939_",
+            "end": "_2049112_",
+            "slack_ns": 7.9659
+          },
+          "rot_sum_b": {
+            "registers": 49,
+            "start": "_2048868_",
+            "end": "_2048709_",
+            "slack_ns": 7.4995
+          },
+          "square": {
+            "registers": 63,
+            "start": "_2018498_",
+            "end": "_2018494_",
+            "slack_ns": 3.7607
+          },
+          "squares": {
+            "registers": 70,
+            "start": "_2018433_",
+            "end": "_2018720_",
+            "slack_ns": 9.3119
+          },
+          "total_q": {
+            "registers": 48,
+            "start": "_2018865_",
+            "end": "_2027616_",
+            "slack_ns": 17.3259
+          },
+          "variance": {
+            "registers": 64,
+            "start": "_2018658_",
+            "end": "_2047696_",
+            "slack_ns": 9.7846
+          }
+        }
+      },
+      "after": {
+        "mapped": {
+          "inputs.json": "909084df525397f3540138f682e23b6ae57c5532413b98abf3f7db7cf8889597",
+          "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+          "isolated.v": "78a598cc2cc1f5334acbb5c6b07cbb889ec634668d9cfe11a6362831c6c9376e"
+        },
+        "rtl": {
+          "taalas_flash_decode_attention.sv": "2084bd0c8bcc542d8b0a03b4ecbcf7fe6eadcd56e02a40da640bc78d4f83a305",
+          "taalas_stories_sram.sv": "86a77e28951f0ef4735cbb71dade10609dd9e6d65527ec034e788a298eb3bc56",
+          "taalas_stories260k_top.sv": "08702182037c2471627e9df80d4cce4e3e775e12899f77dd22783f9ae497d4ec"
+        },
+        "total_mm2": 43.345552312849996,
+        "macro_mm2": 31.066161983999997,
+        "timing": {
+          "slow_1p08V_125C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 1.0925,
+            "hold_ns": 0.0806,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 52.88906518577284,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_1967722_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_1947586_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "typ_1p20V_25C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 7.7808,
+            "hold_ns": 0.051,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 81.8384182270525,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_1967722_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_1947586_ (rising edge-triggered flip-flop clocked by core)"
+          },
+          "fast_1p32V_m40C": {
+            "slew_violations": 0,
+            "capacitance_violations": 0,
+            "setup_ns": 11.9425,
+            "hold_ns": 0.0345,
+            "setup_tns_ns": 0.0,
+            "setup_limit_mhz": 124.10797393732548,
+            "hold_start": "cfg_valid_i (input port clocked by core)",
+            "hold_end": "cmd_ready_o (output port clocked by core)",
+            "start": "_1967722_ (rising edge-triggered flip-flop clocked by core)",
+            "end": "_1947586_ (rising edge-triggered flip-flop clocked by core)"
+          }
+        },
+        "slow_groups": {
+          "ec": {
+            "registers": 64,
+            "start": "_1955822_",
+            "end": "_1938709_",
+            "slack_ns": 5.71
+          },
+          "es": {
+            "registers": 64,
+            "start": "_1939724_",
+            "end": "_1939200_",
+            "slack_ns": 5.769
+          },
+          "first_pair": {
+            "registers": 4096,
+            "start": "_1951133_",
+            "end": "_1950228_",
+            "slack_ns": 9.1551
+          },
+          "flash_denom": {
+            "registers": 256,
+            "start": "_1967722_",
+            "end": "_1947586_",
+            "slack_ns": 1.0925
+          },
+          "flash_feedback": {
+            "registers": 3136,
+            "start": "_1967722_",
+            "end": "_1947930_",
+            "slack_ns": 1.4163
+          },
+          "flash_partial": {
+            "registers": 4096,
+            "start": "_1958951_",
+            "end": "_1954803_",
+            "slack_ns": 7.0889
+          },
+          "key": {
+            "registers": 512,
+            "start": "_1955653_",
+            "end": "_1941492_",
+            "slack_ns": 16.159
+          },
+          "mac_group": {
+            "registers": 672,
+            "start": "_1947190_",
+            "end": "_1938113_",
+            "slack_ns": 8.2948
+          },
+          "mac_sum": {
+            "registers": 192,
+            "start": "_1937500_",
+            "end": "_1947412_",
+            "slack_ns": 7.6121
+          },
+          "oc": {
+            "registers": 64,
+            "start": "_1955822_",
+            "end": "_1939264_",
+            "slack_ns": 5.6845
+          },
+          "os": {
+            "registers": 64,
+            "start": "_1939724_",
+            "end": "_1956036_",
+            "slack_ns": 5.7167
+          },
+          "query": {
+            "registers": 1024,
+            "start": "_1955653_",
+            "end": "_1943473_",
+            "slack_ns": 15.3906
+          },
+          "residual_input_q": {
+            "registers": 32,
+            "start": "_1955964_",
+            "end": "_1957887_",
+            "slack_ns": 16.7722
+          },
+          "rot_a": {
+            "registers": 16,
+            "start": "_1939447_",
+            "end": "_1955907_",
+            "slack_ns": 15.5162
+          },
+          "rot_b": {
+            "registers": 16,
+            "start": "_1939472_",
+            "end": "_1939511_",
+            "slack_ns": 15.7112
+          },
+          "rot_q16_a": {
+            "registers": 25,
+            "start": "_1939400_",
+            "end": "_1939467_",
+            "slack_ns": 11.7099
+          },
+          "rot_q16_b": {
+            "registers": 25,
+            "start": "_1938983_",
+            "end": "_1939479_",
+            "slack_ns": 11.428
+          },
+          "rot_sum_a": {
+            "registers": 49,
+            "start": "_1938647_",
+            "end": "_1939445_",
+            "slack_ns": 7.9831
+          },
+          "rot_sum_b": {
+            "registers": 49,
+            "start": "_1939201_",
+            "end": "_1939025_",
+            "slack_ns": 7.464
+          },
+          "square": {
+            "registers": 63,
+            "start": "_1955618_",
+            "end": "_1938772_",
+            "slack_ns": 6.4805
+          },
+          "square_input_q": {
+            "registers": 32,
+            "start": "_1955654_",
+            "end": "_1955619_",
+            "slack_ns": 16.9043
+          },
+          "squares": {
+            "registers": 70,
+            "start": "_1955720_",
+            "end": "_1955789_",
+            "slack_ns": 8.6125
+          },
+          "total_q": {
+            "registers": 48,
+            "start": "_1937500_",
+            "end": "_1939655_",
+            "slack_ns": 7.4613
+          },
+          "variance": {
+            "registers": 64,
+            "start": "_1955720_",
+            "end": "_1937172_",
+            "slack_ns": 6.3467
+          }
+        }
+      },
+      "cases": {
+        "smoke": {
+          "positions": 30,
+          "layer_outputs": 150,
+          "stage_lanes": 186840,
+          "stage_bits": 5518080,
+          "logits_checked": 15360,
+          "logit_bits": 491520,
+          "kv_group_reads": 2220,
+          "kv_group_writes": 600,
+          "fp32_top1_matches": 29,
+          "fp32_top5_overlap": 1.0,
+          "mean_kl_nats": 0.0004948908094085618,
+          "events_sha256": "a07c8ba7cb2b436e39d4b07b4d46795d9807c12f2244221bf99808b7df7ec709"
+        },
+        "greedy": {
+          "positions": 162,
+          "layer_outputs": 810,
+          "stage_lanes": 1008936,
+          "stage_bits": 29797632,
+          "logits_checked": 82944,
+          "logit_bits": 2654208,
+          "kv_group_reads": 132920,
+          "kv_group_writes": 3240,
+          "fp32_top1_matches": 160,
+          "fp32_top5_overlap": 0.980246913580247,
+          "mean_kl_nats": 0.0003673548010066605,
+          "events_sha256": "c2d481277b025ce1b94ff7031882d90b0623dbb34f0e16969eb5c5d8983811ac"
+        },
+        "long": {
+          "positions": 512,
+          "layer_outputs": 2560,
+          "stage_lanes": 3188736,
+          "stage_bits": 94175232,
+          "logits_checked": 262144,
+          "logit_bits": 8388608,
+          "kv_group_reads": 2626560,
+          "kv_group_writes": 10240,
+          "fp32_top1_matches": 503,
+          "fp32_top5_overlap": 0.980078125,
+          "mean_kl_nats": 0.0011263033520210488,
+          "events_sha256": "a87fb850c3669fcb1b318ceace5c48eb0e549efd30c755267ad13aaefa304457",
+          "mean_gap_cycles": 14059.5,
+          "last_gap_cycles": 14697
+        },
+        "quality": {
+          "positions": 1536,
+          "layer_outputs": 7680,
+          "stage_lanes": 9566208,
+          "stage_bits": 282525696,
+          "logits_checked": 786432,
+          "logit_bits": 25165824,
+          "kv_group_reads": 752640,
+          "kv_group_writes": 30720,
+          "fp32_top1_matches": 1523,
+          "fp32_top5_overlap": 0.9807291666666667,
+          "mean_kl_nats": 0.00042939460328795154,
+          "targets": 1536,
+          "rtl_next_correct": 1046,
+          "fp32_next_correct": 1048,
+          "fp32_ppl": 3.1217360329778767,
+          "rtl_ppl": 3.121356759493158,
+          "events_sha256": "27cd357877bde4fd8232c62376993d52b10a9efa8d477fecae1c457945bb37e5"
+        }
+      },
+      "compared_bits": 448716800,
+      "model": {
+        "checkpoint": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+        "tokenizer": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+        "corpus": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+        "image": "cb7cb6b64f5dffdf2491ca0ec3b3db04c39a55326dea3471b4683ea5c128ef9b"
+      }
+    }
+  }
+}

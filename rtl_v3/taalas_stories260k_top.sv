@@ -228,6 +228,9 @@ module taalas_stories260k_top #(
     logic signed [47:0] total_q;
     logic signed [31:0] scale_q;
     logic signed [63:0] product_q;
+    // Residual rows retire in ascending order, so the preceding write
+    // targets a different x entry. Hold the operand with its tag on stalls.
+    logic signed [31:0] residual_input_q;
     // Preserve the original signed 64-bit product and single Q24 rounding.
     // Tags advance with data, including bubbles between groups.
     always_ff @(posedge clk or negedge rst_n) begin
@@ -242,10 +245,11 @@ module taalas_stories260k_top #(
             product_q<=total_q*scale_q; tag1<=tag0;
         end
         if (scale_valid[1]) begin
+            residual_input_q<=x[tag1[5:0]];
             projected<=sat((product_q+8388608)>>>24); row<=tag1;
         end
     end
-    wire signed [31:0] residual=sat(64'($signed(x[row[5:0]]))+64'(projected));
+    wire signed [31:0] residual=sat(64'(residual_input_q)+64'(projected));
     assign logit_o=projected;
     wire [63:0] cs;
     // The last V issue primes the phase SRAM. Three unstalled V drain

@@ -21,13 +21,15 @@ def groups(path):
                 name = re.sub(r'\[\d+\]$','',net)
                 if '.flash.prior_acc_q' in name:
                     found['flash_feedback'].append(inst)
+                elif '.flash.run_denom_q' in name:
+                    found['flash_denom'].append(inst)
                 elif '.flash.gen_reuse.' in name and name.endswith('.partial'):
                     found['flash_partial'].append(inst)
                 elif name.endswith('.group_q') and '.mac.' in name:
                     found['mac_group'].append(inst)
                 elif re.fullmatch(r'sums\[\d+\]',name):
                     found['mac_sum'].append(inst)
-                elif name in ('square_input_q','square','squares','variance','total_q','key','query','rot_sum_a','rot_sum_b','rot_q16_a','rot_q16_b',
+                elif name in ('residual_input_q','square_input_q','square','squares','variance','total_q','key','query','rot_sum_a','rot_sum_b','rot_q16_a','rot_q16_b',
                               'rot_a','rot_b','es','ec','oc','os'):
                     found[name].append(inst)
     for group in ('key','flash_feedback','es'):
@@ -40,7 +42,7 @@ def physical_groups(mapped, target):
     registers = groups(mapped/'isolated.v')
     with target.open('w') as f:
         for name,instances in sorted(registers.items()):
-            if name not in ('flash_feedback','flash_partial','key','square_input_q','square',
+            if name not in ('flash_feedback','flash_denom','flash_partial','key','residual_input_q','square_input_q','square',
                             'squares','variance','mac_group','mac_sum','total_q'):
                 continue
             if not all(re.fullmatch(r'_\d+_', inst) for inst in instances):

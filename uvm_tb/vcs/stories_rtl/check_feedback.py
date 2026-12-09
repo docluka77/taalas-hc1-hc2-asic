@@ -10,18 +10,22 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def logic():
     text = (ROOT/'rtl_v3/taalas_flash_decode_attention.sv').read_text()
-    start = text.index('logic signed [65:0] weighted_history')
+    helpers = text[text.index('function automatic logic [23:0] booth_controls'):
+                   text.index('logic [23:0] controls_q')]
+    start = text.index('logic signed [32:0] weighted_value')
     body = text[start:text.index('end else begin',start)]
-    for old,new in [('prior_acc_q[h][d]','acc'),('factor_q[h]','factor'),
+    for old,new in [('controls_q[h]','booth_controls(factor)'),('prior_acc_q[h][d]','acc'),('factor_q[h]','factor'),
                     ('value_q[d]','value'),('rescale_q[h]','rescale'),
                     ('next_acc_d[h][d]','actual')]:
         body = body.replace(old,new)
-    return body
+    return helpers,body
 
 
 def vectors():
     extrema = [-(1<<48),-(1<<48)+1,-32769,-16384,-1,0,1,16383,16384,32767,(1<<48)-1]
     yield from product(extrema,[-32768,-1,0,1,32767],[0,1,16383,16384,32767,32768,65535],[0,1])
+    for factor in range(65536):
+        yield extrema[factor % len(extrema)], -32768 if factor & 1 else 32767, factor, 1
     rng = random.Random(421)
     for _ in range(100000):
         yield rng.randrange(-(1<<48),1<<48),rng.randrange(-32768,32768),rng.getrandbits(16),rng.getrandbits(1)
@@ -36,14 +40,16 @@ def main(out):
             print(*(format(v % (1<<n),'x') for v,n in
                     [(acc,49),(value,16),(factor,16),(rescale,1),(ref,49)]),file=f)
             count += 1
+    helpers,body = logic()
     (out/'check.sv').write_text('''module check_feedback;
     logic signed [48:0] acc,actual,expected;
     logic signed [15:0] value;
     logic [15:0] factor;
     logic rescale;
     integer fd,n;
+''' + helpers + '''
     always_comb begin
-''' + logic() + f'''
+''' + body + f'''
     end
     initial begin
         fd=$fopen("vectors.hex","r");

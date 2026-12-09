@@ -256,6 +256,63 @@ module taalas_flash_decode_attention #(
         end
     end
 
+    // Predecode the unsigned weight on the score edge. Each overlapping
+    // triple selects 0, +/-A or +/-2A. Bit 15 also contributes A<<16
+    // because the eight signed radix-four digits interpret F as signed.
+    function automatic logic [23:0] booth_controls(input logic [15:0] f);
+        logic [16:0] bits;
+        logic [23:0] controls;
+        bits={f,1'b0};
+        for (int i=0;i<8;i++) begin
+            logic [2:0] digit;
+            digit=bits[2*i+:3];
+            controls[3*i+:3]={digit[2],digit==3 || digit==4,digit[1]^digit[0]};
+        end
+        return controls;
+    endfunction
+
+    function automatic logic [127:0] compress3(input logic [63:0] a,b,c);
+        return {a^b^c,((a&b)|(a&c)|(b&c))<<1};
+    endfunction
+
+    function automatic logic [48:0] rescaled_history(
+        input logic signed [48:0] acc, input logic signed [15:0] value,
+        input logic high, input logic [23:0] controls
+    );
+        logic [63:0] pp[8], correction, aligned, top;
+        logic [63:0] s[10],c[10],combined;
+        // Flipping each sign bit biases the sum by sum(2**(49+2*i)).
+        // Cancel the bias modulo 2**64. Bits above 63 are discarded when
+        // taking the rounded Q15 result, including on negative products.
+        localparam logic [63:0] OFFSET=64'h5556_0000_0000_0000;
+        correction='0;
+        for (int i=0;i<8;i++) begin
+            logic neg,two,one;
+            logic [49:0] term;
+            {neg,two,one}=controls[3*i+:3];
+            term=(({50{one}} & {acc[48],acc}) |
+                  ({50{two}} & {acc,1'b0})) ^ {50{neg}};
+            pp[i]={14'b0,~term[49],term[48:0]} << (2*i);
+            correction[2*i]=neg;
+        end
+        top=high ? (64'(acc)<<16) : 64'b0;
+        aligned=(64'(value)<<30)+64'd16384;
+        {s[0],c[0]}=compress3(pp[0],pp[1],pp[2]);
+        {s[1],c[1]}=compress3(pp[3],pp[4],pp[5]);
+        {s[2],c[2]}=compress3(pp[6],pp[7],OFFSET);
+        {s[3],c[3]}=compress3(aligned,top,correction);
+        {s[4],c[4]}=compress3(s[0],c[0],s[1]);
+        {s[5],c[5]}=compress3(c[1],s[2],c[2]);
+        {s[6],c[6]}=compress3(s[4],c[4],s[5]);
+        {s[7],c[7]}=compress3(c[5],s[3],c[3]);
+        {s[8],c[8]}=compress3(s[6],c[6],s[7]);
+        {s[9],c[9]}=compress3(s[8],c[8],c[7]);
+        combined=s[9]+c[9];
+        return combined[63:15];
+    endfunction
+
+    logic [23:0] controls_q [GQA_RATIO];
+
     // Retiming the numerator separates score/exp from the feedback MAC.
     // The divider samples this same completed sum on the accumulator edge.
     // For a new maximum, round the rescaled history before adding V in Q15.
@@ -264,15 +321,10 @@ module taalas_flash_decode_attention #(
         for (int h=0; h<GQA_RATIO; h++) begin
             for (int d=0; d<HEAD_DIM; d++) begin
                 if (SINGLE_SEQUENCE) begin
-                    // Compute both updates before the rescale select. Align V
-                    // and the rounding bit with the history product.
-                    logic signed [65:0] weighted_history, aligned_value, combined;
                     logic signed [32:0] weighted_value;
-                    weighted_history = prior_acc_q[h][d] * $signed({1'b0, factor_q[h]});
-                    aligned_value = (66'(value_q[d]) <<< 30) + 66'sd16384;
-                    combined = weighted_history + aligned_value;
                     weighted_value = value_q[d] * $signed({1'b0, factor_q[h]});
-                    next_acc_d[h][d] = rescale_q[h] ? combined[63:15]
+                    next_acc_d[h][d] = rescale_q[h]
+                        ? rescaled_history(prior_acc_q[h][d],value_q[d],factor_q[h][15],controls_q[h])
                         : prior_acc_q[h][d] + 49'(weighted_value);
                 end else begin
                     logic signed [48:0] operand, shifted_value;
@@ -324,6 +376,7 @@ module taalas_flash_decode_attention #(
         if (valid_s1_q) begin
             for (int h=0; h<GQA_RATIO; h++) begin
                 factor_q[h] <= factor_d[h];
+                if (SINGLE_SEQUENCE) controls_q[h] <= booth_controls(factor_d[h]);
                 rescale_q[h] <= rescale_d[h];
             end
             for (int d=0; d<HEAD_DIM; d++)
