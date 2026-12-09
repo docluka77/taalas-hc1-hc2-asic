@@ -10,6 +10,20 @@ from timing import collect, worst
 from verify import digest
 
 
+def routing_totals(log):
+    def number(pattern):
+        values = re.findall(pattern,log,re.M)
+        if len(values)!=1:
+            raise ValueError('missing or ambiguous routing metric')
+        return int(values[0])
+    overflow = number(r'^Total\s+\d+\s+\d+\s+[\d.]+%\s+\d+\s*/\s*\d+\s*/\s*(\d+)\s*$')
+    if overflow:
+        raise ValueError('global routing overflow')
+    return dict(overflow=overflow,
+                routed_nets=number(r'GRT-0014\] Routed nets: (\d+)'),
+                wire_length_um=number(r'GRT-0018\] Total wirelength: (\d+) um'))
+
+
 def receipt(work, stage, bits, views, corners):
     log = (work/f'{stage}.log').read_text()
     if log.splitlines()[-1:] != [f'STORIES_STAGE_OK {bits} {stage}']:
@@ -67,6 +81,17 @@ def receipt(work, stage, bits, views, corners):
                 text = (work/f'{stage}.{c}.{sense}.rpt').read_text()
                 if 'clock network delay (propagated)' not in text:
                     raise ValueError('missing propagated clock evidence')
+    if stage=='route_global':
+        data['routing']=routing_totals(log)
+    if stage in ('balance','trim','input_hold'):
+        entries = re.findall(r'(?m)^INPUT_DELAYS (\d+) (\d+) (\d+)$',log)
+        if len(entries)!=1:
+            raise ValueError('missing input delay counts')
+        data['ports'],data['branches'],data['delay_cells']=map(int,entries[0])
+    if stage in ('balance','trim','input_hold','route_global','extracted'):
+        reports = {c:work/f'{stage}.{c}.inputs.rpt' for c in CORNERS}
+        if stage in ('balance','trim','input_hold') or any(p.exists() for p in reports.values()):
+            data['input_setup']={c:worst(p,c,'max',stage) for c,p in reports.items()}
     if stage in ('fanout','shorten'):
         entries = re.findall(r'(?m)^DATA_TREES (\d+) (\d+) (\d+)$',log)
         if len(entries)!=1:

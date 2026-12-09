@@ -36,6 +36,9 @@ proc pin_slews {pins path} {
 set_propagated_clock [all_clocks]
 switch -- $stage {
     local_clock {source [file join $::env(SCRIPTS) local_clock.tcl]}
+    balance -
+    trim -
+    input_hold {source [file join $::env(SCRIPTS) input_hold.tcl]}
     shorten -
     fanout {source [file join $::env(SCRIPTS) fanout.tcl]}
     drive {source [file join $::env(SCRIPTS) drive.tcl]}
@@ -57,7 +60,15 @@ switch -- $stage {
     route_global {
         check_placement
         set_routing_layers -signal Metal2-TopMetal2 -clock Metal3-TopMetal2
-        global_route -congestion_iterations 30 -guide_file $w/route.guide \
+        set iterations 30
+        if {$::env(START) in {trim balance}} {
+            # The first pass exhausted 30 iterations along a single
+            # vertical channel. Reserve capacity around both competing
+            # GCells on the fixed INT10 floorplan and allow more rip-up.
+            set_global_routing_region_adjustment {5758 2759 5809 2816} -layer Metal4 -adjustment 0.60
+            set iterations 60
+        }
+        global_route -congestion_iterations $iterations -guide_file $w/route.guide \
             -congestion_report_iter_step 5 -congestion_report_file $w/congestion.rpt -verbose
         write_db $w/route_global.odb
     }
@@ -97,6 +108,11 @@ if {$stage ne "route_detail"} {
     if {[file exists $groups]} {source $groups}
     macro_slews $w $stage $expected
     if {$stage ne "baseline_clock"} {timing $w $stage}
+    if {$stage in {balance trim input_hold route_global extracted}} {
+        foreach c {ss tt ff} {
+            report_checks -from $inputs -corner $c -path_delay max -digits 5 > $w/$stage.$c.inputs.rpt
+        }
+    }
     if {$stage in {route_global extracted}} {
         # Capture every short endpoint while the routed parasitics are
         # resident. Reloading a guide file alone loses those delays.

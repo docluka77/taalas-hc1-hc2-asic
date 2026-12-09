@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd -P)
 bits=${1:?8 or 10}
 stage=${2:?supply a completed stage}
 case "$stage" in
-  spatial|releaf|drive|shorten|fanout|span|batch1|batch2|batch3|route_global|route_detail|extracted) ;;
+  spatial|releaf|drive|balance|trim|input_hold|shorten|fanout|span|batch1|batch2|batch3|route_global|route_detail|extracted) ;;
   *) exit 2 ;;
 esac
 cd "${OUT:?}"
@@ -33,7 +33,7 @@ print('pass' if all(x['hold']['status']=='MET' for x in t.values()) else 'fail')
 PY
 )
     case "$stage" in
-      drive|shorten|fanout|span|spatial|releaf|batch1|batch2|batch3)
+      drive|balance|trim|input_hold|shorten|fanout|span|spatial|releaf|batch1|batch2|batch3)
         if [[ $hold == pass ]]; then
           if [[ -f compare_before_route ]]; then
             echo "Placement hold passed at $stage. Compare candidates before routing."
@@ -42,6 +42,7 @@ PY
           next=route_global
         else
           case "$stage" in
+            balance|trim|input_hold) echo "Review input delay counts" >&2; exit 1 ;;
             shorten) next=batch3 ;;
             fanout|span) if [[ -e batch1.odb ]]; then next=batch2; else next=batch1; fi ;;
             drive|spatial|releaf) next=batch1 ;;

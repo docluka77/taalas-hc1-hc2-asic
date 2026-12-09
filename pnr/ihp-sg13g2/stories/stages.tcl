@@ -174,6 +174,9 @@ switch -- $stage {
             if {[file exists $report] && [file size $report]} {error "Disconnected $net"}
         }
     }
+    balance -
+    trim -
+    input_hold -
     shorten -
     fanout -
     drive -

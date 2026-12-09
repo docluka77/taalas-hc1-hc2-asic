@@ -1,5 +1,7 @@
 # Stories260K physical implementation on IHP SG13G2
 
+See the [global routing and input hold experiments](routing.md).
+
 See the [INT10 spatial tree and Flash path measurements](spatial.md), the [clock distribution and hold repair follow-up](clock_repair.md) and [measured results](clock_results.json).
 
 The starting point is the [four-row pipeline](../../../docs/stories_pipeline.md).
