@@ -36,11 +36,15 @@ proc pin_slews {pins path} {
 set_propagated_clock [all_clocks]
 switch -- $stage {
     local_clock {source [file join $::env(SCRIPTS) local_clock.tcl]}
+    handshake -
+    ports -
     balance -
     trim -
     input_hold {source [file join $::env(SCRIPTS) input_hold.tcl]}
+    critical -
     shorten -
     fanout {source [file join $::env(SCRIPTS) fanout.tcl]}
+    strengthen -
     drive {source [file join $::env(SCRIPTS) drive.tcl]}
     span {source [file join $::env(SCRIPTS) span.tcl]}
     spatial {source [file join $::env(SCRIPTS) spatial.tcl]}
@@ -61,7 +65,7 @@ switch -- $stage {
         check_placement
         set_routing_layers -signal Metal2-TopMetal2 -clock Metal3-TopMetal2
         set iterations 30
-        if {$::env(START) in {trim balance}} {
+        if {$::env(START) in {trim balance ports handshake}} {
             # The first pass exhausted 30 iterations along a single
             # vertical channel. Reserve capacity around both competing
             # GCells on the fixed INT10 floorplan and allow more rip-up.
@@ -71,6 +75,9 @@ switch -- $stage {
         global_route -congestion_iterations $iterations -guide_file $w/route.guide \
             -congestion_report_iter_step 5 -congestion_report_file $w/congestion.rpt -verbose
         write_db $w/route_global.odb
+        # Preserve the actual layer-by-layer segments before the memory
+        # peak of multi-corner estimation. Guides alone omit this detail.
+        write_global_route_segments $w/route.segments
     }
     route_detail {
         set_routing_layers -signal Metal2-TopMetal2 -clock Metal3-TopMetal2
@@ -108,7 +115,7 @@ if {$stage ne "route_detail"} {
     if {[file exists $groups]} {source $groups}
     macro_slews $w $stage $expected
     if {$stage ne "baseline_clock"} {timing $w $stage}
-    if {$stage in {balance trim input_hold route_global extracted}} {
+    if {$stage in {balance trim ports handshake input_hold route_global extracted}} {
         foreach c {ss tt ff} {
             report_checks -from $inputs -corner $c -path_delay max -digits 5 > $w/$stage.$c.inputs.rpt
         }

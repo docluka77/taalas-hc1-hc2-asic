@@ -34,7 +34,7 @@ def worst(path, corner, sense, stage=None):
     return min(rows, key=lambda row: row['slack_ns'])
 
 
-PROPAGATED = ('cts', 'internal', 'local_clock', 'clock_sta', 'balance', 'trim', 'input_hold', 'shorten', 'fanout', 'drive', 'span', 'spatial', 'releaf', 'fix_hold', 'batch1', 'batch2', 'batch3', 'route_global', 'extracted')
+PROPAGATED = ('cts', 'internal', 'local_clock', 'clock_sta', 'balance', 'trim', 'input_hold', 'handshake', 'ports', 'strengthen', 'critical', 'shorten', 'fanout', 'drive', 'span', 'spatial', 'releaf', 'fix_hold', 'batch1', 'batch2', 'batch3', 'route_global', 'extracted')
 
 
 def collect(work, stage):

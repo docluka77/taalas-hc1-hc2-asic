@@ -13,6 +13,14 @@ foreach port [$block getBTerms] {
     if {[$port getIoType] ne "INPUT" || [$port getName] in {clk rst_n}} {continue}
     regexp {^[a-zA-Z0-9_]+} [$port getName] bus
     set count [expr {[dict exists $counts $bus] ? [dict get $counts $bus] : 2}]
+    # Apply the complete balance port budget in one legalization.
+    if {$stage eq "ports" && $bus in {answer_len_i cfg_valid_i}} {incr count 2}
+    # On the revised INT10 route these two controls accounted for all
+    # short endpoints. Three more delay cells give rerouting margin.
+    if {$stage eq "handshake"} {
+        if {[$port getName] ni {in_valid_i logit_ready_i}} {continue}
+        set count 3
+    }
     if {$stage eq "trim"} {
         if {[$port getName] ni {answer_len_i[8] cfg_valid_i}} {continue}
         set count 2
@@ -47,6 +55,7 @@ foreach port [$block getBTerms] {
         $pin connect $net
     }
 }
+if {$stage eq "handshake" && ($ports!=2 || $branches!=2 || $total!=6)} {error "unexpected handshake fanout"}
 if {$stage eq "trim" && $ports!=2} {error "missing residual input paths"}
 if {$stage eq "balance" && $ports!=9} {error "unexpected answer length bus"}
 puts "INPUT_DELAYS $ports $branches $total"

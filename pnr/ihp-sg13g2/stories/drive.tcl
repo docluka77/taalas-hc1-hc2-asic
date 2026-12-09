@@ -9,9 +9,16 @@ set targets {}
 set f [open $w/$stage.targets.rpt r]
 while {[gets $f line]>=0} {
     if {![regexp {^\s*\d+\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+[-0-9.]+\s+[\^v]\s+(\w+)/(\w+)\s+\((sg13g2_\w+_[12])\)} $line -> cap slew delay inst pin cell]} {continue}
-    if {$cap<0.050 || $slew<0.40 || $delay<0.45} {continue}
+    if {$stage eq "strengthen"} {
+        # After long branches are rebuilt, smaller loads on slow XOR
+        # and carry outputs dominate. A buf_4 presents about 3.7 fF.
+        if {$cap<0.020 || $slew<0.29 || $delay<0.27} {continue}
+        if {[regexp {^sg13g2_buf_} $cell]} {continue}
+    } elseif {$cap<0.050 || $slew<0.40 || $delay<0.45} {continue}
     if {[regexp {^sg13g2_(df|dl|dly|tie|clk)} $cell]} {continue}
-    dict set targets [list $inst $pin $cell] [expr {$cap>0.18 ? 16 : 8}]
+    set size [expr {$cap>0.18 ? 16 : 8}]
+    if {$stage eq "strengthen" && $cap<0.066} {set size 4}
+    dict set targets [list $inst $pin $cell] $size
 }
 close $f
 source [file join $::env(SCRIPTS) isolate.tcl]

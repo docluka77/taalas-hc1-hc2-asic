@@ -1,5 +1,7 @@
 # Stories260K physical implementation on IHP SG13G2
 
+See the [revised INT10 placement and routing study](revised_route.md).
+
 See the [revised datapath and full-model replay](datapath.md).
 
 See the [global routing and input hold experiments](routing.md).

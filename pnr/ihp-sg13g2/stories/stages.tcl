@@ -177,6 +177,10 @@ switch -- $stage {
     balance -
     trim -
     input_hold -
+    handshake -
+    ports -
+    strengthen -
+    critical -
     shorten -
     fanout -
     drive -

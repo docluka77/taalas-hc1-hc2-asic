@@ -19,14 +19,42 @@ foreach i [$block getInsts] {
     if {$out ne "NULL"} {dict set parents $out [[$i findITerm A] getNet]}
 }
 set roots {}
-dict for {out input} $parents {
-    set depth 0
-    set n $out
-    while {[dict exists $parents $n]} {
-        set n [dict get $parents $n]
-        if {[incr depth]>256} {error "cycle or unexpected depth"}
+if {$stage eq "critical"} {
+    # A shallow tree can have a very long detour between two adjacent
+    # levels. Select components by actual cell/wire delay and capacitance.
+    # Restrict changes to identity buffers on internal data nets.
+    estimate_parasitics -placement
+    set report $w/$stage.targets.rpt
+    report_checks -corner ss -path_delay max -group_count 30000 -endpoint_count 1 \
+        -slack_max 1.5 -digits 5 -no_line_splits -fields {slew capacitance fanout} > $report
+    set f [open $report r]
+    set seen {}
+    while {[gets $f line]>=0} {
+        if {![regexp {^\s*\d+\s+([0-9.]+)\s+[0-9.]+\s+([0-9.]+)\s+[-0-9.]+\s+[\^v]\s+(\w+)/X\s+\(sg13g2_buf_\d+\)} $line -> cap delay name]} {continue}
+        if {($cap<0.12 && $delay<0.45) || [dict exists $seen $name]} {continue}
+        dict set seen $name 1
+        set i [$block findInst $name]
+        if {$i eq "NULL"} {error "missing timing driver $name"}
+        set n [[$i findITerm X] getNet]
+        set depth 0
+        while {[dict exists $parents $n]} {
+            set n [dict get $parents $n]
+            if {[incr depth]>256} {error "cycle or unexpected depth"}
+        }
+        if {$depth && $n ne "NULL"} {dict set roots $n 1}
     }
-    if {$depth>=($stage eq "shorten" ? 8 : 25) && $n ne "NULL"} {dict set roots $n 1}
+    close $f
+    puts "CRITICAL_CANDIDATES [dict size $seen] [dict size $roots]"
+} else {
+    dict for {out input} $parents {
+        set depth 0
+        set n $out
+        while {[dict exists $parents $n]} {
+            set n [dict get $parents $n]
+            if {[incr depth]>256} {error "cycle or unexpected depth"}
+        }
+        if {$depth>=($stage eq "shorten" ? 8 : 25) && $n ne "NULL"} {dict set roots $n 1}
+    }
 }
 proc cluster {parent x y points} {
     set a [lsort -integer -index 0 $points]
@@ -61,6 +89,7 @@ proc cluster {parent x y points} {
     }
 }
 set prefix [expr {$stage eq "shorten" ? "matrix_tree" : "data_tree"}]
+if {$stage eq "critical"} {set prefix critical_tree}
 set rebuilt 0
 foreach root [dict keys $roots] {
     if {$stage eq "shorten" && ![regexp {^matrix\[} [$root getName]]} {continue}
@@ -120,9 +149,9 @@ if {!$rebuilt} {error "no eligible deep trees"}
 puts "DATA_TREES $rebuilt $removed $nbuf"
 if {$stage eq "shorten"} {
     source [file join $::env(SCRIPTS) shorten.tcl]
-    return
+} else {
+    global_connect
+    detailed_placement -max_displacement {400 400}
+    check_placement
+    write_db $w/$stage.odb
 }
-global_connect
-detailed_placement -max_displacement {400 400}
-check_placement
-write_db $w/fanout.odb

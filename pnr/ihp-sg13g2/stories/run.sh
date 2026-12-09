@@ -30,7 +30,14 @@ case "$STAGE" in
   baseline_clock|local_clock|internal|audit_cts) export START=cts ;;
   balance) export START=trim ;;
   trim) export START=input_hold ;;
-  input_hold) export START=shorten ;;
+  input_hold) export START=${3:-shorten}
+    case "$START" in shorten|critical|batch3) ;; *) exit 2 ;; esac ;;
+  handshake) export START=ports ;;
+  strengthen) export START=batch3 ;;
+  ports) export START=${3:-strengthen}
+    case "$START" in batch3|strengthen) ;; *) exit 2 ;; esac ;;
+  critical) export START=${3:-shorten}
+    case "$START" in shorten|batch2) ;; *) exit 2 ;; esac ;;
   shorten) export START=batch2 ;;
   fanout) export START=span ;;
   drive) export START=spatial ;;
@@ -43,16 +50,16 @@ case "$STAGE" in
   batch2) export START=${3:-batch1}
     [[ "$START" == batch1 || "$START" == fanout || "$START" == span ]] || exit 2 ;;
   batch3) export START=${3:-batch2}
-    [[ "$START" == batch2 || "$START" == shorten ]] || exit 2 ;;
+    [[ "$START" == batch2 || "$START" == shorten || "$START" == critical ]] || exit 2 ;;
   fix_hold|route_global)
     export START=${3:-local_clock}
-    case "$START" in local_clock|drive|balance|trim|input_hold|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3) ;; *) exit 2 ;; esac ;;
+    case "$START" in local_clock|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3) ;; *) exit 2 ;; esac ;;
   clock_sta) export START=local_clock ;;
   route_detail) export START=route_global ;;
   extracted) export START=route_detail ;;
   pins|audit_power)
     case ${3:-} in
-      legal|repair|hold|cts|local_clock|retap|resized|drive|balance|trim|input_hold|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3|route_global|route_detail) export START="$3" ;;
+      legal|repair|hold|cts|local_clock|retap|resized|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3|route_global|route_detail) export START="$3" ;;
       *) echo "Supply the checkpoint name for the audit" >&2; exit 2 ;;
     esac ;;
   *) echo "Unknown stage $STAGE" >&2; exit 2 ;;
@@ -74,7 +81,7 @@ fi
 SCRIPTS=$(mktemp -d "$OUT/scripts.$STAGE.XXXXXX")
 cp "$source_dir"/{flow,stages,dump,clock,local_clock,batch_hold,drive,span,branch,fanout,shorten,input_hold,isolate,spatial,releaf}.tcl "$SCRIPTS/"
 case "$STAGE" in
-  clock_sta|drive|balance|trim|input_hold|shorten|fanout|span|spatial|releaf|batch1|batch2|batch3|route_global|extracted)
+  clock_sta|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|batch1|batch2|batch3|route_global|extracted)
     python3 -B "$source_dir/path_groups.py" --physical "$MAP" "$SCRIPTS/groups.tcl" ;;
 esac
 "${OPENROAD:-openroad}" -no_init -threads "$THREADS" -exit "$SCRIPTS/flow.tcl" 2>&1 | tee "$STAGE.log"
@@ -83,7 +90,7 @@ if [[ "$STAGE" == audit_cts ]]; then
   python3 -B "$source_dir/audit_cts.py" "$OUT" "$BITS"
 fi
 case "$STAGE" in
-  baseline_clock|local_clock|clock_sta|drive|balance|trim|input_hold|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3|route_global|extracted)
+  baseline_clock|local_clock|clock_sta|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3|route_global|extracted)
     python3 -B "$source_dir/clock_limits.py" "$OUT/$STAGE.slew.tsv" "$VIEWS" "$CORNERS" --bits "$BITS" > "$OUT/$STAGE.limits.json" ;;
 esac
 exit 0

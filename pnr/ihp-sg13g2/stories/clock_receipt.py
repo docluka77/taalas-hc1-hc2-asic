@@ -72,7 +72,7 @@ def receipt(work, stage, bits, views, corners):
             if 'flash_partial' in paths and 'first_pair' not in paths:
                 raise ValueError('missing first pair report')
             data['slow_setup_groups'] = paths
-        if stage in ('drive','span','shorten'):
+        if stage in ('drive','span','shorten','strengthen'):
             counts = re.findall(r'(?m)^SETUP_DRIVERS (\d+)$',log)
             if len(counts)!=1:
                 raise ValueError('missing driver count')
@@ -84,16 +84,16 @@ def receipt(work, stage, bits, views, corners):
                     raise ValueError('missing propagated clock evidence')
     if stage=='route_global':
         data['routing']=routing_totals(log)
-    if stage in ('balance','trim','input_hold'):
+    if stage in ('balance','trim','ports','handshake','input_hold'):
         entries = re.findall(r'(?m)^INPUT_DELAYS (\d+) (\d+) (\d+)$',log)
         if len(entries)!=1:
             raise ValueError('missing input delay counts')
         data['ports'],data['branches'],data['delay_cells']=map(int,entries[0])
-    if stage in ('balance','trim','input_hold','route_global','extracted'):
+    if stage in ('balance','trim','ports','handshake','input_hold','route_global','extracted'):
         reports = {c:work/f'{stage}.{c}.inputs.rpt' for c in CORNERS}
-        if stage in ('balance','trim','input_hold') or any(p.exists() for p in reports.values()):
+        if stage in ('balance','trim','ports','handshake','input_hold') or any(p.exists() for p in reports.values()):
             data['input_setup']={c:worst(p,c,'max',stage) for c,p in reports.items()}
-    if stage in ('fanout','shorten'):
+    if stage in ('fanout','shorten','critical'):
         entries = re.findall(r'(?m)^DATA_TREES (\d+) (\d+) (\d+)$',log)
         if len(entries)!=1:
             raise ValueError('missing data tree counts')
