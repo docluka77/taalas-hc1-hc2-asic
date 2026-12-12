@@ -6,7 +6,7 @@ import re
 import sys
 
 
-def main(build):
+def main(build, depth=8):
     with (build / "link.hex").open() as vectors:
         positions = int(vectors.readline())
     logs = list(build.glob("*/sim.log"))
@@ -18,7 +18,7 @@ def main(build):
         r"tokens=(\d+) peak=(\d+) stalls=(\d+) cycles=(\d+)$", log, re.M
     )
     tokens = 64 * positions
-    if len(match) != 1 or tuple(map(int, match[0][:4])) != (64, positions, 8, tokens):
+    if len(match) != 1 or tuple(map(int, match[0][:4])) != (64, positions, depth, tokens):
         raise ValueError("Missing complete C2C retirement")
     peak, stalls, cycles = map(int, match[0][4:])
     if min(peak, stalls, cycles) <= 0:
@@ -32,7 +32,7 @@ def main(build):
             log, re.M
         )
     ]
-    if sorted(layers) != [(i, tokens, pairs, max_row) for i in range(8)]:
+    if sorted(layers) != [(i, tokens, pairs, max_row) for i in range(depth)]:
         raise ValueError("A layer did not compare every retained K/V pair and physical row")
     receipt = {
         "users": 64,
@@ -46,7 +46,20 @@ def main(build):
         "c2c_stall_cycles": stalls,
         "elapsed_cycles": cycles,
     }
-    (build / "partition8_receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    # Older eight-layer simulations predate latency telemetry. Keep the
+    # original receipt readable and explicitly mark missing measurements.
+    receipt["latency_measured"] = False
+    if depth == 32 or "RETIRE_LATENCY" in log:
+        rows = re.findall(r"^RETIRE_LATENCY tokens=(\d+) total=(\d+) max=(\d+)$", log, re.M)
+        if len(rows) != 1:
+            raise ValueError("Missing or duplicate retirement timing report")
+        count, total, worst = map(int, rows[0])
+        if (count != tokens or not depth <= worst <= (2*depth+4)*(1024+600)
+                or not worst + (tokens-1)*depth <= total <= tokens*worst):
+            raise ValueError("Inconsistent retirement timing report")
+        receipt.update(latency_measured=True, latency_total_cycles=total,
+                       latency_max_cycles=worst)
+    (build / f"partition{depth}_receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
 
 
 if __name__ == "__main__":

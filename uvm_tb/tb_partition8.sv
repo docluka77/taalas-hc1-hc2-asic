@@ -18,7 +18,7 @@ class partition8_test extends uvm_test;
         if (!uvm_config_db#(virtual partition_completion)::get(this, "", "result", result))
             `uvm_fatal("CONFIG", "missing partition completion interface")
         wait (result.finished);
-        `uvm_info("NEW_UVM_PASS", "C2C ingress, eight layers, and C2C egress match the fixed-point reference", UVM_NONE)
+        `uvm_info("NEW_UVM_PASS", "C2C ingress, all layers, and C2C egress match the fixed-point reference", UVM_NONE)
         phase.drop_objection(this);
     endtask
 endclass
@@ -26,8 +26,13 @@ endclass
 module tb_partition8;
     localparam int USERS = 64;
     localparam int DEPTH = 1024;
+`ifdef TAALAS_ALL32_C2C
+    localparam int LAYERS = 32;
+    localparam int BASE = 0;
+`else
     localparam int LAYERS = 8;
     localparam int BASE = 8;
+`endif
 
     bit clk, rst_n, running;
     always #5 clk = ~clk;
@@ -45,6 +50,8 @@ module tb_partition8;
     string directory;
     int positions, sent, received, cycle, out_stall, peak;
     int received_user[USERS];
+    int accepted_at[USERS * DEPTH], max_latency, latency;
+    longint unsigned latency_sum;
     int slot[USERS * DEPTH], pos[USERS * DEPTH];
     logic [127:0] incoming[USERS * DEPTH], outgoing[USERS * DEPTH];
     int observations[LAYERS], max_row[LAYERS];
@@ -118,6 +125,7 @@ module tb_partition8;
                 `uvm_fatal("LAYER_COUNT", $sformatf("layer %0d retired %0d, max row %0d", l, observations[l], max_row[l]))
         $display("PARTITION_PASS users=%0d positions=%0d layers=%0d tokens=%0d peak=%0d stalls=%0d cycles=%0d",
                  USERS, positions, LAYERS, received, peak, out_stall, cycle);
+        $display("RETIRE_LATENCY tokens=%0d total=%0d max=%0d",received,latency_sum,max_latency);
         result.finished = 1;
     end
 
@@ -131,7 +139,15 @@ module tb_partition8;
             `uvm_fatal("TIMEOUT", "partition failed to drain")
         if ($isunknown({rx_ready, tx_valid}))
             `uvm_fatal("C2C_X", "unknown link terminal")
-        if (rx_valid && rx_ready) sent++;
+        if (rx_valid && rx_ready) begin
+            if (sent >= USERS*positions || rx_pos !== 12'(pos[sent]) ||
+                rx_flit !== incoming[sent])
+                `uvm_fatal("INGRESS", "accepted unexpected token")
+            accepted_at[sent] = cycle;
+            sent++;
+        end
+        if (sent > received && cycle - accepted_at[received] > (2*LAYERS+4)*(DEPTH+600))
+            `uvm_fatal("DEADLINE", "oldest accepted token exceeded the test service bound")
         if (sent - received > peak) peak = sent - received;
         if (tx_held && (tx_valid !== 1'b1 || {tx_pos, tx_flit} !== held_tx))
             `uvm_fatal("C2C_STABLE", "egress data changed under backpressure")
@@ -143,6 +159,10 @@ module tb_partition8;
                 tx_pos !== 12'(pos[received]) || received_user[slot[received]] != pos[received])
                 `uvm_fatal("C2C_BITS", $sformatf("egress ordinal %0d received %h/%h expected %h/%h",
                     received, tx_flit, tx_pos, outgoing[received], 12'(pos[received])))
+            latency = cycle - accepted_at[received];
+            if (latency < LAYERS) `uvm_fatal("EARLY", "impossible retirement latency")
+            latency_sum += latency;
+            if (latency > max_latency) max_latency = latency;
             received_user[slot[received]]++;
             received++;
             if (received % (64 * USERS) == 0) begin

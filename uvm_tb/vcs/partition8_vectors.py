@@ -1,4 +1,4 @@
-"""Generate independent fixed-point references for the tagged eight-layer die."""
+"""Generate independent fixed-point references for the tagged eight-layer die or full reticle."""
 
 import argparse
 from contextlib import ExitStack
@@ -11,8 +11,6 @@ from long_context_vectors import decompress, weighted_integer_mean
 
 
 USERS = 64
-LAYERS = 8
-LAYER_BASE = 8
 
 
 def flit(source, destination, slot, data):
@@ -37,13 +35,14 @@ class Attention:
         return att
 
 
-def generate(out, positions):
-    attention = [Attention(positions) for _ in range(LAYERS)]
+def generate(out, positions, layers_count=8):
+    base = 8 if layers_count == 8 else 0
+    attention = [Attention(positions) for _ in range(layers_count)]
     with ExitStack() as stack:
         stream = stack.enter_context((out / "link.hex").open("w"))
         layers = [
             stack.enter_context((out / f"layer_{index:02d}.hex").open("w"))
-            for index in range(LAYERS)
+            for index in range(layers_count)
         ]
         print(positions, file=stream)
         for position in range(positions):
@@ -51,16 +50,16 @@ def generate(out, positions):
                 user = (17 * offset + 3 * position) % USERS
                 token = (53 + 73 * user + 31 * position + (position >> 4)) % 256
                 payload = rom(0x5441e000, token >> 6, token % 64)
-                incoming = flit(LAYER_BASE - 1, LAYER_BASE, user, payload)
+                incoming = flit((base - 1) % 64, base, user, payload)
                 payload = incoming & ((1 << 96) - 1)
                 for index, (ref, dest) in enumerate(zip(attention, layers)):
-                    stages = layer(payload, LAYER_BASE + index, attention_fn=(
+                    stages = layer(payload, base + index, attention_fn=(
                         lambda qkv, _: ref.evaluate(qkv, user, position)
                     ))
                     print(user, position, *(f"{value:064x}" for value in
                             (stages[2], *ref.words, stages[-1])), file=dest)
                     payload = stages[-1] & ((1 << 96) - 1)
-                outgoing = flit(LAYER_BASE + LAYERS - 1, LAYER_BASE + LAYERS, user, payload)
+                outgoing = flit(base + layers_count - 1, base + layers_count, user, payload)
                 print(user, position, f"{incoming:032x}", f"{outgoing:032x}", file=stream)
             if (position + 1) % 64 == 0:
                 print(f"partition reference: {position + 1}/{positions} positions per user", flush=True)
@@ -70,7 +69,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--positions", type=int, default=1024)
+    parser.add_argument("--layers", type=int, choices=(8,32), default=8)
     args = parser.parse_args()
     if not 1 <= args.positions <= 1024:
         parser.error("expected 1..1024 positions")
-    generate(args.out, args.positions)
+    generate(args.out, args.positions, args.layers)

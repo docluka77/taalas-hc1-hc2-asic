@@ -25,6 +25,7 @@ KV_TOP_LAYERS = {
     "users32": 32,
     "users64": 32,
     "partition8_users64": 8,
+    "partition32_users64": 32,
     "hc1_kv_ded": 4,
     "reticle_kv_ded": 32,
 }
@@ -119,13 +120,14 @@ def main():
     parser.add_argument("--kv-sg13", type=Path, metavar="VIEW_DIR",
                         help="use official IHP SG13G2 functional SRAM views and enable the KV pipeline")
     parser.add_argument("--partition-positions", type=int, metavar="1..1024",
-                        help="shorten the partition8_users64 run for bring-up")
+                        help="shorten the partition run for bring-up")
     args = parser.parse_args()
+    partitions = {"partition8_users64", "partition32_users64"}
     if args.partition_positions is not None:
-        if args.suites != ["partition8_users64"] or not 1 <= args.partition_positions <= 1024:
-            parser.error("--partition-positions requires partition8_users64 and a value from 1 to 1024")
-    if "partition8_users64" in args.suites and not (args.kv_pipeline or args.kv_sg13):
-        parser.error("partition8_users64 requires --kv-pipeline or --kv-sg13")
+        if len(args.suites) != 1 or args.suites[0] not in partitions or not 1 <= args.partition_positions <= 1024:
+            parser.error("--partition-positions requires one partition suite and a value from 1 to 1024")
+    if partitions.intersection(args.suites) and not (args.kv_pipeline or args.kv_sg13):
+        parser.error("partition suite requires --kv-pipeline or --kv-sg13")
     kv_pipeline = args.kv_pipeline or args.kv_sg13 is not None
     kv_flags, kv_sources, models = [], [], []
     if kv_pipeline:
@@ -195,7 +197,7 @@ def main():
             prepare = suite / "prepare.args"
             if prepare.exists():
                 script, *options = shlex.split(prepare.read_text())
-                if name == "partition8_users64" and args.partition_positions is not None:
+                if name in partitions and args.partition_positions is not None:
                     options += ["--positions", str(args.partition_positions)]
                 subprocess.run([sys.executable, "-B", str(REPO / script), str(build), *options], check=True)
             with (suite / "tests.tsv").open() as manifest:
