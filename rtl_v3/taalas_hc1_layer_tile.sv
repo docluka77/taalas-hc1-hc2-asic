@@ -916,7 +916,13 @@ module taalas_kv_clear_fence #(
     logic [SLOTS-1:0] pending_q, requests, selected;
     assign requests = ((csr_clear_i ? SLOTS'(1) : '0) << csr_slot_i) |
                       ((user_clear_i ? SLOTS'(1) : '0) << user_slot_i);
-    assign selected = pending_q & (~pending_q + SLOTS'(1));
+    // Rotate only on an actual grant. A repeated request for the just
+    // cleared slot remains pending but cannot starve a different user.
+    logic [SLOT_W-1:0] start_q;
+    logic [SLOTS-1:0] upper, eligible;
+    assign upper = pending_q & ({SLOTS{1'b1}} << start_q);
+    assign eligible = (|upper) ? upper : pending_q;
+    assign selected = eligible & (~eligible + SLOTS'(1));
     assign busy_o = rst_n && (|pending_q || |requests);
     assign clear_o = rst_n && pipeline_idle_i && |pending_q;
 
@@ -927,9 +933,13 @@ module taalas_kv_clear_fence #(
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
+        if (!rst_n) begin
+            start_q <= '0;
             pending_q <= '0;
-        else
+        end else begin
+            if (clear_o)
+                start_q <= slot_o == SLOT_W'(SLOTS-1) ? '0 : slot_o + 1'b1;
             pending_q <= (pending_q & ~(clear_o ? selected : '0)) | requests;
+        end
     end
 endmodule
