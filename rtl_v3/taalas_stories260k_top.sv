@@ -191,8 +191,12 @@ module taalas_stories260k_top #(
         if (t< -32768) return 16'sh8000;
         return t[15:0];
     endfunction
-    wire [31:0] trial=root | (32'b1<<root_bit);
-    wire [63:0] trial_sq=trial*trial;
+    // Consume two radicand bits per cycle. The reciprocal divider
+    // is idle during ROOT, so its 33-bit remainder can be reused.
+    wire [31:0] root_next;
+    wire [32:0] sqrt_rem;
+    taalas_sqrt_step digit(root[30:0],remainder[31:0],variance[63:62],
+                           root_next,sqrt_rem);
     wire signed [31:0] xi=x[idx[5:0]];
     // Cut the 64:1 selection off the multiplier. Index 64 computes
     // lane 63. VARIANCE consumes that final square without an extra state.
@@ -379,14 +383,17 @@ module taalas_stories260k_top #(
                 end
                 VARIANCE: begin
                     variance<=next_squares[69:6]+64'd42950;
+                    remainder<=0;
                     state<=ROOT;
                 end
                 ROOT: begin
-                    if (trial_sq<=variance) root<=trial;
+                    root<=root_next;
+                    variance<={variance[61:0],2'b0};
+                    remainder<=sqrt_rem;
                     if (root_bit==0) begin
                         // Restoring division of round(2^40 / sqrt(variance)).
-                        // The final root bit never affects floor(root/2).
-                        dividend<=(41'd1<<40)+{10'b0,root[31:1]};
+                        // Before the last shift, root is floor(sqrt/2).
+                        dividend<=(41'd1<<40)+{10'b0,root[30:0]};
                         reciprocal<=0; remainder<=0; root_bit<=40; state<=RECIP;
                     end
                     else root_bit<=root_bit-1'b1;
@@ -507,4 +514,16 @@ module taalas_stories260k_top #(
             end
         end
     end
+endmodule
+
+// For a prefix equal to r*r + u with 0 <= u <= 2*r, appending d
+// gives (2*r)^2 + 4*u + d. The next square costs 4*r+1.
+// Before the last iteration r has at most 31 bits and u at most 32.
+module taalas_sqrt_step(input logic [30:0] r, input logic [31:0] u,
+                        input logic [1:0] d, output logic [31:0] result,
+                        output logic [32:0] residue);
+    wire [33:0] shifted={u,d};
+    wire [34:0] diff={1'b0,shifted}-{2'b0,r,2'b01};
+    assign result={r,!diff[34]};
+    assign residue=diff[34] ? shifted[32:0] : diff[32:0];
 endmodule
