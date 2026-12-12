@@ -132,8 +132,9 @@ Each layer checks exact SRAM read-response cadence and the one-cycle
 boundary from the SRAM response to the Flash valid input. The existing
 integer references still check the payload and layer results. A pass
 requires a complete per-layer cadence receipt with equal accepted SRAM
-reads and Flash beats. The DED suites use the logical bank because their
-fault injection targets its internal array.
+reads and Flash beats. The original HC1 and reticle DED suites use
+the logical bank. The [64-user recovery test](reticle_recovery64/README.md)
+also supports direct injection inside the SG13G2 functional data macro.
 
 ### Uncorrectable KV ECC retirement and slot recovery
 

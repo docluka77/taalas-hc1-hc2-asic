@@ -8,8 +8,19 @@ module tb_kv_ded;
     localparam int LAYERS = 4, SLOT_W = 3;
 `endif
     localparam int BAD_SLOT = (1 << SLOT_W) - 1;
+`ifdef DEEP_SLOT_TEST
+    localparam int SEED_COUNT=64, CLEAR_BOUNDARY=68, TOTAL=133;
+    localparam int ROW=BAD_SLOT*1024+511;
+    localparam int PREPOP=48;
+    logic [127:0] history[0:699*32-1];
+    bit load_snapshot;
+    bit [31:0] loaded;
+    int verified_reads[32];
+`else
+    localparam int PREPOP=0;
     localparam int ROW = BAD_SLOT * 1024;
     localparam int SEED_COUNT = 16, CLEAR_BOUNDARY = 20, TOTAL = 23;
+`endif
     localparam bit [3:0] DED_FLIT = 4'b1001;
 
     bit clk, rst_n;
@@ -100,21 +111,81 @@ module tb_kv_ded;
 `endif
         `define DED_TILE dut.gen_layer_tiles[l].u_layer_tile
         `define DED_SRAM `DED_TILE.u_sram_macro
+`ifdef TAALAS_KV_SG13G2
+        // Flip the low data bits inside the selected vendor RAM. The
+        // companion masked ECC macro is intentionally left untouched.
+        `define LOW_CELL u_physical.gen_depth[ROW/8192].gen_data[0].u_macro.i_SRAM_1P_behavioral.memory[ROW%8192]
+        `define FAULT_KEY `DED_SRAM.u_key_bank.`LOW_CELL
+        `define FAULT_VALUE `DED_SRAM.u_value_bank.`LOW_CELL
+        logic [31:0] changed_key, changed_value;
+`else
+        `define FAULT_KEY `DED_SRAM.u_key_bank.words[ROW]
+        `define FAULT_VALUE `DED_SRAM.u_value_bank.words[ROW]
         logic [71:0] changed_key, changed_value;
+`endif
+`ifdef DEEP_SLOT_TEST
+        // While the tile is idle, load the snapshot through its SRAM
+        // write port. The normal RTL generates the ECC check bits.
+        logic [15:0] warm_row;
+        logic [63:0] warm_data;
+        bit warm_bank;
+        initial begin
+            wait(load_snapshot);
+            force `DED_SRAM.req_valid_i=1'b1;
+            force `DED_SRAM.req_we_i=1'b1;
+            force `DED_SRAM.req_bank_i=warm_bank;
+            force `DED_SRAM.req_row_i=warm_row;
+            force `DED_SRAM.req_wdata_i=warm_data;
+            for(int i=0;i<699;i++) begin
+                if($isunknown(history[32*i+l])) `uvm_fatal("SNAPSHOT","short KV history")
+                warm_row=63*1024+i;
+                warm_data=history[32*i+l][63:0];warm_bank=0;
+                @(negedge clk);
+                warm_data=history[32*i+l][127:64];warm_bank=1;
+                @(negedge clk);
+            end
+            release `DED_SRAM.req_valid_i;
+            release `DED_SRAM.req_we_i;
+            release `DED_SRAM.req_bank_i;
+            release `DED_SRAM.req_row_i;
+            release `DED_SRAM.req_wdata_i;
+            force `DED_TILE.u_kv_cache_mgr.write_pos_q[63]=10'd699;
+            force `DED_TILE.u_kv_cache_mgr.slot_length_q[63]=11'd699;
+            @(negedge clk);
+            release `DED_TILE.u_kv_cache_mgr.write_pos_q[63];
+            release `DED_TILE.u_kv_cache_mgr.slot_length_q[63];
+            loaded[l]=1;
+        end
+        always @(posedge clk) if(rst_n && `DED_SRAM.resp_valid_o) begin
+            int t,r;
+            t=layer_tokens[l];
+            if(t==0 || t==SEED_COUNT || t==SEED_COUNT+2) begin
+                r=verified_reads[l];
+                if(r<699) begin
+                    if(t==SEED_COUNT && l==fault_layer && r==511) begin
+                        if(`DED_SRAM.ded_err_o!==1'b1)
+                            `uvm_fatal("ROW_DED","missing double-bit response")
+                    end else if({`DED_SRAM.ded_err_o,`DED_SRAM.sec_err_o,`DED_SRAM.resp_v_o,`DED_SRAM.resp_k_o}!=={2'b0,history[r*32+l]})
+                        `uvm_fatal("SNAPSHOT_READ",$sformatf("t=%0d l=%0d row=%0d",t,l,r))
+                end
+                verified_reads[l]++;
+            end
+        end
+`endif
         initial begin
             wait (inject);
             if (l == fault_layer) begin
                 if (fault_value) begin
-                    changed_value = `DED_SRAM.u_value_bank.words[ROW] ^ 72'h3;
-                    force `DED_SRAM.u_value_bank.words[ROW] = changed_value;
+                    changed_value = `FAULT_VALUE ^ 2'b11;
+                    force `FAULT_VALUE = changed_value;
                 end else begin
-                    changed_key = `DED_SRAM.u_key_bank.words[ROW] ^ 72'h3;
-                    force `DED_SRAM.u_key_bank.words[ROW] = changed_key;
+                    changed_key = `FAULT_KEY ^ 2'b11;
+                    force `FAULT_KEY = changed_key;
                 end
                 installed = 1;
                 wait (remove_fault);
-                if (fault_value) release `DED_SRAM.u_value_bank.words[ROW];
-                else release `DED_SRAM.u_key_bank.words[ROW];
+                if (fault_value) release `FAULT_VALUE;
+                else release `FAULT_KEY;
                 released_fault = 1;
             end
         end
@@ -127,7 +198,11 @@ module tb_kv_ded;
             p = positions[t];
             marker = (faults[t] != 0) && l >= fault_layer;
             bypass_kv = marker && (l > fault_layer || faults[t] == 2);
-            if (`DED_TILE.sram_req_valid) begin
+            if (`DED_TILE.sram_req_valid
+`ifdef DEEP_SLOT_TEST
+                && loaded[l]
+`endif
+            ) begin
                 expected_row = slots[t]*1024 + (`DED_TILE.sram_req_we ? p : reads[l]);
                 if (t >= issued || bypass_kv || int'(`DED_SRAM.req_row_i) !== expected_row)
                     `uvm_fatal("KV_ADDRESS", $sformatf("layer=%0d ordinal=%0d", l, t))
@@ -153,11 +228,21 @@ module tb_kv_ded;
                 end else if (flit !== flit_ref[t][l] || dut.tile_out_vec[l] !== layer_ref[t][l]) begin
                     `uvm_fatal("CLEAN_BITS", $sformatf("layer=%0d ordinal=%0d", l, t))
                 end
+`ifdef DEEP_SLOT_TEST
+                if(verified_reads[l]!=((t==0 || t==SEED_COUNT || t==SEED_COUNT+2) && !bypass_kv ? p+1 : 0))
+                    `uvm_fatal("SNAPSHOT_COUNT","incomplete deep reads")
+                verified_reads[l]=0;
+`endif
                 layer_tokens[l]++;
                 writes[l] = 0;
                 reads[l] = 0;
             end
         end
+        `undef FAULT_KEY
+        `undef FAULT_VALUE
+`ifdef TAALAS_KV_SG13G2
+        `undef LOW_CELL
+`endif
         `undef DED_SRAM
         `undef DED_TILE
     end
@@ -196,6 +281,7 @@ module tb_kv_ded;
     endtask
 
     task automatic submit(input int t);
+        if(t>0) wait(issued>=t);
         write_csr('h0c, ((slots[t] >> 3) << 24) | (positions[t] << 4) | (slots[t] & 7));
         write_csr('h20, 32'(tokens[t]));
     endtask
@@ -231,7 +317,19 @@ module tb_kv_ded;
         $fclose(fd);
         repeat (4) @(negedge clk);
         rst_n = 1;
-        for (int t=0; t<SEED_COUNT; t++) submit(t);
+`ifdef DEEP_SLOT_TEST
+        if(!$value$plusargs("HISTORY=%s",path)) `uvm_fatal("CONFIG","missing history")
+        $readmemh(path,history);
+        if($test$plusargs("BAD_NEIGHBOR")) layer_ref[TOTAL-2][31][53]^=1;
+        repeat(8) @(negedge clk);
+        load_snapshot=1;
+        wait(&loaded);
+        @(negedge clk);
+`endif
+        fork
+            begin for(int t=0;t<SEED_COUNT;t++) submit(t);end
+            begin for(int t=0;t<PREPOP;t++) pop_result(t);end
+        join
         wait (retired == SEED_COUNT);
         @(negedge clk);
         inject = 1;
@@ -242,7 +340,7 @@ module tb_kv_ded;
         repeat (16) @(negedge clk);
         if (retired != SEED_COUNT) `uvm_fatal("FIFO_FULL", "DED retired into a full FIFO")
         read_block_exercised = 1;
-        pop_result(0);
+        pop_result(PREPOP);
         wait (retired > SEED_COUNT && issued == CLEAR_BOUNDARY);
         @(negedge clk);
         remove_fault = 1;
@@ -267,7 +365,7 @@ module tb_kv_ded;
                 for (int t=CLEAR_BOUNDARY+1; t<TOTAL; t++) submit(t);
             end
             begin
-                for (int t=1; t<TOTAL; t++) pop_result(t);
+                for (int t=PREPOP+1; t<TOTAL; t++) pop_result(t);
             end
         join
         read_csr('h24, 0, data);

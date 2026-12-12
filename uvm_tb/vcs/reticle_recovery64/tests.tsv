@@ -1,0 +1,3 @@
+kv_ded_test	40700	+GOLD={work}/ded.hex +HISTORY={work}/history.hex +FAULT_LAYER=16 +FAULT_VALUE +NATIVE_CLEAR
+kv_ded_test	40701	+GOLD={work}/ded.hex +HISTORY={work}/history.hex +FAULT_LAYER=31
+kv_ded_test	40702	+GOLD={work}/ded.hex +HISTORY={work}/history.hex +FAULT_LAYER=0 +BAD_NEIGHBOR	EXPECTED_FAIL	CLEAN_BITS
