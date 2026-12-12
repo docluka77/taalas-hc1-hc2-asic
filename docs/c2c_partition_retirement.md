@@ -69,3 +69,34 @@ normalization but propagates through the residual to the first tile
 output. A changed final-layer key reference must fail at the K/V beat.
 A changed expected destination bit must fail at egress. These mutations
 test observability and do not model physical memory upsets.
+
+## Read-only audit of an existing run
+
+`partition_audit.py` defaults to the full 1024 positions per user. Supply
+the suite build directory, including its final partition name. Use the PID
+of the actual simv process when inspecting open reference files. Omit
+`--pid` for offline checks. A wrapper that saves the numeric runner exit
+code can pass the path with `--exit-file` to require that evidence too.
+
+```sh
+python3 -B uvm_tb/vcs/partition_audit.py "$OUT/full32/partition32_users64" --pid "$SIM_PID" --exit-file "$EXIT_FILE"
+python3 -B uvm_tb/vcs/test_partition_audit.py "$OUT/short8/partition8_users64" "$OUT/short32/partition32_users64"
+```
+
+Exit 10 means the evidence is incomplete. Exit 2 flags inconsistent
+evidence, missing inputs or an invalid process. Only exit 0 certifies
+the requested workload. The audit checks the SG13 manifest entries,
+simulated mode, run-specific result path, UVM summary, monotone progress,
+per-layer SRAM reads, K/V beats and physical rows, final counts and the
+JSON receipt. Legacy eight-layer runs can lack timing data and will
+explicitly report that absence. A four-position run requires
+`--positions 4` and cannot certify the default length.
+
+One logged checkpoint corresponds to 4096 actual C2C retirements.
+Reference file offsets include simulator buffering. They can help locate
+a stalled layer before the next checkpoint and never increase the
+retirement count. Each completed 1024-position layer must have checked
+33,587,200 K/V pairs. The corruption tests copy only small logs and
+metadata to a temporary directory. They include duplicate cadence
+records, omitted layers, wrong beat counts, stale paths, inconsistent
+timing and nonzero exit status.
