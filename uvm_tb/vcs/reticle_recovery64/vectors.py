@@ -8,7 +8,7 @@ from partition8_vectors import Attention, flit
 from hc1_layer_reference import layer, rom, sample_token
 
 
-def generate(out):
+def generate(out,live=0):
     refs = [Attention(702) for _ in range(32)]
     def compute(user,pos,token):
         payload=rom(0x5441e000,token//64,token%64) & ((1<<96)-1)
@@ -25,23 +25,29 @@ def generate(out):
     def token(user,pos):
         return (53+73*user+31*pos+(pos>>4))%256
 
-    with (out/"history.hex").open("w") as f:
-        for pos in range(699):
-            _,_,history=compute(63,pos,token(63,pos))
-            for kv in history:
-                print(f"{kv:032x}",file=f)
-    req=[(63,699,0)]+[(s,0,0) for s in range(63)]
-    req.extend([(63,700,1),(0,1,0),(63,701,2),(1,1,0),(63,0,0)])
+    if live:
+        if live not in (20,700):
+            raise ValueError("Unsupported live depth")
+        req=[(63,pos,0) for pos in range(live)]+[(s,0,0) for s in range(63)]
+    else:
+        with (out/"history.hex").open("w") as f:
+            for pos in range(699):
+                _,_,history=compute(63,pos,token(63,pos))
+                for kv in history:
+                    print(f"{kv:032x}",file=f)
+        req=[(63,699,0)]+[(s,0,0) for s in range(63)]
+    pos=live or 700
+    req.extend([(63,pos,1),(0,1,0),(63,pos+1,2),(1,1,0),(63,0,0)])
     req.extend((s,1+int(s<2),0) for s in range(63))
     req.append((63,1,0))
-    assert len(req)==133
+    assert len(req)==132+(live or 1)
     with (out/"ded.hex").open("w") as f:
         for s,p,fault in req:
             word=token(s,p)
             sample,words,_=compute(s,p,word)
             print(s,p,f"{word:x}",f"{sample:x}",fault,*words,file=f)
-    print("KV snapshot rows=699 layers=32 requests=133 users=64",flush=True)
+    print(f"KV live={live} snapshot={0 if live else 699} layers=32 requests={len(req)} users=64",flush=True)
 
 
 if __name__=="__main__":
-    generate(Path(sys.argv[1]))
+    generate(Path(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 0)

@@ -8,7 +8,12 @@ module tb_kv_ded;
     localparam int LAYERS = 4, SLOT_W = 3;
 `endif
     localparam int BAD_SLOT = (1 << SLOT_W) - 1;
-`ifdef DEEP_SLOT_TEST
+`ifdef LIVE_SLOT_TEST
+    localparam int LIVE_ROWS=`LIVE_SLOT_TEST;
+    localparam int SEED_COUNT=63+LIVE_ROWS, CLEAR_BOUNDARY=SEED_COUNT+4;
+    localparam int TOTAL=SEED_COUNT+69, PREPOP=SEED_COUNT-16;
+    localparam int ROW=BAD_SLOT*1024+(LIVE_ROWS>511 ? 511 : 7);
+`elsif DEEP_SLOT_TEST
     localparam int SEED_COUNT=64, CLEAR_BOUNDARY=68, TOTAL=133;
     localparam int ROW=BAD_SLOT*1024+511;
     localparam int PREPOP=48;
@@ -100,6 +105,12 @@ module tb_kv_ded;
                 `uvm_fatal("RETIRE", $sformatf("ordinal=%0d slot=%0d pos=%0d ded=%b token=%h",
                            retired, owner, position, ded, sampled_id))
             retired++;
+`ifdef LIVE_SLOT_TEST
+            if(retired%32==0 || retired==SEED_COUNT || ded || retired==TOTAL) begin
+                $display("LIVE_PROGRESS retired=%0d slot=%0d pos=%0d ded=%0b",retired,owner,position,ded);
+                $fflush();
+            end
+`endif
         end else if (ded !== 1'b0) begin
             `uvm_fatal("DED_VALID", "error status without a retirement")
         end
@@ -396,7 +407,11 @@ module tb_kv_ded;
 
     initial run_test();
     initial begin
+`ifdef LIVE_SLOT_TEST
+        #1000000000;
+`else
         #5000000;
+`endif
         `uvm_fatal("WATCHDOG", $sformatf("issued=%0d retired=%0d popped=%0d clear=%0d",
                    issued,retired,popped,clear_count))
     end

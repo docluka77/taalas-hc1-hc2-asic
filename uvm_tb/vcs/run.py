@@ -29,6 +29,8 @@ KV_TOP_LAYERS = {
     "hc1_kv_ded": 4,
     "reticle_kv_ded": 32,
     "reticle_recovery64": 32,
+    "reticle_live": 32,
+    "reticle_live_short": 32,
 }
 KV_SG13_MODELS = (
     "RM_IHPSG13_1P_core_behavioral.v",
