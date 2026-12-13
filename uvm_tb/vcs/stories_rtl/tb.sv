@@ -220,6 +220,31 @@ module tb_stories;
         end
         out_ready_i=!stalls || cycle%7==0;
     end
+    // Observe the actual register file after NBA, independently of
+    // the arithmetic tap. Include the two writes that cross ACT exit.
+    bit [1:0] act_due;
+    logic [8:0] act_lanes[2];
+    logic signed [31:0] act_values[2];
+    int unsigned checked_act;
+    always @(posedge clk) begin
+        if (!rst_n) act_due<=0;
+        else begin
+            if (act_due[1]) begin
+                if (dut.vec[act_lanes[1]]!==act_values[1] || $isunknown(act_values[1]))
+                    `uvm_fatal("ACT_WRITE","wrong activation writeback")
+                checked_act++;
+            end
+            if (dut.act_valid[1]!==act_due[0] ||
+                (act_due[0] && {1'b0,dut.act_dst1}!==act_lanes[0]))
+                `uvm_fatal("ACT_TIME","missing, unexpected or misdirected write")
+            act_due<={act_due[0],dut.tap && dut.tap_kind==10};
+            act_lanes[0]<=dut.tap_index;
+            act_lanes[1]<=act_lanes[0];
+            act_values[0]<=dut.tap_data;
+            act_values[1]<=act_values[0];
+        end
+    end
+    final $display("ACT_CHECKED %0d",checked_act);
     always @(posedge clk) begin
         cycle++;
         if (cycle>180000000) `uvm_fatal("TIMEOUT","cycle watchdog")

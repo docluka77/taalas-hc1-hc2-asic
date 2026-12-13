@@ -14,7 +14,8 @@ class Groups(unittest.TestCase):
                      'kv_group[0].flash.gen_reuse.head[1].lane[0].partial[42]',
                      'square_input_q[31]', 'square[0]', 'sums[3] [42]',
                      'genblk1[2].mac.groups[7].group_q[32]', 'total_q[11]',
-                     'history_valid','kv_group[0].flash.gen_score_pipeline.partial_q[1] [69]']
+                     'history_valid','kv_group[0].flash.gen_score_pipeline.partial_q[1] [69]',
+                     'act_product_q[63]','activated_q[31]','up_q[2]','vec[86] [27]']
             netlist.write_text(''.join(
                 f'  sg13g2_dfq_1 _{n}_ (\n    .Q(\\{net} )\n  );\n'
                 for n,net in enumerate(names)))
@@ -31,6 +32,11 @@ class Groups(unittest.TestCase):
             self.assertIn('set sinks [get_cells {_3_}]',script)
             self.assertIn('-from $sources -to $sinks',script)
             self.assertIn('$stage.mac_group.rpt',script)
+            self.assertIn('set up_q [get_cells {_13_}]',script)
+            self.assertIn('set vec [get_cells {_14_}]',script)
+            self.assertIn('-from $up_q -to $vec',script)
+            for group in ('act_product_q','activated_q','vec','up_to_vec'):
+                self.assertIn('$stage.'+group+'.rpt',script)
             netlist.write_text('')
             with self.assertRaises(ValueError):
                 groups(netlist)

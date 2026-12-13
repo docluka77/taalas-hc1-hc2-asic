@@ -183,10 +183,14 @@ module taalas_stories260k_top #(
         logic [31:0] high_q;
         always_ff @(posedge clk) if (state==DOT) begin
             low_q<=low;
-            high_q<=high;
+            // Resolve the high-plane mux alongside the synchronous read.
+            // An INT8 lane supplies two copies of its sign bit.
+            for (int j=0;j<16;j++)
+                high_q[2*j+:2]<=HEAD_BITS==10 && matrix==HEAD
+                    ? high[2*j+:2] : {2{low[8*j+7]}};
         end
         taalas_stories_mac #(.B(HEAD_BITS)) mac(clk,state==DOT || state==DOT_DRAIN,vector_q,low_q,high_q,
-            HEAD_BITS==10 && matrix==HEAD,partial[r]);
+            HEAD_BITS==10,partial[r]);
         always_ff @(posedge clk) begin
             // The registered four-product groups trail the SRAM by two
             // beats. Keep the final group live through every stalled issue.
@@ -328,7 +332,24 @@ module taalas_stories260k_top #(
         swish_q<=q16(64'(g3)*$signed({1'b0,sig_q}));
         up_q<=u3;
     end
-    wire signed [31:0] activated=q16(64'(swish_q)*64'(up_q));
+    wire signed [63:0] act_product=64'(swish_q)*64'(up_q);
+    // ACT produces one result per cycle. The last two writes (170,171)
+    // overlap FETCH and DOT beat 0. DOT reads them only at beat 10.
+    wire act_fire=state==ACT && idx>=5;
+    wire [7:0] act_lane=8'(idx-5);
+    logic [1:0] act_valid;
+    logic [7:0] act_dst0,act_dst1;
+    logic signed [63:0] act_product_q;
+    logic signed [31:0] activated_q;
+    always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) act_valid<=0;
+        else act_valid<={act_valid[0],act_fire};
+    always_ff @(posedge clk) begin
+        act_product_q<=act_product;
+        act_dst0<=act_lane;
+        activated_q<=q16(act_product_q);
+        act_dst1<=act_dst0;
+    end
     // Each group stores five layers of 512 positions. All four banks
     // append together, then advance in lockstep at one position per cycle.
     wire append=state==STORE && rst_n;
@@ -378,6 +399,7 @@ module taalas_stories260k_top #(
             variance<=0; reciprocal<=0; dividend<=0; remainder<=0;
         end else begin
             error_o<=0; tap<=0; tap_layer<=layer;
+            if (act_valid[1]) vec[act_dst1]<=activated_q;
             case (state)
                 IDLE: begin
                     if (cfg_valid_i) error_o<=!config_ok;
@@ -483,7 +505,7 @@ module taalas_stories260k_top #(
                 end
                 ACT: begin
                     if (idx>=5) begin
-                        vec[idx-5]<=activated; observe(10,idx-5,activated);
+                        observe(10,idx-5,q16(act_product));
                     end
                     if (idx==176) begin
                         for (int i=172;i<176;i++) vec[i]<=0;

@@ -314,6 +314,43 @@ module taalas_flash_decode_attention #(
         return combined[63:15];
     endfunction
 
+    // Carry save form of A + V*F modulo 2^49. Reuse the score-side
+    // Booth decode. The complemented 17th bit biases each digit by
+    // 65536 before alignment, canceled by OFFSET. For a negative
+    // digit, the missing +1 is in correction, including digit -0.
+    function automatic logic [97:0] csa49(input logic [48:0] x,y,z);
+        return {x^y^z,((x&y)|(x&z)|(y&z))<<1};
+    endfunction
+    function automatic logic [48:0] weighted_sum(
+        input logic signed [48:0] acc, input logic signed [15:0] value,
+        input logic high, input logic [23:0] controls
+    );
+        localparam logic [48:0] OFFSET=-49'h5555_0000;
+        logic [48:0] pp[8],correction,top,s[10],c[10];
+        correction='0;
+        for (int i=0;i<8;i++) begin
+            logic neg,two,one;
+            logic [16:0] term;
+            {neg,two,one}=controls[3*i+:3];
+            term=(({17{one}} & {value[15],value}) |
+                  ({17{two}} & {value,1'b0})) ^ {17{neg}};
+            pp[i]={32'b0,~term[16],term[15:0]} << (2*i);
+            correction[2*i]=neg;
+        end
+        top=high ? (49'(value)<<16) : 49'b0;
+        {s[0],c[0]}=csa49(pp[0],pp[1],pp[2]);
+        {s[1],c[1]}=csa49(pp[3],pp[4],pp[5]);
+        {s[2],c[2]}=csa49(pp[6],pp[7],OFFSET);
+        {s[3],c[3]}=csa49(acc,top,correction);
+        {s[4],c[4]}=csa49(s[0],c[0],s[1]);
+        {s[5],c[5]}=csa49(c[1],s[2],c[2]);
+        {s[6],c[6]}=csa49(s[4],c[4],s[5]);
+        {s[7],c[7]}=csa49(c[5],s[3],c[3]);
+        {s[8],c[8]}=csa49(s[6],c[6],s[7]);
+        {s[9],c[9]}=csa49(s[8],c[8],c[7]);
+        return s[9]+c[9];
+    endfunction
+
     logic [23:0] controls_q [GQA_RATIO];
 
     // Retiming the numerator separates score/exp from the feedback MAC.
@@ -324,11 +361,9 @@ module taalas_flash_decode_attention #(
         for (int h=0; h<GQA_RATIO; h++) begin
             for (int d=0; d<HEAD_DIM; d++) begin
                 if (SINGLE_SEQUENCE) begin
-                    logic signed [32:0] weighted_value;
-                    weighted_value = value_q[d] * $signed({1'b0, factor_q[h]});
                     next_acc_d[h][d] = rescale_q[h]
                         ? rescaled_history(prior_acc_q[h][d],value_q[d],factor_q[h][15],controls_q[h])
-                        : prior_acc_q[h][d] + 49'(weighted_value);
+                        : weighted_sum(prior_acc_q[h][d],value_q[d],factor_q[h][15],controls_q[h]);
                 end else begin
                     logic signed [48:0] operand, shifted_value;
                     logic signed [65:0] product;
