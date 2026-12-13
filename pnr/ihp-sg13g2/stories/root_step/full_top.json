@@ -1,0 +1,98 @@
+{
+  "old": {
+    "top_sha256": "08702182037c2471627e9df80d4cce4e3e775e12899f77dd22783f9ae497d4ec",
+    "paths": {
+      "root": {
+        "start": "root_bit[4]",
+        "end": "root[23]",
+        "slack_ns": 3.0429
+      },
+      "remainder": {
+        "start": "root[0]",
+        "end": "remainder[31]",
+        "slack_ns": 15.25197
+      },
+      "top": {
+        "start": "\\kv_group[3].flash.factor_q[0] [31]",
+        "end": "\\kv_group[3].flash.run_denom_q [32]",
+        "slack_ns": 0.42251
+      }
+    },
+    "area_mm2": {
+      "logic_mm2": 12.606174617461999,
+      "macro_mm2": 33.12703008,
+      "total_mm2": 45.733204697462
+    },
+    "corners": {
+      "slow_1p08V_125C": {
+        "setup_ns": 0.4225,
+        "hold_ns": 0.0911,
+        "setup_tns_ns": 0.0,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "typ_1p20V_25C": {
+        "setup_ns": 7.3297,
+        "hold_ns": 0.0576,
+        "setup_tns_ns": 0.0,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "fast_1p32V_m40C": {
+        "setup_ns": 11.6309,
+        "hold_ns": 0.0387,
+        "setup_tns_ns": 0.0,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      }
+    }
+  },
+  "new": {
+    "top_sha256": "4b0bc7003611c760247108ee429d0358b9eafcbea5f2ccac19774bad1f7adcb1",
+    "paths": {
+      "root": {
+        "start": "remainder[0]",
+        "end": "root[0]",
+        "slack_ns": 11.80673
+      },
+      "remainder": {
+        "start": "remainder[0]",
+        "end": "remainder[3]",
+        "slack_ns": 11.60541
+      },
+      "top": {
+        "start": "\\kv_group[3].flash.controls_q[0] [23]",
+        "end": "\\kv_group[3].flash.run_denom_q [64]",
+        "slack_ns": 2.09123
+      }
+    },
+    "area_mm2": {
+      "logic_mm2": 12.591514416662001,
+      "macro_mm2": 33.12703008,
+      "total_mm2": 45.718544496662
+    },
+    "corners": {
+      "slow_1p08V_125C": {
+        "setup_ns": 2.0912,
+        "hold_ns": 0.0902,
+        "setup_tns_ns": 0.0,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "typ_1p20V_25C": {
+        "setup_ns": 8.4277,
+        "hold_ns": 0.057,
+        "setup_tns_ns": 0.0,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "fast_1p32V_m40C": {
+        "setup_ns": 12.3672,
+        "hold_ns": 0.0383,
+        "setup_tns_ns": 0.0,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      }
+    }
+  }
+}

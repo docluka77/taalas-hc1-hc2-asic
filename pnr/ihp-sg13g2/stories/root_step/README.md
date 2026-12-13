@@ -85,3 +85,68 @@ change. Floating-point agreement and bit-exact integer replay are
 different checks. These four workloads are independent of the longer
 64-user partition simulations. See ../pressure/promotion.md for the
 separate pre-change routing experiment.
+
+## Full-top remap with 118 SRAMs
+
+The [paired result](full_top.json) uses the complete four-row Stories260K
+INT10 netlist. The mapper used Yosys/slang, the SG13G2 cell and macro
+views, the same input delays and a 20 ns ideal clock. OpenSTA reloaded
+each slow-corner design to check the worst path into every mapped root
+and remainder register group. The script rejects differences in shared
+input hashes, constraints, macro counts or global slack measurements.
+It also verifies the mapped netlist digest against the original reports.
+
+| SS path group | Trial square slack ns | Shift/subtract slack ns |
+|---|---:|---:|
+| Into root | 3.04290 | 11.80673 |
+| Into remainder | 15.25197 | 11.60541 |
+| Across full top | 0.42251 | 2.09123 |
+
+The shared remainder now carries part of the calculation. Taking the
+worse of the first two groups, the loop gained 8.56251 ns. Both mapped
+tops were limited by Flash Decode. In the new netlist the worst SS path
+runs from group 3 controls_q[0] bit 23 to run_denom_q bit 64. The ABC
+mapping also changed outside the root loop. The full-top improvement
+cannot be attributed entirely to the arithmetic rewrite.
+
+| Corner | Old setup / hold ns | New setup / hold ns |
+|---|---:|---:|
+| SS | 0.4225 / 0.0911 | 2.0912 / 0.0902 |
+| TT | 7.3297 / 0.0576 | 8.4277 / 0.0570 |
+| FF | 11.6309 / 0.0387 | 12.3672 / 0.0383 |
+
+Setup TNS was zero in each run. No slew or capacitance failures were
+reported. The endpoint audit checked 7,231 tied endpoints at each
+corner. Logic including boundary cells decreased from 12.606175 to
+12.591514 mm². Macro area held at 33.127030 mm². Combined mapped area
+decreased from 45.733205 to 45.718544 mm², about 0.032%. This is a cell
+area sum within a 9 mm square outline. The earlier standalone root area
+reduction does not scale to the whole chip.
+
+The new mapped inputs match the RTL hash retained for the prior
+four-suite VCS replay. The events, model, corpus, tokenizer and image
+hashes were rechecked. There is no new functional change to the
+Stories datapath in this remap. OpenROAD loaded the same boundary
+and isolated netlists and placed all 118 macros. PDN connected
+354 macro supply pins and both VDD and VSS. The failed-via check
+passed. These are pre-route measurements. The older balance and
+handshake databases cannot establish timing on this netlist.
+
+For a new comparison use two distinct maps from stories_map.py and
+a fresh work directory. Use absolute paths and set the same Liberty
+directories as in the original maps.
+
+```sh
+P=pnr/ihp-sg13g2/stories/root_step
+python3 -B "$P/probe.py" prepare "$WORK" "$OLD" "$NEW"
+for side in old new
+do
+    sta -threads 1 -no_init -exit "$WORK/$side.tcl" >"$WORK/$side.log" 2>&1
+done
+python3 -B "$P/probe.py" collect "$WORK" "$OLD" "$NEW"
+```
+
+The separate partition8_users64 harness now allows 172,800 seconds,
+matching partition32_users64. A 43,200 second wall limit ended a run
+after the 960-position checkpoint. Keep all 64 users and 1,024 positions
+and require the complete receipt before marking a run passed.
