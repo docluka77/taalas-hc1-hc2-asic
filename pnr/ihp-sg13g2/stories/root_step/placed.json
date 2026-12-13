@@ -1,0 +1,122 @@
+{
+  "legal": {
+    "old": {
+      "paths": {
+        "root": {
+          "start": "root_bit[5]",
+          "end": "root[2]",
+          "slack_ns": -5.85258
+        },
+        "remainder": {
+          "start": "state[2]",
+          "end": "remainder[16]",
+          "slack_ns": 13.09628
+        },
+        "top": {
+          "start": "state[1]",
+          "end": "kv_group[3].cache.depth[0].width_bank[15].narrow.ram/ram",
+          "slack_ns": -324.82739
+        },
+        "hold": {
+          "start": "\\kv_group[3].flash.norm_valid_q [5]",
+          "end": "\\kv_group[3].flash.norm_valid_q [6]",
+          "slack_ns": 0.3211
+        }
+      },
+      "hpwl_um": 102264285.7,
+      "setup_tns_ns": -705938.1875,
+      "checkpoint": "legal",
+      "odb_sha256": "b5c46276e6d4f0c7a1927ba1a0e32688aff0c6361566b369155acfb0ce1b1533"
+    },
+    "new": {
+      "paths": {
+        "root": {
+          "start": "root[0]",
+          "end": "root[0]",
+          "slack_ns": 8.81195
+        },
+        "remainder": {
+          "start": "root[0]",
+          "end": "remainder[9]",
+          "slack_ns": 8.23094
+        },
+        "top": {
+          "start": "state[0]",
+          "end": "kv_group[3].cache.depth[0].width_bank[15].narrow.ram/ram",
+          "slack_ns": -260.43271
+        },
+        "hold": {
+          "start": "history_last",
+          "end": "\\kv_group[3].flash.score_last ",
+          "slack_ns": 0.29729
+        }
+      },
+      "hpwl_um": 102893322.0,
+      "setup_tns_ns": -907031.625,
+      "checkpoint": "legal",
+      "odb_sha256": "85de5ba959b809b5f0b64eded0c9cfc363dcc7fd096abd13fdea9f9d76546aab"
+    }
+  },
+  "repair": {
+    "old": {
+      "paths": {
+        "root": {
+          "start": "root_bit[0]",
+          "end": "root[4]",
+          "slack_ns": -2.02427
+        },
+        "remainder": {
+          "start": "state[2]",
+          "end": "remainder[16]",
+          "slack_ns": 13.37864
+        },
+        "top": {
+          "start": "history_valid",
+          "end": "\\kv_group[0].flash.gen_score_pipeline.partial_q[0] [34]",
+          "slack_ns": -29.29823
+        },
+        "hold": {
+          "start": "value[319]",
+          "end": "kv_group[2].cache.depth[0].width_bank[11].narrow.ram/ram",
+          "slack_ns": 0.20627
+        }
+      },
+      "hpwl_um": 115469134.7,
+      "setup_tns_ns": -45827.76953,
+      "checkpoint": "repair",
+      "odb_sha256": "b38cba0ab5c913d9483908efa53cc99628114c91f10c5cf1bc2582c00bd67391",
+      "inserted_buffers": 92389,
+      "design_area_um2": 50168412
+    },
+    "new": {
+      "paths": {
+        "root": {
+          "start": "remainder[0]",
+          "end": "root[0]",
+          "slack_ns": 10.74686
+        },
+        "remainder": {
+          "start": "remainder[0]",
+          "end": "remainder[5]",
+          "slack_ns": 9.97379
+        },
+        "top": {
+          "start": "cfg_addr_i[11]",
+          "end": "rows[0].weights.depth[0].width_bank[3].narrow.ram/ram",
+          "slack_ns": -22.11065
+        },
+        "hold": {
+          "start": "cfg_valid_i",
+          "end": "cmd_ready_o",
+          "slack_ns": 0.2599
+        }
+      },
+      "hpwl_um": 116806717.7,
+      "setup_tns_ns": -38850.05469,
+      "checkpoint": "repair",
+      "odb_sha256": "6681780a5fbe32e19106882fa21646242b9bbbe532e574bb5c696ce550344749",
+      "inserted_buffers": 93622,
+      "design_area_um2": 50222492
+    }
+  }
+}
