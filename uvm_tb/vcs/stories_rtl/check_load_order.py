@@ -21,12 +21,22 @@ def main():
     random.Random(8821).shuffle(image)
     (root/'image.txt').write_bytes(b''.join(image))
     (root/'smoke.txt').write_bytes((source/'smoke.txt').read_bytes())
-    cmd=[str(source/'simv'),'+UVM_TESTNAME=stories_test','+ntb_random_seed=8600',
-         '+UVM_VERBOSITY=UVM_LOW','+ROOT='+str(root),'+CASE=smoke']
-    with (root/'sim.log').open('w') as f:
-        subprocess.run(cmd,cwd=root,stdout=f,stderr=subprocess.STDOUT,timeout=600,check=True)
-    original=source/'01_stories_test_8600'
-    check_uvm((root/'sim.log').read_text(),dict(requests=(root/'smoke.txt').read_text().splitlines(),positions=30))
+    original=root/'ordered'
+    original.mkdir()
+    for out,inputs in ((original,source),(root,root)):
+        cmd=[str(source/'simv'),'+UVM_TESTNAME=stories_test','+ntb_random_seed=8600',
+             '+UVM_VERBOSITY=UVM_LOW','+ROOT='+str(inputs),'+CASE=smoke','+FENCE']
+        with (out/'sim.log').open('w') as f:
+            subprocess.run(cmd,cwd=out,stdout=f,stderr=subprocess.STDOUT,timeout=600,check=True)
+        check_uvm((out/'sim.log').read_text(),dict(requests=(root/'smoke.txt').read_text().splitlines(),positions=30))
+    def logical(path):
+        for row in path.read_text().splitlines():
+            fields=row.split()
+            if fields[0] in ('B','I','R'):
+                del fields[1]
+            yield fields
+    baseline=source/'01_stories_test_8600'/'events.txt'
+    require(list(logical(baseline))==list(logical(original/'events.txt')),'fixed fence changed results')
     require(digest(source/'image.txt')!=digest(root/'image.txt'),'permutation was ineffective')
     require(digest(original/'events.txt')==digest(root/'events.txt'),'load order changed the trace')
     evidence=dict(seed=8821,words=len(image),image_sha256=digest(root/'image.txt'),

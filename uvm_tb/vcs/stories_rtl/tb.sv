@@ -106,11 +106,48 @@ module tb_stories;
     initial $display("STORIES_CONFIG rows=%0d bits=%0d",ROWS,BITS);
     // A second address oracle uses arithmetic on the incoming row-major
     // stream. Check every low-byte word, including every padded down row.
+    logic [143:0] accepted[$];
+    logic [143:0] local_expected;
+    wire [ROWS-1:0] local_we;
+    for (genvar bank=0;bank<ROWS;bank++) begin : observe_config
+        assign local_we[bank]=dut.rows[bank].weights.we;
+        always @(posedge clk) if (rst_n && local_we[bank]) begin
+            if (dut.rows[bank].weights.addr!==local_expected[$clog2(16288/ROWS)-1:0] ||
+                dut.rows[bank].weights.din!==local_expected[143:16] ||
+                (ROWS==4 && local_expected[13:12]!==2'(bank)))
+                `uvm_fatal("LOCAL","wrong SRAM payload, address or row")
+        end
+    end
+    bit due;
+    always @(posedge clk) if (!rst_n) begin
+        accepted.delete();
+        due<=0;
+    end else begin
+        if ($isunknown(local_we) || $countones(local_we)!=int'(due) ||
+            (cmd_ready_o && (accepted.size()!=0 || due)))
+            `uvm_fatal("DRAIN","missing write or early command")
+        due<=dut.write_w;
+        if (dut.write_w) begin
+            logic [143:0] item;
+            if (!accepted.size()) `uvm_fatal("WR","spurious write")
+            item=accepted.pop_front();
+            if (ROWS==1 && dut.mapped!==item[13:0]) `uvm_fatal("ADDR","wrong address")
+            local_expected<={item[143:16],2'b0,dut.mapped};
+        end
+        if (cfg_valid_i && cfg_ready_o && cfg_space_i==0 && cfg_addr_i<16288)
+            accepted.push_back({cfg_data_i,cfg_addr_i});
+    end
+    logic [15:0] address_pipe[3];
+    always @(posedge clk) begin
+        address_pipe[0]<=cfg_addr_i;
+        address_pipe[1]<=address_pipe[0];
+        address_pipe[2]<=address_pipe[1];
+    end
     if (ROWS==4) begin : check_banks
         bit seen[16384];
         always @(posedge clk) if (dut.write_w) begin
             int a,base,beat_index,r,expected;
-            a=cfg_addr_i;
+            a=address_pipe[2];
             base=(a/2848)*2848+2144;
             if (a>=base && a<14240) begin
                 r=(a-base)/11;
@@ -129,7 +166,7 @@ module tb_stories;
     always @(posedge clk) begin : check_retirement
         if (!rst_n) expected_rows.delete();
         else begin
-            if (dut.write_scale) scale_image[cfg_addr_i]=cfg_data_i[31:0];
+            if (dut.write_scale) scale_image[dut.cfg_addr]=dut.cfg_word[31:0];
             if (dut.emit) begin
                 logic [46:0] item;
                 if (!expected_rows.size()) `uvm_fatal("PIPE","retirement without issue")
@@ -352,6 +389,11 @@ module tb_stories;
             n++;
         end
         cfg_valid_i=0; $fclose(f); @(negedge clk);
+        // Match the command edge for load-order comparisons. The normal
+        // trajectory still starts on the first legal edge.
+        if ($test$plusargs("FENCE")) repeat(3) @(negedge clk);
+        else repeat (3) if (!cmd_ready_o) @(negedge clk);
+        if (!cmd_ready_o || due || accepted.size()) `uvm_fatal("DRAIN","configuration not committed")
         if (n!=56857+(BITS==10 ? 2048 : 0)) `uvm_fatal("CFG",$sformatf("image size %0d",n))
         if (name=="smoke") boundaries();
         f=$fopen({root,"/",name,".txt"},"r");

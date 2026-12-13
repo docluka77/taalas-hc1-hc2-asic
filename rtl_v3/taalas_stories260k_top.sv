@@ -65,9 +65,10 @@ module taalas_stories260k_top #(
         begin tap<=1; tap_kind<=kind; tap_index<=lane; tap_data<=data; end
     endtask
 
+    logic [3:0] cfg_pipe;
     assign busy_o=state!=IDLE;
     assign cfg_ready_o=rst_n && !busy_o;
-    assign cmd_ready_o=cfg_ready_o && !cfg_valid_i;
+    assign cmd_ready_o=cfg_ready_o && !cfg_valid_i && !(|cfg_pipe);
     assign in_ready_o=rst_n && state==INPUT_ID;
     assign logit_valid_o=rst_n && scale_valid[2] && matrix==HEAD;
     assign logit_id_o=row;
@@ -81,10 +82,23 @@ module taalas_stories260k_top #(
         (cfg_space_i==5 && cfg_addr_i<1537) ||
         (HEAD_BITS==10 && cfg_space_i==6 && cfg_addr_i<2048);
     wire load=cfg_valid_i && cfg_ready_o && config_ok;
-    wire write_w=load && cfg_space_i==0, write_scale=load && cfg_space_i==1;
-    wire write_emb=load && cfg_space_i==2, write_gamma=load && cfg_space_i==3;
-    wire write_phase=load && cfg_space_i==4, write_sig=load && cfg_space_i==5;
-    wire write_hi=load && cfg_space_i==6;
+    // A word may arrive every cycle. Flush pending writes on reset.
+    // Configuration wins arbitration until the final physical write.
+    logic [15:0] cfg_addr;
+    logic [127:0] cfg_word,word1,word2;
+    logic [2:0] cfg_space;
+    always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) cfg_pipe<=0;
+        else cfg_pipe<={cfg_pipe[2:1],cfg_pipe[0] && cfg_space==0,load};
+    always_ff @(posedge clk) if (load) begin
+        cfg_addr<=cfg_addr_i;
+        cfg_word<=cfg_data_i;
+        cfg_space<=cfg_space_i;
+    end
+    wire write_w=cfg_pipe[2], write_scale=cfg_pipe[0] && cfg_space==1;
+    wire write_emb=cfg_pipe[0] && cfg_space==2, write_gamma=cfg_pipe[0] && cfg_space==3;
+    wire write_phase=cfg_pipe[0] && cfg_space==4, write_sig=cfg_pipe[0] && cfg_space==5;
+    wire write_hi=cfg_pipe[0] && cfg_space==6;
     // Keep the matrix and layer stable through the last accepted row.
     // A stalled head freezes all scale stages. The next dot group may
     // finish independently, but cannot issue into the blocked pipeline.
@@ -97,38 +111,42 @@ module taalas_stories260k_top #(
     wire last_lane=lane==2'(MAC_ROWS-1);
     wire final_beat=beat==(matrix==DOWN ? 10 : 3);
 
-    // Keep the original random-access row-major load ABI. Ordinary rows have
-    // four beats. Each layer ends with 64 eleven-beat down rows, padded to 176.
-    // Each down row occupies [start,start+11). At most one interval
-    // matches. Reduce constant masks in parallel, then subtract once.
-    // The divisions here run only at elaboration.
-    function automatic logic [319:0] mask(input int k);
-        int start,local_start;
-        logic [13:0] code;
-        for (int n=0;n<320;n++) begin
-            start=2848*(n/64)+2144+11*(n%64);
-            local_start=712*(n/64)+536+11*((n%64)/4);
-            code={2'(n),12'(start-local_start)};
-            mask[n]=code[k];
-        end
-    endfunction
-    wire [13:0] mapped;
-    if (MAC_ROWS==1) assign mapped=cfg_addr_i[13:0];
-    else begin : load_decode
-        wire [13:0] a=cfg_addr_i[13:0];
-        wire [319:0] hit;
-        wire [13:0] code;
-        for (genvar n=0;n<320;n++) begin : interval
-            localparam int BASE=2848*(n/64)+2144+11*(n%64);
-            assign hit[n]=(a>=14'(BASE)) && (a<14'(BASE+11));
-        end
-        for (genvar k=0;k<14;k++) begin : reduce
-            localparam logic [319:0] MASK=mask(k);
-            assign code[k]=|(hit & MASK);
-        end
-        assign mapped=(|hit) ? {code[13:12],12'(a[11:0]-code[11:0])} :
-                              {a[3:2],a[13:4],a[1:0]};
+    // Each down matrix has 16 groups of four 11-beat rows.
+    // First isolate the layer, then the group, then the row.
+    logic [13:0] ordinary1,ordinary2;
+    logic [9:0] offset1;
+    logic [11:0] base1,base2;
+    logic down1,down2;
+    logic [5:0] residual2;
+    always_ff @(posedge clk) if (cfg_pipe[0] && cfg_space==0) begin
+        word1<=cfg_word;
+        ordinary1<=MAC_ROWS==1 ? cfg_addr[13:0] :
+                   {cfg_addr[3:2],cfg_addr[13:4],cfg_addr[1:0]};
+        down1<=0;
+        offset1<=0;
+        base1<=0;
+        for (int d=0;d<5;d++)
+            if (MAC_ROWS==4 && cfg_addr>=2848*d+2144 && cfg_addr<2848*d+2848) begin
+                down1<=1;
+                offset1<=10'(cfg_addr-(2848*d+2144));
+                base1<=12'(712*d+536);
+            end
     end
+    always_ff @(posedge clk) if (cfg_pipe[1]) begin
+        word2<=word1;
+        ordinary2<=ordinary1;
+        down2<=down1;
+        base2<=0;
+        residual2<=0;
+        for (int h=0;h<16;h++)
+            if (offset1>=44*h && offset1<44*(h+1)) begin
+                base2<=base1+12'(11*h);
+                residual2<=6'(offset1-44*h);
+            end
+    end
+    wire [1:0] bank2=residual2>=33 ? 3 : residual2>=22 ? 2 : residual2>=11 ? 1 : 0;
+    wire [11:0] index2=base2+12'(residual2)-12'(bank2*11);
+    wire [13:0] mapped=down2 ? {bank2,index2} : ordinary2;
     wire restart=issue && last_lane && issue_row!=end_row;
     wire fetch=state==FETCH || restart || (state==DOT && !final_beat);
     wire [511:0] vector_word;
@@ -137,18 +155,29 @@ module taalas_stories260k_top #(
     always_ff @(posedge clk) if (state==DOT) vector_q<=vector_word;
     wire signed [47:0] partial[MAC_ROWS];
     for (genvar r=0;r<MAC_ROWS;r++) begin : rows
-        wire wr=write_w && (MAC_ROWS==1 || mapped[13:12]==2'(r));
+        logic wr_q;
+        logic [WA-1:0] local_addr;
+        logic [127:0] local_word;
+        wire selected=write_w && (MAC_ROWS==1 || mapped[13:12]==2'(r));
+        always_ff @(posedge clk or negedge rst_n)
+            if (!rst_n) wr_q<=0;
+            else wr_q<=selected;
+        always_ff @(posedge clk) if (selected) begin
+            local_addr<=mapped[WA-1:0];
+            local_word<=word2;
+        end
+        wire wr=rst_n && wr_q;
         wire [127:0] low;
         wire [31:0] high;
         taalas_stories_sram #(.DEPTH(16288/MAC_ROWS),.WIDTH(128)) weights(
-            clk,wr||fetch,wr,wr ? mapped[WA-1:0] : weight_addr[WA-1:0],cfg_data_i,low);
+            clk,wr||fetch,wr,wr ? local_addr : weight_addr[WA-1:0],local_word,low);
         if (HEAD_BITS==10) begin : extra
-            wire wh=write_hi && (MAC_ROWS==1 || cfg_addr_i[3:2]==2'(r));
-            wire [HA-1:0] host=MAC_ROWS==1 ? HA'(cfg_addr_i) :
-                HA'({cfg_addr_i[10:4],cfg_addr_i[1:0]});
+            wire wh=write_hi && (MAC_ROWS==1 || cfg_addr[3:2]==2'(r));
+            wire [HA-1:0] host=MAC_ROWS==1 ? HA'(cfg_addr) :
+                HA'({cfg_addr[10:4],cfg_addr[1:0]});
             wire [HA-1:0] next_high=HA'(weight_addr-14'(14240/MAC_ROWS));
             taalas_stories_sram #(.DEPTH(2048/MAC_ROWS),.WIDTH(32)) high_planes(
-                clk,wh||(fetch && matrix==HEAD),wh,wh ? host : next_high,cfg_data_i[31:0],high);
+                clk,wh||(fetch && matrix==HEAD),wh,wh ? host : next_high,cfg_word[31:0],high);
         end else assign high='0;
         logic [127:0] low_q;
         logic [31:0] high_q;
@@ -170,12 +199,12 @@ module taalas_stories260k_top #(
     wire signed [31:0] row_scale;
     taalas_stories_sram #(.DEPTH(3512),.WIDTH(32)) scales(
         clk,write_scale||state==DOT_DRAIN||(issue && !last_lane),write_scale,
-        write_scale ? cfg_addr_i[11:0] : scale_addr+12'(issue),cfg_data_i[31:0],row_scale);
+        write_scale ? cfg_addr[11:0] : scale_addr+12'(issue),cfg_word[31:0],row_scale);
     wire signed [31:0] embed_word,gain;
     wire [5:0] emb_next=state==EMBED_PRIME ? 0 : idx[5:0]+6'd1;
     taalas_stories_sram #(.DEPTH(32768),.WIDTH(32)) embeddings(
         clk,write_emb||state==EMBED_PRIME||(state==EMBED && idx<63),write_emb,
-        write_emb ? cfg_addr_i[14:0] : {input_id,emb_next},cfg_data_i[31:0],embed_word);
+        write_emb ? cfg_addr[14:0] : {input_id,emb_next},cfg_word[31:0],embed_word);
     function automatic logic signed [31:0] sat(input logic signed [63:0] a);
         if (a>2147483647) return 32'sh7fffffff;
         if (a< -64'sd2147483648) return 32'sh80000000;
@@ -212,7 +241,7 @@ module taalas_stories260k_top #(
                          (matrix==GATE ? 10'd64 : 10'd0))+{4'b0,gain_next};
     taalas_stories_sram #(.DEPTH(704),.WIDTH(32)) gamma(
         clk,write_gamma||(state==RECIP && root_bit==0)||(state==NORM_APPLY && idx<63),write_gamma,
-        write_gamma ? cfg_addr_i[9:0] : gamma_addr,cfg_data_i[31:0],gain);
+        write_gamma ? cfg_addr[9:0] : gamma_addr,cfg_word[31:0],gain);
     logic signed [31:0] xi_q,gain_q;
     always_ff @(posedge clk) if (state==NORM_APPLY) begin
         xi_q<=xi;
@@ -263,7 +292,7 @@ module taalas_stories260k_top #(
     wire [1:0] phase_next=rotating ? idx[1:0]+2'd1 : 0;
     taalas_stories_sram #(.DEPTH(2048),.WIDTH(64)) phases(
         clk,write_phase||rotate_prime||(rotating && idx<47),write_phase,
-        write_phase ? cfg_addr_i[10:0] : {pos_o,phase_next},cfg_data_i[63:0],cs);
+        write_phase ? cfg_addr[10:0] : {pos_o,phase_next},cfg_word[63:0],cs);
     wire [5:0] pair_idx=idx<48 ? idx[5:0] : 0;
     logic signed [31:0] even_q,odd_q,co_q,si_q;
     logic signed [63:0] ec,os,es,oc;
@@ -288,7 +317,7 @@ module taalas_stories260k_top #(
     wire [16:0] sig;
     taalas_stories_sram #(.DEPTH(1537),.WIDTH(17)) sigmoid(
         clk,write_sig||(state==ACT && idx>=2 && idx<174),write_sig,
-        write_sig ? cfg_addr_i[10:0] : lut_addr,cfg_data_i[16:0],sig);
+        write_sig ? cfg_addr[10:0] : lut_addr,cfg_word[16:0],sig);
     logic signed [31:0] g3,u3;
     always_ff @(posedge clk) if (state==ACT) begin
         if (idx<172) begin g0<=gate[idx]; u0<=up[idx]; end
@@ -352,7 +381,7 @@ module taalas_stories260k_top #(
             case (state)
                 IDLE: begin
                     if (cfg_valid_i) error_o<=!config_ok;
-                    else if (cmd_valid_i) begin
+                    else if (cmd_valid_i && cmd_ready_o) begin
                         if (prompt_len_i==0 || answer_len_i==0 || length_sum>513) error_o<=1;
                         else begin
                             first_answer<=9'(prompt_len_i-1);
