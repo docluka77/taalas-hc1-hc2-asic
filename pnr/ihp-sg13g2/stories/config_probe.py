@@ -19,11 +19,38 @@ source $::env(VIEWS)/setRC.tcl
 set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5
 check_placement
 estimate_parasitics -placement
-set port [get_ports {cfg_addr_i[11]}]
-set sink [get_pins {rows[0].weights.depth[0].width_bank[3].narrow.ram/ram/A_ADDR[6]}]
+set host [get_ports cfg_addr_i*]
+set addr {}
+set port {}
+set sink {}
+set targets [dict create]
+foreach x $host {
+    if {[get_full_name $x] eq {cfg_addr_i[11]}} {lappend port $x}
+}
+foreach x [get_pins -hierarchical *A_ADDR*] {
+    set pin [get_full_name $x]
+    if {$pin eq {rows[0].weights.depth[0].width_bank[3].narrow.ram/ram/A_ADDR[6]}} {
+        lappend sink $x
+    }
+    # OpenSTA matches instance names too, including boundary_A_ADDR_*/A.
+    if {![string match */ram/A_ADDR* $pin]} {continue}
+    lappend addr $x
+    dict incr targets [file dirname $pin]
+}
+puts "BUS_COUNTS ports=[llength $host] pins=[llength $addr] macros=[dict size $targets]"
+if {[llength $host]!=16 || [dict size $targets]!=118} {error "incomplete bus"}
+dict for {inst n} $targets {
+    if {$n!=12 && $n!=13} {error "incomplete address pins $inst"}
+}
 if {[llength $port]!=1 || [llength $sink]!=1} {error "unresolved address pins"}
 puts DIRECT_CHECK
 report_checks -from $port -to $sink -path_delay max -digits 5
+puts BUS_DIRECT
+report_checks -from $host -to $addr -path_delay max -digits 5
+puts BUS_TO_SRAM
+report_checks -to $addr -path_delay max -digits 5
+puts BUS_FROM_HOST
+report_checks -from $host -path_delay max -digits 5
 puts TO_SRAM
 report_checks -to $sink -path_delay max -digits 5
 puts FROM_HOST

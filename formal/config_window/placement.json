@@ -1,0 +1,249 @@
+{
+  "stage": "spatial",
+  "base": {
+    "mapped": {
+      "inputs.json": "78b5d2f50484558478153a665c6e26273afd0bc566ffbc1a2f41c94b3217de1c",
+      "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+      "isolated.v": "750aa6409afcf01de67e8fb8b2c44c4beb46e8b477fb455cc7c3e7dd88e6cd6c"
+    },
+    "clock_slews": {
+      "macros": 118,
+      "observations": 1416,
+      "corners": {
+        "ss": {
+          "range_ns": [
+            0.01,
+            0.5952
+          ],
+          "min_ns": 0.03317888,
+          "max_ns": 0.03702209,
+          "out_of_range": 0,
+          "failing_pins": 0,
+          "observations": 472,
+          "worst_pin": "kv_group[1].cache.depth[0].width_bank[10].narrow.ram/ram/A_CLK",
+          "worst_edge": "fall"
+        },
+        "tt": {
+          "range_ns": [
+            0.01,
+            0.476
+          ],
+          "min_ns": 0.02110085,
+          "max_ns": 0.02455257,
+          "out_of_range": 0,
+          "failing_pins": 0,
+          "observations": 472,
+          "worst_pin": "kv_group[1].cache.depth[0].width_bank[10].narrow.ram/ram/A_CLK",
+          "worst_edge": "fall"
+        },
+        "ff": {
+          "range_ns": [
+            0.01,
+            0.38
+          ],
+          "min_ns": 0.01469638,
+          "max_ns": 0.01693194,
+          "out_of_range": 0,
+          "failing_pins": 0,
+          "observations": 472,
+          "worst_pin": "kv_group[1].cache.depth[0].width_bank[10].narrow.ram/ram/A_CLK",
+          "worst_edge": "fall"
+        }
+      },
+      "passed": true
+    },
+    "flops": 41239,
+    "area_um2": 50645204,
+    "cts_sha256": "05fc56a9b2998ca658530d0fc22039de4be6eb2afad4d2f335aee80defd88266",
+    "repair_sha256": "6681780a5fbe32e19106882fa21646242b9bbbe532e574bb5c696ce550344749",
+    "hpwl_um": 116806717.7,
+    "ss_max": {
+      "start": "_2007269_",
+      "end": "_2035350_",
+      "slack_ns": -16.6069,
+      "start_q": "history_valid",
+      "end_q": "\\kv_group[1].flash.gen_score_pipeline.partial_q[0] [33]"
+    },
+    "ss_min": {
+      "start": "token_i[3]",
+      "end": "_2023172_",
+      "slack_ns": -6.9719,
+      "end_q": "input_id[3]"
+    },
+    "tt_max": {
+      "start": "cfg_addr_i[11]",
+      "end": "rows[0].weights.depth[0].width_bank[3].narrow.ram/ram",
+      "slack_ns": -6.5533
+    },
+    "tt_min": {
+      "start": "token_i[3]",
+      "end": "_2023172_",
+      "slack_ns": -5.3014,
+      "end_q": "input_id[3]"
+    },
+    "ff_max": {
+      "start": "cfg_addr_i[6]",
+      "end": "rows[0].weights.depth[0].width_bank[3].narrow.ram/ram",
+      "slack_ns": -2.2665
+    },
+    "ff_min": {
+      "start": "token_i[3]",
+      "end": "_2023172_",
+      "slack_ns": -4.297,
+      "end_q": "input_id[3]"
+    },
+    "FULL_SETUP": {
+      "start": "cfg_addr_i[11]",
+      "end": "rows[0].weights.depth[0].width_bank[3].narrow.ram/ram",
+      "slack_ns": -22.11065
+    },
+    "FULL_HOLD": {
+      "start": "cfg_valid_i",
+      "end": "cmd_ready_o",
+      "slack_ns": 0.2599
+    },
+    "setup_tns_ns": -38850.05469
+  },
+  "candidate": {
+    "mapped": {
+      "inputs.json": "e2d53956f20fa3d9bcab66d403a364356206741d76dfc5cd6f54d3db6f14163c",
+      "boundary.v": "6c9656e1072f779e3d36b32b003b878a424963cb6231f9d46724713acd888110",
+      "isolated.v": "e2f65fda93c42b399c68c03f72a30b01ee42e7f146878597f64dba28ce1e155b"
+    },
+    "clock_slews": {
+      "macros": 118,
+      "observations": 1416,
+      "corners": {
+        "ss": {
+          "range_ns": [
+            0.01,
+            0.5952
+          ],
+          "min_ns": 0.03287459,
+          "max_ns": 0.0370887,
+          "out_of_range": 0,
+          "failing_pins": 0,
+          "observations": 472,
+          "worst_pin": "kv_group[0].cache.depth[0].width_bank[14].narrow.ram/ram/A_CLK",
+          "worst_edge": "fall"
+        },
+        "tt": {
+          "range_ns": [
+            0.01,
+            0.476
+          ],
+          "min_ns": 0.02090559,
+          "max_ns": 0.02468614,
+          "out_of_range": 0,
+          "failing_pins": 0,
+          "observations": 472,
+          "worst_pin": "kv_group[0].cache.depth[0].width_bank[14].narrow.ram/ram/A_CLK",
+          "worst_edge": "fall"
+        },
+        "ff": {
+          "range_ns": [
+            0.01,
+            0.38
+          ],
+          "min_ns": 0.01457001,
+          "max_ns": 0.01713296,
+          "out_of_range": 0,
+          "failing_pins": 0,
+          "observations": 472,
+          "worst_pin": "kv_group[0].cache.depth[0].width_bank[14].narrow.ram/ram/A_CLK",
+          "worst_edge": "fall"
+        }
+      },
+      "passed": true
+    },
+    "flops": 42277,
+    "area_um2": 50760936,
+    "cts_sha256": "eeb455dfc6dd95e29c7ea94857977fbc98f51e19916e331060fef7b9b32669fc",
+    "repair_sha256": "918e1a5f14cdc45fe0e12b88c6f4bb5aa7430f3dc573ab22f27e8c77d3f58ea7",
+    "hpwl_um": 116916402.9,
+    "ss_max": {
+      "start": "_2013391_",
+      "end": "_2041752_",
+      "slack_ns": -21.0114,
+      "start_q": "history_valid",
+      "end_q": "\\kv_group[0].flash.gen_score_pipeline.partial_q[1] [69]"
+    },
+    "ss_min": {
+      "start": "cfg_data_i[101]",
+      "end": "_2012917_",
+      "slack_ns": -8.2044,
+      "end_q": "cfg_word[101]"
+    },
+    "tt_max": {
+      "start": "_2013391_",
+      "end": "_2041544_",
+      "slack_ns": -9.5891,
+      "start_q": "history_valid",
+      "end_q": "\\kv_group[3].flash.gen_score_pipeline.partial_q[0] [33]"
+    },
+    "tt_min": {
+      "start": "cfg_data_i[101]",
+      "end": "_2012917_",
+      "slack_ns": -6.1313,
+      "end_q": "cfg_word[101]"
+    },
+    "ff_max": {
+      "start": "_2013391_",
+      "end": "_2041544_",
+      "slack_ns": -2.8702,
+      "start_q": "history_valid",
+      "end_q": "\\kv_group[3].flash.gen_score_pipeline.partial_q[0] [33]"
+    },
+    "ff_min": {
+      "start": "cfg_data_i[101]",
+      "end": "_2012917_",
+      "slack_ns": -4.9085,
+      "end_q": "cfg_word[101]"
+    },
+    "bus": {
+      "ports": 16,
+      "pins": 1420,
+      "macros": 118
+    },
+    "DIRECT_CHECK": "No paths found",
+    "BUS_DIRECT": "No paths found",
+    "BUS_TO_SRAM": {
+      "start": "_2028965_",
+      "end": "scales.depth[0].width_bank[1].narrow.ram/ram",
+      "slack_ns": -1.66769,
+      "start_q": "matrix[7]"
+    },
+    "BUS_FROM_HOST": {
+      "start": "cfg_addr_i[0]",
+      "end": "_2012834_",
+      "slack_ns": 3.80744,
+      "end_q": "cfg_word[18]"
+    },
+    "TO_SRAM": {
+      "start": "_2010086_",
+      "end": "rows[0].weights.depth[0].width_bank[3].narrow.ram/ram",
+      "slack_ns": 12.36837,
+      "start_q": "\\rows[0].wr_q"
+    },
+    "FROM_HOST": {
+      "start": "cfg_addr_i[11]",
+      "end": "_2012834_",
+      "slack_ns": 5.28454,
+      "end_q": "cfg_word[18]"
+    },
+    "FULL_SETUP": {
+      "start": "_2013391_",
+      "end": "_2041752_",
+      "slack_ns": -21.1277,
+      "start_q": "history_valid",
+      "end_q": "\\kv_group[0].flash.gen_score_pipeline.partial_q[1] [69]"
+    },
+    "FULL_HOLD": {
+      "start": "_2016562_",
+      "end": "kv_group[0].cache.depth[0].width_bank[9].narrow.ram/ram",
+      "slack_ns": 0.01505,
+      "start_q": "value[25]"
+    },
+    "setup_tns_ns": -37646.49609
+  }
+}
