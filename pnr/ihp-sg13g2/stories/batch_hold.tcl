@@ -11,13 +11,26 @@ foreach {corner step} {ss 0.53 tt 0.34 ff 0.235} {
     set last ""
     set endpoint ""
     set seen 0
+    set config 0
+    set from_cfg 0
     while {[gets $f line]>=0} {
-        if {[regexp {^Startpoint:} $line]} {set last ""; set endpoint ""}
+        if {[regexp {^Startpoint:} $line]} {
+            set last ""
+            set endpoint ""
+            set from_cfg [regexp {^Startpoint: cfg_[^ ]*} $line]
+        }
         if {[regexp {\s[\^v]\s+(\S+)\s+\(} $line -> pin]} {set last $pin}
         if {$endpoint eq "" && [string match "*data arrival time*" $line]} {set endpoint $last}
         if {[regexp {^\s*(-?[0-9.]+)\s+slack \(} $line -> slack]} {
             if {$endpoint eq "" || ![string match */* $endpoint]} {error "inspect endpoint $endpoint"}
-            set n [expr {int(ceil((0.060-$slack)/$step))}]
+            # Registered configuration inputs can have very short launch
+            # arcs. Budget legalization drift only on these sink branches.
+            set margin 0.060
+            if {$from_cfg} {
+                incr config
+                set margin 0.300
+            }
+            set n [expr {int(ceil(($margin-$slack)/$step))}]
             if {$n<1 || $n>64} {error "unexpected delay count $n"}
             if {![dict exists $count_by_pin $endpoint] || [dict get $count_by_pin $endpoint]<$n} {
                 dict set count_by_pin $endpoint $n
@@ -27,6 +40,7 @@ foreach {corner step} {ss 0.53 tt 0.34 ff 0.235} {
     }
     close $f
     if {$seen>=100000} {error "truncated endpoint set"}
+    puts "CONFIG_HOLD_TARGETS $corner $config"
     puts "HOLD_TARGETS $corner $seen"
 }
 set block [ord::get_db_block]

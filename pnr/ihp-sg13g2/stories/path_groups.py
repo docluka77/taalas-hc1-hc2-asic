@@ -19,7 +19,9 @@ def groups(path):
             elif inst and '.Q(' in line:
                 net = line.split('.Q(',1)[1].split(')',1)[0].replace('\\','').replace(' ','')
                 name = re.sub(r'\[\d+\]$','',net)
-                if '.flash.prior_acc_q' in name:
+                if '.flash.gen_score_pipeline.partial_q' in name:
+                    found['score_partial'].append(inst)
+                elif '.flash.prior_acc_q' in name:
                     found['flash_feedback'].append(inst)
                 elif '.flash.run_denom_q' in name:
                     found['flash_denom'].append(inst)
@@ -29,7 +31,7 @@ def groups(path):
                     found['mac_group'].append(inst)
                 elif re.fullmatch(r'sums\[\d+\]',name):
                     found['mac_sum'].append(inst)
-                elif name in ('residual_input_q','square_input_q','square','squares','variance','total_q','key','query','rot_sum_a','rot_sum_b','rot_q16_a','rot_q16_b',
+                elif name in ('history_valid','residual_input_q','square_input_q','square','squares','variance','total_q','key','query','rot_sum_a','rot_sum_b','rot_q16_a','rot_q16_b',
                               'rot_a','rot_b','es','ec','oc','os'):
                     found[name].append(inst)
     for group in ('key','flash_feedback','es'):
@@ -42,7 +44,7 @@ def physical_groups(mapped, target):
     registers = groups(mapped/'isolated.v')
     with target.open('w') as f:
         for name,instances in sorted(registers.items()):
-            if name not in ('flash_feedback','flash_denom','flash_partial','key','residual_input_q','square_input_q','square',
+            if name not in ('score_partial','flash_feedback','flash_denom','flash_partial','key','residual_input_q','square_input_q','square',
                             'squares','variance','mac_group','mac_sum','total_q'):
                 continue
             if not all(re.fullmatch(r'_\d+_', inst) for inst in instances):
@@ -51,6 +53,16 @@ def physical_groups(mapped, target):
             print(f'if {{[llength $sinks]!={len(instances)}}} {{error "missing {name} sinks"}}',file=f)
             print('report_checks -corner ss -to $sinks -path_delay max -group_count 1 '
                   '-digits 4 -fields {slew capacitance fanout} > $w/$stage.'+name+'.rpt',file=f)
+        if registers.get('history_valid') and registers.get('score_partial'):
+            for group in ['history_valid','score_partial']:
+                items=registers[group]
+                if not all(re.fullmatch(r'_\d+_', inst) for inst in items):
+                    raise ValueError('invalid register '+group)
+                print('set '+group+' [get_cells {'+' '.join(items)+'}]',file=f)
+                print(f'if {{[llength ${group}]!={len(items)}}} {{error "unresolved {group}"}}',file=f)
+            print('puts "SCORE_ENDPOINTS [llength $history_valid] [llength $score_partial]"',file=f)
+            print('report_checks -corner ss -from $history_valid -to $score_partial '
+                  '-path_delay max -digits 5 > $w/$stage.history_to_score.rpt',file=f)
         if 'flash_partial' in registers:
             print('set sources [get_cells {'+' '.join(registers['flash_feedback'])+'}]',file=f)
             print('set sinks [get_cells {'+' '.join(registers['flash_partial'])+'}]',file=f)

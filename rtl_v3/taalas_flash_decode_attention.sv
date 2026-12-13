@@ -17,7 +17,10 @@ module taalas_flash_decode_attention #(
     parameter bit PIPELINE_SCORE = 1'b0,
     // Single outstanding sequence, as used by Stories. Wait for out_valid
     // before the next sequence. Other clients keep the fully pipelined path.
-    parameter bit SINGLE_SEQUENCE = 1'b0
+    parameter bit SINGLE_SEQUENCE = 1'b0,
+    // The local KV register already isolates idle memory traffic.
+    // In this mode partials are don't-care unless score_valid is high.
+    parameter bit FREE_RUN_SCORE = 1'b0
 ) (
     input  logic                                    clk,
     input  logic                                    rst_n,
@@ -118,7 +121,7 @@ module taalas_flash_decode_attention #(
         return sum;
     endfunction
 
-    wire score_operands_on = !ISOLATE_SCORE_INPUTS || kv_valid_i;
+    wire score_operands_on = FREE_RUN_SCORE || !ISOLATE_SCORE_INPUTS || kv_valid_i;
     if (PIPELINE_SCORE) begin : gen_score_pipeline
         logic signed [DOT_W-1:0] partial_q [GQA_RATIO][DOT_GROUPS];
         // Advance the control every cycle, including empty sequence starts.
@@ -147,7 +150,7 @@ module taalas_flash_decode_attention #(
                 localparam int COUNT = (HEAD_DIM - FIRST < DOT_GROUP_WIDTH)
                     ? HEAD_DIM - FIRST : DOT_GROUP_WIDTH;
                 always_ff @(posedge clk) begin
-                    if (kv_valid_i)
+                    if (FREE_RUN_SCORE || kv_valid_i)
                         partial_q[h][g] <= dot_slice(q_heads_i[h*HEAD_DIM*DATA_W+:HEAD_DIM*DATA_W],
                                                     k_shared_i, FIRST, COUNT, score_operands_on);
                 end

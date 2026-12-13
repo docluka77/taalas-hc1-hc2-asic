@@ -113,6 +113,17 @@ if {$stage eq "route_global"} {
 if {$stage ne "route_detail"} {
     set groups [file join $::env(SCRIPTS) groups.tcl]
     if {[file exists $groups]} {source $groups}
+    if {$stage in {spatial drive batch1 batch2 batch3 handshake route_global extracted}} {
+        set host {}
+        foreach x $inputs {if {[string match cfg_* [get_full_name $x]]} {lappend host $x}}
+        if {[llength $host]<148} {error "missing configuration pins"}
+        foreach c {ss tt ff} {
+            foreach sense {min max} {
+                report_checks -from $host -path_delay $sense -corner $c -digits 5 -no_line_splits \
+                    > $w/$stage.$c.cfg.$sense.rpt
+            }
+        }
+    }
     macro_slews $w $stage $expected
     if {$stage ne "baseline_clock"} {timing $w $stage}
     if {$stage in {balance trim ports handshake input_hold route_global extracted}} {

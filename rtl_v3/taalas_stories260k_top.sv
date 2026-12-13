@@ -353,7 +353,7 @@ module taalas_stories260k_top #(
         logic [255:0] data_q;
         always_ff @(posedge clk) if (state==SCAN) data_q<=history[h];
         taalas_flash_decode_attention #(.HEAD_DIM(8),.GQA_RATIO(2),
-            .PIPELINE_SCORE(1),.SINGLE_SEQUENCE(1)) flash(
+            .PIPELINE_SCORE(1),.SINGLE_SEQUENCE(1),.FREE_RUN_SCORE(1)) flash(
             .clk(clk),.rst_n(rst_n),.start_seq_i(1'b0),.kv_valid_i(history_valid),
             .kv_last_i(history_last),.q_heads_i(query[256*h+:256]),
             .k_shared_i(data_q[127:0]),.v_shared_i(data_q[255:128]),

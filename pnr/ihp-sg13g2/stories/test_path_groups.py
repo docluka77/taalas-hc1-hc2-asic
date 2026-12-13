@@ -13,7 +13,8 @@ class Groups(unittest.TestCase):
             names = ['key[0]', 'es[2]', 'kv_group[0].flash.prior_acc_q[1]',
                      'kv_group[0].flash.gen_reuse.head[1].lane[0].partial[42]',
                      'square_input_q[31]', 'square[0]', 'sums[3] [42]',
-                     'genblk1[2].mac.groups[7].group_q[32]', 'total_q[11]']
+                     'genblk1[2].mac.groups[7].group_q[32]', 'total_q[11]',
+                     'history_valid','kv_group[0].flash.gen_score_pipeline.partial_q[1] [69]']
             netlist.write_text(''.join(
                 f'  sg13g2_dfq_1 _{n}_ (\n    .Q(\\{net} )\n  );\n'
                 for n,net in enumerate(names)))
@@ -22,6 +23,10 @@ class Groups(unittest.TestCase):
                 self.assertEqual(groups(netlist)[group], [f'_{n}_'])
             physical_groups(root,root/'report.tcl')
             script = (root/'report.tcl').read_text()
+            self.assertEqual(groups(netlist)['score_partial'], ['_10_'])
+            self.assertIn('set history_valid [get_cells {_9_}]',script)
+            self.assertIn('set score_partial [get_cells {_10_}]',script)
+            self.assertIn('-from $history_valid -to $score_partial',script)
             self.assertIn('set sources [get_cells {_2_}]',script)
             self.assertIn('set sinks [get_cells {_3_}]',script)
             self.assertIn('-from $sources -to $sinks',script)
