@@ -222,6 +222,34 @@ module tb_stories;
     end
     // Observe the actual register file after NBA, independently of
     // the arithmetic tap. Include the two writes that cross ACT exit.
+    // Compare the pipelined vector store against the original signed
+    // multiply at the producer tap, including both tail writes in DOT.
+    bit [2:0] norm_due;
+    logic [8:0] norm_lanes[3];
+    logic signed [31:0] norm_values[3];
+    int unsigned checked_norm;
+    always @(posedge clk) begin
+        if (!rst_n) norm_due<=0;
+        else begin
+            if (norm_due[2]) begin
+                if (dut.vec[norm_lanes[2]]!==norm_values[2] || $isunknown(norm_values[2]))
+                    `uvm_fatal("NORM_WRITE","wrong RMSNorm writeback")
+                checked_norm++;
+            end
+            if (dut.norm_valid[2]!==norm_due[1] ||
+                (norm_due[1] && ({3'b0,dut.norm_dst2}!==norm_lanes[1] ||
+                 dut.act_valid[1] || dut.norm_wb_q!==norm_values[1])))
+                `uvm_fatal("NORM_TIME","missing, overlapping or misdirected RMSNorm write")
+            norm_due<={norm_due[1:0],dut.tap && dut.tap_kind inside {1,7,13}};
+            norm_lanes[0]<=dut.tap_index;
+            norm_values[0]<=dut.tap_data;
+            for (int i=1;i<3;i++) begin
+                norm_lanes[i]<=norm_lanes[i-1];
+                norm_values[i]<=norm_values[i-1];
+            end
+        end
+    end
+    final $display("NORM_CHECKED %0d",checked_norm);
     bit [1:0] act_due;
     logic [8:0] act_lanes[2];
     logic signed [31:0] act_values[2];

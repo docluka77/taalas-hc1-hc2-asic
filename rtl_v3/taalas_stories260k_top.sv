@@ -256,8 +256,32 @@ module taalas_stories260k_top #(
     // Preserve the original rounding point and drain lane 63 before the MAC.
     logic signed [31:0] weighted_q;
     always_ff @(posedge clk) if (state==NORM_APPLY || state==NORM_DRAIN) weighted_q<=weighted;
+    // The observation tap keeps the original producer cycle. Its
+    // monolithic product has no functional fanout after synthesis.
     wire signed [63:0] norm_product=weighted_q*$signed({1'b0,reciprocal});
     wire signed [31:0] normalized=sat((norm_product+8388608)>>>24);
+
+    // Split the unsigned reciprocal into three zero-extended digits.
+    // Truncate only modulo 2^64, exactly as the original product assignment.
+    // Lane 63 writes at DOT beat 1 and is consumed at beat 3.
+    wire norm_fire=(state==NORM_APPLY || state==NORM_DRAIN) && idx>=2;
+    logic [2:0] norm_valid;
+    logic [5:0] norm_dst0,norm_dst1,norm_dst2;
+    logic signed [48:0] norm_part[3];
+    logic signed [63:0] norm_join_q;
+    logic signed [31:0] norm_wb_q;
+    always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) norm_valid<=0;
+        else norm_valid<={norm_valid[1:0],norm_fire};
+    always_ff @(posedge clk) begin
+        for (int k=0;k<3;k++)
+            norm_part[k]<=weighted_q*$signed({1'b0,reciprocal[16*k+:16]});
+        norm_join_q<=64'(norm_part[0])+(64'(norm_part[1])<<<16)+(64'(norm_part[2])<<<32);
+        norm_wb_q<=sat((norm_join_q+64'sd8388608)>>>24);
+        norm_dst0<=6'(idx-2);
+        norm_dst1<=norm_dst0;
+        norm_dst2<=norm_dst1;
+    end
 
     wire signed [47:0] completed[MAC_ROWS];
     for (genvar r=0;r<MAC_ROWS;r++) assign completed[r]=sums[r]+partial[r];
@@ -400,6 +424,7 @@ module taalas_stories260k_top #(
         end else begin
             error_o<=0; tap<=0; tap_layer<=layer;
             if (act_valid[1]) vec[act_dst1]<=activated_q;
+            if (norm_valid[2]) vec[norm_dst2]<=norm_wb_q;
             case (state)
                 IDLE: begin
                     if (cfg_valid_i) error_o<=!config_ok;
@@ -458,7 +483,6 @@ module taalas_stories260k_top #(
                 end
                 NORM_APPLY,NORM_DRAIN: begin
                     if (idx>=2) begin
-                        vec[idx-2]<=normalized;
                         observe(matrix==Q ? 1 : (matrix==GATE ? 7 : 13),idx-2,normalized);
                     end
                     if (idx==63) state<=NORM_DRAIN;

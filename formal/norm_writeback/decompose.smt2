@@ -1,0 +1,13 @@
+; Unsigned reciprocal digits and a signed 32-bit vector lane.
+(set-logic QF_NIA)
+(declare-const x Int)
+(declare-const l Int)
+(declare-const m Int)
+(declare-const h Int)
+(assert (and (<= (- 2147483648) x) (< x 2147483648)))
+(assert (and (<= 0 l) (< l 65536) (<= 0 m) (< m 65536) (<= 0 h) (< h 65536)))
+(define-fun fits ((v Int)) Bool (and (<= (- 281474976710656) v) (< v 281474976710656)))
+(define-fun wide () Int (* x (+ l (* 65536 m) (* 4294967296 h))))
+(define-fun split () Int (+ (* x l) (* 65536 x m) (* 4294967296 x h)))
+(assert (not (and (fits (* x l)) (fits (* x m)) (fits (* x h)) (= wide split))))
+(check-sat)

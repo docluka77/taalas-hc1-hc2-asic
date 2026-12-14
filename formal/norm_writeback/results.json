@@ -1,0 +1,75 @@
+{
+  "parent": "d9fc5a705f175a166ef988fb157de41dcebc52e7",
+  "top_sha256": "10d4525622cac036b064328898ca8a7f3fe9903252d40120dbc886bdc1e21343",
+  "tb_sha256": "b1258488c0e3e0f5ffed533b0757c97f0ce8350856c4367ef0432d84e1280671",
+  "suites": {
+    "8": {
+      "smoke": {
+        "positions": 30,
+        "norm_writes": 21888,
+        "act_writes": 26660,
+        "stage_bits": 5518080,
+        "logits": 15360,
+        "trace_sha256": "a07c8ba7cb2b436e39d4b07b4d46795d9807c12f2244221bf99808b7df7ec709"
+      },
+      "greedy": {
+        "positions": 162,
+        "norm_writes": 114048,
+        "act_writes": 139320,
+        "stage_bits": 29797632,
+        "logits": 82944,
+        "trace_sha256": "c2d481277b025ce1b94ff7031882d90b0623dbb34f0e16969eb5c5d8983811ac"
+      },
+      "long": {
+        "positions": 512,
+        "norm_writes": 360448,
+        "act_writes": 440320,
+        "stage_bits": 94175232,
+        "logits": 262144,
+        "trace_sha256": "a87fb850c3669fcb1b318ceace5c48eb0e549efd30c755267ad13aaefa304457"
+      },
+      "quality": {
+        "positions": 1536,
+        "norm_writes": 1081344,
+        "act_writes": 1320960,
+        "stage_bits": 282525696,
+        "logits": 786432,
+        "trace_sha256": "27cd357877bde4fd8232c62376993d52b10a9efa8d477fecae1c457945bb37e5"
+      }
+    },
+    "10": {
+      "smoke": {
+        "positions": 30,
+        "norm_writes": 21888,
+        "act_writes": 26660,
+        "stage_bits": 5518080,
+        "logits": 15360,
+        "trace_sha256": "845a2adf3ab86babff43d221f81cb06b4d7291e33968c56ebe0fa44bdd77d413"
+      },
+      "greedy": {
+        "positions": 162,
+        "norm_writes": 114048,
+        "act_writes": 139320,
+        "stage_bits": 29797632,
+        "logits": 82944,
+        "trace_sha256": "ba83095a435c5e082e8672ead714d6ba4e2a32260242222863345a9c8bca3bb7"
+      },
+      "long": {
+        "positions": 512,
+        "norm_writes": 360448,
+        "act_writes": 440320,
+        "stage_bits": 94175232,
+        "logits": 262144,
+        "trace_sha256": "41201aa0ff79f0525d527fd1ac932b7ce558d73447ba4f31602dbed550e8266a"
+      },
+      "quality": {
+        "positions": 1536,
+        "norm_writes": 1081344,
+        "act_writes": 1320960,
+        "stage_bits": 282525696,
+        "logits": 786432,
+        "trace_sha256": "1c5a0d4510f07d335662f174f7b345aee9e2e25e96d25245b4fa71137c5c0419"
+      }
+    }
+  }
+}
