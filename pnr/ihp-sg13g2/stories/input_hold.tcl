@@ -9,7 +9,7 @@ set master [[ord::get_db] findMaster sg13g2_dlygate4sd3_1]
 # The pipelined host interface already received per-sink delay in batch1.
 # Recheck its live min/max budget before applying legacy port padding.
 # Distinguish guard padding from compensation for relocated delays.
-# Move eight existing identity delays from a private register D branch to
+# Move existing identity delays from a private register D branch to
 # its private configuration mux data input. This keeps those delays on
 # external data paths and off internal state and feedback paths.
 proc cfg_rows {report} {
@@ -34,12 +34,28 @@ proc cfg_rows {report} {
     close $f
     return $rows
 }
-proc cfg_relocate {block rows} {
+# For a tight host path shift only the long tails. Leave at least
+# eleven delays on the common branch, including feedback. A short
+# chain may be needed to close the shortest control path.
+proc cfg_data_guard {text} {
+    set margins [regexp -all -inline -line {^\s*(-?[0-9.]+)\s+slack \(} $text]
+    if {[llength $margins]!=256} {error "expected 128 host budgets"}
+    foreach {line slack} $margins {
+        if {$slack<4.0} {return 0}
+    }
+    return 3
+}
+proc cfg_move_count {length tight} {
+    if {$length<12} {return 0}
+    return [expr {$tight ? min(9,$length-11) : 8}]
+}
+proc cfg_relocate {block rows {tight 0}} {
     if {[dict size $rows]!=128} {error "incomplete data group"}
     set moved 0
     dict for {name entry} $rows {
         lassign $entry mux sink chain
-        if {$mux eq "" || [llength $chain]<12} {continue}
+        set amount [cfg_move_count [llength $chain] $tight]
+        if {$mux eq "" || !$amount} {continue}
         set data [[$block findInst $mux] findITerm A0]
         set original [$data getNet]
         set n $original
@@ -57,7 +73,7 @@ proc cfg_relocate {block rows} {
         if {[llength [$n getBTerms]]!=1 || [[lindex [$n getBTerms] 0] getName] ne $name} {continue}
         set pin [[$block findInst $sink] findITerm D]
         set output [$pin getNet]
-        set tail [lrange $chain end-7 end]
+        set tail [lrange $chain [expr {[llength $chain]-$amount}] end]
         set next $output
         foreach id [lreverse $tail] {
             set i [$block findInst $id]
@@ -75,7 +91,7 @@ proc cfg_relocate {block rows} {
         $pin connect $next
         $first connect $original
         $data connect $output
-        incr moved 8
+        incr moved $amount
     }
     puts "CONFIG_DELAYS_RELOCATED $moved"
     return $moved
@@ -102,12 +118,15 @@ proc cfg_extra_limit {paths} {
         }
     }
     set ::cfg_setup $setup
+    set ::cfg_hold $hold
     puts "CONFIG_PAD_BUDGET $hold $setup"
     if {$hold<0.250} {return 9}
     return [expr {$setup>=1.5 ? 1 : 0}]
 }
 set cfg_limit 9
 set relocated 0
+set tight_cfg 0
+set data_guard 0
 if {$stage eq "ports" && [$block findInst batch1_1] ne "NULL"} {
     set cfg_inputs {}
     foreach p $inputs {
@@ -123,15 +142,26 @@ if {$stage eq "ports" && [$block findInst batch1_1] ne "NULL"} {
             }
         }
         set cfg_limit [cfg_extra_limit $probe]
-        # Only spend this budget if both sides have measured headroom.
-        if {$cfg_limit==1 && $::cfg_setup>=6.1} {
+        # With little setup margin the select and state paths need
+        # relief at the common D pin. Data traverses the same count.
+        set tight_cfg [expr {$::cfg_setup>=0.5 && $::cfg_setup<6.1 && $::cfg_hold>=0.15}]
+        if {$tight_cfg || ($cfg_limit==1 && $::cfg_setup>=6.1)} {
+            if {$tight_cfg} {set cfg_limit 0}
+            puts "CONFIG_TIGHT_MODE $tight_cfg"
             set data_ports {}
             foreach obj $cfg_inputs {
                 if {[string match cfg_data_i* [get_full_name $obj]]} {lappend data_ports $obj}
             }
             report_checks -from $data_ports -corner ss -path_delay max -group_count 256 \
                 -endpoint_count 1 -digits 5 -no_line_splits > $probe.data.rpt
-            set relocated [cfg_relocate $block [cfg_rows $probe.data.rpt]]
+            if {$tight_cfg} {
+                set fp [open $probe.data.rpt r]
+                set budget [read $fp]
+                close $fp
+                set data_guard [cfg_data_guard $budget]
+                puts "CONFIG_DATA_GUARD $data_guard"
+            }
+            set relocated [cfg_relocate $block [cfg_rows $probe.data.rpt] $tight_cfg]
         }
     }
 }
@@ -163,8 +193,14 @@ foreach port [$block getBTerms] {
     if {$stage eq "ports" && [string match cfg_* $bus]} {
         set count [expr {min($count,$cfg_limit)}]
         # Address, space and valid also select the word muxes. Replace
-        # the eight moved gates on their branches as well.
-        if {$relocated && $bus ne "cfg_data_i"} {set count 9}
+        # control margin without adding delay to data. Final min
+        # and max reports must be checked again after routing.
+        # Global RC shortened the direct data legs on the tight map.
+        # Use the data-only max report for the additional guard.
+        if {$tight_cfg && $bus eq "cfg_data_i"} {set count $data_guard}
+        if {$relocated && $bus ne "cfg_data_i"} {
+            set count [expr {$tight_cfg ? 5 : 9}]
+        }
         if {!$count} {continue}
     }
     set src [$port getNet]

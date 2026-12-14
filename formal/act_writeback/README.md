@@ -57,3 +57,32 @@ negative slack. Only a clean detailed route can advance to extraction.
 
     python3 -B formal/act_writeback/physical.py "$RUN" route_global
     python3 -B formal/act_writeback/physical.py "$RUN" extracted
+
+## Full INT10 route comparison
+
+The same RTL and map were used for both routes on SG13G2. The
+strengthen checkpoint is common. The critical stage considers host
+paths separately because a state launch can hide a host path to the
+same endpoint. The tight-mode port step moved 810 existing delay
+cells from private register tails to data inputs. Short branches are
+preserved. Three-corner hold was positive after placement but failed
+on 13/6/3 endpoints under global RC, all from the configuration data
+bus. See first_route.json. This is the run before the data-only guard.
+
+For global_route.json all 128 data inputs had at least 4 ns of setup
+margin before padding (minimum 9.45601 ns). The guard adds three delay
+cells on each direct data leg. The control paths retain the previous
+compensation. Run test_cfg_move.tcl with tclsh and optionally supply
+ports.prepad.data.rpt to check the actual budget. Rebuild ports and
+handshake from strengthen, repeat the signal graph and supply checks
+and route again. No clock, exceptions, precision or functional RTL
+changed for this comparison.
+
+Global overflow and reported hold violations are zero at all three
+corners. At 20 ns SS setup still fails by 3.2850 ns from weighted_q
+to vec. The two activation stages have +2.4197 and +7.1148 ns slack.
+Direct up_q to vec paths are absent. Flash feedback and grouped MAC
+slacks are -1.1615 and -1.0042 ns. These are propagated clock and
+global route estimates. Neither clean DRC nor extracted timing has
+been established. The reported area is the OpenROAD design area,
+excluding empty floorplan space.
