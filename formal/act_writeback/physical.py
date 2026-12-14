@@ -12,7 +12,7 @@ def audit(root,stage):
     work=get(q/('combined.json' if stage=='route_global' else 'extracted.json'))
     route=work['global_route' if stage=='route_global' else 'extracted']
     result=collect(root,['handshake',stage],True)
-    check(route['mapped']==result['mapped'],'mapping')
+    check(route['mapped']==dict(bits=10,mapped=result['mapped']),'mapping')
     check(work['signal_graph']['match'] and set(work['connected_supplies'])=={'VDD','VSS'},'graph or PDN')
     check(work['global_route']['routing']['overflow']==0,'global overflow')
     result['global_routing']=work['global_route']['routing']

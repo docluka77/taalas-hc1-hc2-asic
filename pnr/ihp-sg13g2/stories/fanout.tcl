@@ -27,23 +27,41 @@ if {$stage eq "critical"} {
     set report $w/$stage.targets.rpt
     report_checks -corner ss -path_delay max -group_count 30000 -endpoint_count 1 \
         -slack_max 1.5 -digits 5 -no_line_splits -fields {slew capacitance fanout} > $report
-    set f [open $report r]
-    set seen {}
-    while {[gets $f line]>=0} {
-        if {![regexp {^\s*\d+\s+([0-9.]+)\s+[0-9.]+\s+([0-9.]+)\s+[-0-9.]+\s+[\^v]\s+(\w+)/X\s+\(sg13g2_buf_\d+\)} $line -> cap delay name]} {continue}
-        if {($cap<0.12 && $delay<0.45) || [dict exists $seen $name]} {continue}
-        dict set seen $name 1
-        set i [$block findInst $name]
-        if {$i eq "NULL"} {error "missing timing driver $name"}
-        set n [[$i findITerm X] getNet]
-        set depth 0
-        while {[dict exists $parents $n]} {
-            set n [dict get $parents $n]
-            if {[incr depth]>256} {error "cycle or unexpected depth"}
-        }
-        if {$depth && $n ne "NULL"} {dict set roots $n 1}
+    # State and host launches share the cfg register D pins. A single
+    # worst path per endpoint can hide the slower host wire behind state
+    # logic. Reuse the same electrical filter and de-duplicate both sets.
+    set reports [list $report]
+    set host {}
+    foreach port $inputs {
+        if {[string match cfg_* [get_full_name $port]]} {lappend host $port}
     }
-    close $f
+    if {[llength $host]} {
+        set host_report $w/$stage.host.targets.rpt
+        report_checks -corner ss -from $host -path_delay max -group_count 512 -endpoint_count 1 \
+            -slack_max 6.5 -digits 5 -no_line_splits -fields {slew capacitance fanout} > $host_report
+        lappend reports $host_report
+    }
+    set seen {}
+    foreach report $reports {
+        set before [dict size $roots]
+        set f [open $report r]
+        while {[gets $f line]>=0} {
+            if {![regexp {^\s*\d+\s+([0-9.]+)\s+[0-9.]+\s+([0-9.]+)\s+[-0-9.]+\s+[\^v]\s+(\w+)/X\s+\(sg13g2_buf_\d+\)} $line -> cap delay name]} {continue}
+            if {($cap<0.12 && $delay<0.45) || [dict exists $seen $name]} {continue}
+            dict set seen $name 1
+            set i [$block findInst $name]
+            if {$i eq "NULL"} {error "missing timing driver $name"}
+            set n [[$i findITerm X] getNet]
+            set depth 0
+            while {[dict exists $parents $n]} {
+                set n [dict get $parents $n]
+                if {[incr depth]>256} {error "cycle or unexpected depth"}
+            }
+            if {$depth && $n ne "NULL"} {dict set roots $n 1}
+        }
+        close $f
+        puts "CRITICAL_NEW_ROOTS [file tail $report] [expr {[dict size $roots]-$before}]"
+    }
     puts "CRITICAL_CANDIDATES [dict size $seen] [dict size $roots]"
 } else {
     dict for {out input} $parents {
