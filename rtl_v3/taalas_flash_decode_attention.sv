@@ -278,6 +278,21 @@ module taalas_flash_decode_attention #(
         return {a^b^c,((a&b)|(a&c)|(b&c))<<1};
     endfunction
 
+    // Concurrent carry-in candidates avoid a full-width carry chain
+    // on the recurrence. Overflow above bit 63 is intentionally dropped.
+    function automatic logic [63:0] finish_history(input logic [63:0] a,b);
+        logic [24:0] lo;
+        logic [20:0] mid0,mid1,mid;
+        logic [19:0] hi0,hi1;
+        lo={1'b0,a[23:0]}+{1'b0,b[23:0]};
+        mid0={1'b0,a[43:24]}+{1'b0,b[43:24]};
+        mid1={1'b0,a[43:24]}+{1'b0,b[43:24]}+21'd1;
+        hi0=a[63:44]+b[63:44];
+        hi1=a[63:44]+b[63:44]+20'd1;
+        mid=lo[24] ? mid1 : mid0;
+        return {mid[20] ? hi1 : hi0,mid[19:0],lo[23:0]};
+    endfunction
+
     function automatic logic [48:0] rescaled_history(
         input logic signed [48:0] acc, input logic signed [15:0] value,
         input logic high, input logic [23:0] controls
@@ -310,7 +325,7 @@ module taalas_flash_decode_attention #(
         {s[7],c[7]}=compress3(c[5],s[3],c[3]);
         {s[8],c[8]}=compress3(s[6],c[6],s[7]);
         {s[9],c[9]}=compress3(s[8],c[8],c[7]);
-        combined=s[9]+c[9];
+        combined=finish_history(s[9],c[9]);
         return combined[63:15];
     endfunction
 

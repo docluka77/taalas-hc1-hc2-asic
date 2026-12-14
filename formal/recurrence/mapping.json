@@ -1,0 +1,140 @@
+{
+  "conditions": "SG13G2 mapped 20 ns pre-layout ideal clock",
+  "baseline": "d9fc5a705f175a166ef988fb157de41dcebc52e7",
+  "before": {
+    "area": {
+      "logic_mm2": 12.689273608268,
+      "macro_mm2": 33.12703008,
+      "total_mm2": 45.816303688268,
+      "macro_counts": {
+        "RM_IHPSG13_1P_8192x32_c4": 4,
+        "RM_IHPSG13_1P_4096x16_c3_bm_bist": 114
+      }
+    },
+    "timing": {
+      "slow_1p08V_125C": {
+        "setup_ns": 1.2061,
+        "hold_ns": 0.1907,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "typ_1p20V_25C": {
+        "setup_ns": 7.8881,
+        "hold_ns": 0.1217,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "fast_1p32V_m40C": {
+        "setup_ns": 11.989,
+        "hold_ns": 0.0804,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      }
+    },
+    "slow": {
+      "flash_denom": {
+        "registers": 256,
+        "slack_ns": 1.2061
+      },
+      "flash_feedback": {
+        "registers": 3136,
+        "slack_ns": 1.3726
+      },
+      "mac_group": {
+        "registers": 704,
+        "slack_ns": 6.899
+      },
+      "mac_sum": {
+        "registers": 192,
+        "slack_ns": 7.6968
+      },
+      "total_q": {
+        "registers": 48,
+        "slack_ns": 7.6703
+      },
+      "vec": {
+        "registers": 6144,
+        "slack_ns": 5.967
+      },
+      "weighted_q": {
+        "registers": 32,
+        "slack_ns": 6.5096
+      }
+    },
+    "mapped_sha256": "1d5f75c1fb6f95768594c93023df66c8a3a7482d72527b8b607da6f9a16db20c"
+  },
+  "after": {
+    "area": {
+      "logic_mm2": 12.781575538272,
+      "macro_mm2": 33.12703008,
+      "total_mm2": 45.908605618272,
+      "macro_counts": {
+        "RM_IHPSG13_1P_8192x32_c4": 4,
+        "RM_IHPSG13_1P_4096x16_c3_bm_bist": 114
+      }
+    },
+    "timing": {
+      "slow_1p08V_125C": {
+        "setup_ns": 2.5231,
+        "hold_ns": 0.1907,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "typ_1p20V_25C": {
+        "setup_ns": 8.7279,
+        "hold_ns": 0.1217,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "fast_1p32V_m40C": {
+        "setup_ns": 12.5712,
+        "hold_ns": 0.0804,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      }
+    },
+    "slow": {
+      "flash_denom": {
+        "registers": 256,
+        "slack_ns": 3.2274
+      },
+      "flash_feedback": {
+        "registers": 3136,
+        "slack_ns": 2.5231
+      },
+      "mac_group": {
+        "registers": 1376,
+        "slack_ns": 8.5712
+      },
+      "mac_sum": {
+        "registers": 192,
+        "slack_ns": 6.7048
+      },
+      "norm_join_q": {
+        "registers": 41,
+        "slack_ns": 10.1096
+      },
+      "norm_part": {
+        "registers": 113,
+        "slack_ns": 9.2179
+      },
+      "norm_wb_q": {
+        "registers": 32,
+        "slack_ns": 12.7843
+      },
+      "total_q": {
+        "registers": 48,
+        "slack_ns": 6.5831
+      },
+      "vec": {
+        "registers": 6144,
+        "slack_ns": 16.5935
+      },
+      "weighted_q": {
+        "registers": 32,
+        "slack_ns": 6.3526
+      }
+    },
+    "mapped_sha256": "916b0d56c7b6634d17b0d6045392b4339bea89202312b4779b3d4727851418eb"
+  }
+}

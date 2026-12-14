@@ -66,12 +66,13 @@ module taalas_stories_mac #(parameter int B=8)(
         wire signed [31:0] x=vector_i[32*i+:32];
         assign tree[16+i]=x*w;
     end
-    for (genvar i=8;i<16;i++) assign tree[i]=tree[2*i]+tree[2*i+1];
-    for (genvar i=4;i<8;i++) begin : groups
+    // Register adjacent pairs on the original beat enable. The three
+    // remaining reduction levels feed the existing row accumulator.
+    for (genvar i=8;i<16;i++) begin : groups
         logic signed [47:0] group_q;
         always_ff @(posedge clk) if (enable) group_q<=tree[2*i]+tree[2*i+1];
         assign tree[i]=group_q;
     end
-    for (genvar i=1;i<4;i++) assign tree[i]=tree[2*i]+tree[2*i+1];
+    for (genvar i=1;i<8;i++) assign tree[i]=tree[2*i]+tree[2*i+1];
     assign partial_o=tree[1];
 endmodule
