@@ -1,0 +1,97 @@
+{
+  "parent": "1cd01e54125de33c71ba7c811f728aba9caaab4b",
+  "ideal_clock": true,
+  "period_ns": 20,
+  "top": "8d4999f558e782a217dca60584a60f4f280785eb133861f1b14769b3ae35efb0",
+  "tb": "b9bc6232a3a5b03b802248ca04b03b40cdcf776a8c3e477ba661bb2de01582cb",
+  "traces": {
+    "8": {
+      "smoke": "a07c8ba7cb2b436e39d4b07b4d46795d9807c12f2244221bf99808b7df7ec709",
+      "greedy": "c2d481277b025ce1b94ff7031882d90b0623dbb34f0e16969eb5c5d8983811ac",
+      "long": "a87fb850c3669fcb1b318ceace5c48eb0e549efd30c755267ad13aaefa304457",
+      "quality": "27cd357877bde4fd8232c62376993d52b10a9efa8d477fecae1c457945bb37e5"
+    },
+    "10": {
+      "smoke": "845a2adf3ab86babff43d221f81cb06b4d7291e33968c56ebe0fa44bdd77d413",
+      "greedy": "ba83095a435c5e082e8672ead714d6ba4e2a32260242222863345a9c8bca3bb7",
+      "long": "41201aa0ff79f0525d527fd1ac932b7ce558d73447ba4f31602dbed550e8266a",
+      "quality": "1c5a0d4510f07d335662f174f7b345aee9e2e25e96d25245b4fa71137c5c0419"
+    }
+  },
+  "before": {
+    "total_mm2": 45.908605618272,
+    "logic_mm2": 12.781575538272,
+    "macros": {
+      "RM_IHPSG13_1P_8192x32_c4": 4,
+      "RM_IHPSG13_1P_4096x16_c3_bm_bist": 114
+    },
+    "mapped": "916b0d56c7b6634d17b0d6045392b4339bea89202312b4779b3d4727851418eb",
+    "slow_ns": {
+      "flash_feedback": 2.5231,
+      "mac_group": 8.5712,
+      "mac_sum": 6.7048,
+      "query": 15.0858,
+      "key": 15.7744,
+      "vec": 16.5935,
+      "norm_wb_q": 12.7843
+    },
+    "timing": {
+      "slow_1p08V_125C": {
+        "setup_ns": 2.5231,
+        "hold_ns": 0.1907,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "typ_1p20V_25C": {
+        "setup_ns": 8.7279,
+        "hold_ns": 0.1217,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "fast_1p32V_m40C": {
+        "setup_ns": 12.5712,
+        "hold_ns": 0.0804,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      }
+    }
+  },
+  "after": {
+    "total_mm2": 45.897223093276,
+    "logic_mm2": 12.770193013276,
+    "macros": {
+      "RM_IHPSG13_1P_8192x32_c4": 4,
+      "RM_IHPSG13_1P_4096x16_c3_bm_bist": 114
+    },
+    "mapped": "0221dd1828318902b7a5f34e05cf9c10ec3db8a31ca777c672c16b10b65f8a11",
+    "slow_ns": {
+      "flash_feedback": 2.8011,
+      "mac_group": 8.4442,
+      "mac_sum": 6.7858,
+      "query": 18.3078,
+      "key": 18.6338,
+      "vec": 16.9418,
+      "norm_wb_q": 12.6694
+    },
+    "timing": {
+      "slow_1p08V_125C": {
+        "setup_ns": 2.8011,
+        "hold_ns": 0.1907,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "typ_1p20V_25C": {
+        "setup_ns": 8.9151,
+        "hold_ns": 0.1217,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      },
+      "fast_1p32V_m40C": {
+        "setup_ns": 12.7056,
+        "hold_ns": 0.0804,
+        "slew_violations": 0,
+        "capacitance_violations": 0
+      }
+    }
+  }
+}

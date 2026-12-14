@@ -336,6 +336,22 @@ module taalas_stories260k_top #(
         rot_q16_a<=q16(rot_sum_a); rot_q16_b<=q16(rot_sum_b);
         rot_a<=q8(rot_q16_a); rot_b<=q8(rot_q16_b);
     end
+    // The rotation counter advances every cycle through index 52.
+    // Seed the write wave one edge before pair zero becomes valid.
+    // The last key pair lands on the ROTATE to STORE transition.
+    logic [47:0] rot_we;
+    always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) rot_we<=0;
+        else rot_we<={rot_we[46:0],rotating && idx==4};
+    for (genvar j=0;j<32;j++) begin : write_query
+        always_ff @(posedge clk)
+            if (rot_we[j]) query[32*j+:32]<={rot_b,rot_a};
+    end
+    for (genvar j=0;j<16;j++) begin : write_key
+        always_ff @(posedge clk)
+            if (rot_we[32+j]) key[32*j+:32]<={rot_b,rot_a};
+    end
+
     // ACT issues a gate/up pair, computes a registered lookup address,
     // captures the synchronous response and rounds SiLU before the up MAC.
     logic signed [31:0] g0,g1,g2,u0,u1,u2,swish_q,up_q;
@@ -510,8 +526,6 @@ module taalas_stories260k_top #(
                 end
                 DRAIN: if (matrix==V) idx<=idx+1'b1;
                 ROTATE: begin
-                    if (idx>=5 && idx<37) query[32*(idx-5)+:32]<={rot_b,rot_a};
-                    if (idx>=37) key[32*(idx-37)+:32]<={rot_b,rot_a};
                     if (idx==52) begin idx<=0; state<=STORE; end
                     else idx<=idx+1'b1;
                 end

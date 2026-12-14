@@ -16,7 +16,7 @@ class Groups(unittest.TestCase):
                      'genblk1[2].mac.groups[7].group_q[32]', 'total_q[11]',
                      'history_valid','kv_group[0].flash.gen_score_pipeline.partial_q[1] [69]',
                      'act_product_q[63]','activated_q[31]','up_q[2]','vec[86] [27]',
-                     'weighted_q[5]','norm_part[2] [12]','norm_join_q[3]','norm_wb_q[19]']
+                     'weighted_q[5]','norm_part[2] [12]','norm_join_q[3]','norm_wb_q[19]','query[15]']
             netlist.write_text(''.join(
                 f'  sg13g2_dfq_1 _{n}_ (\n    .Q(\\{net} )\n  );\n'
                 for n,net in enumerate(names)))
@@ -32,7 +32,7 @@ class Groups(unittest.TestCase):
             self.assertIn('set sources [get_cells {_2_}]',script)
             self.assertIn('set sinks [get_cells {_3_}]',script)
             self.assertIn('-from $sources -to $sinks',script)
-            for group in ('weighted_q','norm_part','norm_join_q','norm_wb_q','mac_group','mac_sum'):
+            for group in ('weighted_q','norm_part','norm_join_q','norm_wb_q','mac_group','mac_sum','key','query'):
                 self.assertIn('$stage.'+group+'.rpt',script)
             self.assertIn('set up_q [get_cells {_13_}]',script)
             self.assertIn('set vec [get_cells {_14_}]',script)

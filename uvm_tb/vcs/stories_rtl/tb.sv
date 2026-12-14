@@ -471,4 +471,14 @@ module tb_stories;
         end
         $fclose(f); $fclose(trace); status.finished=1;
     end
+    // Independent counter decode, including the drain and exit edges.
+    always @(posedge dut.clk) if (dut.rst_n) begin
+        logic [47:0] expected;
+        expected=0;
+        if (dut.state==dut.ROTATE && dut.idx>=5 && dut.idx<=52)
+            expected[dut.idx-5]=1;
+        if (dut.rot_we!==expected)
+            $fatal(1,"RoPE mask state=%0d idx=%0d expected=%h got=%h",
+                   dut.state,dut.idx,expected,dut.rot_we);
+    end
 endmodule

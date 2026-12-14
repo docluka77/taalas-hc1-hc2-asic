@@ -48,7 +48,7 @@ def physical_groups(mapped, target):
     registers = groups(mapped/'isolated.v')
     with target.open('w') as f:
         for name,instances in sorted(registers.items()):
-            if name not in ('act_product_q','activated_q','vec','score_partial','flash_feedback','flash_denom','flash_partial','key','residual_input_q','square_input_q','square',
+            if name not in ('act_product_q','activated_q','vec','score_partial','flash_feedback','flash_denom','flash_partial','key','query','residual_input_q','square_input_q','square',
                             'squares','variance','mac_group','mac_sum','total_q','weighted_q','norm_part','norm_join_q','norm_wb_q'):
                 continue
             if not all(re.fullmatch(r'_\d+_', inst) for inst in instances):
