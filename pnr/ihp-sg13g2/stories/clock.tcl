@@ -34,6 +34,10 @@ proc pin_slews {pins path} {
     close $f
 }
 set_propagated_clock [all_clocks]
+if {$stage eq "handshake" && [file exists [file join $::env(SCRIPTS) fold_local.tcl]]} {
+    source [file join $::env(SCRIPTS) fold_local.tcl]
+    fold_local $w
+}
 switch -- $stage {
     local_clock {source [file join $::env(SCRIPTS) local_clock.tcl]}
     handshake -
@@ -64,20 +68,29 @@ switch -- $stage {
     route_global {
         check_placement
         set_routing_layers -signal Metal2-TopMetal2 -clock Metal3-TopMetal2
-        set iterations 30
-        if {$::env(START) in {trim balance ports handshake}} {
-            # The first pass exhausted 30 iterations along a single
-            # vertical channel. Reserve capacity around both competing
-            # GCells on the fixed INT10 floorplan and allow more rip-up.
-            set_global_routing_region_adjustment {5758 2759 5809 2816} -layer Metal4 -adjustment 0.60
-            set iterations 60
+        if {$::env(START) eq "route_global"} {
+            # Restore the actual routing segments. A guide alone does
+            # not describe the layer lengths needed by parasitic estimation.
+            read_global_route_segments $w/route.segments
+            puts "STORIES_SEGMENTS_RELOADED"
+        } else {
+            set iterations 30
+            if {$::env(START) in {trim balance ports handshake}} {
+                # The first pass exhausted 30 iterations along a single
+                # vertical channel. Reserve capacity around both competing
+                # GCells on the fixed INT10 floorplan and allow more rip-up.
+                set_global_routing_region_adjustment {5758 2759 5809 2816} -layer Metal4 -adjustment 0.60
+                set iterations 60
+            }
+            global_route -congestion_iterations $iterations -guide_file $w/route.guide \
+                -congestion_report_iter_step 5 -congestion_report_file $w/congestion.rpt -verbose
+            write_db $w/route_global.odb
+            # Preserve the actual layer-by-layer segments before the memory
+            # peak of multi-corner estimation. Guides alone omit this detail.
+            write_global_route_segments $w/route.segments
+            puts "STORIES_ROUTE_EXPORTED"
+            exit
         }
-        global_route -congestion_iterations $iterations -guide_file $w/route.guide \
-            -congestion_report_iter_step 5 -congestion_report_file $w/congestion.rpt -verbose
-        write_db $w/route_global.odb
-        # Preserve the actual layer-by-layer segments before the memory
-        # peak of multi-corner estimation. Guides alone omit this detail.
-        write_global_route_segments $w/route.segments
     }
     route_detail {
         set_routing_layers -signal Metal2-TopMetal2 -clock Metal3-TopMetal2
@@ -107,12 +120,13 @@ switch -- $stage {
 }
 if {$stage eq "route_global"} {
     estimate_parasitics -global_routing
+    puts "STORIES_ROUTED_RC"
 } elseif {$stage ni {route_detail extracted}} {
     estimate_parasitics -placement
 }
 if {$stage ne "route_detail"} {
     set groups [file join $::env(SCRIPTS) groups.tcl]
-    if {[file exists $groups]} {source $groups}
+
     if {$stage in {spatial drive batch1 batch2 batch3 handshake route_global extracted}} {
         set host {}
         foreach x $inputs {if {[string match cfg_* [get_full_name $x]]} {lappend host $x}}
@@ -131,13 +145,18 @@ if {$stage ne "route_detail"} {
             report_checks -from $inputs -corner $c -path_delay max -digits 5 > $w/$stage.$c.inputs.rpt
         }
     }
-    if {$stage in {route_global extracted}} {
+    if {$stage in {handshake route_global extracted}} {
         # Capture every short endpoint while the routed parasitics are
         # resident. Reloading a guide file alone loses those delays.
         foreach c {ss tt ff} {
             report_checks -corner $c -path_delay min -group_count 100000 -endpoint_count 1 \
                 -slack_max 0.025 -digits 5 -no_line_splits -format full \
                 > $w/$stage.$c.targets.rpt
+            # Save one worst path per failing setup pin, including paths
+            # outside the named arithmetic cones. Check against global WNS.
+            report_checks -corner $c -path_delay max -group_count 100000 -endpoint_count 1 \
+                -slack_max 0.0 -digits 5 -no_line_splits -format full \
+                > $w/$stage.$c.setup.rpt
             foreach sense {min max} {
                 report_checks -corner $c -path_delay $sense -format full_clock_expanded \
                     -digits 5 -fields {slew capacitance fanout} > $w/$stage.$c.$sense.expanded.rpt
@@ -145,3 +164,6 @@ if {$stage ne "route_detail"} {
         }
     }
 }
+
+# Capture WNS, short endpoints and clock edges before optional group queries.
+if {$stage ne "route_detail" && [file exists $groups]} {source $groups}

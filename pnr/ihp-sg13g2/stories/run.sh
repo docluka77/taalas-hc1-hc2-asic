@@ -51,6 +51,7 @@ case "$STAGE" in
     [[ "$START" == batch1 || "$START" == fanout || "$START" == span ]] || exit 2 ;;
   batch3) export START=${3:-batch2}
     [[ "$START" == batch2 || "$START" == shorten || "$START" == critical ]] || exit 2 ;;
+  replay_global) export STAGE=route_global START=route_global ;;
   fix_hold|route_global)
     export START=${3:-local_clock}
     case "$START" in local_clock|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3) ;; *) exit 2 ;; esac ;;
@@ -74,17 +75,51 @@ if [[ "$STAGE" == floor && -e floor.odb ]]; then
   echo "Choose a fresh OUT for a new floorplan" >&2
   exit 2
 fi
+if [[ "$STAGE" == route_global && "$START" == route_global ]]; then
+  # A restart must use a matching, complete export and a fresh STA log.
+  test -s route_global.export.sha256
+  test ! -e route_global.sta.log
+  sha256sum -c route_global.export.sha256
+fi
+if [[ "$STAGE" == route_global && "$START" != route_global ]]; then
+  for artifact in route_global.odb route.guide route.segments route_global.export.log route_global.sta.log; do
+    if [[ -e "$artifact" ]]; then echo "Choose a fresh directory for global routing" >&2; exit 2; fi
+  done
+fi
 python3 -B "$SCRIPTS/verify.py" "${rtl_args[@]}" --mapped "$MAP" --bits "$BITS" --views "$VIEWS" --corners "$CORNERS" > "$STAGE.inputs.json"
 if [[ "$STAGE" != floor ]]; then
   cmp floor.inputs.json "$STAGE.inputs.json"
 fi
 SCRIPTS=$(mktemp -d "$OUT/scripts.$STAGE.XXXXXX")
-cp "$source_dir"/{flow,stages,dump,clock,local_clock,batch_hold,drive,span,branch,fanout,shorten,input_hold,isolate,spatial,releaf}.tcl "$SCRIPTS/"
+cp "$source_dir"/{flow,stages,dump,clock,local_clock,batch_hold,drive,span,branch,ready_branch,fanout,shorten,input_hold,isolate,spatial,releaf}.tcl "$SCRIPTS/"
+if [[ "$STAGE" == handshake && "${3:-}" == fold_local ]]; then
+  test -s ports.ss.max.rpt
+  cp "$source_dir/fold_local.tcl" "$SCRIPTS/"
+fi
 case "$STAGE" in
   clock_sta|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|batch1|batch2|batch3|route_global|extracted)
     python3 -B "$source_dir/path_groups.py" --physical "$MAP" "$SCRIPTS/groups.tcl" ;;
 esac
-"${OPENROAD:-openroad}" -no_init -threads "$THREADS" -exit "$SCRIPTS/flow.tcl" 2>&1 | tee "$STAGE.log"
+run_road() {
+  "${OPENROAD:-openroad}" -no_init -threads "$THREADS" -exit "$SCRIPTS/flow.tcl" 2>&1 | tee "$1"
+}
+if [[ "$STAGE" == route_global ]]; then
+  if [[ "$START" != route_global ]]; then
+    run_road route_global.export.log
+    grep -Fxq STORIES_ROUTE_EXPORTED route_global.export.log
+    for artifact in route_global.odb route.segments route.guide; do test -s "$artifact"; done
+    sha256sum route_global.odb route.guide route.segments route_global.inputs.json route_global.export.log >route_global.export.sha256
+    export START=route_global
+  fi
+  # Run STA in a fresh process after releasing the router's working set.
+  run_road route_global.sta.log
+  grep -Fxq STORIES_SEGMENTS_RELOADED route_global.sta.log
+  grep -Fxq STORIES_ROUTED_RC route_global.sta.log
+  sha256sum -c route_global.export.sha256
+  cat route_global.export.log route_global.sta.log >route_global.log
+else
+  run_road "$STAGE.log"
+fi
 grep -Fxq "STORIES_STAGE_OK $BITS $STAGE" "$STAGE.log"
 if [[ "$STAGE" == audit_cts ]]; then
   python3 -B "$source_dir/audit_cts.py" "$OUT" "$BITS"

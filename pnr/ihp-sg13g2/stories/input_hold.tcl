@@ -47,30 +47,60 @@ proc cfg_data_guard {text} {
 }
 proc cfg_move_count {length tight} {
     if {$length<12} {return 0}
+    if {$tight==2} {return [expr {min(12,$length-11)}]}
     return [expr {$tight ? min(9,$length-11) : 8}]
+}
+# Mapped mux inputs can trade places when synthesis inverts the select.
+# Walk each data input separately. Never cross a register, inverter, or
+# logic cone. A mismatched bit must not inherit a different port's delay.
+proc cfg_input_origin {n} {
+    for {set depth 0} {$depth<64} {incr depth} {
+        if {$n eq "NULL"} {return ""}
+        set terms [$n getBTerms]
+        if {[llength $terms]} {
+            if {[llength $terms]!=1} {return ""}
+            set port [lindex $terms 0]
+            if {[$port getIoType] ne "INPUT"} {return ""}
+            return [string map [list "\\" ""] [$port getName]]
+        }
+        set driver ""
+        foreach t [$n getITerms] {
+            if {[[$t getMTerm] getIoType] ne "OUTPUT"} {continue}
+            if {$driver ne ""} {return ""}
+            set driver [$t getInst]
+        }
+        if {$driver eq "" || ![regexp {^sg13g2_buf_(1|2|4|8|16)$} [[$driver getMaster] getName]]} {return ""}
+        set n [[$driver findITerm A] getNet]
+    }
+    return ""
+}
+proc cfg_select_data {inst port} {
+    set match ""
+    foreach input {A0 A1} {
+        set pin [$inst findITerm $input]
+        if {$pin eq "NULL"} {error "missing mux input $input"}
+        if {[cfg_input_origin [$pin getNet]] eq $port} {
+            if {$match ne ""} {error "ambiguous data input $port"}
+            set match $input
+        }
+    }
+    if {$match eq ""} {error "unverified data input $port"}
+    return $match
 }
 proc cfg_relocate {block rows {tight 0}} {
     if {[dict size $rows]!=128} {error "incomplete data group"}
     set moved 0
+    set legs {A0 0 A1 0}
     dict for {name entry} $rows {
         lassign $entry mux sink chain
         set amount [cfg_move_count [llength $chain] $tight]
-        if {$mux eq "" || !$amount} {continue}
-        set data [[$block findInst $mux] findITerm A0]
+        if {!$amount} {continue}
+        if {$mux eq ""} {error "missing mux on $name"}
+        set i [$block findInst $mux]
+        set leg [cfg_select_data $i $name]
+        dict incr legs $leg
+        set data [$i findITerm $leg]
         set original [$data getNet]
-        set n $original
-        # Walk back through identity buffers only. Reject a different
-        # polarity, source or mux pin even if its endpoint name matches.
-        for {set depth 0} {$depth<64} {incr depth} {
-            if {[llength [$n getBTerms]]} {break}
-            set driver ""
-            foreach t [$n getITerms] {
-                if {[[$t getMTerm] getIoType] eq "OUTPUT"} {set driver [$t getInst]}
-            }
-            if {$driver eq "" || ![regexp {^sg13g2_buf_\d+$} [[$driver getMaster] getName]]} {break}
-            set n [[$driver findITerm A] getNet]
-        }
-        if {[llength [$n getBTerms]]!=1 || [[lindex [$n getBTerms] 0] getName] ne $name} {continue}
         set pin [[$block findInst $sink] findITerm D]
         set output [$pin getNet]
         set tail [lrange $chain [expr {[llength $chain]-$amount}] end]
@@ -93,6 +123,7 @@ proc cfg_relocate {block rows {tight 0}} {
         $data connect $output
         incr moved $amount
     }
+    puts "CONFIG_RELOCATED_LEGS $legs"
     puts "CONFIG_DELAYS_RELOCATED $moved"
     return $moved
 }
@@ -123,6 +154,54 @@ proc cfg_extra_limit {paths} {
     if {$hold<0.250} {return 9}
     return [expr {$setup>=1.5 ? 1 : 0}]
 }
+# Estimate a pad count only for a given bus. Values are in ns.
+# SS, TT and FF increments follow the loaded hold chain model. Reserve
+# setup for legalization and global routing. Always recheck the result.
+proc cfg_budget {minima maxima} {
+    set wanted 0
+    set allowed 9
+    foreach {c step} {ss 0.53 tt 0.34 ff 0.235} {
+        set margin [dict get $minima $c]
+        set wanted [expr {max($wanted,int(ceil((0.75-$margin)/$step)))}]
+        set limit [dict get $maxima $c]
+        set allowed [expr {min($allowed,max(0,int(floor(($limit-0.85)/(2.0*$step)))))}]
+    }
+    return [list [expr {min($wanted,$allowed)}] $wanted $allowed]
+}
+proc cfg_budgets {inputs prefix} {
+    set result {}
+    foreach {bus width} {cfg_valid_i 1 cfg_addr_i 16 cfg_space_i 3 cfg_data_i 128} {
+        set ports {}
+        foreach obj $inputs {
+            regexp {^[a-zA-Z0-9_]+} [get_full_name $obj] name
+            if {$name eq $bus} {lappend ports $obj}
+        }
+        if {[llength $ports]!=$width} {error "bad port count for $bus"}
+        set minima {}
+        set maxima {}
+        foreach c {ss tt ff} {
+            foreach kind {min max} {
+                set path $prefix.$bus.$c.$kind.rpt
+                report_checks -from $ports -corner $c -path_delay $kind -group_count 1 -no_line_splits -digits 5 > $path
+                set fp [open $path r]
+                set text [read $fp]
+                close $fp
+                if {![regexp -line {^Startpoint: ([a-zA-Z0-9_]+)} $text -> start] ||
+                    $start ne $bus || [string first "Corner: $c" $text]<0 ||
+                    [string first "clock network delay (propagated)" $text]<0 ||
+                    ![regexp {(-?[0-9.]+)\s+slack \(} $text -> slack]} {
+                    error "incomplete $bus $c $kind budget"
+                }
+                if {$kind eq "min"} {dict set minima $c $slack} else {dict set maxima $c $slack}
+            }
+        }
+        lassign [cfg_budget $minima $maxima] count want cap
+        puts "CONFIG_BUS $bus applied=$count requested=$want limit=$cap min={$minima} max={$maxima}"
+        dict set result $bus $count
+    }
+    return $result
+}
+set per_bus {}
 set cfg_limit 9
 set relocated 0
 set tight_cfg 0
@@ -145,6 +224,10 @@ if {$stage eq "ports" && [$block findInst batch1_1] ne "NULL"} {
         # With little setup margin the select and state paths need
         # relief at the common D pin. Data traverses the same count.
         set tight_cfg [expr {$::cfg_setup>=0.5 && $::cfg_setup<6.1 && $::cfg_hold>=0.15}]
+        # A short valid path must not cause eight unconditional delay
+        # cells on the address bus. Relieve shared mux tails first.
+        set adaptive [expr {$::cfg_hold<0.25 || $::cfg_setup<0.5 || $::env(BITS)==10}]
+        if {$adaptive} {set tight_cfg 2}
         if {$tight_cfg || ($cfg_limit==1 && $::cfg_setup>=6.1)} {
             if {$tight_cfg} {set cfg_limit 0}
             puts "CONFIG_TIGHT_MODE $tight_cfg"
@@ -154,7 +237,7 @@ if {$stage eq "ports" && [$block findInst batch1_1] ne "NULL"} {
             }
             report_checks -from $data_ports -corner ss -path_delay max -group_count 256 \
                 -endpoint_count 1 -digits 5 -no_line_splits > $probe.data.rpt
-            if {$tight_cfg} {
+            if {$tight_cfg==1} {
                 set fp [open $probe.data.rpt r]
                 set budget [read $fp]
                 close $fp
@@ -162,6 +245,10 @@ if {$stage eq "ports" && [$block findInst batch1_1] ne "NULL"} {
                 puts "CONFIG_DATA_GUARD $data_guard"
             }
             set relocated [cfg_relocate $block [cfg_rows $probe.data.rpt] $tight_cfg]
+            if {$adaptive} {
+                estimate_parasitics -placement
+                set per_bus [cfg_budgets $cfg_inputs $probe]
+            }
         }
     }
 }
@@ -201,6 +288,7 @@ foreach port [$block getBTerms] {
         if {$relocated && $bus ne "cfg_data_i"} {
             set count [expr {$tight_cfg ? 5 : 9}]
         }
+        if {[dict exists $per_bus $bus]} {set count [dict get $per_bus $bus]}
         if {!$count} {continue}
     }
     set src [$port getNet]
