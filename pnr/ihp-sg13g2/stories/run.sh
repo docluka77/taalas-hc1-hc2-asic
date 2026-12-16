@@ -58,6 +58,17 @@ case "$STAGE" in
   clock_sta) export START=local_clock ;;
   route_detail) export START=route_global ;;
   extracted) export START=route_detail ;;
+  power_VDD|power_VSS)
+    [[ "$BITS" == 10 ]] || exit 2
+    case "${3:-}" in
+      route_global|route_detail) export START=$3 ;;
+      *) echo "supply a routing checkpoint" >&2; exit 2 ;;
+    esac
+    test ! -e "$OUT/$STAGE.log"
+    python3 -B "$SCRIPTS/check_power.py" "$OUT" activity
+    if [[ "$START" == route_detail ]]; then
+      (cd "$OUT" && sha256sum -c extracted.sha256)
+    fi ;;
   pins|audit_power)
     case ${3:-} in
       legal|repair|hold|cts|local_clock|retap|resized|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|fix_hold|batch1|batch2|batch3|route_global|route_detail) export START="$3" ;;
@@ -65,6 +76,23 @@ case "$STAGE" in
     esac ;;
   *) echo "Unknown stage $STAGE" >&2; exit 2 ;;
 esac
+if [[ "$BITS" == 10 && "$STAGE" =~ ^(route_detail|extracted|power_VDD|power_VSS)$ ]]; then
+  # Check the actual inputs to this step. A separate log
+  # containing a zero-overflow table cannot vouch for a different guide.
+  (
+    cd "$OUT"
+    test -s route_global.export.sha256
+    sha256sum -c route_global.export.sha256
+    python3 -B "$SCRIPTS/route_capacity.py" route_global.export.log
+    cmp route_global.log <(cat route_global.export.log route_global.sta.log)
+    grep -Fxq "STORIES_STAGE_OK 10 route_global" route_global.sta.log
+    if [[ "$START" == route_detail ]]; then
+      sha256sum -c route_detail.sha256
+      test -f drc.rpt && test ! -s drc.rpt
+      grep -Fxq "STORIES_STAGE_OK 10 route_detail" route_detail.log
+    fi
+  )
+fi
 source_dir=$SCRIPTS
 rtl_args=(--rtl "$(realpath "${RTL_DIR:-$SCRIPTS/../../../rtl_v3}")")
 cd "$OUT"
@@ -92,9 +120,24 @@ if [[ "$STAGE" != floor ]]; then
 fi
 SCRIPTS=$(mktemp -d "$OUT/scripts.$STAGE.XXXXXX")
 cp "$source_dir"/{flow,stages,dump,clock,local_clock,batch_hold,drive,span,branch,ready_branch,fanout,shorten,input_hold,isolate,spatial,releaf}.tcl "$SCRIPTS/"
-if [[ "$STAGE" == handshake && "${3:-}" == fold_local ]]; then
+if [[ "$STAGE" == power_VDD || "$STAGE" == power_VSS ]]; then
+  cp "$source_dir"/{power_stage,apply_activity,power_reports,grid_eval}.tcl "$SCRIPTS/"
+fi
+if [[ "$STAGE" == handshake && ( "${3:-}" == fold_local || "${3:-}" == fold_flash ) ]]; then
   test -s ports.ss.max.rpt
   cp "$source_dir/fold_local.tcl" "$SCRIPTS/"
+  if [[ "${3:-}" == fold_flash ]]; then
+    test "$BITS" == 10
+    cp "$source_dir/flash_branch.tcl" "$SCRIPTS/"
+  fi
+fi
+if [[ "$STAGE" == route_global && "${4:-}" == reserve_m4 ]]; then
+  echo "Rejected capacity-underflow workaround. Use strict_m4" >&2
+  exit 2
+fi
+if [[ "$STAGE" == route_global && "${4:-}" == strict_m4 ]]; then
+  [[ "$BITS" == 10 && "$START" == handshake ]] || exit 2
+  cp "$source_dir/strict_m4.tcl" "$SCRIPTS/"
 fi
 case "$STAGE" in
   clock_sta|drive|balance|trim|input_hold|handshake|ports|strengthen|critical|shorten|fanout|span|spatial|releaf|batch1|batch2|batch3|route_global|extracted)
@@ -111,16 +154,38 @@ if [[ "$STAGE" == route_global ]]; then
     sha256sum route_global.odb route.guide route.segments route_global.inputs.json route_global.export.log >route_global.export.sha256
     export START=route_global
   fi
+  if grep -Eq 'GRT-0114|Underflow in reduce' route_global.export.log; then
+    echo 'Invalid routing capacities, refusing RC replay' >&2
+    exit 1
+  fi
   # Run STA in a fresh process after releasing the router's working set.
   run_road route_global.sta.log
   grep -Fxq STORIES_SEGMENTS_RELOADED route_global.sta.log
   grep -Fxq STORIES_ROUTED_RC route_global.sta.log
   sha256sum -c route_global.export.sha256
   cat route_global.export.log route_global.sta.log >route_global.log
+  # Do not promote a congested diagnostic route, including on replay.
+  python3 -B - "$source_dir" <<'PYROUTE'
+from pathlib import Path
+import sys
+sys.path.insert(0, sys.argv[1])
+from clock_receipt import routing_totals
+routing_totals(Path('route_global.export.log').read_text())
+PYROUTE
 else
   run_road "$STAGE.log"
 fi
 grep -Fxq "STORIES_STAGE_OK $BITS $STAGE" "$STAGE.log"
+if [[ "$STAGE" == power_VDD || "$STAGE" == power_VSS ]]; then
+  python3 -B "$source_dir/check_power.py" "$OUT" "${STAGE#power_}" > "$STAGE.json"
+fi
+if [[ "$STAGE" == route_detail ]]; then
+  test -f drc.rpt && test ! -s drc.rpt
+  sha256sum route_detail.odb drc.rpt route_detail.log >route_detail.sha256
+fi
+if [[ "$STAGE" == extracted ]]; then
+  sha256sum route_detail.odb drc.rpt routed.spef extracted.annotation.rpt extracted.log >extracted.sha256
+fi
 if [[ "$STAGE" == audit_cts ]]; then
   python3 -B "$source_dir/audit_cts.py" "$OUT" "$BITS"
 fi

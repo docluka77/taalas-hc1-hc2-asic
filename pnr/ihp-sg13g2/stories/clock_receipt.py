@@ -11,6 +11,8 @@ from verify import digest
 
 
 def routing_totals(log):
+    from route_capacity import capacity
+    capacity(log, 'STORIES_STRICT_INT10 1' in log)
     def number(pattern):
         values = re.findall(pattern,log,re.M)
         if len(values)!=1:

@@ -164,6 +164,8 @@ switch -- $stage {
             }
         }
     }
+    power_VDD -
+    power_VSS {source [file join $::env(SCRIPTS) power_stage.tcl]}
     audit_power -
     audit_cts {
         check_placement

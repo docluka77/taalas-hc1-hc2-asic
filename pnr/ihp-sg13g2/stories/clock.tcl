@@ -37,6 +37,12 @@ set_propagated_clock [all_clocks]
 if {$stage eq "handshake" && [file exists [file join $::env(SCRIPTS) fold_local.tcl]]} {
     source [file join $::env(SCRIPTS) fold_local.tcl]
     fold_local $w
+    if {[file exists [file join $::env(SCRIPTS) flash_branch.tcl]]} {
+        source [file join $::env(SCRIPTS) branch.tcl]
+        source [file join $::env(SCRIPTS) flash_branch.tcl]
+        set block [ord::get_db_block]
+        distribute_flash $block
+    }
 }
 switch -- $stage {
     local_clock {source [file join $::env(SCRIPTS) local_clock.tcl]}
@@ -82,7 +88,10 @@ switch -- $stage {
                 set_global_routing_region_adjustment {5758 2759 5809 2816} -layer Metal4 -adjustment 0.60
                 set iterations 60
             }
-            global_route -congestion_iterations $iterations -guide_file $w/route.guide \
+            set export_options {}
+            set reserve [file join $::env(SCRIPTS) strict_m4.tcl]
+            if {[file exists $reserve]} {source $reserve}
+            global_route {*}$export_options -congestion_iterations $iterations -guide_file $w/route.guide \
                 -congestion_report_iter_step 5 -congestion_report_file $w/congestion.rpt -verbose
             write_db $w/route_global.odb
             # Preserve the actual layer-by-layer segments before the memory
@@ -116,6 +125,13 @@ switch -- $stage {
         extract_parasitics -ext_model_file $v/IHP_rcx_patterns.rules
         write_spef $w/routed.spef
         foreach c {ss tt ff} {read_spef -corner $c $w/routed.spef}
+        report_parasitic_annotation -report_unannotated > $w/extracted.annotation.rpt
+        set fd [open $w/extracted.annotation.rpt r]
+        set lines [string trim [read $fd]]
+        close $fd
+        if {$lines ne "Found 0 unannotated drivers.\nFound 0 partially unannotated drivers."} {
+            error "incomplete SPEF coverage"
+        }
     }
 }
 if {$stage eq "route_global"} {

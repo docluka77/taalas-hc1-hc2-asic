@@ -81,6 +81,11 @@ def extraction(work, views, corners, mapped):
     result['spef_net_sections'] = spef_sections(work/'routed.spef')
     result['sha256'] = {name:digest(work/name) for name in
                         ('route_detail.odb','drc.rpt','routed.spef','extracted.log')}
+    from check_power import coverage
+    annotation = work/'extracted.annotation.rpt'
+    coverage(annotation.read_text())
+    result['sha256'][annotation.name] = digest(annotation)
+    result['parasitic_model'] = 'One nominal RC extraction reused for SS, TT and FF'
     result['rc_rules_sha256'] = digest(views/'IHP_rcx_patterns.rules')
     result['reported_timing_and_clock_slew_met'] = (
         result['timing']['all_reported_paths_met'] and
