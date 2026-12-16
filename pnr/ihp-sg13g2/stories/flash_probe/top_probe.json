@@ -1,0 +1,66 @@
+{
+  "stage": "placement and connectivity only",
+  "tool": "OpenROAD v2.0-17598-ga008522d8",
+  "threads": 1,
+  "cpu": 62,
+  "container_limit_MiB": 6144,
+  "hashes": {
+    "folded.odb": "785712a143b446abc8773bd9d5ba9e1428a441137ce3e44cb2194d9650b275e5",
+    "bend.odb": "9e4338152eb84781156e5c7a2eb6da7bbc4191fa8ec4ef960c2a1715b17875f7",
+    "bend.pins.tsv": "565e0c7387114c044b54a96f82668e48527748e7fe02a1851333f2d479e56544"
+  },
+  "delta": {
+    "prior_rows": 1228239,
+    "candidate_rows": 1228240,
+    "changed_pins": [
+      "_1326742_/B1",
+      "_1326869_/A2",
+      "_1327120_/A2"
+    ],
+    "new_instance": "common_leg_1",
+    "prior_sha256": "568c7b5ad2acef3a9f2c144e08791b9252b13a1f6efe87068c4acbc18aee678d",
+    "candidate_sha256": "565e0c7387114c044b54a96f82668e48527748e7fe02a1851333f2d479e56544"
+  },
+  "normalized_signal_graph": {
+    "before": {
+      "counts": {
+        "ports": 272,
+        "other_cells": 998587,
+        "buffers": 229380,
+        "nets": 1000625,
+        "disconnected": 0
+      },
+      "signatures": {
+        "cells": "2b4283cff1604db1f893da247b54e33b72102066178b5a2315b36b0e6c1a7533",
+        "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "nets": "7f5c9a288a264d6bbcb0bed730164000e5d984a28f1eb04982999c7507ec60d1"
+      }
+    },
+    "after": {
+      "counts": {
+        "ports": 272,
+        "other_cells": 998587,
+        "buffers": 229381,
+        "nets": 1000625,
+        "disconnected": 0
+      },
+      "signatures": {
+        "cells": "2b4283cff1604db1f893da247b54e33b72102066178b5a2315b36b0e6c1a7533",
+        "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "nets": "7f5c9a288a264d6bbcb0bed730164000e5d984a28f1eb04982999c7507ec60d1"
+      }
+    },
+    "match": true,
+    "identity_delays_contracted": true
+  },
+  "turn_output_dbu": [
+    1792797,
+    2005331
+  ],
+  "dbu_per_um": 1000,
+  "area_um2": 52693848,
+  "displacement_um": {
+    "total": 53.0,
+    "max": 11.5
+  }
+}
