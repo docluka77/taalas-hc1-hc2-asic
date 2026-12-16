@@ -1,0 +1,50 @@
+[
+  {
+    "seed": 0,
+    "capacities": {
+      "Metal1": 0,
+      "Metal2": 220277,
+      "Metal3": 252264,
+      "Metal4": 220260,
+      "Metal5": 248194,
+      "TopMetal1": 24240,
+      "TopMetal2": 16258
+    },
+    "segments": "a2126ce4f32c7061e331409f62ad94d8d751fcfb95c7b4f7542b847a4a112a8b",
+    "guide": "d667cdbf0cedb86fe18343ced71c4b66dc01cdf58ce53f1db9d2352d6ab50afe",
+    "placement": "a803518d14254a69de5687cf696b113dd568fcfb1a309e946a97ddbbc2f03451",
+    "wire_um": 95652
+  },
+  {
+    "seed": 1701,
+    "capacities": {
+      "Metal1": 0,
+      "Metal2": 220277,
+      "Metal3": 252264,
+      "Metal4": 220260,
+      "Metal5": 248194,
+      "TopMetal1": 24240,
+      "TopMetal2": 16258
+    },
+    "segments": "35b63e0b4d19eca3a37527b6a17faaa0fc94d296ad49070963e52e552bf6ca91",
+    "guide": "53c7c0bb8a900cdc0dc5844a8d4c10b900fe8b636e0899f237f8caf1f19d7919",
+    "placement": "a803518d14254a69de5687cf696b113dd568fcfb1a309e946a97ddbbc2f03451",
+    "wire_um": 95589
+  },
+  {
+    "seed": 1701,
+    "capacities": {
+      "Metal1": 0,
+      "Metal2": 220277,
+      "Metal3": 252264,
+      "Metal4": 220260,
+      "Metal5": 248194,
+      "TopMetal1": 24240,
+      "TopMetal2": 16258
+    },
+    "segments": "35b63e0b4d19eca3a37527b6a17faaa0fc94d296ad49070963e52e552bf6ca91",
+    "guide": "53c7c0bb8a900cdc0dc5844a8d4c10b900fe8b636e0899f237f8caf1f19d7919",
+    "placement": "a803518d14254a69de5687cf696b113dd568fcfb1a309e946a97ddbbc2f03451",
+    "wire_um": 95589
+  }
+]

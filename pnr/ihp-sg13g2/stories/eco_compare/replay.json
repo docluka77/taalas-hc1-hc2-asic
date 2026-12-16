@@ -1,0 +1,133 @@
+{
+  "reference_image_sha256": "0ebc93a36010266deb91e42189f965d938122466ac5a1a82853e6c6bd7c0bcbb",
+  "cases": {
+    "smoke": {
+      "positions": 30,
+      "layer_outputs": 150,
+      "stage_lanes": 186840,
+      "logit_bits": 491520,
+      "logits_checked": 15360,
+      "requests": 5,
+      "activity": {
+        "cycles": 375673,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 5881
+        },
+        "enabled_macro_cycles": 4412400,
+        "annotated": 5881,
+        "activity_sha256": "5bbe5a154dd87c6cf80de8e9e337b0cfb983f1ab634ca5644642779d7177fe73"
+      },
+      "events_sha256": "845a2adf3ab86babff43d221f81cb06b4d7291e33968c56ebe0fa44bdd77d413",
+      "seed": 8600,
+      "stage_bits": 5518080,
+      "uvm_errors": 0,
+      "uvm_fatals": 0
+    },
+    "greedy": {
+      "positions": 162,
+      "layer_outputs": 810,
+      "stage_lanes": 1008936,
+      "logit_bits": 2654208,
+      "logits_checked": 82944,
+      "requests": 2,
+      "activity": {
+        "cycles": 1999462,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 2863,
+          "partial": 2986,
+          "no_known_pairs": 32
+        },
+        "enabled_macro_cycles": 25761872,
+        "annotated": 5849,
+        "activity_sha256": "0db56c3a20799d33e09aad537b6cfc460ef4f178b4e7e4479c076ab2c1d0d0d9"
+      },
+      "events_sha256": "ba83095a435c5e082e8672ead714d6ba4e2a32260242222863345a9c8bca3bb7",
+      "seed": 8601,
+      "stage_bits": 29797632,
+      "uvm_errors": 0,
+      "uvm_fatals": 0
+    },
+    "long": {
+      "positions": 512,
+      "layer_outputs": 2560,
+      "stage_lanes": 3188736,
+      "logit_bits": 8388608,
+      "logits_checked": 262144,
+      "requests": 1,
+      "activity": {
+        "cycles": 6871041,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 2863,
+          "partial": 3018
+        },
+        "enabled_macro_cycles": 116723712,
+        "annotated": 5881,
+        "activity_sha256": "b0284cb1afa37a8c30749eaabbe3d2786e9162e07b1869342d339d26eb371e33"
+      },
+      "events_sha256": "41201aa0ff79f0525d527fd1ac932b7ce558d73447ba4f31602dbed550e8266a",
+      "seed": 8602,
+      "stage_bits": 94175232,
+      "uvm_errors": 0,
+      "uvm_fatals": 0
+    },
+    "quality": {
+      "positions": 1536,
+      "layer_outputs": 7680,
+      "stage_lanes": 9566208,
+      "logit_bits": 25165824,
+      "logits_checked": 786432,
+      "requests": 32,
+      "activity": {
+        "cycles": 18832160,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 2863,
+          "partial": 2986,
+          "no_known_pairs": 32
+        },
+        "enabled_macro_cycles": 236138496,
+        "annotated": 5849,
+        "activity_sha256": "a4061b1874421f38d1f1fe031a2558da6fdda272c19b8418ff4caeec6f1aa3b5"
+      },
+      "events_sha256": "1c5a0d4510f07d335662f174f7b345aee9e2e25e96d25245b4fa71137c5c0419",
+      "seed": 8603,
+      "stage_bits": 282525696,
+      "uvm_errors": 0,
+      "uvm_fatals": 0
+    }
+  },
+  "all_four": true,
+  "method": "event identity against previously replayed INT10 cases",
+  "host": "rgsver (node02)",
+  "version": "VCS X-2025.06-SP1_Full64 / UVM 1.2",
+  "cpu": 62,
+  "mapped_memory": "IHP SG13G2 FUNCTIONAL",
+  "rows": 4,
+  "head_bits": 10,
+  "new_pytorch_run": false,
+  "inputs": {
+    "taalas_flash_decode_attention.sv": "6e72b46946142d0ab6e6e14bc1b6b5309b8924157d120016a4fa3910db85aaae",
+    "taalas_stories_sram.sv": "10815fa355a18772457b872c993c2af7296b84da17d1909807b765dcb1e8803b",
+    "taalas_stories260k_top.sv": "8d4999f558e782a217dca60584a60f4f280785eb133861f1b14769b3ae35efb0",
+    "tb.sv": "b9bc6232a3a5b03b802248ca04b03b40cdcf776a8c3e477ba661bb2de01582cb",
+    "stories_activity.sv": "85d49459464c31e6c37982eb0ea5f9f1a060df224b71c6e7fa8ee24c9d8b0d60",
+    "image.txt": "0ebc93a36010266deb91e42189f965d938122466ac5a1a82853e6c6bd7c0bcbb"
+  },
+  "totals": {
+    "requests": 40,
+    "positions": 2240,
+    "layer_outputs": 11200,
+    "stage_bits": 412016640,
+    "logits_checked": 1146880,
+    "logit_bits": 36700160,
+    "uvm_errors": 0,
+    "uvm_fatals": 0
+  }
+}

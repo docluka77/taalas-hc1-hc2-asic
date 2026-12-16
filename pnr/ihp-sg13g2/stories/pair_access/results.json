@@ -1,0 +1,937 @@
+[
+  {
+    "align": false,
+    "controls": false,
+    "rows": 2,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240820,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240140,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      4,
+      4
+    ],
+    "drc": [
+      39,
+      4,
+      5,
+      0
+    ],
+    "wire_um": 90977,
+    "m2_um": 21829,
+    "drt_0418": 45,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.1858587,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.41441,
+        9.27291
+      ],
+      "tt": [
+        5.66318,
+        5.5697
+      ],
+      "ff": [
+        3.51259,
+        3.44853
+      ]
+    },
+    "power": {
+      "total_W": 5.00327005e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.29e-05,
+        "peak_branch_A": 1.231e-06,
+        "branches": 26234,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 4.89e-05,
+        "peak_branch_A": 7.619e-07,
+        "branches": 27045,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "40d567e091c1d4d708d55d26a26325414351c26cace56427ca4c7ec7fac2efaa"
+  },
+  {
+    "align": false,
+    "controls": true,
+    "rows": 2,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240660,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": -160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240300,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      4,
+      4
+    ],
+    "drc": [
+      48,
+      18,
+      9,
+      0
+    ],
+    "wire_um": 90970,
+    "m2_um": 21773,
+    "drt_0418": 47,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.1567547,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.38547,
+        9.26907
+      ],
+      "tt": [
+        5.64112,
+        5.56654
+      ],
+      "ff": [
+        3.49535,
+        3.4469
+      ]
+    },
+    "power": {
+      "total_W": 5.00837159e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.37e-05,
+        "peak_branch_A": 1.231e-06,
+        "branches": 26234,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 5.06e-05,
+        "peak_branch_A": 7.887e-07,
+        "branches": 27045,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "3a44e4bfc6cafd9045c4e900d88758b15b73f4972a1387810cbf62e4f6e9782b"
+  },
+  {
+    "align": true,
+    "controls": false,
+    "rows": 2,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240750,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": -70,
+        "no_track_center": 44,
+        "functional_misses": 16,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240210,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 70,
+        "no_track_center": 44,
+        "functional_misses": 16,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      4,
+      4
+    ],
+    "drc": [
+      42,
+      5,
+      13,
+      0
+    ],
+    "wire_um": 90983,
+    "m2_um": 21813,
+    "drt_0418": 44,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.17862,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.41755,
+        9.26584
+      ],
+      "tt": [
+        5.66549,
+        5.5655
+      ],
+      "ff": [
+        3.51334,
+        3.44581
+      ]
+    },
+    "power": {
+      "total_W": 4.99900671e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.29e-05,
+        "peak_branch_A": 1.198e-06,
+        "branches": 26234,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 4.88e-05,
+        "peak_branch_A": 7.608e-07,
+        "branches": 27045,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "fa99854610d4c16fedef4d001785d200ebdfff6d8b7a32f522e9dfb45555a036"
+  },
+  {
+    "align": false,
+    "controls": false,
+    "rows": 8,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240820,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240140,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      8,
+      8
+    ],
+    "drc": [
+      55,
+      10,
+      37,
+      0
+    ],
+    "wire_um": 90947,
+    "m2_um": 21494,
+    "drt_0418": 45,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 11.3207989,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.307,
+        9.29387
+      ],
+      "tt": [
+        5.59059,
+        5.58235
+      ],
+      "ff": [
+        3.46215,
+        3.45671
+      ]
+    },
+    "power": {
+      "total_W": 5.00566748e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.48e-05,
+        "peak_branch_A": 1.242e-06,
+        "branches": 26315,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 6.51e-05,
+        "peak_branch_A": 7.99e-07,
+        "branches": 27123,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "195c7116060067b5181ee87570559220aa7e5b13bbb70d78cae3ded398d1aab4"
+  },
+  {
+    "align": false,
+    "controls": true,
+    "rows": 8,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240660,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": -160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240300,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      8,
+      8
+    ],
+    "drc": [
+      72,
+      15,
+      29,
+      0
+    ],
+    "wire_um": 90975,
+    "m2_um": 21379,
+    "drt_0418": 47,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 11.3154015,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.29848,
+        9.29285
+      ],
+      "tt": [
+        5.58491,
+        5.58148
+      ],
+      "ff": [
+        3.45785,
+        3.45622
+      ]
+    },
+    "power": {
+      "total_W": 5.00356109e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.47e-05,
+        "peak_branch_A": 1.225e-06,
+        "branches": 26315,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 6.43e-05,
+        "peak_branch_A": 7.983e-07,
+        "branches": 27123,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "1660616bbe396e24d543cc6c89525fc52990be21d2b481b469d46cb318de89c3"
+  },
+  {
+    "align": false,
+    "controls": false,
+    "rows": 4,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240820,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240140,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      4,
+      4
+    ],
+    "drc": [
+      40,
+      14,
+      24,
+      0
+    ],
+    "wire_um": 90914,
+    "m2_um": 21363,
+    "drt_0418": 45,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.4706836,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.32494,
+        9.28534
+      ],
+      "tt": [
+        5.60226,
+        5.57721
+      ],
+      "ff": [
+        3.46964,
+        3.45381
+      ]
+    },
+    "power": {
+      "total_W": 5.00612477e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 1.19e-05,
+        "peak_branch_A": 1.243e-06,
+        "branches": 26291,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 5.78e-05,
+        "peak_branch_A": 7.692e-07,
+        "branches": 27106,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "03e82d6afa00b7ef6116b817e1d083efd47cae9bc8a5c6ced348c387de76598f"
+  },
+  {
+    "align": false,
+    "controls": true,
+    "rows": 4,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240660,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": -160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240300,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      4,
+      4
+    ],
+    "drc": [
+      45,
+      24,
+      34,
+      0
+    ],
+    "wire_um": 90889,
+    "m2_um": 21329,
+    "drt_0418": 47,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.4617199,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.32411,
+        9.28297
+      ],
+      "tt": [
+        5.60184,
+        5.5764
+      ],
+      "ff": [
+        3.46927,
+        3.45294
+      ]
+    },
+    "power": {
+      "total_W": 4.9995233e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 1.15e-05,
+        "peak_branch_A": 1.229e-06,
+        "branches": 26291,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 5.59e-05,
+        "peak_branch_A": 7.441e-07,
+        "branches": 27106,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "1bdef3b5a56fa276ea314dc37458e289c282cc51a2c17dd764091f5ca2379339"
+  },
+  {
+    "align": false,
+    "controls": false,
+    "rows": 6,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240820,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240140,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 0,
+        "no_track_center": 45,
+        "functional_misses": 19,
+        "control_misses": [
+          "A_CLK",
+          "A_MEN"
+        ],
+        "clock_off_center": true
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      6,
+      6
+    ],
+    "drc": [
+      125,
+      21,
+      16,
+      0
+    ],
+    "wire_um": 90891,
+    "m2_um": 21218,
+    "drt_0418": 45,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.7769558,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.41273,
+        9.31003
+      ],
+      "tt": [
+        5.65767,
+        5.59248
+      ],
+      "ff": [
+        3.50722,
+        3.46302
+      ]
+    },
+    "power": {
+      "total_W": 5.02356452e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.16e-05,
+        "peak_branch_A": 1.389e-06,
+        "branches": 26314,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 6.91e-05,
+        "peak_branch_A": 7.811e-07,
+        "branches": 27120,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "306a7e01facd2ee472ee964c7c0f32f71b03cac27f24b04adcfc3099256c8135"
+  },
+  {
+    "align": false,
+    "controls": true,
+    "rows": 6,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240660,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": -160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240300,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "legal_rows": [
+      6,
+      6
+    ],
+    "drc": [
+      129,
+      12,
+      9,
+      0
+    ],
+    "wire_um": 90903,
+    "m2_um": 21213,
+    "drt_0418": 47,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.7914063,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.4151,
+        9.27618
+      ],
+      "tt": [
+        5.66064,
+        5.57129
+      ],
+      "ff": [
+        3.50782,
+        3.45021
+      ]
+    },
+    "power": {
+      "total_W": 5.00834067e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.16e-05,
+        "peak_branch_A": 1.264e-06,
+        "branches": 26314,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 6.29e-05,
+        "peak_branch_A": 7.806e-07,
+        "branches": 27120,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "750f73c9c02b90fbac87908bfa80fc8bd21d005746479f535d7b12f2a5d67b93"
+  },
+  {
+    "align": false,
+    "controls": true,
+    "rows": 4,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240660,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": -160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240300,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "inset_rows": 1,
+    "legal_rows": [
+      4,
+      4
+    ],
+    "drc": [
+      62,
+      19,
+      37,
+      0
+    ],
+    "wire_um": 90885,
+    "m2_um": 21314,
+    "drt_0418": 47,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.6745683,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.35093,
+        9.28258
+      ],
+      "tt": [
+        5.61884,
+        5.57478
+      ],
+      "ff": [
+        3.48076,
+        3.45221
+      ]
+    },
+    "power": {
+      "total_W": 5.00981077e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 2.01e-05,
+        "peak_branch_A": 1.262e-06,
+        "branches": 26291,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 5.83e-05,
+        "peak_branch_A": 7.553e-07,
+        "branches": 27106,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "1f1665a00e7fab306b56b020cb4ab87df91923989b6d5e6a38f7d50a851b610e"
+  },
+  {
+    "align": false,
+    "controls": true,
+    "rows": 4,
+    "macros": [
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[0].narrow.ram/ram",
+        "x_nm": 240660,
+        "y_nm": 234910,
+        "orient": "R180",
+        "dx_nm": -160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      },
+      {
+        "instance": "kv_group[0].cache.depth[0].width_bank[8].narrow.ram/ram",
+        "x_nm": 240300,
+        "y_nm": 1192510,
+        "orient": "R0",
+        "dx_nm": 160,
+        "no_track_center": 47,
+        "functional_misses": 16,
+        "control_misses": [],
+        "clock_off_center": false
+      }
+    ],
+    "signals": 228,
+    "netlist_sha256": "b9b4d5767eddf8409b0fba44e7304b53460e19c44c81bc1abee5639d8a5b0735",
+    "activity_sha256": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "inset_rows": -1,
+    "legal_rows": [
+      4,
+      4
+    ],
+    "drc": [
+      63,
+      17,
+      14,
+      2,
+      0
+    ],
+    "wire_um": 90871,
+    "m2_um": 21330,
+    "drt_0418": 47,
+    "skipped_enclosures": 10,
+    "annotated": 456,
+    "total_pf": 10.3216527,
+    "bank_worst_arrival_ns": {
+      "ss": [
+        9.3634,
+        9.28154
+      ],
+      "tt": [
+        5.62852,
+        5.57609
+      ],
+      "ff": [
+        3.48664,
+        3.4524
+      ]
+    },
+    "power": {
+      "total_W": 4.98795962e-05,
+      "sram_W": 4.70053328e-05,
+      "srams": 2
+    },
+    "rails": {
+      "VDD": {
+        "worst_drop_V": 1.87e-05,
+        "peak_branch_A": 1.169e-06,
+        "branches": 26291,
+        "macro_terminals": 4
+      },
+      "VSS": {
+        "worst_drop_V": 5.41e-05,
+        "peak_branch_A": 7.024e-07,
+        "branches": 27106,
+        "macro_terminals": 2
+      }
+    },
+    "def_sha256": "3303434e51bf08bd526bc0e220db68d85488baf8b9c82a6e94ee3a7168c6f884"
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "tool_versions": {
+    "Formality": "X-2025.06",
+    "Yosys": "0.53+81",
+    "Bitwuzla": "1.0-prerelease"
+  },
+  "host": "rgsver (node02)",
+  "cpu": 62,
+  "cuts": {
+    "orig": {
+      "sha256": "568c7b5ad2acef3a9f2c144e08791b9252b13a1f6efe87068c4acbc18aee678d",
+      "instances": 5,
+      "outputs": [
+        "_0355344_",
+        "_0395133_",
+        "_0395259_",
+        "_0395508_"
+      ],
+      "inputs": [
+        "data_tree_3135_out",
+        "data_tree_3136_out",
+        "data_tree_3292_out",
+        "data_tree_3604_out",
+        "data_tree_3756_out",
+        "net58677",
+        "net58681",
+        "net70361",
+        "net70362"
+      ]
+    },
+    "split": {
+      "sha256": "bfdde4e19cb62d5d1637b982c2b0175337f0cfb56917a7a97a591652183e6ded",
+      "instances": 14,
+      "outputs": [
+        "_0355344_",
+        "_0395133_",
+        "_0395259_",
+        "_0395508_"
+      ],
+      "inputs": [
+        "data_tree_3135_out",
+        "data_tree_3136_out",
+        "data_tree_3292_out",
+        "data_tree_3604_out",
+        "data_tree_3756_out",
+        "net58677",
+        "net58681",
+        "net70361",
+        "net70362"
+      ],
+      "fm_points": 4,
+      "sat_equivalent": true,
+      "mutant_detected": true
+    },
+    "bend": {
+      "sha256": "565e0c7387114c044b54a96f82668e48527748e7fe02a1851333f2d479e56544",
+      "instances": 6,
+      "outputs": [
+        "_0355344_",
+        "_0395133_",
+        "_0395259_",
+        "_0395508_"
+      ],
+      "inputs": [
+        "data_tree_3135_out",
+        "data_tree_3136_out",
+        "data_tree_3292_out",
+        "data_tree_3604_out",
+        "data_tree_3756_out",
+        "net58677",
+        "net58681",
+        "net70361",
+        "net70362"
+      ],
+      "fm_points": 4,
+      "sat_equivalent": true,
+      "mutant_detected": true
+    }
+  },
+  "gate_models_sha256": "ec69a3e404d24fad3fb27e6acd847b6a627c1af9af9522847dc8377a1563d5c8",
+  "rtl_cuts": {
+    "recurrence": {
+      "passes": 2,
+      "induction": false
+    },
+    "rotate_write": {
+      "passes": 4,
+      "induction": false
+    },
+    "score_stream": {
+      "passes": 3,
+      "induction": true
+    },
+    "act_writeback": {
+      "passes": 2,
+      "induction": false
+    },
+    "norm_writeback": {
+      "passes": 2,
+      "induction": false
+    },
+    "config_window": {
+      "passes": 2,
+      "induction": false
+    }
+  }
+}
