@@ -1,0 +1,137 @@
+{
+  "segments_sha256": "86468cf88c8224eb2062b2a61e72d031aff07819c4ad91458d00b802fb5302d7",
+  "cells_sha256": "1e593ae882b87ac35d0e2a506f42c853f65e1ca29e12dd437f4e01b16acde0b8",
+  "intermediate_overflow": {
+    "5": 13533,
+    "10": 6948,
+    "15": 1753,
+    "20": 606,
+    "25": 954,
+    "30": 90,
+    "35": 21,
+    "40": 11,
+    "45": 2,
+    "50": 9,
+    "55": 18,
+    "60": 2
+  },
+  "final_overflow": 0,
+  "last_markers": [
+    {
+      "axis": "Vertical",
+      "box_nm": [
+        5481000,
+        1801800,
+        5487300,
+        1808100
+      ],
+      "bank": "kv_group\\[1\\].cache.depth\\[0\\].width_bank\\[9\\].narrow.ram/ram",
+      "gap_nm": 0,
+      "bank_nm": [
+        5100140,
+        1192510,
+        5516780,
+        1810810
+      ],
+      "routes": {
+        "_0543722_": {
+          "wire_nm": {
+            "Metal2": 252000,
+            "Metal3": 680400,
+            "Metal4": 409500,
+            "Metal5": 119700,
+            "TopMetal1": 18900
+          },
+          "layer_changes": 32,
+          "low": {
+            "offset_nm": 18900.0,
+            "layer": "TopMetal1",
+            "inside": false
+          },
+          "high": {
+            "offset_nm": 12600.0,
+            "layer": "TopMetal1",
+            "inside": false
+          }
+        },
+        "_0544064_": {
+          "wire_nm": {
+            "Metal4": 485100,
+            "Metal5": 812700,
+            "Metal3": 56700,
+            "Metal2": 144900
+          },
+          "layer_changes": 18,
+          "low": {
+            "offset_nm": 37800.0,
+            "layer": "Metal2",
+            "inside": false
+          },
+          "high": {
+            "offset_nm": 31500.0,
+            "layer": "Metal4",
+            "inside": false
+          }
+        }
+      }
+    },
+    {
+      "axis": "Vertical",
+      "box_nm": [
+        5493600,
+        1801800,
+        5499900,
+        1808100
+      ],
+      "bank": "kv_group\\[1\\].cache.depth\\[0\\].width_bank\\[9\\].narrow.ram/ram",
+      "gap_nm": 0,
+      "bank_nm": [
+        5100140,
+        1192510,
+        5516780,
+        1810810
+      ],
+      "routes": {
+        "_0477716_": {
+          "wire_nm": {
+            "Metal2": 207900,
+            "Metal4": 132300,
+            "Metal3": 138600,
+            "Metal5": 535500,
+            "TopMetal1": 69300
+          },
+          "layer_changes": 33,
+          "low": {
+            "offset_nm": 25200.0,
+            "layer": "Metal4",
+            "inside": false
+          },
+          "high": {
+            "offset_nm": 12600.0,
+            "layer": "TopMetal1",
+            "inside": false
+          }
+        },
+        "_0537222_": {
+          "wire_nm": {
+            "Metal5": 774900,
+            "Metal4": 75600,
+            "Metal3": 352800,
+            "Metal2": 674100
+          },
+          "layer_changes": 51,
+          "low": {
+            "offset_nm": 100800.0,
+            "layer": "Metal2",
+            "inside": false
+          },
+          "high": {
+            "offset_nm": 113400.0,
+            "layer": "Metal4",
+            "inside": false
+          }
+        }
+      }
+    }
+  ]
+}

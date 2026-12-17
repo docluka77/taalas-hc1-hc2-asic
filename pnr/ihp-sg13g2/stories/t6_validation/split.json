@@ -1,0 +1,240 @@
+{
+  "variant": "split",
+  "inputs": "15629cea9fd2f9f30d3d2a54d92c7b6dc386ddef30b07126b4bfa7abd9bef244",
+  "normalized_graph": {
+    "cells": "2b4283cff1604db1f893da247b54e33b72102066178b5a2315b36b0e6c1a7533",
+    "disconnected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "nets": "7f5c9a288a264d6bbcb0bed730164000e5d984a28f1eb04982999c7507ec60d1"
+  },
+  "by_layer": {
+    "Metal1": 0,
+    "Metal2": 0,
+    "Metal3": 0,
+    "Metal4": 0,
+    "Metal5": 0,
+    "TopMetal1": 0,
+    "TopMetal2": 0
+  },
+  "overflow": 0,
+  "global_wire_um": 155234526,
+  "branch": {
+    "variant": "split",
+    "segments_sha256": "86468cf88c8224eb2062b2a61e72d031aff07819c4ad91458d00b802fb5302d7",
+    "by_net": {
+      "flash_leg_4_out": {
+        "by_layer_dbu": {
+          "Metal3": 69300,
+          "Metal2": 245700
+        },
+        "wire_dbu": 315000,
+        "layer_changes": 6,
+        "bbox_dbu": [
+          1779750,
+          2460150,
+          1849050,
+          2705850
+        ]
+      },
+      "flash_leg_2_out": {
+        "by_layer_dbu": {
+          "Metal3": 226800,
+          "Metal4": 378000,
+          "Metal2": 220500,
+          "Metal5": 81900
+        },
+        "wire_dbu": 907200,
+        "layer_changes": 32,
+        "bbox_dbu": [
+          1817550,
+          2031750,
+          2069550,
+          2466450
+        ]
+      },
+      "flash_leg_1_out": {
+        "by_layer_dbu": {
+          "Metal2": 233100,
+          "Metal3": 81900
+        },
+        "wire_dbu": 315000,
+        "layer_changes": 10,
+        "bbox_dbu": [
+          1773450,
+          2466450,
+          1849050,
+          2699550
+        ]
+      },
+      "flash_leg_3_out": {
+        "by_layer_dbu": {
+          "Metal3": 144900,
+          "Metal2": 170100
+        },
+        "wire_dbu": 315000,
+        "layer_changes": 6,
+        "bbox_dbu": [
+          2063250,
+          1987650,
+          2208150,
+          2157750
+        ]
+      },
+      "flash_leg_8_out": {
+        "by_layer_dbu": {
+          "Metal4": 270900,
+          "Metal3": 245700,
+          "Metal2": 56700,
+          "Metal5": 50400
+        },
+        "wire_dbu": 623700,
+        "layer_changes": 26,
+        "bbox_dbu": [
+          1830150,
+          2157750,
+          2101050,
+          2472750
+        ]
+      },
+      "flash_leg_7_out": {
+        "by_layer_dbu": {
+          "Metal2": 226800,
+          "Metal3": 69300
+        },
+        "wire_dbu": 296100,
+        "layer_changes": 6,
+        "bbox_dbu": [
+          1779750,
+          2472750,
+          1849050,
+          2699550
+        ]
+      },
+      "flash_leg_6_out": {
+        "by_layer_dbu": {
+          "Metal4": 189000,
+          "Metal5": 132300,
+          "Metal3": 31500
+        },
+        "wire_dbu": 352800,
+        "layer_changes": 8,
+        "bbox_dbu": [
+          2101050,
+          1975050,
+          2264850,
+          2164050
+        ]
+      },
+      "net58678": {
+        "by_layer_dbu": {
+          "Metal2": 31500,
+          "Metal3": 12600
+        },
+        "wire_dbu": 44100,
+        "layer_changes": 7,
+        "bbox_dbu": [
+          1773450,
+          2680650,
+          1786050,
+          2705850
+        ]
+      },
+      "flash_leg_5_out": {
+        "by_layer_dbu": {
+          "Metal2": 277200,
+          "Metal3": 560700,
+          "Metal4": 478800,
+          "Metal5": 989100,
+          "TopMetal1": 6300
+        },
+        "wire_dbu": 2312100,
+        "layer_changes": 60,
+        "bbox_dbu": [
+          1206450,
+          1981350,
+          2107350,
+          2485350
+        ]
+      },
+      "flash_leg_9_out": {
+        "by_layer_dbu": {
+          "Metal2": 157500,
+          "Metal3": 157500
+        },
+        "wire_dbu": 315000,
+        "layer_changes": 6,
+        "bbox_dbu": [
+          2094750,
+          2000250,
+          2252250,
+          2157750
+        ]
+      }
+    },
+    "wire_um": 5796.0,
+    "layer_changes": 167,
+    "scope": "Global segment sums across the entire tree, never a single path or detailed wire",
+    "dbu_per_um": 1000,
+    "capacity_rejection": null
+  },
+  "ss_feedback": {
+    "start": "_2035111_",
+    "end": "_2004810_",
+    "slack_ns": 0.5875,
+    "status": "MET",
+    "contains_wire58678": false
+  },
+  "endpoints": {
+    "ss": {
+      "max": {
+        "slack_ns": 0.4865,
+        "failing_pins": 0,
+        "sum_negative_pin_slack_ns": 0.0,
+        "worst_sources": []
+      },
+      "min": {
+        "slack_ns": 0.1053,
+        "failing_pins": 0,
+        "sum_negative_pin_slack_ns": 0.0,
+        "worst_sources": []
+      }
+    },
+    "tt": {
+      "max": {
+        "slack_ns": 5.9608,
+        "failing_pins": 0,
+        "sum_negative_pin_slack_ns": 0.0,
+        "worst_sources": []
+      },
+      "min": {
+        "slack_ns": 0.0821,
+        "failing_pins": 0,
+        "sum_negative_pin_slack_ns": 0.0,
+        "worst_sources": []
+      }
+    },
+    "ff": {
+      "max": {
+        "slack_ns": 9.1096,
+        "failing_pins": 0,
+        "sum_negative_pin_slack_ns": 0.0,
+        "worst_sources": []
+      },
+      "min": {
+        "slack_ns": 0.0553,
+        "failing_pins": 0,
+        "sum_negative_pin_slack_ns": 0.0,
+        "worst_sources": []
+      }
+    }
+  },
+  "worst_setup_ns": 0.4865,
+  "worst_hold_ns": 0.0553,
+  "rc_estimate_only": true,
+  "nonnegative_reported_slacks": true,
+  "pins": "bfdde4e19cb62d5d1637b982c2b0175337f0cfb56917a7a97a591652183e6ded",
+  "clock_coverage": {
+    "clock_limits": 1416,
+    "register_limits": 519636
+  },
+  "area_mm2": 52.694212
+}

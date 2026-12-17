@@ -1,0 +1,150 @@
+{
+  "plan": {
+    "old_off": 2880,
+    "old_control_off": 128,
+    "old_functional_off": 1280,
+    "t6_off": 3008,
+    "t6_control_off": 0,
+    "t6_functional_off": 1024,
+    "moved": 2968,
+    "request_x_miss_max_nm": 262240,
+    "old_center_sum_nm": 625134240,
+    "t6_center_sum_nm": 73210650,
+    "initial_160nm": {
+      "instances": 1227976,
+      "macro_halo_nm": 5000,
+      "minimum_side_gap_nm": 4980,
+      "inside_halo": 2731,
+      "violating_gaps_nm": {
+        "4980": 2731
+      }
+    },
+    "final_320nm": {
+      "instances": 1227976,
+      "macro_halo_nm": 5000,
+      "minimum_side_gap_nm": 5100,
+      "inside_halo": 0,
+      "violating_gaps_nm": {}
+    },
+    "scope": "all",
+    "banks": 64,
+    "leaf_targets": 3008,
+    "unchanged_clock_drivers": 64,
+    "plan_sha256": "b74d1f51e4a0f4567b4dd9ca945791bfb88c70a46cccb86de129063dea641002"
+  },
+  "scope": "Propagated clocks and placement RC only",
+  "placement": {
+    "parent": {
+      "area_mm2": 52.694212,
+      "endpoints": {
+        "ss": {
+          "max": {
+            "slack_ns": 1.059,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          },
+          "min": {
+            "slack_ns": 0.1567,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          }
+        },
+        "tt": {
+          "max": {
+            "slack_ns": 4.8673,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          },
+          "min": {
+            "slack_ns": 0.0879,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          }
+        },
+        "ff": {
+          "max": {
+            "slack_ns": 6.4498,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          },
+          "min": {
+            "slack_ns": 0.0435,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          }
+        }
+      },
+      "macro_checks": 1416,
+      "register_checks": 519636,
+      "database": "ca0b8d033bacc743d55d97e97296b21bcc239671595a154ebc996ac157b52cd4",
+      "inputs": "15629cea9fd2f9f30d3d2a54d92c7b6dc386ddef30b07126b4bfa7abd9bef244",
+      "pin_table": "bfdde4e19cb62d5d1637b982c2b0175337f0cfb56917a7a97a591652183e6ded",
+      "all_met": true
+    },
+    "t6": {
+      "area_mm2": 52.694212,
+      "endpoints": {
+        "ss": {
+          "max": {
+            "slack_ns": 1.059,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          },
+          "min": {
+            "slack_ns": 0.1601,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          }
+        },
+        "tt": {
+          "max": {
+            "slack_ns": 4.8673,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          },
+          "min": {
+            "slack_ns": 0.0909,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          }
+        },
+        "ff": {
+          "max": {
+            "slack_ns": 6.4498,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          },
+          "min": {
+            "slack_ns": 0.0462,
+            "failing_pins": 0,
+            "sum_negative_pin_slack_ns": 0.0,
+            "worst_sources": []
+          }
+        }
+      },
+      "macro_checks": 1416,
+      "register_checks": 519636,
+      "database": "ce43038919e81d7d05039fd7abc016a2e6f8187531a377f9e644c02e8e7edb0f",
+      "inputs": "15629cea9fd2f9f30d3d2a54d92c7b6dc386ddef30b07126b4bfa7abd9bef244",
+      "pin_table": "bfdde4e19cb62d5d1637b982c2b0175337f0cfb56917a7a97a591652183e6ded",
+      "all_met": true
+    }
+  },
+  "variant": "split",
+  "connected_supplies": [
+    "VDD",
+    "VSS"
+  ],
+  "timing_pass": true
+}

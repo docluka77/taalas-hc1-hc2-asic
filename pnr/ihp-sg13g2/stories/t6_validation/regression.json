@@ -1,0 +1,128 @@
+{
+  "reference_image_sha256": "0ebc93a36010266deb91e42189f965d938122466ac5a1a82853e6c6bd7c0bcbb",
+  "cases": {
+    "smoke": {
+      "positions": 30,
+      "layer_outputs": 150,
+      "stage_lanes": 186840,
+      "logit_bits": 491520,
+      "logits_checked": 15360,
+      "requests": 5,
+      "activity": {
+        "cycles": 375673,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 5881
+        },
+        "enabled_macro_cycles": 4412400,
+        "annotated": 5881,
+        "activity_sha256": "5bbe5a154dd87c6cf80de8e9e337b0cfb983f1ab634ca5644642779d7177fe73"
+      },
+      "events_sha256": "845a2adf3ab86babff43d221f81cb06b4d7291e33968c56ebe0fa44bdd77d413",
+      "retired": 30,
+      "last_retirement_cycle": 482072
+    },
+    "greedy": {
+      "positions": 162,
+      "layer_outputs": 810,
+      "stage_lanes": 1008936,
+      "logit_bits": 2654208,
+      "logits_checked": 82944,
+      "requests": 2,
+      "activity": {
+        "cycles": 1999462,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 2863,
+          "partial": 2986,
+          "no_known_pairs": 32
+        },
+        "enabled_macro_cycles": 25761872,
+        "annotated": 5849,
+        "activity_sha256": "0db56c3a20799d33e09aad537b6cfc460ef4f178b4e7e4479c076ab2c1d0d0d9"
+      },
+      "events_sha256": "ba83095a435c5e082e8672ead714d6ba4e2a32260242222863345a9c8bca3bb7",
+      "retired": 162,
+      "last_retirement_cycle": 2058371
+    },
+    "long": {
+      "positions": 512,
+      "layer_outputs": 2560,
+      "stage_lanes": 3188736,
+      "logit_bits": 8388608,
+      "logits_checked": 262144,
+      "requests": 1,
+      "activity": {
+        "cycles": 6871041,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 2863,
+          "partial": 3018
+        },
+        "enabled_macro_cycles": 116723712,
+        "annotated": 5881,
+        "activity_sha256": "b0284cb1afa37a8c30749eaabbe3d2786e9162e07b1869342d339d26eb371e33"
+      },
+      "events_sha256": "41201aa0ff79f0525d527fd1ac932b7ce558d73447ba4f31602dbed550e8266a",
+      "retired": 512,
+      "last_retirement_cycle": 6929950
+    },
+    "quality": {
+      "positions": 1536,
+      "layer_outputs": 7680,
+      "stage_lanes": 9566208,
+      "logit_bits": 25165824,
+      "logits_checked": 786432,
+      "requests": 32,
+      "activity": {
+        "cycles": 18832160,
+        "macro_instances": 118,
+        "samples": 5881,
+        "qualifiers": {
+          "complete": 2863,
+          "partial": 2986,
+          "no_known_pairs": 32
+        },
+        "enabled_macro_cycles": 236138496,
+        "annotated": 5849,
+        "activity_sha256": "a4061b1874421f38d1f1fe031a2558da6fdda272c19b8418ff4caeec6f1aa3b5"
+      },
+      "events_sha256": "1c5a0d4510f07d335662f174f7b345aee9e2e25e96d25245b4fa71137c5c0419",
+      "retired": 1536,
+      "last_retirement_cycle": 18891069
+    }
+  },
+  "all_four": true,
+  "method": "event identity against previously replayed INT10 cases",
+  "scope": "RTL trace replay against archived fixed-point results. Physical checks apply only to the stated cuts, placement and pair.",
+  "vcs": "X-2025.06-SP1",
+  "uvm": "1.2",
+  "yosys": "0.53+81",
+  "formality": "X-2025.06",
+  "openroad": "v2.0-17598-ga008522d8",
+  "cut_equivalence": {
+    "split": {
+      "cut_points": 4,
+      "formality_pass": true,
+      "yosys_sat_pass": true,
+      "fault_detected": true
+    },
+    "bend": {
+      "cut_points": 4,
+      "formality_pass": true,
+      "yosys_sat_pass": true,
+      "fault_detected": true
+    }
+  },
+  "formal_checks": {
+    "recurrence": 2,
+    "rotate_write": 4,
+    "score_stream": 3,
+    "act_writeback": 2,
+    "norm_writeback": 2,
+    "config_window": 2
+  }
+}

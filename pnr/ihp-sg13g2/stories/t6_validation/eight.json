@@ -1,0 +1,441 @@
+{
+  "scope": "Two SRAMs, 94 real leaves and 134 fixture cells. Common RC, bank arrival times, TT static power.",
+  "inputs": {
+    "trace.tsv": "9b336dac83548d4798e046f41314de20e637e7285aaeb7fe14ecf156bbd2da75",
+    "kv.v": "75139577b272b8bc4e2faee19d01ed490c22bc7aff28783939204f41dd0173cf",
+    "geometry.json": "8d1a11cc6aa314c3d997d680339352582eca4cfb7169b7c8ab4ff242a66daf78"
+  },
+  "capacity": {
+    "Metal1": 0,
+    "Metal2": 220375,
+    "Metal3": 252264,
+    "Metal4": 220261,
+    "Metal5": 248098,
+    "TopMetal1": 24240,
+    "TopMetal2": 16258
+  },
+  "placement": {
+    "target": "kv_group\\[0\\].cache.depth\\[0\\].width_bank\\[8\\].narrow.ram/boundary_A_ADDR_0_2",
+    "legal_left_sites": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "site_nm": 480
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "dx_nm": 0,
+      "wire_um": 91947,
+      "m2_um": 22586,
+      "worst_bank_ns": {
+        "ss": 9.26414,
+        "tt": 5.56161,
+        "ff": 3.44571
+      },
+      "annotated": 456,
+      "active_net_pf": 0.249108,
+      "total_pf": 11.351572,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.21e-05,
+          "peak_branch_A": 1.467e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.11e-05,
+          "peak_branch_A": 8.755e-07,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.059861e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        52,
+        18,
+        12,
+        0
+      ],
+      "metal2_shorts": [
+        37,
+        9,
+        2,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 0,
+      "dx_nm": -1920,
+      "wire_um": 91949,
+      "m2_um": 22591,
+      "worst_bank_ns": {
+        "ss": 9.27381,
+        "tt": 5.57121,
+        "ff": 3.45095
+      },
+      "annotated": 456,
+      "active_net_pf": 0.248311,
+      "total_pf": 11.358912,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.57e-05,
+          "peak_branch_A": 1.55e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.64e-05,
+          "peak_branch_A": 1.016e-06,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.08775993e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        50,
+        19,
+        12,
+        0
+      ],
+      "metal2_shorts": [
+        36,
+        10,
+        2,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 1701,
+      "dx_nm": 0,
+      "wire_um": 91956,
+      "m2_um": 22354,
+      "worst_bank_ns": {
+        "ss": 9.26627,
+        "tt": 5.56301,
+        "ff": 3.44666
+      },
+      "annotated": 456,
+      "active_net_pf": 0.249929,
+      "total_pf": 11.563001,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.21e-05,
+          "peak_branch_A": 1.483e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.19e-05,
+          "peak_branch_A": 8.747e-07,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.06160432e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        47,
+        17,
+        16,
+        0
+      ],
+      "metal2_shorts": [
+        33,
+        9,
+        2,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 1701,
+      "dx_nm": -1920,
+      "wire_um": 91957,
+      "m2_um": 22353,
+      "worst_bank_ns": {
+        "ss": 9.27762,
+        "tt": 5.57429,
+        "ff": 3.4527
+      },
+      "annotated": 456,
+      "active_net_pf": 0.248543,
+      "total_pf": 11.570653,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.63e-05,
+          "peak_branch_A": 1.587e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.82e-05,
+          "peak_branch_A": 1.04e-06,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.09439305e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        45,
+        12,
+        16,
+        0
+      ],
+      "metal2_shorts": [
+        32,
+        6,
+        2,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 1702,
+      "dx_nm": 0,
+      "wire_um": 91962,
+      "m2_um": 22380,
+      "worst_bank_ns": {
+        "ss": 9.29368,
+        "tt": 5.58481,
+        "ff": 3.46234
+      },
+      "annotated": 456,
+      "active_net_pf": 0.250235,
+      "total_pf": 11.661436,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.38e-05,
+          "peak_branch_A": 1.476e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.16e-05,
+          "peak_branch_A": 9.413e-07,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.07404366e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        48,
+        21,
+        7,
+        0
+      ],
+      "metal2_shorts": [
+        27,
+        12,
+        0,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 1702,
+      "dx_nm": -1920,
+      "wire_um": 91962,
+      "m2_um": 22381,
+      "worst_bank_ns": {
+        "ss": 9.2977,
+        "tt": 5.58881,
+        "ff": 3.46453
+      },
+      "annotated": 456,
+      "active_net_pf": 0.248624,
+      "total_pf": 11.661853,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.53e-05,
+          "peak_branch_A": 1.526e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.52e-05,
+          "peak_branch_A": 9.997e-07,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.08566482e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        44,
+        16,
+        7,
+        0
+      ],
+      "metal2_shorts": [
+        23,
+        8,
+        0,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 1703,
+      "dx_nm": 0,
+      "wire_um": 91983,
+      "m2_um": 22370,
+      "worst_bank_ns": {
+        "ss": 9.29187,
+        "tt": 5.58301,
+        "ff": 3.46072
+      },
+      "annotated": 456,
+      "active_net_pf": 0.2496,
+      "total_pf": 11.365614,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.38e-05,
+          "peak_branch_A": 1.47e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.13e-05,
+          "peak_branch_A": 9.415e-07,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.07336044e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        58,
+        22,
+        10,
+        0
+      ],
+      "metal2_shorts": [
+        38,
+        13,
+        1,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 1703,
+      "dx_nm": -1920,
+      "wire_um": 91985,
+      "m2_um": 22368,
+      "worst_bank_ns": {
+        "ss": 9.29738,
+        "tt": 5.5885,
+        "ff": 3.46365
+      },
+      "annotated": 456,
+      "active_net_pf": 0.248233,
+      "total_pf": 11.366789,
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.58e-05,
+          "peak_branch_A": 1.559e-06,
+          "branches": 26632,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.68e-05,
+          "peak_branch_A": 1.022e-06,
+          "branches": 27423,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.08930025e-05,
+        "sram_W": 4.70053328e-05,
+        "srams": 2
+      },
+      "drc": [
+        54,
+        17,
+        10,
+        0
+      ],
+      "metal2_shorts": [
+        34,
+        9,
+        1,
+        0
+      ],
+      "addr0_bist_en_after_repairs": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
