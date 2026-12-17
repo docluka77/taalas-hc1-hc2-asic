@@ -1,0 +1,442 @@
+{
+  "seed": 1701,
+  "group": 1,
+  "banks": [
+    1,
+    9
+  ],
+  "inputs": {
+    "netlist_sha256": "032407188346585bc5189b3884e19d0e527a6d3c300d73b00c0c2c86294a1cda",
+    "activity_sha256": "7ceb128710b40e633b71d8976add8d03b04468c00f383b8f3f799b760c90af17",
+    "plan_sha256": "b74d1f51e4a0f4567b4dd9ca945791bfb88c70a46cccb86de129063dea641002",
+    "fixture_sha256": "c6e28a91fa56d0821fdd7fabe657777e5e440981822e493cef5ab0c376b6d096"
+  },
+  "cases": {
+    "base": {
+      "variant": "base",
+      "annotated": 456,
+      "drc": [
+        41,
+        14,
+        10,
+        0
+      ],
+      "wire_um": 96550,
+      "m2_um": 23158,
+      "active_net_pf": 0.966999,
+      "total_pf": 12.343947,
+      "worst_bank_ns": {
+        "ss": 9.68007,
+        "tt": 5.82837,
+        "ff": 3.61506
+      },
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.35e-05,
+          "peak_branch_A": 1.556e-06,
+          "branches": 26364,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.55e-05,
+          "peak_branch_A": 9.318e-07,
+          "branches": 27144,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.08025914e-05,
+        "sram_W": 4.70056384e-05,
+        "srams": 2
+      },
+      "metal2_by_iteration": [
+        {
+          "Metal Spacing": 5,
+          "Recheck": 4,
+          "Short": 13
+        },
+        {
+          "Metal Spacing": 9,
+          "Short": 4
+        },
+        {
+          "Metal Spacing": 5,
+          "Short": 3
+        },
+        {}
+      ],
+      "capacity": {
+        "Metal1": 0,
+        "Metal2": 220277,
+        "Metal3": 252264,
+        "Metal4": 220260,
+        "Metal5": 248194,
+        "TopMetal1": 24240,
+        "TopMetal2": 16258
+      },
+      "inputs_sha256": "1309c198bb345844e7caa52542f99332ab2685d1e62d9c0ef9f2f08fbb3ce250",
+      "short": [
+        13,
+        4,
+        3,
+        0
+      ],
+      "short_sources_after_repairs": [
+        [
+          [
+            "net:n0_48",
+            "net:n0_51"
+          ],
+          [
+            "net:n1_57",
+            "net:n1_58"
+          ],
+          [
+            "net:n1_57",
+            "net:n1_58"
+          ],
+          [
+            "net:n1_76",
+            "net:n1_77"
+          ]
+        ],
+        [
+          [
+            "net:n1_77",
+            "net:n1_78"
+          ],
+          [
+            "net:n1_77",
+            "net:n1_78"
+          ],
+          [
+            "net:n0_48",
+            "net:n0_51"
+          ]
+        ],
+        []
+      ]
+    },
+    "phase": {
+      "variant": "phase",
+      "annotated": 456,
+      "drc": [
+        39,
+        7,
+        9,
+        0
+      ],
+      "wire_um": 96549,
+      "m2_um": 23049,
+      "active_net_pf": 0.968535,
+      "total_pf": 12.463157,
+      "worst_bank_ns": {
+        "ss": 9.66651,
+        "tt": 5.81972,
+        "ff": 3.60913
+      },
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.43e-05,
+          "peak_branch_A": 1.534e-06,
+          "branches": 26364,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.44e-05,
+          "peak_branch_A": 9.627e-07,
+          "branches": 27144,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.0836923e-05,
+        "sram_W": 4.70056384e-05,
+        "srams": 2
+      },
+      "metal2_by_iteration": [
+        {
+          "Metal Spacing": 2,
+          "Recheck": 5,
+          "Short": 8
+        },
+        {
+          "Metal Spacing": 3,
+          "Short": 4
+        },
+        {
+          "Metal Spacing": 7,
+          "Short": 2
+        },
+        {}
+      ],
+      "capacity": {
+        "Metal1": 0,
+        "Metal2": 220375,
+        "Metal3": 252264,
+        "Metal4": 220261,
+        "Metal5": 248098,
+        "TopMetal1": 24240,
+        "TopMetal2": 16258
+      },
+      "inputs_sha256": "a2b28c510f27c36701ce481de160b2f8513581b6768f705587bcfffed7a28cb7",
+      "short": [
+        8,
+        4,
+        2,
+        0
+      ],
+      "short_sources_after_repairs": [
+        [
+          [
+            "net:n0_40",
+            "net:n0_41"
+          ],
+          [
+            "net:p1_28",
+            "net:p1_4"
+          ],
+          [
+            "net:n0_68",
+            "net:n0_69"
+          ],
+          [
+            "net:n0_68",
+            "net:n0_69"
+          ]
+        ],
+        [
+          [
+            "net:p1_28",
+            "net:p1_4"
+          ],
+          [
+            "net:n0_55",
+            "net:n0_56"
+          ]
+        ],
+        []
+      ]
+    },
+    "rows": {
+      "variant": "rows",
+      "annotated": 456,
+      "drc": [
+        56,
+        14,
+        13,
+        2,
+        0
+      ],
+      "wire_um": 92004,
+      "m2_um": 22376,
+      "active_net_pf": 0.24516,
+      "total_pf": 11.442831,
+      "worst_bank_ns": {
+        "ss": 9.58789,
+        "tt": 5.77105,
+        "ff": 3.57763
+      },
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.26e-05,
+          "peak_branch_A": 1.524e-06,
+          "branches": 26368,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.39e-05,
+          "peak_branch_A": 8.956e-07,
+          "branches": 27161,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.0690549e-05,
+        "sram_W": 4.70056384e-05,
+        "srams": 2
+      },
+      "metal2_by_iteration": [
+        {
+          "Metal Spacing": 5,
+          "Recheck": 4,
+          "Short": 44
+        },
+        {
+          "Metal Spacing": 6,
+          "Short": 7
+        },
+        {
+          "Metal Spacing": 8,
+          "Short": 3
+        },
+        {
+          "Metal Spacing": 2
+        },
+        {}
+      ],
+      "capacity": {
+        "Metal1": 0,
+        "Metal2": 220277,
+        "Metal3": 252264,
+        "Metal4": 220260,
+        "Metal5": 248194,
+        "TopMetal1": 24240,
+        "TopMetal2": 16258
+      },
+      "inputs_sha256": "a10f6f3ee6b388547dc422a386bf7661cf9258b1e8e7fb31c0df04c4d2233008",
+      "short": [
+        44,
+        7,
+        3,
+        0,
+        0
+      ],
+      "short_sources_after_repairs": [
+        [
+          [
+            "net:p1_26",
+            "net:p1_4"
+          ],
+          [
+            "net:n0_45",
+            "net:n0_51"
+          ],
+          [
+            "net:n0_40",
+            "net:n0_41"
+          ],
+          [
+            "net:n0_40",
+            "net:n0_41"
+          ],
+          [
+            "net:n0_98",
+            "net:p0_97"
+          ],
+          [
+            "net:n0_55",
+            "net:n0_57"
+          ],
+          [
+            "net:n0_55",
+            "net:n0_57"
+          ]
+        ],
+        [
+          [
+            "net:n0_98",
+            "net:p0_97"
+          ],
+          [
+            "net:n0_98",
+            "net:p0_97"
+          ],
+          [
+            "net:n0_98",
+            "net:p0_97"
+          ]
+        ],
+        [],
+        []
+      ]
+    },
+    "t6": {
+      "variant": "t6",
+      "annotated": 456,
+      "drc": [
+        42,
+        12,
+        15,
+        0
+      ],
+      "wire_um": 92014,
+      "m2_um": 22408,
+      "active_net_pf": 0.25063,
+      "total_pf": 11.340975,
+      "worst_bank_ns": {
+        "ss": 9.59109,
+        "tt": 5.77361,
+        "ff": 3.57904
+      },
+      "rails": {
+        "VDD": {
+          "worst_drop_V": 2.27e-05,
+          "peak_branch_A": 1.564e-06,
+          "branches": 26368,
+          "macro_terminals": 4
+        },
+        "VSS": {
+          "worst_drop_V": 7.58e-05,
+          "peak_branch_A": 8.973e-07,
+          "branches": 27161,
+          "macro_terminals": 2
+        }
+      },
+      "power": {
+        "total_W": 5.07435871e-05,
+        "sram_W": 4.70056384e-05,
+        "srams": 2
+      },
+      "metal2_by_iteration": [
+        {
+          "Metal Spacing": 5,
+          "Recheck": 8,
+          "Short": 26
+        },
+        {
+          "Metal Spacing": 8,
+          "Short": 3
+        },
+        {
+          "Metal Spacing": 11,
+          "Short": 2
+        },
+        {}
+      ],
+      "capacity": {
+        "Metal1": 0,
+        "Metal2": 220375,
+        "Metal3": 252264,
+        "Metal4": 220261,
+        "Metal5": 248098,
+        "TopMetal1": 24240,
+        "TopMetal2": 16258
+      },
+      "inputs_sha256": "afe15fbbfff4d0efb107a36a8176464f10e2597ebcb029dbeab601c8e02e1f72",
+      "short": [
+        26,
+        3,
+        2,
+        0
+      ],
+      "short_sources_after_repairs": [
+        [
+          [
+            "net:n0_50",
+            "net:n0_52"
+          ],
+          [
+            "net:n0_50",
+            "net:n0_52"
+          ],
+          [
+            "net:n0_55",
+            "net:n0_57"
+          ]
+        ],
+        [
+          [
+            "net:n0_50",
+            "net:n0_52"
+          ],
+          [
+            "net:n0_50",
+            "net:n0_52"
+          ]
+        ],
+        []
+      ]
+    }
+  }
+}

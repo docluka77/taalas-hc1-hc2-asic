@@ -2,24 +2,25 @@
 from pathlib import Path
 import json,re,sys,argparse,hashlib
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from pair_access.generate import generate, X0
+from pair_access.generate import generate, X0, window
 from pair_access.measure import (digest,require,connections,spef,arrivals,coverage,power,rail)
 from kv_t6.plan import slots
 
-def moves_by_instance(plan):
+def moves_by_instance(plan,origin=X0):
     require(digest(plan/'moves.tsv')==json.loads((plan/'plan.json').read_text())['plan_sha256'],'stale plan')
     result={}
     for line in (plan/'moves.tsv').read_text().splitlines():
         name,t,x,y,o,st,nx,ny,no,key=line.split()
         if key=='macro':bank=name.replace('\\','')
         require((bank,key) not in result,'duplicate move')
-        result[bank,key]=(name,t,(int(x)-X0,int(y),o),(int(nx)-X0,int(ny),no))
+        result[bank,key]=(name,t,(int(x)-origin,int(y),o),(int(nx)-origin,int(ny),no))
     require(len(result)==3072,'need all 64 banks with 47 signal leaves each')
     return result
 
-def build(views,floor,trace,plan,variant):
-    generate(views,floor,trace,False,4,variant in ('phase','t6'))
-    moves=moves_by_instance(plan)
+def build(views,floor,trace,plan,variant,hotspot=False):
+    _,origin,_=window(hotspot)
+    generate(views,floor,trace,False,4,variant in ('phase','t6'),hotspot=hotspot)
+    moves=moves_by_instance(plan,origin)
     geo=json.loads(Path('geometry.json').read_text())
     v=Path('kv.v').read_text()
     tcl=Path('place.tcl').read_text()
@@ -27,12 +28,12 @@ def build(views,floor,trace,plan,variant):
         for b in geo['macros']:
             bank=b['instance']
             old=b['x_nm']
-            adjusted=moves[bank,'macro'][-1][0]+X0
+            adjusted=moves[bank,'macro'][-1][0]+origin
             require(abs(adjusted-old)==480,'phase must be unchanged')
             initial=old-b['dx_nm']
-            before=f"$i setLocation {old-X0} {b['y_nm']}"
+            before=f"$i setLocation {old-origin} {b['y_nm']}"
             require(tcl.count(before)==1,'bad macro command')
-            tcl=tcl.replace(before,f"$i setLocation {adjusted-X0} {b['y_nm']}")
+            tcl=tcl.replace(before,f"$i setLocation {adjusted-origin} {b['y_nm']}")
             b.update(x_nm=adjusted,dx_nm=adjusted-initial)
     fixed={}
     sources={}
@@ -82,6 +83,12 @@ def build(views,floor,trace,plan,variant):
 
 def read_case(root):
     g=json.loads((root/'geometry.json').read_text())
+    group,origin,crop=window(g['macros'][0]['instance'].startswith('kv_group[1].'))
+    require(len(g['macros'])==2,'expected two SRAMs')
+    for bank,(idx,x,y,o) in zip(g['macros'],crop):
+        name=f'kv_group[{group}].cache.depth[0].width_bank[{idx}].narrow.ram/ram'
+        require(bank['instance']==name and (bank['x_nm']-bank['dx_nm'],bank['y_nm'],bank['orient'])==(x,y,o),
+                'inconsistent crop')
     targets=json.loads((root/'targets.json').read_text())
     for key,file in [('netlist_sha256','kv.v'),('activity_sha256','trace.tsv')]:
         require(g[key]==digest(root/file),'fixture mismatch')
@@ -92,7 +99,7 @@ def read_case(root):
     require(len(mac)==2 and len(set(i for i,*_ in mac))==2,'macro pair')
     for i,x,y,o in mac:
         b=g['macros'][int(i)]
-        require([int(x)+X0,int(y),{'N':'R0','S':'R180'}[o]]==[b['x_nm'],b['y_nm'],b['orient']],'macro moved')
+        require([int(x)+origin,int(y),{'N':'R0','S':'R180'}[o]]==[b['x_nm'],b['y_nm'],b['orient']],'macro moved')
     cells=re.findall(r'(?m)^\s*- (b[01]_\d+) (sg13g2_buf_\d+) \+ PLACED \( (\d+) (\d+) \) (\w+) ;$',de)
     got={n:[m,int(x),int(y),dict(N='R0',FS='MX')[orient]] for n,m,x,y,orient in cells}
     require(len(cells)==len(got)==228 and got==targets['cells'],'leaf displacement or master mismatch')
@@ -121,4 +128,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     for a in ('views','floor','trace','plan'):parser.add_argument(a,type=Path)
     parser.add_argument('variant',choices=('base','phase','rows','t6'))
+    parser.add_argument('--hotspot',action='store_true',help='group 1 banks 1/9 instead of group 0 banks 0/8')
     build(**vars(parser.parse_args()))

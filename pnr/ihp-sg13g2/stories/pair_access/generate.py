@@ -1,4 +1,4 @@
-"""Generate the facing KV bank 0/8 access test for the 4-row INT10 floorplan."""
+"""Generate the facing KV bank access test for the 4-row INT10 floorplan."""
 import argparse
 import hashlib
 import json
@@ -16,6 +16,15 @@ X0=151200
 CROP=((0,240820,234910,'R180'),(8,240140,1192510,'R0'))
 
 
+def window(hotspot=False):
+    # The north-edge markers occurred over group 1 bank 9. Translate by
+    # exactly 10,125 Metal2 pitches to retain the original track phase.
+    if hotspot:
+        dx=4860000
+        return 1,X0+dx,tuple((i+1,x+dx,y,o) for i,x,y,o in CROP)
+    return 0,X0,CROP
+
+
 def candidate(pins, left, orient, controls=False):
     def rank(dx):
         bad=misses(pins,orient,left+dx,left+WIDTH+dx,0,480)
@@ -25,7 +34,7 @@ def candidate(pins, left, orient, controls=False):
     return min(range(-240,241,5),key=rank)
 
 
-def generate(views, floor, trace, align, rows, controls=False, inset=0):
+def generate(views, floor, trace, align, rows, controls=False, inset=0, *, hotspot=False):
     if rows not in (2,4,6,8):
         raise ValueError('use 2, 4, 6 or 8 staggered buffer rows')
     if any(Path(x).exists() for x in ['kv.v','place.tcl','trace.tsv','geometry.json']):
@@ -41,8 +50,9 @@ def generate(views, floor, trace, align, rows, controls=False, inset=0):
         raise ValueError('unexpected track phase')
     attrs=(trace/'activity.tsv').read_text().splitlines()
     ports=[];decl=[];gates=[];cmd=[];act=[];geometry=[]
-    for tag,(idx,x,y,orient) in enumerate(CROP):
-        original=f'kv_group[0].cache.depth[0].width_bank[{idx}].narrow.ram/ram'
+    group,origin,crop=window(hotspot)
+    for tag,(idx,x,y,orient) in enumerate(crop):
+        original=f'kv_group[{group}].cache.depth[0].width_bank[{idx}].narrow.ram/ram'
         info=re.findall(r'Macro '+re.escape(original)+r' placed\. Bounding box '
                         r'\(([\d.]+)um, ([\d.]+)um\), \(([\d.]+)um, ([\d.]+)um\)\. Orientation (\w+)',floortext)
         if len(info)!=1 or tuple(map(nm,info[0][:4]))!=(x,y,x+WIDTH,y+618300) or info[0][-1]!=orient:
@@ -54,7 +64,7 @@ def generate(views, floor, trace, align, rows, controls=False, inset=0):
                 if pin not in pins or pin in rates:raise ValueError('invalid activity pin')
                 rates[pin]=(rate,duty)
         if len(rates)!=47:raise ValueError('missing activity')
-        left=x-X0
+        left=x-origin
         dx=candidate(pins,left,orient,controls) if align or controls else 0
         bad=misses(pins,orient,left+dx,left+WIDTH+dx,0,480)
         geometry.append(dict(instance=original,x_nm=x+dx,y_nm=y,orient=orient,dx_nm=dx,
