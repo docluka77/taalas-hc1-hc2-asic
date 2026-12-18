@@ -196,7 +196,23 @@ All 6 architectures compute the exact `16 × 64` Layer-0 $W_Q$ real-weight matri
 **Key Silicon Takeaways**:
 - **Removing writeability (`arch2` Mask-ROM vs. `arch1` Reg-SRAM)**: Cuts standard-cell area by **5.01×**, routed die area by **4.81×**, and wirelength by **5.16×** at the same 64-cycle schedule (and even compared against a single 8 KB SG13G2 hard 6T SRAM macro at `0.258 mm²`, synthesized Mask-ROM logic eliminates write periphery and scales down cleanly for small blocks).
 - **CSE vs. CSD (`arch5` vs. `arch4`, Formality `2,564/2,564` proved bit-exact)**: Cuts area by **-14.1%** (`-20,805` cells), boosts SS $F_{\max}$ by **+14.0%** (`94.63 → 107.86 MHz`), and lowers pre-route power by **-20.3%**.
-- **Taalas HC1 3b+6b Hardwired CSE (`arch5b`) decisively wins on every physical axis**: Compared to 64-cycle programmable `arch1_sram_mac`, `arch5b` uses **31.2% less routed die area** (`2.280` vs. `3.312 mm²`) and **28.6% less wirelength** (`3.26` vs. `4.56 m`), is the **only** routed architecture to close 20 ns (50 MHz) setup timing across all 3 corners (`SS +2.55 ns / 57.32 MHz`, `TT +2.18 ns`, `FF +1.99 ns`), delivers **166.6× higher compute density** (`25.74` vs. `0.154 GMAC/s/mm²`), and achieves **`5.35 pJ/MAC`** post-extraction energy (`274 mW` total at 50 MHz TT; *whereas time-multiplexed `arch1`–`arch3` incur severe default-0.2 toggle switching across wide mux-trees in OpenSTA static power analysis*). *(Honest signoff note: `arch5b` met FF `+0.0012 ns` and TT `+0.0528 ns` hold, with `-0.2989 ns` residual SS hold requiring one post-route hold-ECO pass before tapeout.)*
+- **Taalas HC1 3b+6b Hardwired CSE (`arch5b`) decisively wins on every physical axis**: Compared to 64-cycle programmable `arch1_sram_mac`, `arch5b` uses **31.2% less routed die area** (`2.280` vs. `3.312 mm²`) and **28.6% less wirelength** (`3.26` vs. `4.56 m`), is the **only** routed architecture to close 20 ns (50 MHz) setup timing across all 3 corners, delivers **166.6× higher compute density** (`25.74` vs. `0.154 GMAC/s/mm²`), and achieves **`5.35 pJ/MAC`** post-extraction energy.
+
+### 6.3 Full Tapeout-Grade Physical Signoff of Winning Taalas HC1 Hardwired Tile (`arch5b_hc1_3b6b_cse`)
+
+Receipt: [`results/taalas_20261218_arch5b_full_signoff.json`](../results/taalas_20261218_arch5b_full_signoff.json).
+
+To close the residual SS hold noted in Section 6.2 and verify full tapeout-grade signoff end-to-end on real SG13G2 silicon, `arch5b_hc1_3b6b_cse` (`49,587` real-weight cells, `1540 × 1540 um = 2.3716 mm²` die) was taken through full SG13G2 PDN generation, 2-pass multi-corner Hold-ECO (post-CTS + post-GRT), 0-DRC Detailed Route, OpenRCX `routed.spef`, PDNSim static IR/EM, Synopsys Formality post-route equivalence, and VCS post-route gate-level simulation:
+
+- **PDN & 0-DRC Detailed Route**: `TopMetal1`/`TopMetal2` core ring + stripes + `Metal1` followpins (`0` failed vias, `VDD` & `VSS` 100% connected), **`0 DRC`** in 4 iterations (`drc.rpt = 0 bytes`, `design_is_routed = true`), `3.298 m` wirelength, `333,789` vias, `0` partially unannotated drivers (`100%` of real signal/clock nets annotated; only 308 floating CTS `clkload*` dummy cells unannotated).
+- **3-Corner Post-Extraction STA @ 20 ns (50 MHz) — 6 / 6 Strictly MET**:
+  - **SS (`1.08V, 125C`)**: Setup **`+2.7946 ns` (`58.12 MHz`)**, Hold **`+0.3149 ns`** (Recovery `+13.7871 ns`, Removal `+0.3340 ns`) — **MET**
+  - **TT (`1.20V, 25C`)**: Setup **`+9.2748 ns` (`93.24 MHz`)**, Hold **`+0.3076 ns`** (Recovery `+13.5704 ns`, Removal `+0.5799 ns`) — **MET**
+  - **FF (`1.32V, -40C`)**: Setup **`+13.2575 ns` (`148.31 MHz`)**, Hold **`+0.1946 ns`** (Recovery `+13.4632 ns`, Removal `+0.7207 ns`) — **MET**
+- **Power, Static IR Drop & EM (`TT 1.20V`, 140 µm bump grid matching T6)**: Total power **`272 mW`** (`5.31 pJ/MAC`, `59.51 GMAC/s` @ SS 58.12 MHz, `25.09 GMAC/s/mm²`). **`VDD`**: avg drop `1.02 mV`, worst **`28.1 mV (2.34%)`**, peak branch current `0.915 mA` (`262,177` resistors). **`VSS`**: avg drop `1.04 mV`, worst **`41.5 mV (3.46%)`**, peak branch current `1.20 mA` (`253,439` resistors) — both `< 5%` static IR spec.
+- **Post-Route Formal Equivalence & Gate-Level Simulation**:
+  - **Synopsys Formality `X-2025.06` (`mapped.v === routed.v`)**: **`2,548 / 2,548` compare points PASSED** (`385` ports + `2,163` DFFs, `0` Failing, `0` Aborted — **`Verification SUCCEEDED`**), proving PDN + CTS + 2-pass Hold-ECO + 0-DRC DRT preserved exact gate-level logic.
+  - **VCS Post-Route Gate-Level Simulation (`routed.v` vs Golden RTL)**: **`POSTROUTE_GLS_BITEXACT_PASS`** (`217` cycles, `3,472` 24-bit outputs = **`83,328 / 83,328` bits exact**, `0` errors).
 
 ---
 
@@ -223,8 +239,16 @@ Receipt: [`results/taalas_20261218_t6_shift320_grt_baseline.json`](../results/ta
   - Completed entire full-chip **Pin Access** (`100k → 200k → 300k → 400k → 500k+` groups).
   - Completed full-chip **Guide & RPin Query** (`2m 16s`, peak `12,280 MB` within 16 GiB file-backed cap).
   - Completed full-chip **Track Assignment** (`1h 23m 48s`, **`11,350,170`** metal wire segments across 29 frboxes: `3,357,565 + 1,789,635` vertical and `5,228,144 + 974,826` horizontal).
-  - Entered **`[INFO DRT-0194] Start detail routing.` → `[INFO DRT-0195] Start 0th optimization iteration.`** and is actively running (`Rsl`, `127% CPU`, `10.04 GiB` RSS, `MemAvailable = 20 GiB`, zero pauses).
-- **Automated Post-DRT Signoff Handoff**: `grid20/standby` (`PID 31343`) remains live and armed to run certified `extracted` (OpenRCX `routed.spef`, 0 unannotated drivers, 3-corner SS/TT/FF 20 ns STA, `routed_receipt.py --extracted`) and static `power_VDD`/`power_VSS` (PDNSim IR/EM via `check_power.py`) automatically once `PID 17830` writes `route_detail.odb` and empty `drc.rpt`. All short-lived experiment jobs on `rgsver` have exited cleanly to dedicate maximum memory headroom to `PID 17830`.
+  - Entered **`[INFO DRT-0194] Start detail routing.` → `[INFO DRT-0195] Start 0th optimization iteration.`** and is actively running at **~200% real user CPU** (`Rsl`, `utime` +600 ticks/3s, `VmRSS ~4.2 GiB` file-backed tcmalloc `VmSize 23.7 GiB`, `VmSwap 4.3 MB` zero swap thrash, `MemAvailable = 10–22 GiB`, zero pauses under `t6_guard`).
+- **Automated Post-DRT Signoff Handoff & Honest Multi-Day Timeline**: `grid20/standby` (`PID 31343`) → `grid20/certified/detail.sh` remains live and armed to run certified `extracted` (OpenRCX `routed.spef`, 0 unannotated drivers, 3-corner SS/TT/FF 20 ns STA, `routed_receipt.py --extracted`) and static `power_VDD`/`power_VSS` (PDNSim IR/EM via `check_power.py`) automatically once `PID 17830` writes `route_detail.odb` and empty `drc.rpt`. Based on empirical measurements from the sister `balance` run on the identical 52.7 mm² 118-SRAM design (`89h02m CPU` / `24h12m` wall on `-threads 3` for iteration 0 alone; `2,304,809 → 1,722,087 → 1,599,435 → 785,827 → 565,817` violations across iterations 0–4 totaling ~370 CPU-hours), 2-thread full-chip convergence requires **~40–45 wall-clock hours for iter 0** and **~10–14 days** to reach 0 DRC.
+
+### 7.3 Forensic Root-Cause Audit of Full-Chip Metal2 Shorts, KV SRAM Pin Access & Macro Congestion
+
+Receipt: [`results/taalas_20261218_fullchip_drc_forensics.json`](../results/taalas_20261218_fullchip_drc_forensics.json).
+
+1. **Metal2 Congestion Dominance (`79.3%` of Residual DRC)**: Forensic parsing of `balance/drc.rpt-4.rpt` (`20,221` markers; OpenROAD caps `Short` and `Metal Spacing` reports at `10,000` each) shows **`16,040 / 20,221` (`79.3%`)** on `Metal2` (`Metal2 Spacing = 8,990`, `Metal2 Short = 7,009`), followed by `Metal3 Short = 2,004`, `Metal5 Short = 574`, `Metal4 Spacing = 438`, `Via2 Cut Short = 74`. Of all markers, **`96.8%` (`19,575`)** are `SIG_vs_SIG` in dense zero-padding standard-cell corridors (`X ∈ [0, 5000]`, `Y ∈ [2000, 3000]` & `[5500, 6500]`, 68% core util, `3.12M` Metal2 guides while `Metal4`/`Metal5` sit at only `19.1%`/`22.9%` global usage), and **`3.2%` (`646`)** are `PDN_vs_SIG` where vertical `TopMetal1→Metal1` PDN via stacks intersect `Metal2` at the `7.56 um` followpin pitch.
+2. **SRAM Off-Grid Pin Access (`DRT-0418`)**: `shift320/pd/route_detail.log` recorded **`1,001+` `DRT-0418`** off-grid terminal warnings (capped at 1,000) across `21+` `R0`-oriented macros (`embeddings` 4 × 52 = 208; `kv_group[0]` banks 8..15 = 376; `kv_group[1]` banks 8..15 = 376; `kv_group[2]` 40+ before cap), caused by `flow.tcl`'s `540.00 um` macro column pitch being non-commensurate with IHP SG13G2's `0.42 um` `Metal2` track pitch (`540 mod 0.42 = 0.30 um`).
+3. **Verified Physical Recipe for Next Full-Chip Respin** *(without disturbing active `PID 17830`)*: (a) snap macro column pitch to `lcm(0.42, 0.48) = 3.36 um` (e.g., `540.96 um`) and verify all `R0`/`R180` SRAM pin offsets; (b) apply `-pad_left 1 -pad_right 1` cell padding in dense macro corridors; (c) apply conservative `Metal2=0.45 / Metal3=0.25` GRT reservation (zero capacity inflation) to utilize empty `Metal4`/`Metal5` — the exact method proven **0-DRC on 16 / 16** SG13G2 blocks in Sections 4 and 6.
 
 ---
 
@@ -257,3 +281,5 @@ Receipt: [`results/taalas_20261218_t6_shift320_grt_baseline.json`](../results/ta
   - `taalas_20261218_weight_arch_sg13g2.json`
   - `taalas_20261218_scaling_analysis.json`
   - `taalas_20261218_t6_shift320_grt_baseline.json`
+  - `taalas_20261218_arch5b_full_signoff.json`
+  - `taalas_20261218_fullchip_drc_forensics.json`

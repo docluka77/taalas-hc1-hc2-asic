@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-18",
+  "host": "rgsver (node02)",
+  "module": "arch5b_hc1_3b6b_cse",
+  "description": "Taalas HC1 3-bit Base + 6-bit Outlier Hardwired CSE Matrix Core (Real Stories260K Layer-0 W_Q 16x64 weights)",
+  "pdk": "IHP SG13G2 130nm",
+  "target_clock_ns": 20.0,
+  "physical_signoff": {
+    "die_area_um2": 2371600.0,
+    "die_area_mm2": 2.3716,
+    "core_area_um2": 2220100.0,
+    "design_area_um2": 660322.0,
+    "core_utilization_pct": 30.0,
+    "pdn_layers": "TopMetal1/TopMetal2 core ring (5um width, 2um spacing, 4.5um offset) + TopMetal1/TopMetal2 stripes + Metal1 followpins (7.56um pitch)",
+    "pdn_failed_vias": 0,
+    "pdn_vdd_connected": true,
+    "pdn_vss_connected": true,
+    "drt_iterations": 4,
+    "drc_violations": 0,
+    "drc_report_bytes": 0,
+    "design_is_routed": true,
+    "wirelength_um": 3298396,
+    "wirelength_by_layer_um": {
+      "Metal1": 9943,
+      "Metal2": 840179,
+      "Metal3": 1225976,
+      "Metal4": 979231,
+      "Metal5": 243066,
+      "TopMetal1": 0,
+      "TopMetal2": 0
+    },
+    "via_count": 333789,
+    "openrcx_spef_bytes": 47185920,
+    "openrcx_partially_unannotated_drivers": 0,
+    "openrcx_real_signal_unannotated_drivers": 0,
+    "openrcx_floating_cts_clkload_dummies": 308
+  },
+  "post_route_3corner_sta_20ns": {
+    "ss_1p08V_125C": {
+      "setup_slack_ns": 2.7946,
+      "fmax_mhz": 58.12,
+      "hold_slack_ns": 0.3149,
+      "recovery_slack_ns": 13.7871,
+      "removal_slack_ns": 0.3340,
+      "all_met": true
+    },
+    "tt_1p20V_25C": {
+      "setup_slack_ns": 9.2748,
+      "fmax_mhz": 93.24,
+      "hold_slack_ns": 0.3076,
+      "recovery_slack_ns": 13.5704,
+      "removal_slack_ns": 0.5799,
+      "all_met": true
+    },
+    "ff_1p32V_m40C": {
+      "setup_slack_ns": 13.2575,
+      "fmax_mhz": 148.31,
+      "hold_slack_ns": 0.1946,
+      "recovery_slack_ns": 13.4632,
+      "removal_slack_ns": 0.7207,
+      "all_met": true
+    }
+  },
+  "post_route_power_tt_50mhz": {
+    "internal_mw": 83.1,
+    "switching_mw": 189.0,
+    "leakage_uw": 9.04,
+    "total_mw": 272.0,
+    "energy_pj_per_mac": 5.31,
+    "ss_throughput_gmac_s": 59.51,
+    "ss_density_gmac_s_per_mm2": 25.09
+  },
+  "pdnsim_static_ir_em_tt_1p20V_bumps140um": {
+    "VDD": {
+      "supply_v": 1.20,
+      "avg_ir_drop_mv": 1.02,
+      "worst_ir_drop_mv": 28.1,
+      "worst_ir_drop_pct": 2.34,
+      "worst_voltage_v": 1.1719,
+      "max_branch_current_ma": 0.915,
+      "avg_branch_current_ua": 11.7,
+      "resistors": 262177
+    },
+    "VSS": {
+      "supply_v": 0.0,
+      "avg_ir_drop_mv": 1.04,
+      "worst_ir_drop_mv": 41.5,
+      "worst_ir_drop_pct": 3.46,
+      "worst_voltage_v": 0.0415,
+      "max_branch_current_ma": 1.20,
+      "avg_branch_current_ua": 11.8,
+      "resistors": 253439
+    }
+  },
+  "post_route_equivalence_and_gls": {
+    "formality_mapped_vs_routed": {
+      "tool": "Synopsys Formality X-2025.06",
+      "verdict": "Verification SUCCEEDED",
+      "passing_compare_points": 2548,
+      "ports_passing": 385,
+      "dffs_passing": 2163,
+      "failing": 0,
+      "aborted": 0
+    },
+    "vcs_post_route_gls_vs_golden_rtl": {
+      "tool": "Synopsys VCS X-2025.06-SP1",
+      "verdict": "POSTROUTE_GLS_BITEXACT_PASS",
+      "vectors_checked": 217,
+      "outputs_24b_checked": 3472,
+      "bits_checked": 83328,
+      "bit_errors": 0,
+      "cpu_time_s": 2.04
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-18",
+  "host": "rgsver (node02)",
+  "design": "taalas_stories260k_top (INT10, 52.694212 mm2, 118 SRAM macros, 43,303 reg clock endpoints, 1,000,625 nets)",
+  "active_t6_shift320_drt": {
+    "pid": 17830,
+    "threads": 2,
+    "cpuset": "62,63",
+    "memory_cap": "16 GiB cgroup + file-backed tcmalloc (VmSize 23.7 GiB, VmSwap 4.3 MB)",
+    "watchdog": "t6_guard (tmux $WORK/taalas.sock)",
+    "automated_post_drt_relay": "grid20/standby (PID 31343) -> grid20/certified/detail.sh (OpenRCX routed.spef, 0 unannotated, 3-corner SS/TT/FF 20ns STA, routed_receipt.py --extracted, power_VDD, power_VSS)",
+    "milestones_completed": {
+      "pin_access": "4h20m46s elapsed (6h09m07s CPU)",
+      "guide_and_rpin_query": "2m16s elapsed (peak 12,280 MB)",
+      "track_assignment": "1h23m48s elapsed (11,350,170 metal wire segments across 29 frboxes)",
+      "detail_routing_status": "Actively running 0th optimization iteration at ~200% real user CPU, 0 pauses"
+    },
+    "global_route_layer_usage_pct": {
+      "Metal2": 37.34,
+      "Metal3": 41.00,
+      "Metal4": 19.12,
+      "Metal5": 22.88,
+      "TopMetal1": 17.72,
+      "TopMetal2": 11.05,
+      "total": 29.71,
+      "total_overflow": 0,
+      "global_wirelength_um": 154923715
+    },
+    "shift320_drt0418_offgrid_pin_audit": {
+      "warning_count_logged": 1001,
+      "capped_by_openroad_limit": true,
+      "distinct_macros_before_cap": 21,
+      "by_family_before_cap": {
+        "embeddings_R0_4x52": 208,
+        "kv_group0_R0_banks8_15_8x47": 376,
+        "kv_group1_R0_banks8_15_8x47": 376,
+        "kv_group2_before_1000_cap": 40
+      },
+      "root_cause": "flow.tcl macro column pitch 540.00 um is non-commensurate with SG13G2 Metal2 vertical track pitch 0.42 um (540 mod 0.42 = 0.30 um), leaving R0-oriented SRAM pins off track center except kv_group[1] banks 1/9 where +/-320 nm shift centered control & clock pins."
+    }
+  },
+  "empirical_fullchip_drt_convergence_and_drc_forensics_from_balance": {
+    "source_log": "runs/stories_openroad/full1/clock2/balance/route_detail.log (same 52.7 mm2 118-SRAM netlist, -threads 3)",
+    "iteration_trajectory": [
+      {"iter": 0, "violations": 2304809, "cpu_time": "89:02:42", "elapsed": "24:12:54"},
+      {"iter": 1, "violations": 1722087, "cpu_time": "79:39:10", "elapsed": "20:41:57"},
+      {"iter": 2, "violations": 1599435, "cpu_time": "74:22:38", "elapsed": "18:47:30"},
+      {"iter": 3, "violations": 785827,  "cpu_time": "75:15:35", "elapsed": "19:26:16"},
+      {"iter": 4, "violations": 565817,  "cpu_time": "50:45:17", "elapsed": "37:40:34"}
+    ],
+    "estimated_t6_shift320_wall_time_2threads": "~40-45 hours per early optimization iteration; multi-day (~10-14 days) full convergence to 0 DRC",
+    "iter4_drc_rpt_forensic_breakdown": {
+      "sampled_markers_total": 20221,
+      "openroad_per_type_report_cap": 10000,
+      "metal2_share_pct": 79.32,
+      "by_type_and_layer_top8": {
+        "Metal2_Metal_Spacing": 8990,
+        "Metal2_Short": 7009,
+        "Metal3_Short": 2004,
+        "Metal5_Short": 574,
+        "Metal4_Metal_Spacing": 438,
+        "Metal4_Short": 373,
+        "Metal3_Metal_Spacing": 352,
+        "Via2_Cut_Short": 74
+      },
+      "sig_vs_sig_markers": 19575,
+      "pdn_vs_sig_markers": 646,
+      "pdn_vs_sig_root_cause": "Vertical TopMetal1->Metal1 PDN via stacks intersecting Metal2 at the 7.56 um followpin stripe pitch",
+      "spatial_hotspots_um": "Dense zero-padding standard-cell corridors X in [0, 5000], Y in [2000, 3000] and [5500, 6500] (68% utilization, 0 cell padding, 3.12M Metal2 guides vs underutilized Metal4 19.1% / Metal5 22.9%)"
+    }
+  },
+  "verified_next_respin_physical_recipe": [
+    "Snap SRAM macro X pitch to integer multiple of lcm(Metal2_pitch=0.42um, CoreSite=0.48um) = 3.36 um (e.g. 540.96 um) and verify R0/R180 pin-track alignment to eliminate DRT-0418 off-grid pin jogs.",
+    "Apply horizontal standard-cell padding (-pad_left 1 -pad_right 1) in dense macro channels to prevent 0-gap Metal1->Via1->Metal2 pin crowding.",
+    "Apply conservative lower-layer GRT reservation (Metal2 0.45, Metal3 0.25, zero capacity inflation) to offload long routes onto underutilized Metal4 (19%) and Metal5 (23%) — proven 0-DRC on 16/16 SG13G2 blocks."
+  ]
+}
