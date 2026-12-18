@@ -21,10 +21,15 @@ module taalas_hc2_multichip_cluster_top #(
     parameter int NUM_PORTS   = 4,
     parameter int NUM_BANKS   = 16,
     parameter int BANK_DEPTH  = 16,
+    parameter int MAX_USERS   = 16,
+    parameter int POS_W       = 8,
     parameter int NUM_EXPERTS = 16,
     parameter int DIM_GATE    = 8,
     parameter int BLOCK_SIZE  = 8,
-    parameter int NUM_LANES   = 2
+    parameter int NUM_LANES   = 2,
+    localparam int USER_W      = (MAX_USERS > 1) ? $clog2(MAX_USERS) : 1,
+    localparam int USER_PORT_W = (USER_W < 4) ? 4 : USER_W,
+    localparam int DIE_SEL_W   = (NUM_CHIPS > 1) ? $clog2(NUM_CHIPS) : 1
 ) (
     input  logic                                clk,
     input  logic                                rst_n,
@@ -37,22 +42,27 @@ module taalas_hc2_multichip_cluster_top #(
     // Cluster Ingress Token Stream (Into Die 0 of Multi-Chip Pipeline)
     input  logic                                cluster_tok_valid_i,
     input  logic [7:0]                          cluster_tok_id_i,
-    input  logic [3:0]                          cluster_user_id_i,
-    input  logic [7:0]                          cluster_tok_pos_i,
+    input  logic [USER_PORT_W-1:0]              cluster_user_id_i,
+    input  logic [POS_W-1:0]                    cluster_tok_pos_i,
     input  logic [63:0]                         cluster_tok_latent_i, // {k_t^R[15:0], c_t^KV[47:0]}
     input  logic [DIM_GATE*4-1:0]               cluster_act_mxfp4_i,
     input  logic [7:0]                          cluster_act_e8m0_i,
     output logic                                cluster_tok_ready_o,
 
+    // Per-User Dynamic Pause/Resume, Slot Clear, & Per-Die SRAM Diagnostic Select
+    input  logic [MAX_USERS-1:0]                cluster_usr_pause_i      = '0,
+    input  logic [MAX_USERS-1:0]                cluster_user_slot_clear_i = '0,
+    input  logic [DIE_SEL_W-1:0]                sram_diag_die_i          = '0,
+
     // Per-Link C2C 112G SerDes Bit-Error Injection (Links 0..NUM_CHIPS-1)
     input  logic [NUM_CHIPS-1:0]                c2c_link_err_inj_i,
 
-    // Direct 4-Port 3D-SRAM Fabric & SECDED Diagnostic Access (Die 0)
+    // Direct 4-Port 3D-SRAM Fabric & SECDED Diagnostic Access (Selected Die)
     input  logic                                sram_diag_en_i,
     input  logic [NUM_PORTS-1:0]                sram_port_req_valid_i,
     input  logic [NUM_PORTS-1:0]                sram_port_req_we_i,
-    input  logic [NUM_PORTS*4-1:0]              sram_port_user_id_i,
-    input  logic [NUM_PORTS*8-1:0]              sram_port_token_pos_i,
+    input  logic [NUM_PORTS*USER_PORT_W-1:0]    sram_port_user_id_i,
+    input  logic [NUM_PORTS*POS_W-1:0]          sram_port_token_pos_i,
     input  logic [NUM_PORTS*4-1:0]              sram_port_head_sub_i,
     input  logic [NUM_PORTS*64-1:0]             sram_port_wdata_i,
     input  logic                                sram_err_inj_en_i,
@@ -74,6 +84,11 @@ module taalas_hc2_multichip_cluster_top #(
     output logic [63:0]                         cluster_out_flit_o,
     output logic [7:0]                          cluster_out_seq_o,
     output logic [31:0]                         cluster_out_fp32_o,
+    output logic [USER_PORT_W-1:0]              cluster_out_user_o,
+    output logic [POS_W-1:0]                    cluster_out_pos_o,
+    output logic                                cluster_out_ded_fault_o,
+    output logic [MAX_USERS-1:0]                cluster_user_quarantined_o,
+    output logic [NUM_CHIPS*NUM_LANES*32-1:0]   cluster_all_die_fp32_o,
 
     // Per-Die MoE & C2C LLR Cluster Telemetry Outputs
     output logic [NUM_CHIPS*16-1:0]             die_active_experts_o,
@@ -86,6 +101,7 @@ module taalas_hc2_multichip_cluster_top #(
     output logic [15:0]                         cluster_llr_replays_o,
     output logic [15:0]                         cluster_crc_errors_o,
     output logic [15:0]                         cluster_sec_fixes_o,
+    output logic [15:0]                         cluster_ded_errors_o,
     output logic [31:0]                         cluster_gated_expert_cycles_o
 );
 
@@ -95,11 +111,17 @@ module taalas_hc2_multichip_cluster_top #(
     // Each link permits one outstanding new flit. Keep its token context through
     // ACK/replay, and enqueue that context with the flit on the receiving die.
     typedef struct packed {
-        logic [3:0] user_id;
-        logic [7:0] position, token_id, exponent;
-        logic [DIM_GATE*4-1:0] activation;
+        logic                   fault_ded;
+        logic [USER_PORT_W-1:0] user_id;
+        logic [POS_W-1:0]       position;
+        logic [7:0]             token_id;
+        logic [7:0]             exponent;
+        logic [DIM_GATE*4-1:0]  activation;
     } token_context_t;
     token_context_t inflight_ctx [0:NUM_CHIPS-1];
+    logic [MAX_USERS-1:0]  user_quarantined_q;
+    logic [USER_W-1:0]     die_rd_user_q [0:NUM_CHIPS-1][0:NUM_PORTS-1];
+    logic [NUM_PORTS-1:0]  die_rd_valid_q [0:NUM_CHIPS-1];
     logic                  die_in_valid      [0:NUM_CHIPS-1];
     logic [63:0]           die_in_flit       [0:NUM_CHIPS-1];
     logic [7:0]            die_in_seq        [0:NUM_CHIPS-1];
@@ -164,7 +186,29 @@ module taalas_hc2_multichip_cluster_top #(
             die_tx_rdy_vec[i] = die_c2c_tx_ready[i] && (die_c2c_unacked[i] == 5'd0);
         end
     end
-    assign cluster_tok_ready_o = (&die_fifo_ready) && (&die_tx_rdy_vec);
+    assign cluster_tok_ready_o = (&die_fifo_ready) && (&die_tx_rdy_vec) &&
+                                 (!cluster_usr_pause_i[cluster_user_id_i[USER_W-1:0]]);
+    assign cluster_user_quarantined_o = user_quarantined_q;
+
+    // Track per-user DED quarantine across all dies; clear on slot clear.
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            user_quarantined_q <= '0;
+        end else begin
+            logic [MAX_USERS-1:0] next_q;
+            next_q = user_quarantined_q & (~cluster_user_slot_clear_i);
+            for (int i = 0; i < NUM_CHIPS; i++) begin
+                for (int p = 0; p < NUM_PORTS; p++) begin
+                    if (die_sram_ded[i][p] && die_rd_valid_q[i][p]) begin
+                        if (!cluster_user_slot_clear_i[die_rd_user_q[i][p]]) begin
+                            next_q[die_rd_user_q[i][p]] = 1'b1;
+                        end
+                    end
+                end
+            end
+            user_quarantined_q <= next_q;
+        end
+    end
 
     // -------------------------------------------------------------------------
     // 2. Multi-Chip Spatial Pipeline Generation (NUM_CHIPS HC2 Dies)
@@ -188,11 +232,12 @@ module taalas_hc2_multichip_cluster_top #(
             assign die_fifo_ready[c] = (hop_cnt_q < 4'd2);
 
             if (c == 0) begin : gen_die0_in
-                assign incoming_ctx = {cluster_user_id_i, cluster_tok_pos_i, cluster_tok_id_i,
+                assign incoming_ctx = {user_quarantined_q[cluster_user_id_i[USER_W-1:0]],
+                                       cluster_user_id_i, cluster_tok_pos_i, cluster_tok_id_i,
                                        cluster_act_e8m0_i, cluster_act_mxfp4_i};
                 assign die_in_valid[0] = cluster_tok_valid_i && cluster_tok_ready_o;
-                assign die_in_flit[0]  = cluster_tok_latent_i;
-                assign die_in_seq[0]   = cluster_tok_id_i;
+                assign die_in_flit[0]  = cluster_tok_valid_i ? cluster_tok_latent_i : 64'd0;
+                assign die_in_seq[0]   = cluster_tok_valid_i ? cluster_tok_id_i : 8'd0;
             end else begin : gen_dieN_in
                 assign incoming_ctx = inflight_ctx[c-1];
                 assign die_in_valid[c] = die_c2c_rx_valid[c-1];
@@ -202,6 +247,8 @@ module taalas_hc2_multichip_cluster_top #(
 
             assign hop_push_comb = die_in_valid[c] && (hop_cnt_q < 4'd8);
             assign hop_pop_comb  = (hop_cnt_q > 4'd0) && die_c2c_tx_ready[c] && (die_c2c_unacked[c] == 5'd0);
+            logic eff_fault_ded;
+            assign eff_fault_ded = issued_ctx.fault_ded || user_quarantined_q[issued_ctx.user_id[USER_W-1:0]];
 
             always_ff @(posedge clk or negedge rst_n) begin
                 if (!rst_n) begin
@@ -216,8 +263,9 @@ module taalas_hc2_multichip_cluster_top #(
                         hop_wr_ptr_q               <= hop_wr_ptr_q + 3'd1;
                     end
                     if (hop_pop_comb) begin
-                        inflight_ctx[c] <= issued_ctx;
-                        hop_rd_ptr_q <= hop_rd_ptr_q + 3'd1;
+                        inflight_ctx[c]           <= issued_ctx;
+                        inflight_ctx[c].fault_ded <= eff_fault_ded;
+                        hop_rd_ptr_q              <= hop_rd_ptr_q + 3'd1;
                     end
                     case ({hop_push_comb, hop_pop_comb})
                         2'b10: hop_cnt_q <= hop_cnt_q + 4'd1;
@@ -228,38 +276,56 @@ module taalas_hc2_multichip_cluster_top #(
             end
 
             // H1: Disaggregated 3D-SRAM KV & DeepSeek-R1 MLA Latent Cache Fabric
-            logic [NUM_PORTS-1:0]    loc_sram_val;
-            logic [NUM_PORTS-1:0]    loc_sram_we;
-            logic [NUM_PORTS*4-1:0]  loc_sram_usr;
-            logic [NUM_PORTS*8-1:0]  loc_sram_pos;
-            logic [NUM_PORTS*4-1:0]  loc_sram_head;
-            logic [NUM_PORTS*64-1:0] loc_sram_wdat;
-            logic                    loc_err_en;
-            logic [1:0]              loc_err_port;
-            logic [5:0]              loc_err_bit;
-            logic                    loc_err_dbl;
+            logic                            die_diag_sel;
+            logic [NUM_PORTS-1:0]            loc_sram_val;
+            logic [NUM_PORTS-1:0]            loc_sram_we;
+            logic [NUM_PORTS*USER_PORT_W-1:0] loc_sram_usr;
+            logic [NUM_PORTS*POS_W-1:0]      loc_sram_pos;
+            logic [NUM_PORTS*4-1:0]          loc_sram_head;
+            logic [NUM_PORTS*64-1:0]         loc_sram_wdat;
+            logic                            loc_err_en;
+            logic [1:0]                      loc_err_port;
+            logic [5:0]                      loc_err_bit;
+            logic                            loc_err_dbl;
 
-            assign loc_sram_val  = (c == 0 && sram_diag_en_i) ? sram_port_req_valid_i : {3'b000, hop_pop_comb};
-            assign loc_sram_we   = (c == 0 && sram_diag_en_i) ? sram_port_req_we_i    : 4'b0001;
-            assign loc_sram_usr  = (c == 0 && sram_diag_en_i) ? sram_port_user_id_i   : {NUM_PORTS{issued_ctx.user_id}};
-            assign loc_sram_pos  = (c == 0 && sram_diag_en_i) ? sram_port_token_pos_i : {NUM_PORTS{issued_ctx.position}};
-            assign loc_sram_head = (c == 0 && sram_diag_en_i) ? sram_port_head_sub_i  : 16'h3210;
-            assign loc_sram_wdat = (c == 0 && sram_diag_en_i) ? sram_port_wdata_i     : {4{issued_flit}};
-            assign loc_err_en    = (c == 0 && sram_diag_en_i) ? sram_err_inj_en_i     : 1'b0;
-            assign loc_err_port  = (c == 0 && sram_diag_en_i) ? sram_err_inj_port_i   : 2'd0;
-            assign loc_err_bit   = (c == 0 && sram_diag_en_i) ? sram_err_inj_bit_i    : 6'd0;
-            assign loc_err_dbl   = (c == 0 && sram_diag_en_i) ? sram_err_inj_double_i : 1'b0;
+            assign die_diag_sel  = sram_diag_en_i && (sram_diag_die_i == DIE_SEL_W'(c));
+            assign loc_sram_val  = die_diag_sel ? sram_port_req_valid_i : {{(NUM_PORTS-1){1'b0}}, (hop_pop_comb && !eff_fault_ded)};
+            assign loc_sram_we   = die_diag_sel ? sram_port_req_we_i    : {{(NUM_PORTS-1){1'b0}}, 1'b1};
+            assign loc_sram_usr  = die_diag_sel ? sram_port_user_id_i   : {NUM_PORTS{issued_ctx.user_id}};
+            assign loc_sram_pos  = die_diag_sel ? sram_port_token_pos_i : {NUM_PORTS{issued_ctx.position}};
+            assign loc_sram_head = die_diag_sel ? sram_port_head_sub_i  : 16'h3210;
+            assign loc_sram_wdat = die_diag_sel ? sram_port_wdata_i     : {NUM_PORTS{issued_flit}};
+            assign loc_err_en    = die_diag_sel ? sram_err_inj_en_i     : 1'b0;
+            assign loc_err_port  = die_diag_sel ? sram_err_inj_port_i   : 2'd0;
+            assign loc_err_bit   = die_diag_sel ? sram_err_inj_bit_i    : 6'd0;
+            assign loc_err_dbl   = die_diag_sel ? sram_err_inj_double_i : 1'b0;
+
+            always_ff @(posedge clk or negedge rst_n) begin
+                if (!rst_n) begin
+                    die_rd_valid_q[c] <= '0;
+                    for (int p = 0; p < NUM_PORTS; p++) die_rd_user_q[c][p] <= '0;
+                end else begin
+                    for (int p = 0; p < NUM_PORTS; p++) begin
+                        die_rd_valid_q[c][p] <= die_sram_grant[c][p] && !loc_sram_we[p];
+                        if (die_sram_grant[c][p] && !loc_sram_we[p]) begin
+                            die_rd_user_q[c][p] <= loc_sram_usr[p*USER_PORT_W +: USER_W];
+                        end
+                    end
+                end
+            end
 
             taalas_hc2_disagg_sram_fabric #(
                 .NUM_PORTS (NUM_PORTS),
                 .NUM_BANKS (NUM_BANKS),
-                .BANK_DEPTH(BANK_DEPTH)
+                .BANK_DEPTH(BANK_DEPTH),
+                .MAX_USERS (MAX_USERS),
+                .POS_W     (POS_W)
             ) u_disagg_sram (
                 .clk                  (clk),
                 .rst_n                (rst_n),
                 .mla_mode_en_i        (mla_mode_en_i),
                 .ret_sleep_i          (1'b0),
-                .user_slot_clear_i    (16'h0000),
+                .user_slot_clear_i    (cluster_user_slot_clear_i),
                 .port_req_valid_i     (loc_sram_val),
                 .port_req_we_i        (loc_sram_we),
                 .port_user_id_i       (loc_sram_usr),
@@ -374,7 +440,7 @@ module taalas_hc2_multichip_cluster_top #(
                 .clk                (clk),
                 .rst_n              (rst_n),
                 .tx_flit_valid_i    (hop_pop_comb),
-                .tx_flit_data_i     (issued_flit),
+                .tx_flit_data_i     (eff_fault_ded ? 64'd0 : issued_flit),
                 .tx_flit_ready_o    (die_c2c_tx_ready[c]),
                 .rx_flit_valid_o    (die_c2c_rx_valid[c]),
                 .rx_flit_data_o     (die_c2c_rx_data[c]),
@@ -408,31 +474,45 @@ module taalas_hc2_multichip_cluster_top #(
     // -------------------------------------------------------------------------
     // 3. Cluster Egress, 3D-SRAM Diagnostic Mux & Multi-Die Telemetry Reduction
     // -------------------------------------------------------------------------
-    assign sram_port_grant_o        = die_sram_grant[0];
-    assign sram_port_phys_bank_o    = die_sram_pbank[0];
-    assign sram_port_resp_valid_o   = die_sram_rvalid[0];
-    assign sram_port_resp_rdata_o   = die_sram_rdata[0];
-    assign sram_port_sec_err_o      = die_sram_sec[0];
-    assign sram_port_ded_err_o      = die_sram_ded[0];
-    assign sram_kv_compress_ratio_o = die_sram_comp_rat[0];
+    assign sram_port_grant_o        = die_sram_grant[sram_diag_die_i];
+    assign sram_port_phys_bank_o    = die_sram_pbank[sram_diag_die_i];
+    assign sram_port_resp_valid_o   = die_sram_rvalid[sram_diag_die_i];
+    assign sram_port_resp_rdata_o   = die_sram_rdata[sram_diag_die_i];
+    assign sram_port_sec_err_o      = die_sram_sec[sram_diag_die_i];
+    assign sram_port_ded_err_o      = die_sram_ded[sram_diag_die_i];
+    assign sram_kv_compress_ratio_o = die_sram_comp_rat[sram_diag_die_i];
 
     // On a clean link the payload arrives one edge before the final MAC
     // result. A replay delays the payload; the single-outstanding link keeps
     // this token's MAC result until the next token can complete.
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            cluster_out_valid_o <= 1'b0;
-            cluster_out_flit_o  <= '0;
-            cluster_out_seq_o   <= '0;
+            cluster_out_valid_o     <= 1'b0;
+            cluster_out_flit_o      <= '0;
+            cluster_out_seq_o       <= '0;
+            cluster_out_user_o      <= '0;
+            cluster_out_pos_o       <= '0;
+            cluster_out_ded_fault_o <= 1'b0;
         end else begin
             cluster_out_valid_o <= die_c2c_rx_valid[NUM_CHIPS-1];
             if (die_c2c_rx_valid[NUM_CHIPS-1]) begin
-                cluster_out_flit_o <= die_c2c_rx_data[NUM_CHIPS-1];
-                cluster_out_seq_o  <= die_c2c_rx_seq[NUM_CHIPS-1];
+                cluster_out_flit_o      <= inflight_ctx[NUM_CHIPS-1].fault_ded ? 64'd0 : die_c2c_rx_data[NUM_CHIPS-1];
+                cluster_out_seq_o       <= die_c2c_rx_seq[NUM_CHIPS-1];
+                cluster_out_user_o      <= inflight_ctx[NUM_CHIPS-1].user_id;
+                cluster_out_pos_o       <= inflight_ctx[NUM_CHIPS-1].position;
+                cluster_out_ded_fault_o <= inflight_ctx[NUM_CHIPS-1].fault_ded;
+            end else begin
+                cluster_out_ded_fault_o <= 1'b0;
             end
         end
     end
     assign cluster_out_fp32_o = die_mac_fp32[NUM_CHIPS-1][31:0];
+
+    always_comb begin
+        for (int i = 0; i < NUM_CHIPS; i++) begin
+            cluster_all_die_fp32_o[i*NUM_LANES*32 +: NUM_LANES*32] = die_mac_fp32[i];
+        end
+    end
 
     logic unused_sub_telemetry_q;
     always_ff @(posedge clk or negedge rst_n) begin
@@ -460,6 +540,7 @@ module taalas_hc2_multichip_cluster_top #(
         cluster_llr_replays_o         = 16'd0;
         cluster_crc_errors_o          = 16'd0;
         cluster_sec_fixes_o           = 16'd0;
+        cluster_ded_errors_o          = 16'd0;
         cluster_gated_expert_cycles_o = 32'd0;
         for (int i = 0; i < NUM_CHIPS; i++) begin
             die_active_experts_o[i*16 +: 16] = die_moe_act_mask[i];
@@ -470,6 +551,7 @@ module taalas_hc2_multichip_cluster_top #(
             cluster_llr_replays_o            = cluster_llr_replays_o + die_c2c_rep_cnt[i];
             cluster_crc_errors_o             = cluster_crc_errors_o  + die_c2c_crc_cnt[i];
             cluster_sec_fixes_o              = cluster_sec_fixes_o   + die_sram_sec_cnt[i];
+            cluster_ded_errors_o             = cluster_ded_errors_o  + die_sram_ded_cnt[i];
             cluster_gated_expert_cycles_o    = cluster_gated_expert_cycles_o + die_moe_cg_cycles[i];
         end
     end
@@ -510,6 +592,9 @@ module taalas_hc2_multichip_cluster_top #(
             PROP_HC2_CLUSTER_MOE_SAVINGS: assert (formal_moe_savings_ok);
             PROP_HC2_CLUSTER_MLA_8X_INVARIANT: assert (
                 formal_mla_8x_ok && (unused_sub_telemetry_q || !unused_sub_telemetry_q)
+            );
+            PROP_HC2_FAULT_RETIRE_ZERO: assert (
+                !(cluster_out_valid_o && cluster_out_ded_fault_o) || (cluster_out_flit_o == 64'd0)
             );
         end
     end

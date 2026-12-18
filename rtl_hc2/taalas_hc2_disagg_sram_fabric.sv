@@ -20,9 +20,12 @@ module taalas_hc2_disagg_sram_fabric #(
     parameter int NUM_BANKS  = 16,
     parameter int BANK_DEPTH = 64,
     parameter int MAX_USERS  = 16,
+    parameter int POS_W      = 8,
     parameter int DATA_WIDTH = 64,
     parameter int ECC_WIDTH  = 8,
-    parameter int RAW_WIDTH  = 72
+    parameter int RAW_WIDTH  = 72,
+    localparam int USER_W      = (MAX_USERS > 1) ? $clog2(MAX_USERS) : 1,
+    localparam int USER_PORT_W = (USER_W < 4) ? 4 : USER_W
 ) (
     input  logic                                clk,
     input  logic                                rst_n,
@@ -35,8 +38,8 @@ module taalas_hc2_disagg_sram_fabric #(
     // 4-Port Parallel Read/Write Crossbar Request Interface
     input  logic [NUM_PORTS-1:0]                port_req_valid_i,
     input  logic [NUM_PORTS-1:0]                port_req_we_i,
-    input  logic [NUM_PORTS*4-1:0]              port_user_id_i,       // 4-bit user context slot [0..15]
-    input  logic [NUM_PORTS*8-1:0]              port_token_pos_i,     // 8-bit token position / index
+    input  logic [NUM_PORTS*USER_PORT_W-1:0]    port_user_id_i,       // Per-user context slot [0..MAX_USERS-1]
+    input  logic [NUM_PORTS*POS_W-1:0]          port_token_pos_i,     // Token position / index [0..2^POS_W-1]
     input  logic [NUM_PORTS*4-1:0]              port_head_sub_i,      // 4-bit head/latent sub-channel
     input  logic [NUM_PORTS*DATA_WIDTH-1:0]     port_wdata_i,         // 64-bit KV or {k_t^R[15:0], c_t^KV[47:0]}
 
@@ -65,8 +68,8 @@ module taalas_hc2_disagg_sram_fabric #(
 
     localparam int ROW_W       = $clog2(BANK_DEPTH);
     localparam int BANK_W      = (NUM_BANKS > 1) ? $clog2(NUM_BANKS) : 1;
-    localparam int USER_W      = (MAX_USERS > 1) ? $clog2(MAX_USERS) : 1;
     localparam int TOTAL_WORDS = NUM_BANKS * BANK_DEPTH;
+    localparam int POS_ROW_W   = (ROW_W > USER_W) ? (ROW_W - USER_W) : 0;
 
     // -------------------------------------------------------------------------
     // 1. DeepSeek-R1 MLA vs. Standard GQA Footprint Compression Metrics
@@ -93,12 +96,12 @@ module taalas_hc2_disagg_sram_fabric #(
     endfunction
 
     function automatic logic [3:0] swizzle_hc2_bank(
-        input logic [3:0] user_id,
-        input logic [7:0] token_pos,
-        input logic [3:0] head_sub
+        input logic [USER_PORT_W-1:0] user_id,
+        input logic [POS_W-1:0]       token_pos,
+        input logic [3:0]             head_sub
     );
         begin
-            swizzle_hc2_bank = head_sub ^ token_pos[3:0] ^ gf16_mul3(user_id ^ token_pos[7:4]);
+            swizzle_hc2_bank = head_sub ^ token_pos[3:0] ^ gf16_mul3(user_id[3:0] ^ token_pos[7:4]);
         end
     endfunction
 
@@ -175,31 +178,45 @@ module taalas_hc2_disagg_sram_fabric #(
 
     // -------------------------------------------------------------------------
     // 4. 4-Port x 16-Bank Non-Blocking Crossbar & Collision-Free Arbiter
+    //    Non-aliasing bijective mapping: when ROW_W >= USER_W, upper ROW_W bits
+    //    strictly partition rows by user_id while lower row bits hold upper
+    //    token_pos bits and GF(16) swizzle absorbs token_pos[3:0] across banks.
     // -------------------------------------------------------------------------
-    logic [3:0]           port_user_comb     [0:NUM_PORTS-1];
-    logic [7:0]           port_tok_comb      [0:NUM_PORTS-1];
-    logic [3:0]           port_head_comb     [0:NUM_PORTS-1];
-    logic [3:0]           port_bank_comb     [0:NUM_PORTS-1];
-    logic [ROW_W-1:0]     port_row_comb      [0:NUM_PORTS-1];
-    logic [DATA_WIDTH-1:0] port_wdata_comb   [0:NUM_PORTS-1];
-    logic [NUM_PORTS-1:0] port_grant_comb;
-    logic [NUM_PORTS-1:0] port_stall_comb;
+    logic [USER_PORT_W-1:0] port_user_comb   [0:NUM_PORTS-1];
+    logic [POS_W-1:0]       port_tok_comb    [0:NUM_PORTS-1];
+    logic [3:0]             port_head_comb   [0:NUM_PORTS-1];
+    logic [3:0]             port_bank_comb   [0:NUM_PORTS-1];
+    logic [ROW_W-1:0]       port_row_comb    [0:NUM_PORTS-1];
+    logic [DATA_WIDTH-1:0]  port_wdata_comb  [0:NUM_PORTS-1];
+    logic [NUM_PORTS-1:0]   port_grant_comb;
+    logic [NUM_PORTS-1:0]   port_stall_comb;
+
+    for (genvar gp = 0; gp < NUM_PORTS; gp++) begin : gen_port_addr
+        assign port_user_comb[gp]  = port_user_id_i[gp*USER_PORT_W +: USER_PORT_W];
+        assign port_tok_comb[gp]   = port_token_pos_i[gp*POS_W +: POS_W];
+        // In MLA mode, all ports address the same single compressed latent channel
+        // so any port can read back entries written by any other port.
+        assign port_head_comb[gp]  = mla_mode_en_i ? 4'd0 : port_head_sub_i[gp*4 +: 4];
+        assign port_bank_comb[gp]  = swizzle_hc2_bank(port_user_comb[gp], port_tok_comb[gp], port_head_comb[gp]);
+        assign port_wdata_comb[gp] = port_wdata_i[gp*DATA_WIDTH +: DATA_WIDTH];
+        assign port_phys_bank_o[gp*4 +: 4] = port_bank_comb[gp];
+
+        if (ROW_W > USER_W) begin : gen_row_user_pos
+            logic [ROW_W-USER_W-1:0] pos_hi_slice;
+            always_comb begin
+                for (int b = 0; b < (ROW_W - USER_W); b++) begin
+                    pos_hi_slice[b] = ((4 + b) < POS_W) ? port_tok_comb[gp][4 + b] : 1'b0;
+                end
+            end
+            assign port_row_comb[gp] = {port_user_comb[gp][USER_W-1:0], pos_hi_slice};
+        end else if (ROW_W == USER_W) begin : gen_row_user_only
+            assign port_row_comb[gp] = port_user_comb[gp][USER_W-1:0];
+        end else begin : gen_row_formal_narrow
+            assign port_row_comb[gp] = port_user_comb[gp][ROW_W-1:0] ^ port_tok_comb[gp][ROW_W-1:0];
+        end
+    end
 
     always_comb begin
-        for (int p = 0; p < NUM_PORTS; p++) begin
-            logic [7:0] folded_row;
-            port_user_comb[p]  = port_user_id_i[p*4 +: 4];
-            port_tok_comb[p]   = port_token_pos_i[p*8 +: 8];
-            // In MLA mode, all latent channels collapse to sub-channel p[1:0] (8x fewer lines)
-            port_head_comb[p]  = mla_mode_en_i ? {2'b00, p[1:0]} : port_head_sub_i[p*4 +: 4];
-            port_bank_comb[p]  = swizzle_hc2_bank(port_user_comb[p], port_tok_comb[p], port_head_comb[p]);
-            folded_row         = mla_mode_en_i ? {port_user_comb[p], port_tok_comb[p][3:0]}
-                                               : (port_tok_comb[p] ^ {port_user_comb[p], port_head_comb[p]});
-            port_row_comb[p]   = folded_row[ROW_W-1:0] ^ folded_row[7 -: ROW_W];
-            port_wdata_comb[p] = port_wdata_i[p*DATA_WIDTH +: DATA_WIDTH];
-            port_phys_bank_o[p*4 +: 4] = port_bank_comb[p];
-        end
-
         for (int p = 0; p < NUM_PORTS; p++) begin
             logic conflict_higher;
             conflict_higher = 1'b0;
@@ -216,27 +233,40 @@ module taalas_hc2_disagg_sram_fabric #(
 
     // -------------------------------------------------------------------------
     // 5. 16-Bank Disaggregated 3D-SRAM Array & Per-User Context Virtualization
+    //    Per-user 16-bit monotonic generation epoch provides single-cycle
+    //    persistent slot clearing across all 16 banks without leaking stale data
+    //    or spurious ECC errors on subsequent reads.
     // -------------------------------------------------------------------------
     logic [RAW_WIDTH-1:0]  sram_3d_array [0:TOTAL_WORDS-1];
     logic [MAX_USERS-1:0]  user_active_bitmap_q;
+    logic [15:0]           user_epoch_q  [0:MAX_USERS-1];
+`ifndef FORMAL
+    logic [15:0]           sram_epoch_array [0:TOTAL_WORDS-1];
+`endif
 
 `ifndef YOSYS
     initial begin
         for (int idx = 0; idx < TOTAL_WORDS; idx++) begin
             sram_3d_array[idx] = '0;
+`ifndef FORMAL
+            sram_epoch_array[idx] = 16'd0;
+`endif
         end
     end
 `endif
 
     // Combinational Read + Fault Injection + SECDED Decode per Port
-    logic [$clog2(TOTAL_WORDS)-1:0] port_word_idx_comb [0:NUM_PORTS-1];
-    logic [RAW_WIDTH-1:0]           port_raw_rd_comb   [0:NUM_PORTS-1];
-    logic [RAW_WIDTH-1:0]           port_inj_rd_comb   [0:NUM_PORTS-1];
-    logic [65:0]                    port_dec_comb      [0:NUM_PORTS-1];
+    logic [$clog2(TOTAL_WORDS)-1:0] port_word_idx_comb   [0:NUM_PORTS-1];
+    logic [RAW_WIDTH-1:0]           port_raw_rd_comb     [0:NUM_PORTS-1];
+    logic [RAW_WIDTH-1:0]           port_inj_rd_comb     [0:NUM_PORTS-1];
+    logic [65:0]                    port_dec_comb        [0:NUM_PORTS-1];
+    logic [NUM_PORTS-1:0]           port_entry_live_comb;
 
     always_comb begin
         for (int p = 0; p < NUM_PORTS; p++) begin
             logic [RAW_WIDTH-1:0] inj_mask;
+            logic [USER_W-1:0]    u_idx;
+            u_idx                 = port_user_comb[p][USER_W-1:0];
             port_word_idx_comb[p] = {port_bank_comb[p][BANK_W-1:0], port_row_comb[p]};
             port_raw_rd_comb[p]   = sram_3d_array[port_word_idx_comb[p]];
 
@@ -249,9 +279,12 @@ module taalas_hc2_disagg_sram_fabric #(
             end
             port_inj_rd_comb[p] = port_raw_rd_comb[p] ^ inj_mask;
 `ifdef FORMAL
-            port_dec_comb[p]    = {2'b00, port_inj_rd_comb[p][63:0]};
+            port_entry_live_comb[p] = !user_slot_clear_i[u_idx];
+            port_dec_comb[p]        = {2'b00, port_inj_rd_comb[p][63:0]};
 `else
-            port_dec_comb[p]    = secded_decode_72_64(
+            port_entry_live_comb[p] = (!user_slot_clear_i[u_idx]) &&
+                                      (sram_epoch_array[port_word_idx_comb[p]] == user_epoch_q[u_idx]);
+            port_dec_comb[p]        = secded_decode_72_64(
                 port_inj_rd_comb[p][63:0],
                 port_inj_rd_comb[p][71:64]
             );
@@ -264,6 +297,9 @@ module taalas_hc2_disagg_sram_fabric #(
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             user_active_bitmap_q <= '0;
+            for (int u = 0; u < MAX_USERS; u++) begin
+                user_epoch_q[u] <= 16'd1;
+            end
             port_resp_valid_o    <= '0;
             port_resp_rdata_o    <= '0;
             port_sec_err_o       <= '0;
@@ -273,25 +309,41 @@ module taalas_hc2_disagg_sram_fabric #(
             sec_fix_cnt_o        <= 16'd0;
             ded_det_cnt_o        <= 16'd0;
         end else begin
-            user_active_bitmap_q <= user_active_bitmap_q & (~user_slot_clear_i);
+            for (int u = 0; u < MAX_USERS; u++) begin
+                if (user_slot_clear_i[u]) begin
+                    user_active_bitmap_q[u] <= 1'b0;
+                    user_epoch_q[u]         <= (user_epoch_q[u] == 16'hFFFF) ? 16'd1 : (user_epoch_q[u] + 16'd1);
+                end
+            end
             for (int p = 0; p < NUM_PORTS; p++) begin
+                logic [USER_W-1:0] u_idx;
+                u_idx = port_user_comb[p][USER_W-1:0];
                 port_resp_valid_o[p] <= port_grant_comb[p] && (!port_req_we_i[p]);
                 if (port_grant_comb[p]) begin
-                    user_active_bitmap_q[port_user_comb[p][USER_W-1:0]] <= 1'b1;
                     if (port_req_we_i[p]) begin
+                        if (!user_slot_clear_i[u_idx]) begin
+                            user_active_bitmap_q[u_idx] <= 1'b1;
 `ifndef FORMAL
-                        sram_3d_array[port_word_idx_comb[p]] <= {
-                            secded_encode_72_64(port_wdata_comb[p]),
-                            port_wdata_comb[p]
-                        };
+                            sram_3d_array[port_word_idx_comb[p]] <= {
+                                secded_encode_72_64(port_wdata_comb[p]),
+                                port_wdata_comb[p]
+                            };
+                            sram_epoch_array[port_word_idx_comb[p]] <= user_epoch_q[u_idx];
 `endif
+                        end
                         port_sec_err_o[p] <= 1'b0;
                         port_ded_err_o[p] <= 1'b0;
                     end else begin
-                        port_resp_rdata_o[p*DATA_WIDTH +: DATA_WIDTH] <=
-                            user_slot_clear_i[port_user_comb[p][USER_W-1:0]] ? 64'd0 : port_dec_comb[p][63:0];
-                        port_sec_err_o[p] <= port_dec_comb[p][64];
-                        port_ded_err_o[p] <= port_dec_comb[p][65];
+                        if (port_entry_live_comb[p]) begin
+                            user_active_bitmap_q[u_idx] <= 1'b1;
+                            port_resp_rdata_o[p*DATA_WIDTH +: DATA_WIDTH] <= port_dec_comb[p][63:0];
+                            port_sec_err_o[p] <= port_dec_comb[p][64];
+                            port_ded_err_o[p] <= port_dec_comb[p][65];
+                        end else begin
+                            port_resp_rdata_o[p*DATA_WIDTH +: DATA_WIDTH] <= 64'd0;
+                            port_sec_err_o[p] <= 1'b0;
+                            port_ded_err_o[p] <= 1'b0;
+                        end
                     end
                 end else begin
                     port_sec_err_o[p] <= 1'b0;
@@ -309,8 +361,8 @@ module taalas_hc2_disagg_sram_fabric #(
                 for (int p = 0; p < NUM_PORTS; p++) begin
                     g_inc   = g_inc   + 16'(port_grant_comb[p]);
                     s_inc   = s_inc   + 16'(port_stall_comb[p]);
-                    sec_inc = sec_inc + 16'((port_grant_comb[p] && !port_req_we_i[p] && port_dec_comb[p][64]));
-                    ded_inc = ded_inc + 16'((port_grant_comb[p] && !port_req_we_i[p] && port_dec_comb[p][65]));
+                    sec_inc = sec_inc + 16'((port_grant_comb[p] && !port_req_we_i[p] && port_entry_live_comb[p] && port_dec_comb[p][64]));
+                    ded_inc = ded_inc + 16'((port_grant_comb[p] && !port_req_we_i[p] && port_entry_live_comb[p] && port_dec_comb[p][65]));
                 end
                 total_grant_cnt_o <= total_grant_cnt_o + g_inc;
                 bank_stall_cnt_o  <= bank_stall_cnt_o  + s_inc;
@@ -335,6 +387,10 @@ module taalas_hc2_disagg_sram_fabric #(
     logic [65:0] formal_dec_res;
     logic [65:0] formal_dec_mbu_res;
     logic        formal_no_bank_collision;
+    logic        formal_user_row_isolated;
+    logic        formal_bijection_ok;
+    logic        formal_port_consistent;
+    logic        formal_consec_no_conflict;
     logic        formal_first_cyc_sva;
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -354,11 +410,38 @@ module taalas_hc2_disagg_sram_fabric #(
         formal_corrupted_cw = formal_clean_cw ^ (72'd1 << formal_b7);
         formal_dec_res      = secded_decode_72_64(formal_corrupted_cw[63:0], formal_corrupted_cw[71:64]);
         formal_dec_mbu_res  = secded_decode_72_64(formal_w, formal_ref_ecc ^ 8'h49);
-        formal_no_bank_collision = 1'b1;
+        formal_no_bank_collision  = 1'b1;
+        formal_user_row_isolated  = 1'b1;
+        formal_bijection_ok       = 1'b1;
+        formal_port_consistent    = 1'b1;
+        formal_consec_no_conflict = 1'b1;
         for (int p = 0; p < NUM_PORTS; p++) begin
             for (int q = p + 1; q < NUM_PORTS; q++) begin
                 if (port_grant_o[p] && port_grant_o[q] && (port_bank_comb[p] == port_bank_comb[q])) begin
                     formal_no_bank_collision = 1'b0;
+                end
+                if ((ROW_W >= USER_W) &&
+                    (port_user_comb[p][USER_W-1:0] != port_user_comb[q][USER_W-1:0]) &&
+                    (port_row_comb[p] == port_row_comb[q])) begin
+                    formal_user_row_isolated = 1'b0;
+                end
+                if (mla_mode_en_i && (ROW_W >= USER_W) && (POS_W <= (ROW_W - USER_W + 4))) begin
+                    if (({port_user_comb[p][USER_W-1:0], port_tok_comb[p]} !=
+                         {port_user_comb[q][USER_W-1:0], port_tok_comb[q]}) &&
+                        (port_word_idx_comb[p] == port_word_idx_comb[q])) begin
+                        formal_bijection_ok = 1'b0;
+                    end
+                    if (({port_user_comb[p][USER_W-1:0], port_tok_comb[p]} ==
+                         {port_user_comb[q][USER_W-1:0], port_tok_comb[q]}) &&
+                        (port_word_idx_comb[p] != port_word_idx_comb[q])) begin
+                        formal_port_consistent = 1'b0;
+                    end
+                    if ((port_user_comb[p][USER_W-1:0] == port_user_comb[q][USER_W-1:0]) &&
+                        (!(&port_tok_comb[p])) &&
+                        (port_tok_comb[q] == (port_tok_comb[p] + {{(POS_W-1){1'b0}}, 1'b1})) &&
+                        (port_bank_comb[p] == port_bank_comb[q])) begin
+                        formal_consec_no_conflict = 1'b0;
+                    end
                 end
             end
         end
@@ -366,7 +449,11 @@ module taalas_hc2_disagg_sram_fabric #(
 
     always_ff @(posedge clk) begin
         if (rst_n) begin
-            PROP_HC2_SRAM_NO_BANK_COLLISION: assert (formal_no_bank_collision);
+            PROP_HC2_SRAM_NO_BANK_COLLISION:      assert (formal_no_bank_collision);
+            PROP_HC2_USER_ROW_ISOLATION:          assert (formal_user_row_isolated);
+            PROP_HC2_BIJECTION_FULL_ADDR:         assert (formal_bijection_ok);
+            PROP_HC2_PORT_CONSISTENCY:            assert (formal_port_consistent);
+            PROP_HC2_CONSEC_POS_NO_BANK_CONFLICT: assert (formal_consec_no_conflict);
 
             if (mla_mode_en_i) begin
                 PROP_HC2_MLA_COMPRESS_RATIO: assert (

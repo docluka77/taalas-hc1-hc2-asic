@@ -1,0 +1,50 @@
+{
+  "rtl_sha256": {
+    "taalas_stories260k_top.sv": "8d4999f558e782a217dca60584a60f4f280785eb133861f1b14769b3ae35efb0",
+    "taalas_flash_decode_attention.sv": "6e72b46946142d0ab6e6e14bc1b6b5309b8924157d120016a4fa3910db85aaae",
+    "taalas_stories_sram.sv": "10815fa355a18772457b872c993c2af7296b84da17d1909807b765dcb1e8803b"
+  },
+  "checkpoint_sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+  "tokenizer_sha256": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+  "corpus_sha256": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+  "precisions": {
+    "int8": {
+      "wall_seconds": 87.46,
+      "total_positions": 2240,
+      "total_layer_outputs": 11200,
+      "total_stage_lanes": 13950720,
+      "total_stage_bits": 412016640,
+      "total_logits": 1146880,
+      "total_logit_bits": 36700160,
+      "total_fp32_top1": 2215,
+      "quality_rtl_ppl": 3.121356759493158,
+      "quality_fp32_ppl": 3.1217360329778767,
+      "quality_logit_rmse": 0.07907910363824366,
+      "quality_kl_nats": 0.00042939460328795154,
+      "quality_top5_overlap": 0.9807291666666667,
+      "greedy_common_prefixes": [
+        46,
+        64
+      ]
+    },
+    "int10": {
+      "wall_seconds": 86.73,
+      "total_positions": 2240,
+      "total_layer_outputs": 11200,
+      "total_stage_lanes": 13950720,
+      "total_stage_bits": 412016640,
+      "total_logits": 1146880,
+      "total_logit_bits": 36700160,
+      "total_fp32_top1": 2221,
+      "quality_rtl_ppl": 3.120426342754607,
+      "quality_fp32_ppl": 3.1217360329778767,
+      "quality_logit_rmse": 0.07248848771106202,
+      "quality_kl_nats": 0.0003564518010844705,
+      "quality_top5_overlap": 0.9834635416666667,
+      "greedy_common_prefixes": [
+        64,
+        64
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "users": 64,
+  "positions_per_user": 4,
+  "layer_count": 32,
+  "retired_tokens": 256,
+  "kv_pairs_per_layer": 640,
+  "kv_pairs_total": 20480,
+  "max_physical_row_per_layer": 64515,
+  "peak_in_flight": 62,
+  "c2c_stall_cycles": 2301,
+  "elapsed_cycles": 20733,
+  "latency_measured": true,
+  "latency_total_cycles": 873493,
+  "latency_max_cycles": 4504
+}

@@ -1,0 +1,799 @@
+{
+  "target_period_ns": 10.0,
+  "vcs_equiv": "PASS",
+  "formality_rope_4mul_vs_3mul": "BITWUZLA_SMT2_QED (RoPE 4mul===3mul, MAC16 tree, Scale 16x32 pipe2)",
+  "modules": [
+    {
+      "name": "rope_4mul_base",
+      "description": "RoPE Baseline (4 multipliers)",
+      "cell_area_um2": 85278.65,
+      "die_area_um2": 336400.0,
+      "wirelength_um": 310177,
+      "drc_clean": true,
+      "fmax_ss_mhz": 58.55,
+      "fmax_tt_mhz": 92.66,
+      "power_mw_at_100mhz": 85.0,
+      "synth": {
+        "cell_area_um2": 85278.65,
+        "num_cells": 7726,
+        "num_ffs": 130,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 3.7182,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 159.19
+          },
+          "ss": {
+            "setup_slack_ns": 0.2382,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 102.44
+          },
+          "ff": {
+            "setup_slack_ns": 5.8198,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 239.22
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 28.9,
+          "switching_mw": 23.400000000000002,
+          "leakage_mw": 0.00109,
+          "total_mw": 52.3
+        }
+      },
+      "pnr": {
+        "die_area_um2": 336400.0,
+        "core_area_um2": 313600.0,
+        "wirelength_um": 310177,
+        "via_count": 52803,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 29.5,
+          "switching_mw": 55.5,
+          "leakage_mw": 0.00117,
+          "total_mw": 85.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -0.7924,
+            "hold_slack_ns": 0.1132,
+            "fmax_mhz": 92.66
+          },
+          "ss": {
+            "setup_slack_ns": -7.0801,
+            "hold_slack_ns": 0.1696,
+            "fmax_mhz": 58.55
+          },
+          "ff": {
+            "setup_slack_ns": 3.0844,
+            "hold_slack_ns": 0.0787,
+            "fmax_mhz": 144.6
+          }
+        }
+      }
+    },
+    {
+      "name": "rope_gauss_3mul",
+      "description": "RoPE Optimized (Gauss 3 multipliers, bit-exact)",
+      "cell_area_um2": 71375.17,
+      "die_area_um2": 280900.0,
+      "wirelength_um": 211167,
+      "drc_clean": true,
+      "fmax_ss_mhz": 48.89,
+      "fmax_tt_mhz": 76.87,
+      "power_mw_at_100mhz": 1360.0,
+      "synth": {
+        "cell_area_um2": 71375.17,
+        "num_cells": 6216,
+        "num_ffs": 130,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 0.7936,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 108.62
+          },
+          "ss": {
+            "setup_slack_ns": -4.2222,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 70.31
+          },
+          "ff": {
+            "setup_slack_ns": 3.9253,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 164.62
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 553.0,
+          "switching_mw": 424.0,
+          "leakage_mw": 0.00092,
+          "total_mw": 976.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 280900.0,
+        "core_area_um2": 260100.0,
+        "wirelength_um": 211167,
+        "via_count": 39119,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 555.0,
+          "switching_mw": 809.0,
+          "leakage_mw": 0.000993,
+          "total_mw": 1360.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -3.0088,
+            "hold_slack_ns": 0.1218,
+            "fmax_mhz": 76.87
+          },
+          "ss": {
+            "setup_slack_ns": -10.4521,
+            "hold_slack_ns": 0.2306,
+            "fmax_mhz": 48.89
+          },
+          "ff": {
+            "setup_slack_ns": 1.6192,
+            "hold_slack_ns": 0.0685,
+            "fmax_mhz": 119.32
+          }
+        }
+      }
+    },
+    {
+      "name": "sqrt_radix2_base",
+      "description": "RMSNorm Sqrt Baseline (Radix-2, 24 cyc)",
+      "cell_area_um2": 9461.04,
+      "die_area_um2": 44100.0,
+      "wirelength_um": 25924,
+      "drc_clean": true,
+      "fmax_ss_mhz": 223.06,
+      "fmax_tt_mhz": 354.79,
+      "power_mw_at_100mhz": 2.2300000000000004,
+      "synth": {
+        "cell_area_um2": 9461.04,
+        "num_cells": 589,
+        "num_ffs": 103,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 7.22,
+            "hold_slack_ns": 0.127,
+            "fmax_mhz": 359.71
+          },
+          "ss": {
+            "setup_slack_ns": 6.551,
+            "hold_slack_ns": 0.201,
+            "fmax_mhz": 289.94
+          },
+          "ff": {
+            "setup_slack_ns": 7.4776,
+            "hold_slack_ns": 0.0863,
+            "fmax_mhz": 396.45
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 1.21,
+          "switching_mw": 0.379,
+          "leakage_mw": 0.000107,
+          "total_mw": 1.59
+        }
+      },
+      "pnr": {
+        "die_area_um2": 44100.0,
+        "core_area_um2": 36100.0,
+        "wirelength_um": 25924,
+        "via_count": 4666,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 1.46,
+          "switching_mw": 0.767,
+          "leakage_mw": 0.000152,
+          "total_mw": 2.2300000000000004
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 7.1814,
+            "hold_slack_ns": 0.1024,
+            "fmax_mhz": 354.79
+          },
+          "ss": {
+            "setup_slack_ns": 5.5169,
+            "hold_slack_ns": 0.1365,
+            "fmax_mhz": 223.06
+          },
+          "ff": {
+            "setup_slack_ns": 7.4625,
+            "hold_slack_ns": 0.0561,
+            "fmax_mhz": 394.09
+          }
+        }
+      }
+    },
+    {
+      "name": "sqrt_radix4_opt",
+      "description": "RMSNorm Sqrt Optimized (Radix-4, 12 cyc, bit-exact)",
+      "cell_area_um2": 11502.24,
+      "die_area_um2": 52900.0,
+      "wirelength_um": 32288,
+      "drc_clean": true,
+      "fmax_ss_mhz": 116.71,
+      "fmax_tt_mhz": 184.89,
+      "power_mw_at_100mhz": 3.87,
+      "synth": {
+        "cell_area_um2": 11502.24,
+        "num_cells": 815,
+        "num_ffs": 102,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 6.0369,
+            "hold_slack_ns": 0.127,
+            "fmax_mhz": 252.33
+          },
+          "ss": {
+            "setup_slack_ns": 3.7929,
+            "hold_slack_ns": 0.201,
+            "fmax_mhz": 161.11
+          },
+          "ff": {
+            "setup_slack_ns": 7.3707,
+            "hold_slack_ns": 0.0863,
+            "fmax_mhz": 380.33
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 1.85,
+          "switching_mw": 1.02,
+          "leakage_mw": 0.000133,
+          "total_mw": 2.87
+        }
+      },
+      "pnr": {
+        "die_area_um2": 52900.0,
+        "core_area_um2": 44100.0,
+        "wirelength_um": 32288,
+        "via_count": 6033,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 2.1,
+          "switching_mw": 1.77,
+          "leakage_mw": 0.00017800000000000002,
+          "total_mw": 3.87
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 4.5914,
+            "hold_slack_ns": 0.0758,
+            "fmax_mhz": 184.89
+          },
+          "ss": {
+            "setup_slack_ns": 1.4321,
+            "hold_slack_ns": 0.0913,
+            "fmax_mhz": 116.71
+          },
+          "ff": {
+            "setup_slack_ns": 6.4641,
+            "hold_slack_ns": 0.0314,
+            "fmax_mhz": 282.81
+          }
+        }
+      }
+    },
+    {
+      "name": "flash_rec_base",
+      "description": "Flash Softmax Recurrence Baseline (1-stage)",
+      "cell_area_um2": 79628.19,
+      "die_area_um2": 313600.0,
+      "wirelength_um": 242191,
+      "drc_clean": true,
+      "fmax_ss_mhz": 41.83,
+      "fmax_tt_mhz": 62.85,
+      "power_mw_at_100mhz": 77.7,
+      "synth": {
+        "cell_area_um2": 79628.19,
+        "num_cells": 7474,
+        "num_ffs": 72,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": -2.8654,
+            "hold_slack_ns": 0.127,
+            "fmax_mhz": 77.73
+          },
+          "ss": {
+            "setup_slack_ns": -8.8862,
+            "hold_slack_ns": 0.201,
+            "fmax_mhz": 52.95
+          },
+          "ff": {
+            "setup_slack_ns": 0.8119,
+            "hold_slack_ns": 0.0863,
+            "fmax_mhz": 108.84
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 32.300000000000004,
+          "switching_mw": 31.0,
+          "leakage_mw": 0.0009960000000000001,
+          "total_mw": 63.3
+        }
+      },
+      "pnr": {
+        "die_area_um2": 313600.0,
+        "core_area_um2": 291600.0,
+        "wirelength_um": 242191,
+        "via_count": 47267,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 32.599999999999994,
+          "switching_mw": 45.1,
+          "leakage_mw": 0.00103,
+          "total_mw": 77.7
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -5.9101,
+            "hold_slack_ns": 0.1209,
+            "fmax_mhz": 62.85
+          },
+          "ss": {
+            "setup_slack_ns": -13.9057,
+            "hold_slack_ns": 0.2401,
+            "fmax_mhz": 41.83
+          },
+          "ff": {
+            "setup_slack_ns": -1.0687,
+            "hold_slack_ns": 0.0795,
+            "fmax_mhz": 90.34
+          }
+        }
+      }
+    },
+    {
+      "name": "flash_rec_pipe2",
+      "description": "Flash Softmax Recurrence Optimized (2-stage split, bit-exact)",
+      "cell_area_um2": 82105.64,
+      "die_area_um2": 324900.0,
+      "wirelength_um": 256699,
+      "drc_clean": true,
+      "fmax_ss_mhz": 54.47,
+      "fmax_tt_mhz": 85.5,
+      "power_mw_at_100mhz": 185.0,
+      "synth": {
+        "cell_area_um2": 82105.64,
+        "num_cells": 7677,
+        "num_ffs": 122,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 1.6087,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 119.17
+          },
+          "ss": {
+            "setup_slack_ns": -3.0383,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 76.7
+          },
+          "ff": {
+            "setup_slack_ns": 4.4162,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 179.09
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 77.8,
+          "switching_mw": 74.7,
+          "leakage_mw": 0.00102,
+          "total_mw": 152.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 324900.0,
+        "core_area_um2": 302500.0,
+        "wirelength_um": 256699,
+        "via_count": 51403,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 78.39999999999999,
+          "switching_mw": 107.0,
+          "leakage_mw": 0.00108,
+          "total_mw": 185.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -1.696,
+            "hold_slack_ns": 0.0977,
+            "fmax_mhz": 85.5
+          },
+          "ss": {
+            "setup_slack_ns": -8.3597,
+            "hold_slack_ns": 0.1809,
+            "fmax_mhz": 54.47
+          },
+          "ff": {
+            "setup_slack_ns": 2.4412,
+            "hold_slack_ns": 0.063,
+            "fmax_mhz": 132.3
+          }
+        }
+      }
+    },
+    {
+      "name": "scale_int32_base",
+      "description": "Scale Dequant Baseline (32x32 1-stage)",
+      "cell_area_um2": 70918.28,
+      "die_area_um2": 280900.0,
+      "wirelength_um": 231129,
+      "drc_clean": true,
+      "fmax_ss_mhz": 56.61,
+      "fmax_tt_mhz": 89.47,
+      "power_mw_at_100mhz": 57.6,
+      "synth": {
+        "cell_area_um2": 70918.28,
+        "num_cells": 6486,
+        "num_ffs": 98,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 2.7425,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 137.79
+          },
+          "ss": {
+            "setup_slack_ns": -1.2612,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 88.8
+          },
+          "ff": {
+            "setup_slack_ns": 5.1949,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 208.11
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 19.8,
+          "switching_mw": 17.0,
+          "leakage_mw": 0.0009029999999999999,
+          "total_mw": 36.7
+        }
+      },
+      "pnr": {
+        "die_area_um2": 280900.0,
+        "core_area_um2": 260100.0,
+        "wirelength_um": 231129,
+        "via_count": 43918,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 20.1,
+          "switching_mw": 37.5,
+          "leakage_mw": 0.000955,
+          "total_mw": 57.6
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -1.1771,
+            "hold_slack_ns": 0.1228,
+            "fmax_mhz": 89.47
+          },
+          "ss": {
+            "setup_slack_ns": -7.6658,
+            "hold_slack_ns": 0.2361,
+            "fmax_mhz": 56.61
+          },
+          "ff": {
+            "setup_slack_ns": 2.8197,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 139.27
+          }
+        }
+      }
+    },
+    {
+      "name": "scale_int32_pipe2",
+      "description": "Scale Dequant Optimized (32x32 2-stage split, bit-exact)",
+      "cell_area_um2": 76063.05,
+      "die_area_um2": 302500.0,
+      "wirelength_um": 238735,
+      "drc_clean": true,
+      "fmax_ss_mhz": 66.02,
+      "fmax_tt_mhz": 104.82,
+      "power_mw_at_100mhz": 24.5,
+      "synth": {
+        "cell_area_um2": 76063.05,
+        "num_cells": 6707,
+        "num_ffs": 172,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 3.6925,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 158.54
+          },
+          "ss": {
+            "setup_slack_ns": 0.1275,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 101.29
+          },
+          "ff": {
+            "setup_slack_ns": 5.844,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 240.62
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 9.889999999999999,
+          "switching_mw": 7.3,
+          "leakage_mw": 0.0009609999999999999,
+          "total_mw": 17.2
+        }
+      },
+      "pnr": {
+        "die_area_um2": 302500.0,
+        "core_area_um2": 280900.0,
+        "wirelength_um": 238735,
+        "via_count": 45507,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 10.4,
+          "switching_mw": 14.1,
+          "leakage_mw": 0.00103,
+          "total_mw": 24.5
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 0.4595,
+            "hold_slack_ns": 0.0904,
+            "fmax_mhz": 104.82
+          },
+          "ss": {
+            "setup_slack_ns": -5.1474,
+            "hold_slack_ns": 0.1361,
+            "fmax_mhz": 66.02
+          },
+          "ff": {
+            "setup_slack_ns": 3.9224,
+            "hold_slack_ns": 0.0454,
+            "fmax_mhz": 164.54
+          }
+        }
+      }
+    },
+    {
+      "name": "scale_e8m0_shift",
+      "description": "Scale Dequant HC2 MXFP4 E8M0 Power-of-2 Shifter",
+      "cell_area_um2": 10943.63,
+      "die_area_um2": 48400.0,
+      "wirelength_um": 33935,
+      "drc_clean": true,
+      "fmax_ss_mhz": 221.82,
+      "fmax_tt_mhz": 354.28,
+      "power_mw_at_100mhz": 1.0399999999999998,
+      "synth": {
+        "cell_area_um2": 10943.63,
+        "num_cells": 633,
+        "num_ffs": 74,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 7.3248,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 373.8
+          },
+          "ss": {
+            "setup_slack_ns": 6.6929,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 302.38
+          },
+          "ff": {
+            "setup_slack_ns": 7.5567,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 409.28
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 0.532,
+          "switching_mw": 0.0746,
+          "leakage_mw": 0.000133,
+          "total_mw": 0.607
+        }
+      },
+      "pnr": {
+        "die_area_um2": 48400.0,
+        "core_area_um2": 40000.0,
+        "wirelength_um": 33935,
+        "via_count": 5225,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 0.782,
+          "switching_mw": 0.253,
+          "leakage_mw": 0.000175,
+          "total_mw": 1.0399999999999998
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 7.1774,
+            "hold_slack_ns": 0.1454,
+            "fmax_mhz": 354.28
+          },
+          "ss": {
+            "setup_slack_ns": 5.4919,
+            "hold_slack_ns": 0.2414,
+            "fmax_mhz": 221.82
+          },
+          "ff": {
+            "setup_slack_ns": 7.5995,
+            "hold_slack_ns": 0.115,
+            "fmax_mhz": 416.58
+          }
+        }
+      }
+    },
+    {
+      "name": "mac16_comb_base",
+      "description": "16-Lane INT8 MAC Baseline (1-stage comb)",
+      "cell_area_um2": 102247.75,
+      "die_area_um2": 396900.0,
+      "wirelength_um": 348794,
+      "drc_clean": true,
+      "fmax_ss_mhz": 62.08,
+      "fmax_tt_mhz": 97.32,
+      "power_mw_at_100mhz": 477.0,
+      "synth": {
+        "cell_area_um2": 102247.75,
+        "num_cells": 8592,
+        "num_ffs": 282,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 2.8437,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 139.74
+          },
+          "ss": {
+            "setup_slack_ns": -1.0711,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 90.33
+          },
+          "ff": {
+            "setup_slack_ns": 5.2609,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 211.01
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 179.0,
+          "switching_mw": 153.0,
+          "leakage_mw": 0.00129,
+          "total_mw": 333.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 396900.0,
+        "core_area_um2": 372100.0,
+        "wirelength_um": 348794,
+        "via_count": 59705,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 182.0,
+          "switching_mw": 295.0,
+          "leakage_mw": 0.00155,
+          "total_mw": 477.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -0.2753,
+            "hold_slack_ns": 0.0737,
+            "fmax_mhz": 97.32
+          },
+          "ss": {
+            "setup_slack_ns": -6.1084,
+            "hold_slack_ns": 0.145,
+            "fmax_mhz": 62.08
+          },
+          "ff": {
+            "setup_slack_ns": 3.3421,
+            "hold_slack_ns": 0.0179,
+            "fmax_mhz": 150.2
+          }
+        }
+      }
+    },
+    {
+      "name": "mac16_pipe_tree",
+      "description": "16-Lane INT8 MAC Optimized (2-stage reg-prod balanced tree, bit-exact)",
+      "cell_area_um2": 111584.35,
+      "die_area_um2": 435600.0,
+      "wirelength_um": 354212,
+      "drc_clean": true,
+      "fmax_ss_mhz": 107.21,
+      "fmax_tt_mhz": 168.26,
+      "power_mw_at_100mhz": 61.699999999999996,
+      "synth": {
+        "cell_area_um2": 111584.35,
+        "num_cells": 8558,
+        "num_ffs": 536,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 5.501,
+            "hold_slack_ns": 0.0639,
+            "fmax_mhz": 222.27
+          },
+          "ss": {
+            "setup_slack_ns": 3.0221,
+            "hold_slack_ns": 0.087,
+            "fmax_mhz": 143.31
+          },
+          "ff": {
+            "setup_slack_ns": 7.0288,
+            "hold_slack_ns": 0.0437,
+            "fmax_mhz": 336.56
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 24.9,
+          "switching_mw": 17.1,
+          "leakage_mw": 0.00138,
+          "total_mw": 42.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 435600.0,
+        "core_area_um2": 409600.0,
+        "wirelength_um": 354212,
+        "via_count": 59347,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 27.099999999999998,
+          "switching_mw": 34.6,
+          "leakage_mw": 0.00174,
+          "total_mw": 61.699999999999996
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 4.0567,
+            "hold_slack_ns": 0.0761,
+            "fmax_mhz": 168.26
+          },
+          "ss": {
+            "setup_slack_ns": 0.6724,
+            "hold_slack_ns": 0.0918,
+            "fmax_mhz": 107.21
+          },
+          "ff": {
+            "setup_slack_ns": 5.909,
+            "hold_slack_ns": 0.0019,
+            "fmax_mhz": 244.44
+          }
+        }
+      }
+    }
+  ]
+}

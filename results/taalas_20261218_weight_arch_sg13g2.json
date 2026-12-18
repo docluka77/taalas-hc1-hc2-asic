@@ -1,0 +1,290 @@
+{
+  "matrix": "stories260K.bin Layer-0 W_Q [0:16, 0:64]",
+  "int8_zeros": 11,
+  "hc1_3b6b_zeros": 264,
+  "vcs_6way_equiv": "PASS",
+  "formality_arch4_vs_arch5": "VERIFICATION_SUCCEEDED",
+  "ihp_sg13g2_4096x16_macro_um2": 257608.5,
+  "architectures": [
+    {
+      "name": "arch2_mask_rom_mac",
+      "description": "Mask-ROM (no write) + 16-lane MAC (64 cyc)",
+      "cycles_per_16x64": 64,
+      "synth": {
+        "cell_area_um2": 180270.54,
+        "num_cells": 13197,
+        "num_ffs": 1063,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 9.6752,
+            "hold_slack_ns": 0.155,
+            "fmax_mhz": 96.85
+          },
+          "ss": {
+            "setup_slack_ns": 3.9503,
+            "hold_slack_ns": 0.2464,
+            "fmax_mhz": 62.31
+          },
+          "ff": {
+            "setup_slack_ns": 13.1977,
+            "hold_slack_ns": 0.1057,
+            "fmax_mhz": 147.01
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 5890.0,
+          "switching_mw": 6320.0,
+          "leakage_mw": 0.00218,
+          "total_mw": 12200.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 688900.0,
+        "core_area_um2": 656100.0,
+        "wirelength_um": 884349,
+        "via_count": 98345,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 5990.0,
+          "switching_mw": 12800.0,
+          "leakage_mw": 0.00269,
+          "total_mw": 18800.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 3.3825,
+            "hold_slack_ns": 0.2219,
+            "fmax_mhz": 60.18
+          },
+          "ss": {
+            "setup_slack_ns": -6.0648,
+            "hold_slack_ns": -0.0006,
+            "fmax_mhz": 38.37
+          },
+          "ff": {
+            "setup_slack_ns": 9.2111,
+            "hold_slack_ns": 0.1949,
+            "fmax_mhz": 92.69
+          }
+        }
+      },
+      "fmax_ss_mhz": 38.37,
+      "throughput_gmac_s_ss": 0.6139,
+      "gmac_s_per_mm2_ss": 0.891,
+      "energy_pj_per_mac_tt20ns": 23500.0
+    },
+    {
+      "name": "arch3_fixed_lut4_mac",
+      "description": "Fixed Const LUT + 4-row MAC (16 cyc)",
+      "cycles_per_16x64": 16,
+      "synth": {
+        "cell_area_um2": 422864.37,
+        "num_cells": 36671,
+        "num_ffs": 998,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 10.2698,
+            "hold_slack_ns": 0.155,
+            "fmax_mhz": 102.77
+          },
+          "ss": {
+            "setup_slack_ns": 4.9017,
+            "hold_slack_ns": 0.2464,
+            "fmax_mhz": 66.23
+          },
+          "ff": {
+            "setup_slack_ns": 13.5772,
+            "hold_slack_ns": 0.1057,
+            "fmax_mhz": 155.7
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 15300.0,
+          "switching_mw": 15300.0,
+          "leakage_mw": 0.00533,
+          "total_mw": 30600.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 1562500.0,
+        "core_area_um2": 1512900.0,
+        "wirelength_um": 2483320,
+        "via_count": 260896,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 16400.0,
+          "switching_mw": 74300.0,
+          "leakage_mw": 0.00584,
+          "total_mw": 90800.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -0.9468,
+            "hold_slack_ns": 0.1261,
+            "fmax_mhz": 47.74
+          },
+          "ss": {
+            "setup_slack_ns": -13.5457,
+            "hold_slack_ns": 0.0391,
+            "fmax_mhz": 29.81
+          },
+          "ff": {
+            "setup_slack_ns": 6.4526,
+            "hold_slack_ns": 0.1265,
+            "fmax_mhz": 73.81
+          }
+        }
+      },
+      "fmax_ss_mhz": 29.81,
+      "throughput_gmac_s_ss": 1.9078,
+      "gmac_s_per_mm2_ss": 1.221,
+      "energy_pj_per_mac_tt20ns": 28375.0
+    },
+    {
+      "name": "arch5b_hc1_3b6b_cse",
+      "description": "Taalas HC1 3b+6b Fused CSE (1 cyc)",
+      "cycles_per_16x64": 1,
+      "synth": {
+        "cell_area_um2": 617716.45,
+        "num_cells": 49587,
+        "num_ffs": 2163,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 14.7457,
+            "hold_slack_ns": 0.155,
+            "fmax_mhz": 190.32
+          },
+          "ss": {
+            "setup_slack_ns": 11.8609,
+            "hold_slack_ns": 0.2464,
+            "fmax_mhz": 122.86
+          },
+          "ff": {
+            "setup_slack_ns": 16.5387,
+            "hold_slack_ns": 0.1057,
+            "fmax_mhz": 288.91
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 77.10000000000001,
+          "switching_mw": 56.4,
+          "leakage_mw": 0.00783,
+          "total_mw": 133.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 2280100.0,
+        "core_area_um2": 2220100.0,
+        "wirelength_um": 3256282,
+        "via_count": 330041,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 83.5,
+          "switching_mw": 190.0,
+          "leakage_mw": 0.00898,
+          "total_mw": 274.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 2.182,
+            "hold_slack_ns": 0.0528,
+            "fmax_mhz": 56.12
+          },
+          "ss": {
+            "setup_slack_ns": 2.5528,
+            "hold_slack_ns": -0.2989,
+            "fmax_mhz": 57.32
+          },
+          "ff": {
+            "setup_slack_ns": 1.9929,
+            "hold_slack_ns": 0.0012,
+            "fmax_mhz": 55.53
+          }
+        }
+      },
+      "fmax_ss_mhz": 57.32,
+      "throughput_gmac_s_ss": 58.6957,
+      "gmac_s_per_mm2_ss": 25.743,
+      "energy_pj_per_mac_tt20ns": 5.3516
+    },
+    {
+      "name": "arch1_sram_mac",
+      "description": "Programmable SRAM + 16-lane MAC (64 cyc)",
+      "cycles_per_16x64": 64,
+      "synth": {
+        "cell_area_um2": 903430.77,
+        "num_cells": 43667,
+        "num_ffs": 9255,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 9.2835,
+            "hold_slack_ns": 0.155,
+            "fmax_mhz": 93.31
+          },
+          "ss": {
+            "setup_slack_ns": 3.2853,
+            "hold_slack_ns": 0.2464,
+            "fmax_mhz": 59.83
+          },
+          "ff": {
+            "setup_slack_ns": 12.9109,
+            "hold_slack_ns": 0.1057,
+            "fmax_mhz": 141.06
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 4590.0,
+          "switching_mw": 4560.0,
+          "leakage_mw": 0.00977,
+          "total_mw": 9150.0
+        }
+      },
+      "pnr": {
+        "die_area_um2": 3312400.0,
+        "core_area_um2": 3240000.0,
+        "wirelength_um": 4563405,
+        "via_count": 321377,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 4660.0,
+          "switching_mw": 9660.0,
+          "leakage_mw": 0.0129,
+          "total_mw": 14300.0
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": -0.0441,
+            "hold_slack_ns": 0.036,
+            "fmax_mhz": 49.89
+          },
+          "ss": {
+            "setup_slack_ns": -11.2722,
+            "hold_slack_ns": -0.2185,
+            "fmax_mhz": 31.98
+          },
+          "ff": {
+            "setup_slack_ns": -0.0584,
+            "hold_slack_ns": -0.0703,
+            "fmax_mhz": 49.85
+          }
+        }
+      },
+      "fmax_ss_mhz": 31.98,
+      "throughput_gmac_s_ss": 0.5117,
+      "gmac_s_per_mm2_ss": 0.154,
+      "energy_pj_per_mac_tt20ns": 17875.0
+    }
+  ]
+}
