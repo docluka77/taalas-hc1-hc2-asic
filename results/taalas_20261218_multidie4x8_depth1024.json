@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-18",
+  "host": "rgsver (node02)",
+  "suite": "hc1_multidie4x8_depth1024",
+  "verdict": "PASS",
+  "seed": 7961,
+  "uvm_errors": 0,
+  "uvm_fatals": 0,
+  "uvm_warnings": 0,
+  "topology": {
+    "dies": 4,
+    "layers_per_die": 8,
+    "total_layers": 32,
+    "users": 64,
+    "kv_context_depth": 1024,
+    "physical_sram_rows_per_layer": 65536,
+    "max_physical_row_exercised": 65535,
+    "attention_sink_pos": 4,
+    "kv_ecc_pipeline": true,
+    "snapshot_preload_used": false
+  },
+  "dynamic_uvm_metrics": {
+    "total_live_tokens_retired": 1105,
+    "total_layer_executions": 35360,
+    "total_cycles": 705997,
+    "cpu_time_s": 1049.96,
+    "sim_data_structure_mb": 7.0,
+    "phase1_all_64_users_pos0_pause_resume": "PASS (64/64 bit-exact vs independent Python golden)",
+    "phase2_live_user63_pos0_to_1025_sink_wrap": "PASS (1099/1099 bit-exact, slot_length_q[63]=1024, write_pos_q[63]=6 across all 4 dies / 32 layers, physical row 65535 written)",
+    "phase3a_row65535_single_bit_sec_die3_layer31": "PASS (sec=0->1 silently corrected, ded=0, bit-exact)",
+    "phase3b_row65535_cross_die_ded_die2_layer23": "PASS (ded=1, tok=0 on Die 3 while adjacent User 62 passed bit-exact)",
+    "phase3c_4die_broadcast_clear_from_full1024_recovery": "PASS (slot_length_q[63]=0 across all 4 dies while slot_length_q[62]=7 intact; clean recovery pos=0,1)",
+    "c2c_link_transfers": [1105, 1105, 1105],
+    "c2c_link_backpressure_stalls": [4889, 4866, 3883]
+  },
+  "formal_unbounded_kinduction_kv_ring_64x1024": {
+    "module": "taalas_hc1_kv_ring",
+    "parameters": {
+      "MAX_USERS": 64,
+      "CONTEXT_DEPTH": 1024
+    },
+    "solver": "yosys-smtbmc + bitwuzla",
+    "smt2_real_assert_cells": 200,
+    "bmc_depth": 8,
+    "bmc_status": "PASSED",
+    "induction_k": 4,
+    "induction_status": "PASSED",
+    "invariants_proved_unbounded": [
+      "strict 64x1024 user partition bijection (req_row_o[15:10] == active_slot_q)",
+      "slot_length_q[s] <= 1024 for all 64 users",
+      "Attention Sink wrap 1023 -> 4 (never overwrites sink positions 0..3 once full)",
+      "bounded read sweep (read_pos_q < slot_length_q[active_slot_q])",
+      "per-user write & clear isolation (zero cross-user perturbation)"
+    ]
+  }
+}

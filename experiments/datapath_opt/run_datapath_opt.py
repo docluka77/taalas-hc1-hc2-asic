@@ -11,8 +11,9 @@ sys.path.insert(0, str(HERE.parent / "weight_arch_compare"))
 from run_compare import run_cmd, synth_and_sta, openroad_pnr
 
 MODULES = [
-    ("rope_4mul_base",   "RoPE Baseline (4 multipliers)"),
-    ("rope_gauss_3mul",  "RoPE Optimized (Gauss 3 multipliers, bit-exact)"),
+    ("rope_4mul_base",       "RoPE Baseline (4 multipliers)"),
+    ("rope_gauss_3mul",      "RoPE Optimized (Gauss 3 multipliers, 1-stage, bit-exact)"),
+    ("rope_gauss_3mul_pipe2","RoPE Optimized (Gauss 3 multipliers, 2-stage split-byte, bit-exact)"),
     ("sqrt_radix2_base", "RMSNorm Sqrt Baseline (Radix-2, 24 cyc)"),
     ("sqrt_radix4_opt",  "RMSNorm Sqrt Optimized (Radix-4, 12 cyc, bit-exact)"),
     ("flash_rec_base",   "Flash Softmax Recurrence Baseline (1-stage)"),
@@ -63,14 +64,14 @@ def main():
     fm_dir.mkdir(exist_ok=True)
     formal_script = HERE.parents[1] / "formal" / "prove_datapath_equiv.sh"
     fm_rope = "SKIPPED"
-    if (fm_dir / "formal.log").exists() and all(k in (fm_dir / "formal.log").read_text(errors="replace") for k in ("PASS_miter_rope_equiv", "PASS_miter_mac16_equiv", "PASS_miter_scale_pipe2_equiv")):
-        fm_rope = "BITWUZLA_SMT2_QED (RoPE 4mul===3mul, MAC16 tree, Scale 16x32 pipe2)"
+    if (fm_dir / "formal.log").exists() and all(k in (fm_dir / "formal.log").read_text(errors="replace") for k in ("PASS_miter_rope_equiv", "PASS_miter_rope_pipe2_equiv", "PASS_miter_mac16_equiv", "PASS_miter_scale_pipe2_equiv")):
+        fm_rope = "BITWUZLA_SMT2_QED (RoPE 4mul===3mul===3mul_pipe2, MAC16 tree, Scale 16x32 pipe2)"
     else:
         try:
             run_cmd(["bash", str(formal_script), str(fm_dir)], HERE.parents[1], fm_dir / "formal.log", timeout=300)
             flog = (fm_dir / "formal.log").read_text()
-            if all(k in flog for k in ("PASS_miter_rope_equiv", "PASS_miter_mac16_equiv", "PASS_miter_scale_pipe2_equiv")):
-                fm_rope = "BITWUZLA_SMT2_QED (RoPE 4mul===3mul, MAC16 tree, Scale 16x32 pipe2)"
+            if all(k in flog for k in ("PASS_miter_rope_equiv", "PASS_miter_rope_pipe2_equiv", "PASS_miter_mac16_equiv", "PASS_miter_scale_pipe2_equiv")):
+                fm_rope = "BITWUZLA_SMT2_QED (RoPE 4mul===3mul===3mul_pipe2, MAC16 tree, Scale 16x32 pipe2)"
             else:
                 fm_rope = "CHECK_LOG"
         except Exception as e:

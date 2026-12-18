@@ -1,7 +1,7 @@
 {
   "target_period_ns": 10.0,
   "vcs_equiv": "PASS",
-  "formality_rope_4mul_vs_3mul": "BITWUZLA_SMT2_QED (RoPE 4mul===3mul, MAC16 tree, Scale 16x32 pipe2)",
+  "formality_rope_4mul_vs_3mul": "BITWUZLA_SMT2_QED (RoPE 4mul===3mul===3mul_pipe2, MAC16 tree, Scale 16x32 pipe2)",
   "modules": [
     {
       "name": "rope_4mul_base",
@@ -143,6 +143,78 @@
             "setup_slack_ns": 1.6192,
             "hold_slack_ns": 0.0685,
             "fmax_mhz": 119.32
+          }
+        }
+      }
+    },
+    {
+      "name": "rope_gauss_3mul_pipe2",
+      "description": "RoPE Optimized (Gauss 3 multipliers, 2-stage split-byte, bit-exact)",
+      "cell_area_um2": 78630.09,
+      "die_area_um2": 302500.0,
+      "wirelength_um": 234273,
+      "drc_clean": true,
+      "fmax_ss_mhz": 81.36,
+      "fmax_tt_mhz": 127.12,
+      "power_mw_at_100mhz": 30.900000000000002,
+      "synth": {
+        "cell_area_um2": 78630.09,
+        "num_cells": 6519,
+        "num_ffs": 278,
+        "synth_sta": {
+          "tt": {
+            "setup_slack_ns": 3.7833,
+            "hold_slack_ns": 0.155,
+            "fmax_mhz": 160.86
+          },
+          "ss": {
+            "setup_slack_ns": 0.3561,
+            "hold_slack_ns": 0.2464,
+            "fmax_mhz": 103.69
+          },
+          "ff": {
+            "setup_slack_ns": 5.8563,
+            "hold_slack_ns": 0.1057,
+            "fmax_mhz": 241.33
+          }
+        },
+        "synth_power_tt_20ns": {
+          "internal_mw": 13.299999999999999,
+          "switching_mw": 9.66,
+          "leakage_mw": 0.000983,
+          "total_mw": 22.9
+        }
+      },
+      "pnr": {
+        "die_area_um2": 302500.0,
+        "core_area_um2": 280900.0,
+        "wirelength_um": 234273,
+        "via_count": 42669,
+        "drc_report_bytes": 0,
+        "drc_violations": 0,
+        "drc_clean": true,
+        "routed_spef": true,
+        "post_route_power_tt_20ns": {
+          "internal_mw": 13.899999999999999,
+          "switching_mw": 17.0,
+          "leakage_mw": 0.00104,
+          "total_mw": 30.900000000000002
+        },
+        "post_route_3corner_sta": {
+          "tt": {
+            "setup_slack_ns": 2.1337,
+            "hold_slack_ns": 0.2058,
+            "fmax_mhz": 127.12
+          },
+          "ss": {
+            "setup_slack_ns": -2.2915,
+            "hold_slack_ns": 0.1728,
+            "fmax_mhz": 81.36
+          },
+          "ff": {
+            "setup_slack_ns": 4.8437,
+            "hold_slack_ns": 0.1368,
+            "fmax_mhz": 193.94
           }
         }
       }

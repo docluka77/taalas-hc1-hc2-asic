@@ -554,6 +554,71 @@ module taalas_hc1_kv_ring #(
             endcase
         end
     end
+
+`ifdef FORMAL
+    // Unbounded k-induction proof of 64x1024 (65,536-row) HC1 KV ring invariants:
+    //   1. Strict user partition bijection (req_row_o never escapes [active_slot*DEPTH, +DEPTH-1])
+    //   2. Attention Sink protection & wrap (1023 -> SINK_POS=4, length saturates at DEPTH)
+    //   3. Bounded read sweep (read_pos_q < slot_length_q[active_slot_q])
+    //   4. Per-user clear & write isolation (modifying u never perturbs any v != u)
+    (* anyconst *) logic [SLOT_W-1:0] f_obs_u;
+    (* anyconst *) logic [SLOT_W-1:0] f_obs_v;
+
+    logic f_past_valid = 1'b0;
+    always_ff @(posedge clk) f_past_valid <= 1'b1;
+    always_comb if ($initstate) assume (!rst_n);
+
+    // Full-table inductive architectural invariant checked at every cycle
+    for (genvar fs = 0; fs < MAX_USERS; fs++) begin : gen_f_slot
+        always_comb begin
+            if (rst_n) begin
+                assert (slot_length_q[fs] <= LEN_W'(CONTEXT_DEPTH));
+                if (slot_length_q[fs] < LEN_W'(CONTEXT_DEPTH)) begin
+                    assert (write_pos_q[fs] == slot_length_q[fs][POS_W-1:0]);
+                end else begin
+                    assert (write_pos_q[fs] >= SINK_POS);
+                end
+            end
+        end
+    end
+
+    always_comb begin
+        if (rst_n) begin
+            if (state_q != IDLE) begin
+                PROP_KVRING_BASE_EXACT: assert (active_base_q == ROW_W'(active_slot_q * CONTEXT_DEPTH));
+                PROP_KVRING_PART_EXACT: assert (req_row_o[ROW_W-1:POS_W] == active_slot_q);
+                PROP_KVRING_PART_RANGE: assert ({1'b0, req_row_o} >= (ROW_W+1)'(active_slot_q * CONTEXT_DEPTH) &&
+                                                {1'b0, req_row_o} <  (ROW_W+1)'(({1'b0, active_slot_q} + 1) * CONTEXT_DEPTH));
+            end
+            if (state_q == READ_ROWS) begin
+                PROP_KVRING_READ_BOUND: assert (LEN_W'(read_pos_q) < slot_length_q[active_slot_q]);
+            end
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (f_past_valid && rst_n && $past(rst_n)) begin
+            if ($past(state_q) == IDLE && $past(clear_i)) begin
+                if (f_obs_u == $past(request_slot)) begin
+                    PROP_KVRING_CLEAR_ZERO: assert (write_pos_q[f_obs_u] == '0 && slot_length_q[f_obs_u] == '0);
+                end else begin
+                    PROP_KVRING_CLEAR_ISOL: assert (write_pos_q[f_obs_u] == $past(write_pos_q[f_obs_u]) &&
+                                                    slot_length_q[f_obs_u] == $past(slot_length_q[f_obs_u]));
+                end
+            end
+            if ($past(state_q) == WRITE_V && $past(active_slot_q) == f_obs_u) begin
+                if ($past(write_pos_q[f_obs_u]) == LAST_POS) begin
+                    PROP_KVRING_WRAP_TO_SINK: assert (write_pos_q[f_obs_u] == SINK_POS &&
+                                                      slot_length_q[f_obs_u] == LEN_W'(CONTEXT_DEPTH));
+                end
+            end
+            if ($past(state_q) == WRITE_V && f_obs_v != $past(active_slot_q)) begin
+                PROP_KVRING_WRITE_ISOL: assert (write_pos_q[f_obs_v] == $past(write_pos_q[f_obs_v]) &&
+                                                slot_length_q[f_obs_v] == $past(slot_length_q[f_obs_v]));
+            end
+        end
+    end
+`endif
 endmodule
 
 // Optional KV response stage. It advances one complete K/V beat every cycle,

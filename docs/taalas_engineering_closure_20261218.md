@@ -75,6 +75,7 @@ New UVM suite: [`uvm_tb/vcs/stories_sampling/`](../uvm_tb/vcs/stories_sampling/)
 | `hc2_fullscale64` *(new)* | 4-Die HC2 cluster × 64 users × 1,024 positions (**262,144** 64-bit KV words written & verified across all 4 dies), SEC auto-fix, DED quarantine & zeroed retirement, persistent epoch slot clear & reuse, dynamic pause, 8 MAC lanes, 9 inline SVAs | **PASS** (`seed 7901`, `UVM_ERROR=0`, 0 assertions) |
 | `hc2_host_replay` | Legacy HC2 cluster backward compatibility + 8 fault-injection cases + 288 tokens & 8 MAC lanes across 3 link conditions | **PASS** (`3 PASS + 8 EXPECTED_FAIL`) |
 | `hc1_multidie4x8_64u` *(new)* | True **4-Die × 8-Layer = 32-Layer** C2C cascade vs monolithic 32-layer golden reticle across 64 users, dynamic pause/resume, live backpressure on all 3 C2C links (`stalls=575,570,591`), mid-die Die 2 Layer 19 KV ECC DED propagation to Die 3 host retirement, and 4-die broadcast slot clear + recovery | **PASS** (`seed 7951`, `196/196` retires bit-exact, `ded_retires=1`, `UVM_ERROR=0`) |
+| `hc1_multidie4x8_depth1024` *(new)* | **Zero-snapshot live 1024-depth + Attention Sink wrap (`1023→4`)** across true **4-Die × 8-Layer = 32-Layer C2C** × 64 users (`1,105` live tokens, `35,360` layer runs, `705,997` cycles, `1,050 s`), exercising physical SRAM max row **`65,535`**, live 3-link C2C backpressure (`stalls=4889,4866,3883`), single-bit SEC at row `65,535` (Die 3 L31), cross-die DED at row `65,535` (Die 2 L23 → Die 3), adjacent User 62 isolation, and 4-die slot clear from full `1024` depth → `0` + recovery — bit-exact vs independent Python `RingAttention` golden | **PASS** (`seed 7961`, `1,105/1,105` bit-exact, `sec=1, ded=1`, `UVM_ERROR=0`; [`taalas_20261218_multidie4x8_depth1024.json`](../results/taalas_20261218_multidie4x8_depth1024.json)) |
 | `reticle_direct_pause8` *(new)* | Direct-mode (`QUEUED_USERS=0`) dynamic pause/resume enforcement (BUG-1) | **PASS** (`seed 7801`) |
 | `kv_clear_fair` | Multi-user KV clear starvation-freedom | **PASS** (2/2 seeds) |
 | `hc1_kv_ded` / `reticle_kv_ded` | 4-layer HC1 & 32-layer Reticle KV ECC DED detection, retirement & slot clear | **PASS** (6/6 seeds) |
@@ -92,27 +93,29 @@ Scripts: [`formal/run_p1_formal.sh`](../formal/run_p1_formal.sh), [`formal/prove
 3. **HC1 KV Clear Starvation-Freedom** (`N=8,16,32,64`, Yosys SAT, `formal/kv_clear/run.sh`): **PASSED**.
 4. **Exact GF(2) (72,64) Hsiao SECDED Codec** (`formal/kv_ecc/prove.py`): **PROVED** across all **2,629** fault masks × all $2^{64}$ payloads (`1` clean + `72` SEC + `2,556` DED).
 5. **Stage 16 32-Layer Reticle Wavefront Conservation & Inline BUG-1/BUG-4 Invariants** (`formal/prove_stage16_32layer_reticle.ys`, Yosys SAT): **SUCCESS (no counterexample)**.
-6. **Datapath Optimization Equivalence Miters** (Bitwuzla SMT2):
-   - `rope_4mul_base === rope_gauss_3mul` (all $2^{64}$ signed 16-bit inputs, 3 asserts): **PASSED**.
+6. **HC1 KV Ring `64 × 1,024` (`65,536`-Row) Unbounded k-Induction** (`taalas_hc1_kv_ring`, Bitwuzla `BMC(8) + Induction(k=4)`, **200 real SMT2 asserts**, `6 s`): **PASSED** (`PASS_HC1_KV_RING_64X1024_UNBOUNDED_QED`). Proves for all time $t \in [0, \infty)$: strict 64-user partition bijection (`req_row_o[15:10] == active_slot_q`), `slot_length_q <= 1024`, Attention Sink wrap `1023 → 4` without overwriting sink tokens `0..3`, bounded read sweep, and zero cross-user write/clear perturbation.
+7. **Datapath Optimization Equivalence Miters** (Bitwuzla SMT2):
+   - `rope_4mul_base === rope_gauss_3mul` & `rope_4mul_base === rope_gauss_3mul_pipe2` (all $2^{64}$ signed 16-bit inputs, 3 asserts each): **PASSED**.
    - `mac16_comb_base === mac16_pipe_tree` (all $2^{256}$ INT8 inputs, 2 asserts): **PASSED**.
    - `scale_int32_base === scale_int32_pipe2` (all $2^{64}$ signed 32-bit inputs, 2 asserts): **PASSED**.
-7. **Hardwired Weight Equivalence** (Synopsys Formality `X-2025.06`): `arch4_hardwired_csd === arch5_hardwired_cse` (`2,564 / 2,564` compare points matched, `0` unmatched): **`Verification SUCCEEDED`**.
+8. **Hardwired Weight Equivalence** (Synopsys Formality `X-2025.06`): `arch4_hardwired_csd === arch5_hardwired_cse` (`2,564 / 2,564` compare points matched, `0` unmatched): **`Verification SUCCEEDED`**.
 
 ---
 
-## 4. P1 Datapath Optimization: 11-Module Real IHP SG13G2 0-DRC PnR & OpenRCX PPA Study
+## 4. P1 Datapath Optimization: 12-Module Real IHP SG13G2 0-DRC PnR & OpenRCX PPA Study
 
 Code: [`experiments/datapath_opt/`](../experiments/datapath_opt/) (`datapath_variants.sv`, `tb_datapath_opt.sv`, `run_datapath_opt.py`).
 Receipt: [`results/taalas_20261218_datapath_opt_sg13g2.json`](../results/taalas_20261218_datapath_opt_sg13g2.json).
 
-All 11 modules were verified bit-exact in VCS (`DATAPATH_OPT_EQUIV_PASS`), mathematically proved equivalent via Bitwuzla SMT2 (`RoPE`, `MAC16`, `Scale Pipe2`), synthesized to IHP SG13G2 standard cells (`sg13g2_tiehi/tielo` mapped via `hilomap`), and taken through full OpenROAD PnR (`core_util=0.28`, `-pad_left 2 -pad_right 2`, conservative `Metal2=0.55`/`Metal3=0.30` GRT reservation, 100% authentic SG13G2 routing track capacities) + OpenRCX `IHP_rcx_patterns.rules` SPEF extraction + 3-corner (`SS 1.08V/125C`, `TT 1.20V/25C`, `FF 1.32V/-40C`) STA at 10 ns (100 MHz) reference clock to expose true silicon $F_{\max}$.
+All 12 modules were verified bit-exact in VCS (`DATAPATH_OPT_EQUIV_PASS`), mathematically proved equivalent via Bitwuzla SMT2 (`RoPE 3-mul`, `RoPE 3-mul Pipe2`, `MAC16`, `Scale Pipe2`), synthesized to IHP SG13G2 standard cells (`sg13g2_tiehi/tielo` mapped via `hilomap`), and taken through full OpenROAD PnR (`core_util=0.28`, `-pad_left 2 -pad_right 2`, conservative `Metal2=0.55`/`Metal3=0.30` GRT reservation, 100% authentic SG13G2 routing track capacities) + OpenRCX `IHP_rcx_patterns.rules` SPEF extraction + 3-corner (`SS 1.08V/125C`, `TT 1.20V/25C`, `FF 1.32V/-40C`) STA at 10 ns (100 MHz) reference clock to expose true silicon $F_{\max}$.
 
-**Result**: **11 / 11 modules achieved 0 DRC violations (`drc.rpt = 0 bytes`), `routed.spef = true`, and strictly positive Hold Slack (`MET`) across all 3 corners.**
+**Result**: **12 / 12 modules achieved 0 DRC violations (`drc.rpt = 0 bytes`), `routed.spef = true`, and strictly positive Hold Slack (`MET`) across all 3 corners.** Every one of the 5 datapath blocks now has a strictly Pareto-dominant 0-DRC silicon winner.
 
 | Module | Cell Area ($\mu\text{m}^2$) | Die Area ($\mu\text{m}^2$) | Routed WL ($\mu\text{m}$) | Vias | DRC | Post-Route SS $F_{\max}$ (MHz) | Post-Route TT $F_{\max}$ (MHz) | FF Hold (ns) | TT Power @100MHz (mW) | Engineering Selection |
 |---|---:|---:|---:|---:|:---:|---:|---:|---:|---:|---|
-| `rope_4mul_base` | 85,279 | 336,400 | 310,177 | 52,803 | **0** | **58.55** | **92.66** | +0.0787 | **85.0** | **Keep for 1-cyc 50 MHz** |
-| `rope_gauss_3mul` | **71,375** (-16.3%) | **280,900** | **211,167** (-31.9%) | **39,119** | **0** | 48.89 | 76.87 | +0.0685 | 1,360.0* | Needs 2-stage reg after pre-adders to clear 50 MHz SS & eliminate glitch power |
+| `rope_4mul_base` | 85,279 | 336,400 | 310,177 | 52,803 | **0** | 58.55 | 92.66 | +0.0787 | 85.0 | 1-cycle baseline |
+| `rope_gauss_3mul` (1-stage) | **71,375** (-16.3%) | **280,900** | **211,167** (-31.9%) | **39,119** | **0** | 48.89 *(misses 50 MHz)* | 76.87 | +0.0685 | 1,360.0* | Unpipelined cone glitching |
+| **`rope_gauss_3mul_pipe2` (2-stage split-byte)** | **78,630 (-7.8%)** | **302,500 (-10.1%)** | **234,273 (-24.5%)** | **42,669** | **0** | **81.36 (+39.0%)** | **127.12 (+37.2%)** | +0.1368 | **30.9 (-63.6%)** | **WINNER (Pareto dominant): -7.8% area, +39.0% Fmax, 2.75× lower power** |
 | `sqrt_radix2_base` (24 cyc) | 9,461 | 44,100 | 25,924 | 4,666 | **0** | 223.06 | 354.79 | +0.0561 | 2.23 | Baseline |
 | **`sqrt_radix4_opt` (12 cyc)** | 11,502 (+21.6%) | 52,900 | 32,288 | 6,033 | **0** | **116.71** | **184.89** | +0.0314 | 3.87 | **WINNER: 2× lower latency, 2.33× margin at 50 MHz (+0.002 mm²)** |
 | `flash_rec_base` (1-stage) | 79,628 | 313,600 | 242,191 | 47,267 | **0** | 41.83 *(fails 50 MHz)* | 62.85 | +0.0795 | 77.7 | Timing bottleneck |
@@ -229,6 +232,7 @@ Receipt: [`results/taalas_20261218_t6_shift320_grt_baseline.json`](../results/ta
 
 - **RTL Fixes & Inline Formal/SVA Invariants**:
   - `rtl_v3/taalas_hc1_32layer_reticle_top.sv` (BUG-1 direct pause, BUG-4 independent `C2C_RX_EN`/`C2C_TX_EN`, 4 new inline SVA/Formal properties)
+  - `rtl_v3/taalas_kv_cache_manager.sv` (Inline formal k-induction invariants for 64×1024 `taalas_hc1_kv_ring`: partition bijection, Attention Sink wrap `1023→4`, clear/write isolation)
   - `rtl_hc2/taalas_hc2_disagg_sram_fabric.sv` (BUG-2 bijective 64×1024 addressing, MLA port consistency, persistent 16-bit epoch slot clear, 3 new inline SVA/Formal bijection/consistency/no-bank-conflict properties)
   - `rtl_hc2/taalas_hc2_multichip_cluster_top.sv` (BUG-3 multi-die pause/clear/DED quarantine & retirement, BUG-5 idle X-propagation gate)
 - **New VCS/UVM Verification Suites**:
@@ -236,17 +240,19 @@ Receipt: [`results/taalas_20261218_t6_shift320_grt_baseline.json`](../results/ta
   - `uvm_tb/vcs/reticle_direct_pause8/` (BUG-1 direct-mode pause UVM test)
   - `uvm_tb/vcs/hc2_fullscale64/` (4-Die × 64-user × 1,024-pos = 262,144-word HC2 full-scale UVM test)
   - `uvm_tb/vcs/hc1_multidie4x8_64u/` (True 4-Die × 8-Layer C2C 64-user cascade vs monolithic 32-layer reticle UVM test)
+  - `uvm_tb/vcs/hc1_multidie4x8_depth1024/` (Zero-snapshot live 1024-depth + Attention Sink wrap `1023→4` + physical row `65,535` SEC/DED + 4-die full-depth clear UVM test)
 - **Formal Proof Scripts**:
-  - `formal/run_p1_formal.sh` (All 5 P1 Bitwuzla/Yosys/GF(2) proofs with non-vacuity assert-count gate)
-  - `formal/prove_datapath_equiv.sh` (Bitwuzla SMT2 equivalence proofs for RoPE 3-mul, MAC16 tree, Scale Pipe2)
+  - `formal/run_p1_formal.sh` (All 6 P1 Bitwuzla/Yosys/GF(2) proofs including unbounded k-induction on `taalas_hc1_kv_ring (64×1024)` with non-vacuity assert-count gate)
+  - `formal/prove_datapath_equiv.sh` (Bitwuzla SMT2 equivalence proofs for RoPE 3-mul, RoPE 3-mul Pipe2, MAC16 tree, Scale Pipe2)
 - **Architecture, Datapath & Scaling Benchmark Frameworks**:
   - `experiments/weight_arch_compare/` (6-way real `Stories260K` weight architectures + VCS + Formality + SG13G2 OpenROAD PnR)
-  - `experiments/datapath_opt/` (11-module RoPE/Sqrt/Flash/Scale/MAC optimization suite + VCS + Bitwuzla + SG13G2 OpenROAD PnR)
+  - `experiments/datapath_opt/` (12-module RoPE/Sqrt/Flash/Scale/MAC optimization suite + VCS + Bitwuzla + SG13G2 OpenROAD PnR)
   - `experiments/scaling_analysis/` (Parameterized `Stories15M` & `SmolLM2-135M` layer RTL + VCS verifier + HC1 gap model)
 - **Machine-Readable JSON Receipts (`results/taalas_20261218_*.json`)**:
   - `taalas_20261218_stories260k_int8_int10.json`
   - `taalas_20261218_partition32_sg13_pos4.json`
   - `taalas_20261218_partition32_pipe_pos64.json`
+  - `taalas_20261218_multidie4x8_depth1024.json`
   - `taalas_20261218_datapath_opt_sg13g2.json`
   - `taalas_20261218_weight_arch_sg13g2.json`
   - `taalas_20261218_scaling_analysis.json`

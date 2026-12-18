@@ -3,12 +3,19 @@ module tb_datapath_opt;
     bit clk, rst_n;
     always #5 clk = ~clk;
 
-    // 1. RoPE 4-mul vs Gauss 3-mul
-    logic r_vld, r_vo1, r_vo2;
+    // 1. RoPE 4-mul vs Gauss 3-mul vs Gauss 3-mul Pipe2
+    logic r_vld, r_vo1, r_vo2, r_vo3;
     logic signed [15:0] r_x, r_y, r_c, r_s;
-    logic signed [31:0] r_xr1, r_yr1, r_xr2, r_yr2;
-    rope_4mul_base  u_r1 (.clk, .rst_n, .valid_i(r_vld), .x_i(r_x), .y_i(r_y), .cos_i(r_c), .sin_i(r_s), .valid_o(r_vo1), .xr_o(r_xr1), .yr_o(r_yr1));
-    rope_gauss_3mul u_r2 (.clk, .rst_n, .valid_i(r_vld), .x_i(r_x), .y_i(r_y), .cos_i(r_c), .sin_i(r_s), .valid_o(r_vo2), .xr_o(r_xr2), .yr_o(r_yr2));
+    logic signed [31:0] r_xr1, r_yr1, r_xr2, r_yr2, r_xr3, r_yr3;
+    logic r_vo1_d1;
+    logic signed [31:0] r_xr1_d1, r_yr1_d1;
+    rope_4mul_base        u_r1 (.clk, .rst_n, .valid_i(r_vld), .x_i(r_x), .y_i(r_y), .cos_i(r_c), .sin_i(r_s), .valid_o(r_vo1), .xr_o(r_xr1), .yr_o(r_yr1));
+    rope_gauss_3mul       u_r2 (.clk, .rst_n, .valid_i(r_vld), .x_i(r_x), .y_i(r_y), .cos_i(r_c), .sin_i(r_s), .valid_o(r_vo2), .xr_o(r_xr2), .yr_o(r_yr2));
+    rope_gauss_3mul_pipe2 u_r3 (.clk, .rst_n, .valid_i(r_vld), .x_i(r_x), .y_i(r_y), .cos_i(r_c), .sin_i(r_s), .valid_o(r_vo3), .xr_o(r_xr3), .yr_o(r_yr3));
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin r_vo1_d1 <= 1'b0; r_xr1_d1 <= '0; r_yr1_d1 <= '0; end
+        else begin r_vo1_d1 <= r_vo1; r_xr1_d1 <= r_xr1; r_yr1_d1 <= r_yr1; end
+    end
 
     // 2. Sqrt Radix-2 vs Radix-4
     logic sq_st, sq_d1, sq_d2;
@@ -59,8 +66,10 @@ module tb_datapath_opt;
             @(negedge clk);
             if (r_vo1 && (r_vo1 !== r_vo2 || r_xr1 !== r_xr2 || r_yr1 !== r_yr2))
                 $fatal(1, "ROPE MISMATCH i=%0d (%0d,%0d) vs (%0d,%0d)", i, r_xr1, r_yr1, r_xr2, r_yr2);
+            if (r_vo1_d1 !== r_vo3 || (r_vo3 && (r_xr1_d1 !== r_xr3 || r_yr1_d1 !== r_yr3)))
+                $fatal(1, "ROPE_PIPE2 MISMATCH i=%0d (%0d,%0d) vs (%0d,%0d)", i, r_xr1_d1, r_yr1_d1, r_xr3, r_yr3);
         end
-        r_vld = 0; repeat (3) @(negedge clk);
+        r_vld = 0; repeat (4) @(negedge clk);
 
         // Test 2: Sqrt 200 values including 0, 1, 2^48-1, perfect squares
         for (int i = 0; i < 200; i++) begin

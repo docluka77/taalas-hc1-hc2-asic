@@ -32,6 +32,35 @@ module miter_rope_equiv (
     end
 endmodule
 
+module miter_rope_pipe2_equiv (
+    input  logic               clk,
+    input  logic               rst_n,
+    input  logic               valid_i,
+    input  logic signed [15:0] x_i, y_i, cos_i, sin_i
+);
+    reg f_init = 1'b1;
+    always_ff @(posedge clk) f_init <= 1'b0;
+    always_comb assume (f_init ? !rst_n : rst_n);
+
+    logic v1, v2, v1_d1;
+    logic signed [31:0] xr1, yr1, xr2, yr2, xr1_d1, yr1_d1;
+    rope_4mul_base        u_ref (.clk, .rst_n, .valid_i, .x_i, .y_i, .cos_i, .sin_i, .valid_o(v1), .xr_o(xr1), .yr_o(yr1));
+    rope_gauss_3mul_pipe2 u_opt (.clk, .rst_n, .valid_i, .x_i, .y_i, .cos_i, .sin_i, .valid_o(v2), .xr_o(xr2), .yr_o(yr2));
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin v1_d1 <= 1'b0; xr1_d1 <= '0; yr1_d1 <= '0; end
+        else begin v1_d1 <= v1; xr1_d1 <= xr1; yr1_d1 <= yr1; end
+    end
+    always_ff @(posedge clk) begin
+        if (!f_init && rst_n) begin
+            PROP_ROPE_P2_VALID_EQ: assert (v1_d1 == v2);
+            if (v2) begin
+                PROP_ROPE_P2_XR_BITEXACT: assert (xr1_d1 == xr2);
+                PROP_ROPE_P2_YR_BITEXACT: assert (yr1_d1 == yr2);
+            end
+        end
+    end
+endmodule
+
 module miter_mac16_equiv (
     input  logic            clk,
     input  logic            rst_n,
@@ -85,7 +114,7 @@ module miter_scale_pipe2_equiv (
 endmodule
 EOF
 
-for item in "miter_mac16_equiv 5" "miter_rope_equiv 4" "miter_scale_pipe2_equiv 5"; do
+for item in "miter_mac16_equiv 5" "miter_rope_equiv 4" "miter_rope_pipe2_equiv 5" "miter_scale_pipe2_equiv 5"; do
   set -- $item
   top=$1; steps=$2
   echo "=== Proving $top (Bitwuzla BMC $steps steps) ==="

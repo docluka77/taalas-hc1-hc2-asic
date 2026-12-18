@@ -56,4 +56,21 @@ yosys formal/prove_stage16_32layer_reticle.ys > "$OUT/stage16.log" 2>&1
 grep -E 'SUCCESS|PROVED' "$OUT/stage16.log" | tail -n 5
 echo "PASS_STAGE16_RETICLE"
 
+echo "=== 6. Formal Proof (Unbounded k-Induction): HC1 KV Ring 64x1024 Partition & Sink Wrap ==="
+yosys -p "
+  read_verilog -sv -formal rtl_v3/taalas_kv_cache_manager.sv
+  chparam -set MAX_USERS 64 -set CONTEXT_DEPTH 1024 taalas_hc1_kv_ring
+  prep -top taalas_hc1_kv_ring
+  memory_map; async2sync; opt -full; dffunmap; opt_clean
+  write_smt2 -wires $OUT/hc1_kv_ring_64x1024.smt2
+" > "$OUT/hc1_kv_ring_64x1024.ys.log" 2>&1
+NA_KVR=$(grep -c '; yosys-smt2-assert' "$OUT/hc1_kv_ring_64x1024.smt2" || true)
+echo "  hc1_kv_ring_64x1024 SMT2 real assert cells: $NA_KVR"
+test "$NA_KVR" -ge 8
+# Base case (from reset, depth 8) + Unbounded Induction (-i, k=4)
+yosys-smtbmc -s bitwuzla -t 8 --presat "$OUT/hc1_kv_ring_64x1024.smt2" > "$OUT/hc1_kv_ring_64x1024.bmc.log" 2>&1
+yosys-smtbmc -s bitwuzla -i -t 4 --presat "$OUT/hc1_kv_ring_64x1024.smt2" > "$OUT/hc1_kv_ring_64x1024.ind.log" 2>&1
+grep -E 'Status: PASSED' "$OUT/hc1_kv_ring_64x1024.bmc.log" "$OUT/hc1_kv_ring_64x1024.ind.log"
+echo "PASS_HC1_KV_RING_64X1024_INDUCTION (asserts=$NA_KVR)"
+
 echo "ALL_P1_FORMAL_PROOFS_QED"

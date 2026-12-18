@@ -85,6 +85,63 @@ module rope_gauss_3mul (
     end
 endmodule
 
+// --- 1C. Optimized 2-Stage Split-Byte Gauss 3-Multiplier RoPE (Bit-Exact, High-Fmax!) ---
+// Splits each 16x17 Gauss product into 16x8(u) + 16x9(s)<<8 partial products registered in Stage 1,
+// then recombines xr = k1 - k3 and yr = k1 + k2 mod 2^32 in Stage 2.
+module rope_gauss_3mul_pipe2 (
+    input  logic               clk,
+    input  logic               rst_n,
+    input  logic               valid_i,
+    input  logic signed [15:0] x_i,
+    input  logic signed [15:0] y_i,
+    input  logic signed [15:0] cos_i,
+    input  logic signed [15:0] sin_i,
+    output logic               valid_o,
+    output logic signed [31:0] xr_o,
+    output logic signed [31:0] yr_o
+);
+    logic signed [15:0] x_q, y_q, c_q, s_q;
+    logic               v1_q, v2_q;
+    logic signed [16:0] x_plus_y, s_minus_c, c_plus_s;
+    logic signed [24:0] k1_lo_q, k2_lo_q, k3_lo_q;
+    logic signed [23:0] k1_hi_q, k2_hi_q, k3_hi_q;
+
+    assign x_plus_y  = {{1{x_q[15]}}, x_q} + {{1{y_q[15]}}, y_q};
+    assign s_minus_c = {{1{s_q[15]}}, s_q} - {{1{c_q[15]}}, c_q};
+    assign c_plus_s  = {{1{c_q[15]}}, c_q} + {{1{s_q[15]}}, s_q};
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            v1_q <= 1'b0; v2_q <= 1'b0; valid_o <= 1'b0;
+            x_q <= '0; y_q <= '0; c_q <= '0; s_q <= '0;
+            k1_lo_q <= '0; k2_lo_q <= '0; k3_lo_q <= '0;
+            k1_hi_q <= '0; k2_hi_q <= '0; k3_hi_q <= '0;
+            xr_o <= '0; yr_o <= '0;
+        end else begin
+            v1_q <= valid_i;
+            if (valid_i) begin x_q <= x_i; y_q <= y_i; c_q <= cos_i; s_q <= sin_i; end
+            v2_q <= v1_q;
+            if (v1_q) begin
+                k1_lo_q <= 25'($signed({{9{c_q[15]}}, c_q}) * $signed({17'd0, x_plus_y[7:0]}));
+                k1_hi_q <= 24'($signed({{8{c_q[15]}}, c_q}) * $signed({{15{x_plus_y[16]}}, x_plus_y[16:8]}));
+                k2_lo_q <= 25'($signed({{9{x_q[15]}}, x_q}) * $signed({17'd0, s_minus_c[7:0]}));
+                k2_hi_q <= 24'($signed({{8{x_q[15]}}, x_q}) * $signed({{15{s_minus_c[16]}}, s_minus_c[16:8]}));
+                k3_lo_q <= 25'($signed({{9{y_q[15]}}, y_q}) * $signed({17'd0, c_plus_s[7:0]}));
+                k3_hi_q <= 24'($signed({{8{y_q[15]}}, y_q}) * $signed({{15{c_plus_s[16]}}, c_plus_s[16:8]}));
+            end
+            valid_o <= v2_q;
+            if (v2_q) begin
+                logic signed [31:0] k1_32, k2_32, k3_32;
+                k1_32 = {{7{k1_lo_q[24]}}, k1_lo_q} + {k1_hi_q, 8'd0};
+                k2_32 = {{7{k2_lo_q[24]}}, k2_lo_q} + {k2_hi_q, 8'd0};
+                k3_32 = {{7{k3_lo_q[24]}}, k3_lo_q} + {k3_hi_q, 8'd0};
+                xr_o <= k1_32 - k3_32;
+                yr_o <= k1_32 + k2_32;
+            end
+        end
+    end
+endmodule
+
 // --- 2A. Baseline Radix-2 Restoring Sqrt Engine (1 bit/cycle, 24 cycles for 48b) ---
 module sqrt_radix2_base (
     input  logic        clk,
