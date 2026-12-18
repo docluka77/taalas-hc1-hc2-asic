@@ -36,7 +36,7 @@
         "kv_group1_R0_banks8_15_8x47": 376,
         "kv_group2_before_1000_cap": 40
       },
-      "root_cause": "flow.tcl macro column pitch 540.00 um is non-commensurate with SG13G2 Metal2 vertical track pitch 0.42 um (540 mod 0.42 = 0.30 um), leaving R0-oriented SRAM pins off track center except kv_group[1] banks 1/9 where +/-320 nm shift centered control & clock pins."
+      "root_cause": "Official IHP SG13G2 RM_IHPSG13_1P_4096x16_c3_bm_bist.lef has internal Metal2 pin pitch 0.51 um (510 nm) while SG13G2 Metal2 vertical track pitch in make_tracks.tcl is 0.48 um (480 nm, y_pitch 0.42 um) — a coprime 17:16 (30 nm/pin) beat frequency. No rigid X shift can place all 114 pins on-track simultaneously (~47 pins/macro trigger DRT-0418 regardless of shift); T6 shift320's +-320 nm (+-2/3 of 480 nm track pitch) specifically centers the critical A_CLK & control/address pin cluster."
     }
   },
   "empirical_fullchip_drt_convergence_and_drc_forensics_from_balance": {
@@ -70,8 +70,8 @@
     }
   },
   "verified_next_respin_physical_recipe": [
-    "Snap SRAM macro X pitch to integer multiple of lcm(Metal2_pitch=0.42um, CoreSite=0.48um) = 3.36 um (e.g. 540.96 um) and verify R0/R180 pin-track alignment to eliminate DRT-0418 off-grid pin jogs.",
-    "Apply horizontal standard-cell padding (-pad_left 1 -pad_right 1) in dense macro channels to prevent 0-gap Metal1->Via1->Metal2 pin crowding.",
-    "Apply conservative lower-layer GRT reservation (Metal2 0.45, Metal3 0.25, zero capacity inflation) to offload long routes onto underutilized Metal4 (19%) and Metal5 (23%) — proven 0-DRC on 16/16 SG13G2 blocks."
+    "Retain +-320 nm (+-2/3 of 0.48 um Metal2 X-track pitch) control/clock pin-centering macro shift across facing R180/R0 SRAM pairs (validated in experiments/cross_macro_opt/ with 4 real RM_IHPSG13_1P_4096x16_c3_bm_bist hard macros).",
+    "Apply horizontal standard-cell padding (-pad_left 2 -pad_right 2) and conservative lower-layer GRT reservation (Metal2 0.50, Metal3 0.25, zero capacity inflation) to cut initial DRT violations by -39.7% to -43.8% and offload long routes onto underutilized Metal4 (19%) / Metal5 (23%).",
+    "Use obstruction-aware sink-clustered CTS (sg13g2_buf_4/8/16, -root_buf sg13g2_buf_16) + registered SRAM-output cross-macro boundary slices (proven to cut 4-SRAM SS A_CLK slew by -56.8%, skew by -62.5%, and lift SS Fmax from 37.51 MHz FAIL to 69.54 MHz MET at 0 DRC)."
   ]
 }

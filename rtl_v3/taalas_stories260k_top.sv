@@ -4,8 +4,9 @@
 // The host can stall logits or tokens. Feedback never crosses the host.
 // Signed Q16.16 vectors, symmetric INT8 weights, Q24 row scales and Q8.8 KV.
 module taalas_stories260k_top #(
-    parameter int MAC_ROWS=4,    // 1 or 4 independent output rows per vector beat
-    parameter int HEAD_BITS=8    // 8 or 10, Transformer weights remain signed INT8
+    parameter int MAC_ROWS=4,         // 1 or 4 independent output rows per vector beat
+    parameter int HEAD_BITS=8,        // 8 or 10, Transformer weights remain signed INT8
+    parameter bit OPT_SQRT_RADIX4=0   // 0: 32-cyc baseline (T6 parity); 1: 16-cyc bit-exact Radix-4 sqrt
 ) (
     input logic clk, rst_n,
     input logic cfg_valid_i, output logic cfg_ready_o,
@@ -224,12 +225,14 @@ module taalas_stories260k_top #(
         if (t< -32768) return 16'sh8000;
         return t[15:0];
     endfunction
-    // Consume two radicand bits per cycle. The reciprocal divider
-    // is idle during ROOT, so its 33-bit remainder can be reused.
-    wire [31:0] root_next;
-    wire [32:0] sqrt_rem;
+    // Consume two radicand bits per cycle (or four when OPT_SQRT_RADIX4=1).
+    // The reciprocal divider is idle during ROOT, so its 33-bit remainder can be reused.
+    wire [31:0] root_next, root_next2;
+    wire [32:0] sqrt_rem, sqrt_rem2;
     taalas_sqrt_step digit(root[30:0],remainder[31:0],variance[63:62],
                            root_next,sqrt_rem);
+    taalas_sqrt_step digit2(root_next[30:0],sqrt_rem[31:0],variance[61:60],
+                            root_next2,sqrt_rem2);
     wire signed [31:0] xi=x[idx[5:0]];
     // Cut the 64:1 selection off the multiplier. Index 64 computes
     // lane 63. VARIANCE consumes that final square without an extra state.
@@ -470,7 +473,7 @@ module taalas_stories260k_top #(
                 NORM_SUM: begin
                     if (idx>=2) squares<=next_squares;
                     if (idx==64) begin
-                        root<=0; root_bit<=31; idx<=0; state<=VARIANCE;
+                        root<=0; root_bit<=OPT_SQRT_RADIX4 ? 6'd15 : 6'd31; idx<=0; state<=VARIANCE;
                     end else idx<=idx+1'b1;
                 end
                 VARIANCE: begin
@@ -479,13 +482,13 @@ module taalas_stories260k_top #(
                     state<=ROOT;
                 end
                 ROOT: begin
-                    root<=root_next;
-                    variance<={variance[61:0],2'b0};
-                    remainder<=sqrt_rem;
+                    root<=OPT_SQRT_RADIX4 ? root_next2 : root_next;
+                    variance<=OPT_SQRT_RADIX4 ? {variance[59:0],4'b0} : {variance[61:0],2'b0};
+                    remainder<=OPT_SQRT_RADIX4 ? sqrt_rem2 : sqrt_rem;
                     if (root_bit==0) begin
                         // Restoring division of round(2^40 / sqrt(variance)).
-                        // Before the last shift, root is floor(sqrt/2).
-                        dividend<=(41'd1<<40)+{10'b0,root[30:0]};
+                        // Before the last shift, root (radix-2) or root_next (radix-4) is floor(sqrt/2).
+                        dividend<=(41'd1<<40)+{10'b0, OPT_SQRT_RADIX4 ? root_next[30:0] : root[30:0]};
                         reciprocal<=0; remainder<=0; root_bit<=40; state<=RECIP;
                     end
                     else root_bit<=root_bit-1'b1;

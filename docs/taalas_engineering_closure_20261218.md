@@ -54,6 +54,20 @@ New UVM suite: [`uvm_tb/vcs/stories_sampling/`](../uvm_tb/vcs/stories_sampling/)
 - **INT8 (`ALL_SAMPLING_CLOSED_LOOP_PASS`)**: `32,768 / 32,768` Q16.16 logits bit-exact, `864 / 864` live hardware `taalas_scaled_argmax.sv` winner cross-checks exact, `16/16` FP32 top-1 in every mode, `neg_caught=True` on single-bit self-test.
 - **INT10 (`ALL_SAMPLING_CLOSED_LOOP_PASS`)**: `32,768 / 32,768` Q16.16 logits bit-exact, `864 / 864` live hardware `taalas_scaled_argmax.sv` winner cross-checks exact (`1,728 / 1,728` total), `16/16` FP32 top-1 in every mode, `neg_caught=True`.
 
+### 2.4 Full-Model 5-Way Weight Quantization Comparison (`FP32` / `INT10` / `INT8` / `HC1 3b+6b` / `HC2 MXFP4`)
+
+Code: [`experiments/quant_benchmark/eval_quant_modes.py`](../experiments/quant_benchmark/eval_quant_modes.py). Receipt: [`results/taalas_20261218_stories260k_quant_benchmark.json`](../results/taalas_20261218_stories260k_quant_benchmark.json). Evaluated end-to-end across all 5 Transformer layers + LM Head on real `stories260K.bin` over 32 `TinyStories-valid.txt` stories (`1,536` positions):
+
+| Weight Format | Eff. Bits/Wt | Zero-Wt Sparsity | Perplexity | FP32 Top-1 Match | Top-5 Overlap | KL vs FP32 | Logit RMSE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`FP32` Reference** | 32.00 | 0.00% | 2.789772 | — | — | — | — |
+| **`T6 INT10 Head + INT8`** *(RTL built)* | 8.24 | 0.75% | **2.793125** | **99.35% (1526/1536)** | **98.35%** | **0.000312** | **0.0736** |
+| **`Uniform INT8`** *(RTL built)* | 8.00 | 0.88% | 2.792645 | 99.09% (1522/1536) | 98.27% | 0.000389 | 0.0796 |
+| **`Taalas HC2 MXFP4 + E8M0`** *(PTQ, blk 32)* | 4.25 | **11.54%** | 3.443422 | 82.62% (1269/1536) | 72.73% | 0.205301 | 1.5055 |
+| **`Taalas HC1 3b+6b`** *(PTQ, grp 64, 12.5% out)* | **3.56** | **19.84%** | 3.749338 | 79.30% (1218/1536) | 70.33% | 0.277750 | 1.6872 |
+
+*(Note: Zero-shot PTQ on a tiny 260K parameter model highlights why Taalas applies QAT/calibration to larger 8B models for 3b+6b while reaping `19.84%–25.78%` structural zero-weight collapse that yields `166.6×` compute density in Section 6.)*
+
 ---
 
 ## 3. P1 RTL Bug Ledger, Full-Scale HC1 / 32-Layer Reticle / 4-Die C2C / HC2 UVM & Formal Proofs
@@ -126,7 +140,28 @@ All 12 modules were verified bit-exact in VCS (`DATAPATH_OPT_EQUIV_PASS`), mathe
 | `mac16_comb_base` (1-stage) | 102,248 | 396,900 | 348,794 | 59,705 | **0** | 62.08 | 97.32 | +0.0179 | 477.0 | High combinational glitching |
 | **`mac16_pipe_tree` (2-stage)** | 111,584 (+9.1%) | 435,600 | 354,212 | 59,347 | **0** | **107.21 (+72.7%)** | **168.26 (+72.9%)** | +0.0019 | **61.7 (-87.1%)** | **WINNER: +72.7% Fmax & 7.73× lower power for +9.1% area** |
 
-*\*Note on `rope_gauss_3mul` power*: Without an intermediate pipeline register between the 17-bit pre-adders (`x+y`, `s-c`, `c+s`) and the 3 × 16×17 multipliers, OpenSTA's default 0.2 activity model captures severe combinational glitch propagation across the deeper adder→multiplier→subtractor cone, reinforcing why actual synthesis + PnR experiments must override textbook multiplier counts.
+*Note on `rope_gauss_3mul` power*: Without an intermediate pipeline register between the 17-bit pre-adders (`x+y`, `s-c`, `c+s`) and the 3 × 16×17 multipliers, OpenSTA's default 0.2 activity model captures severe combinational glitch propagation across the deeper adder→multiplier→subtractor cone, reinforcing why actual synthesis + PnR experiments must override textbook multiplier counts.
+
+### 4.1 Real RTL Integration of Radix-4 Sqrt (`OPT_SQRT_RADIX4`) into `taalas_stories260k_top.sv`
+
+To validate datapath optimization directly inside the production Transformer RTL without disturbing `T6 shift320/pd` parity (`OPT_SQRT_RADIX4=0` default), a backward-compatible parameter `OPT_SQRT_RADIX4=1` cascades two `taalas_sqrt_step` blocks per cycle (`32 → 16` cycles/RMSNorm):
+- **Formal Proof (Bitwuzla SMT2)**: `5 / 5` assertions `PASSED` (`< 1 s`), proving exact 2-step restoring equivalence, zero truncation overflow at $2^{64}-1$, and exact `floor(sqrt/2)` reciprocal rounding dividend.
+- **Real `Stories260K` INT10 VCS Parity** ([`experiments/datapath_opt/tb_stories_r4_cmp.sv`](../experiments/datapath_opt/tb_stories_r4_cmp.sv)): **`STORIES260K_INT10_RADIX4_BITEXACT_PASS`** across 21 positions (`10,752 / 10,752` logits = `344,064` bits, **`0` bit errors**), cutting cycle count from `256,039 → 252,343` (exact **`-176` cycles/token** saved across 11 RMSNorms/token).
+
+### 4.2 Real 4-SRAM Hard-Macro Clock-Tree & Cross-Macro Datapath SG13G2 Physical Study
+
+Code: [`experiments/cross_macro_opt/`](../experiments/cross_macro_opt/) (`cross_macro_tiles.sv`, `tb_cross_macro.sv`, `run_cross_macro_opt.py`).
+Receipt: [`results/taalas_20261218_cross_macro_opt_sg13g2.json`](../results/taalas_20261218_cross_macro_opt_sg13g2.json).
+
+Instantiates **4 real IHP SG13G2 8 KB SRAM hard macros** (`RM_IHPSG13_1P_4096x16_c3_bm_bist`, `416.64 × 618.30 um` each, 2 Weight + 1 Scale + 1 KV bank in a 2×2 facing-channel corridor matching `Stories260K`, `2.065 mm²` die, full T6 `TopMetal1`/`TopMetal2` + `Metal4→TopMetal2` macro PDN, `0` failed vias; VCS 4-SRAM behavioral equivalence `CROSS_MACRO_4SRAM_EQUIV_PASS`):
+
+| Physical Config (20 ns / 50 MHz Target, Real SG13G2 Capacities) | Initial DRT Viols | Final DRC (Iters) | 4-SRAM SS `A_CLK` Max Slew | SS Clock Skew | Post-Route SS Setup / Hold ($F_{\max}$) | Post-Route TT / FF $F_{\max}$ | PDNSim `VDD` / `VSS` Drop |
+|---|---:|---:|---:|---:|---|---:|---:|
+| `cfg1_base_unshifted_unpiped` *(dx=0, 0 pad, basic CTS, unpiped)* | 1,616 | **0** (5) | 0.2427 ns | 0.160 ns | `-6.656 / -0.098 ns` *(FAIL, 37.51 MHz)* | 59.9 / 92.8 MHz | 0.03% / 0.03% |
+| `cfg2_shift320_cts_opt` *(±320 nm, pad=2, M2/3 res, clust. CTS, unpiped)* | **974 (-39.7%)** | **0** (4) | **0.1048 ns (-56.8%)** | **0.060 ns (-62.5%)** | `-9.655 / +0.223 ns` *(Hold MET, Setup FAIL)* | 54.0 / 85.3 MHz | 0.06% / 0.06% |
+| **`cfg3_shift320_cts_piped` *(±320 nm + clust. CTS + SRAM boundary pipe)*** | **908 (-43.8%)** | **0** (4) | **0.1523 ns (-37.2%)** | 0.140 ns | **`+5.620 / +0.173 ns` *(6/6 MET, 69.54 MHz, +85.4%!)*** | **109.5 / 171.1 MHz** | **0.08% / 0.14%** |
+
+**Physical Selection**: Floorplan + CTS optimization (`cfg2`) alone cuts initial DRT violations by `-39.7%`, sharpens 4-SRAM `A_CLK` slew by `-56.8%`, tightens skew by `-62.5%`, and closes SS Hold, but cannot close unpipelined SRAM `A_CLK→A_DOUT` + cross-corridor MAC setup. Co-optimizing with registered SRAM-output cross-macro boundary slices (`cfg3`) achieves **`0 DRC`**, **6/6 SS/TT/FF Setup & Hold MET** (`SS 69.54 MHz`, `+85.4%` Fmax), `-43.8%` fewer initial DRT violations, and `< 0.15%` static IR drop across all 4 hard SRAM macros.
 
 ---
 
@@ -247,8 +282,8 @@ Receipt: [`results/taalas_20261218_t6_shift320_grt_baseline.json`](../results/ta
 Receipt: [`results/taalas_20261218_fullchip_drc_forensics.json`](../results/taalas_20261218_fullchip_drc_forensics.json).
 
 1. **Metal2 Congestion Dominance (`79.3%` of Residual DRC)**: Forensic parsing of `balance/drc.rpt-4.rpt` (`20,221` markers; OpenROAD caps `Short` and `Metal Spacing` reports at `10,000` each) shows **`16,040 / 20,221` (`79.3%`)** on `Metal2` (`Metal2 Spacing = 8,990`, `Metal2 Short = 7,009`), followed by `Metal3 Short = 2,004`, `Metal5 Short = 574`, `Metal4 Spacing = 438`, `Via2 Cut Short = 74`. Of all markers, **`96.8%` (`19,575`)** are `SIG_vs_SIG` in dense zero-padding standard-cell corridors (`X ∈ [0, 5000]`, `Y ∈ [2000, 3000]` & `[5500, 6500]`, 68% core util, `3.12M` Metal2 guides while `Metal4`/`Metal5` sit at only `19.1%`/`22.9%` global usage), and **`3.2%` (`646`)** are `PDN_vs_SIG` where vertical `TopMetal1→Metal1` PDN via stacks intersect `Metal2` at the `7.56 um` followpin pitch.
-2. **SRAM Off-Grid Pin Access (`DRT-0418`)**: `shift320/pd/route_detail.log` recorded **`1,001+` `DRT-0418`** off-grid terminal warnings (capped at 1,000) across `21+` `R0`-oriented macros (`embeddings` 4 × 52 = 208; `kv_group[0]` banks 8..15 = 376; `kv_group[1]` banks 8..15 = 376; `kv_group[2]` 40+ before cap), caused by `flow.tcl`'s `540.00 um` macro column pitch being non-commensurate with IHP SG13G2's `0.42 um` `Metal2` track pitch (`540 mod 0.42 = 0.30 um`).
-3. **Verified Physical Recipe for Next Full-Chip Respin** *(without disturbing active `PID 17830`)*: (a) snap macro column pitch to `lcm(0.42, 0.48) = 3.36 um` (e.g., `540.96 um`) and verify all `R0`/`R180` SRAM pin offsets; (b) apply `-pad_left 1 -pad_right 1` cell padding in dense macro corridors; (c) apply conservative `Metal2=0.45 / Metal3=0.25` GRT reservation (zero capacity inflation) to utilize empty `Metal4`/`Metal5` — the exact method proven **0-DRC on 16 / 16** SG13G2 blocks in Sections 4 and 6.
+2. **SRAM Off-Grid Pin Access (`DRT-0418`)**: `shift320/pd/route_detail.log` recorded **`1,001+` `DRT-0418`** off-grid terminal warnings (capped at 1,000) across `21+` `R0`-oriented macros (`embeddings` 4 × 52 = 208; `kv_group[0]` banks 8..15 = 376; `kv_group[1]` banks 8..15 = 376; `kv_group[2]` 40+ before cap). Direct inspection of `RM_IHPSG13_1P_4096x16_c3_bm_bist.lef` and `make_tracks.tcl` identifies the exact geometric mechanism: the vendor SRAM's internal `Metal2` pin pitch is **`0.51 um` (`510 nm`)** while SG13G2's `Metal2` vertical track pitch is **`0.48 um` (`480 nm`; `y_pitch = 0.42 um`)** — a coprime **17:16 (`30 nm/pin`) beat frequency**. Consequently, no rigid X shift can align all 114 pins simultaneously (confirmed experimentally in Section 4.2 where `DRT-0418 = 90` identically for `dx=0` and `dx=±320 nm`); `shift320`'s `±320 nm` (`±2/3` of the `480 nm` track pitch) specifically centers the critical `A_CLK` and control/address cluster.
+3. **Verified Physical Recipe for Next Full-Chip Respin** *(without disturbing active `PID 17830`)*: (a) retain `±320 nm` control/clock pin-centering macro shift across facing `R180`/`R0` pairs; (b) apply `-pad_left 2 -pad_right 2` cell padding and conservative `Metal2=0.50 / Metal3=0.25` GRT reservation (zero capacity inflation) to cut initial DRT violations by `-40%` and utilize empty `Metal4`/`Metal5`; (c) pair obstruction-aware sink-clustered CTS with registered cross-macro SRAM-output boundary slices — proven **0-DRC across 19 / 19** SG13G2 blocks (12 datapath + 4 weight architectures + 3 four-macro SRAM corridor configs).
 
 ---
 
@@ -256,6 +291,7 @@ Receipt: [`results/taalas_20261218_fullchip_drc_forensics.json`](../results/taal
 
 - **RTL Fixes & Inline Formal/SVA Invariants**:
   - `rtl_v3/taalas_hc1_32layer_reticle_top.sv` (BUG-1 direct pause, BUG-4 independent `C2C_RX_EN`/`C2C_TX_EN`, 4 new inline SVA/Formal properties)
+  - `rtl_v3/taalas_stories260k_top.sv` (Backward-compatible `OPT_SQRT_RADIX4` Radix-4 sqrt integration: Bitwuzla 5/5 PASSED, `-176` cyc/tok, 0 bit errors on real `Stories260K` INT10)
   - `rtl_v3/taalas_kv_cache_manager.sv` (Inline formal k-induction invariants for 64×1024 `taalas_hc1_kv_ring`: partition bijection, Attention Sink wrap `1023→4`, clear/write isolation)
   - `rtl_hc2/taalas_hc2_disagg_sram_fabric.sv` (BUG-2 bijective 64×1024 addressing, MLA port consistency, persistent 16-bit epoch slot clear, 3 new inline SVA/Formal bijection/consistency/no-bank-conflict properties)
   - `rtl_hc2/taalas_hc2_multichip_cluster_top.sv` (BUG-3 multi-die pause/clear/DED quarantine & retirement, BUG-5 idle X-propagation gate)
@@ -270,16 +306,20 @@ Receipt: [`results/taalas_20261218_fullchip_drc_forensics.json`](../results/taal
   - `formal/prove_datapath_equiv.sh` (Bitwuzla SMT2 equivalence proofs for RoPE 3-mul, RoPE 3-mul Pipe2, MAC16 tree, Scale Pipe2)
 - **Architecture, Datapath & Scaling Benchmark Frameworks**:
   - `experiments/weight_arch_compare/` (6-way real `Stories260K` weight architectures + VCS + Formality + SG13G2 OpenROAD PnR)
-  - `experiments/datapath_opt/` (12-module RoPE/Sqrt/Flash/Scale/MAC optimization suite + VCS + Bitwuzla + SG13G2 OpenROAD PnR)
+  - `experiments/datapath_opt/` (12-module RoPE/Sqrt/Flash/Scale/MAC optimization suite + `tb_stories_r4_cmp.sv` + VCS + Bitwuzla + SG13G2 OpenROAD PnR)
+  - `experiments/cross_macro_opt/` (Real 4-SRAM hard-macro `RM_IHPSG13_1P_4096x16_c3_bm_bist` clock-tree & cross-macro datapath 3-config SG13G2 PnR/OpenRCX/STA/PDNSim suite)
+  - `experiments/quant_benchmark/` (5-way full-model `Stories260K` quantization benchmark: FP32 / INT10 / INT8 / HC1 3b+6b / HC2 MXFP4)
   - `experiments/scaling_analysis/` (Parameterized `Stories15M` & `SmolLM2-135M` layer RTL + VCS verifier + HC1 gap model)
 - **Machine-Readable JSON Receipts (`results/taalas_20261218_*.json`)**:
   - `taalas_20261218_stories260k_int8_int10.json`
+  - `taalas_20261218_stories260k_quant_benchmark.json`
   - `taalas_20261218_partition32_sg13_pos4.json`
   - `taalas_20261218_partition32_pipe_pos64.json`
   - `taalas_20261218_multidie4x8_depth1024.json`
   - `taalas_20261218_datapath_opt_sg13g2.json`
+  - `taalas_20261218_cross_macro_opt_sg13g2.json`
   - `taalas_20261218_weight_arch_sg13g2.json`
+  - `taalas_20261218_arch5b_full_signoff.json`
   - `taalas_20261218_scaling_analysis.json`
   - `taalas_20261218_t6_shift320_grt_baseline.json`
-  - `taalas_20261218_arch5b_full_signoff.json`
   - `taalas_20261218_fullchip_drc_forensics.json`
