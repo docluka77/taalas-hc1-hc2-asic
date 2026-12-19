@@ -178,9 +178,9 @@ module taalas_hc2_disagg_sram_fabric #(
 
     // -------------------------------------------------------------------------
     // 4. 4-Port x 16-Bank Non-Blocking Crossbar & Collision-Free Arbiter
-    //    Non-aliasing bijective mapping: when ROW_W >= USER_W, upper ROW_W bits
-    //    strictly partition rows by user_id while lower row bits hold upper
-    //    token_pos bits and GF(16) swizzle absorbs token_pos[3:0] across banks.
+    //    Each user owns 16 * 2^POS_ROW_W words. MLA packs 16 positions
+    //    per row. GQA packs two positions with eight heads (0..7) each.
+    //    Wider logical addresses use a tagged, direct-mapped window.
     // -------------------------------------------------------------------------
     logic [USER_PORT_W-1:0] port_user_comb   [0:NUM_PORTS-1];
     logic [POS_W-1:0]       port_tok_comb    [0:NUM_PORTS-1];
@@ -191,23 +191,28 @@ module taalas_hc2_disagg_sram_fabric #(
     logic [NUM_PORTS-1:0]   port_grant_comb;
     logic [NUM_PORTS-1:0]   port_stall_comb;
 
+    localparam int OFFSET_W = BANK_W + POS_ROW_W;
+    localparam int WORDS_PER_USER = 1 << OFFSET_W;
+    logic [OFFSET_W-1:0] offset_comb [0:NUM_PORTS-1];
     for (genvar gp = 0; gp < NUM_PORTS; gp++) begin : gen_port_addr
         assign port_user_comb[gp]  = port_user_id_i[gp*USER_PORT_W +: USER_PORT_W];
         assign port_tok_comb[gp]   = port_token_pos_i[gp*POS_W +: POS_W];
         // In MLA mode, all ports address the same single compressed latent channel
         // so any port can read back entries written by any other port.
         assign port_head_comb[gp]  = mla_mode_en_i ? 4'd0 : port_head_sub_i[gp*4 +: 4];
-        assign port_bank_comb[gp]  = swizzle_hc2_bank(port_user_comb[gp], port_tok_comb[gp], port_head_comb[gp]);
+        // In GQA, remove pos[0] from bank bit 0 and put it in bit 3.
+        // At a fixed row, the remaining low bank bits encode the head.
+        assign port_bank_comb[gp]  = swizzle_hc2_bank(port_user_comb[gp], port_tok_comb[gp], port_head_comb[gp])
+                                     ^ ((!mla_mode_en_i && port_tok_comb[gp][0]) ? 4'h9 : 4'h0);
+        assign offset_comb[gp] = (OFFSET_W'(port_bank_comb[gp]) << POS_ROW_W)
+                               | (OFFSET_W'(port_row_comb[gp]) & OFFSET_W'((1 << POS_ROW_W) - 1));
         assign port_wdata_comb[gp] = port_wdata_i[gp*DATA_WIDTH +: DATA_WIDTH];
         assign port_phys_bank_o[gp*4 +: 4] = port_bank_comb[gp];
 
         if (ROW_W > USER_W) begin : gen_row_user_pos
-            logic [ROW_W-USER_W-1:0] pos_hi_slice;
-            always_comb begin
-                for (int b = 0; b < (ROW_W - USER_W); b++) begin
-                    pos_hi_slice[b] = ((4 + b) < POS_W) ? port_tok_comb[gp][4 + b] : 1'b0;
-                end
-            end
+            localparam int RW = ROW_W - USER_W;
+            wire [RW-1:0] pos_hi_slice = mla_mode_en_i ? RW'(port_tok_comb[gp] >> 4)
+                                                       : RW'(port_tok_comb[gp] >> 1);
             assign port_row_comb[gp] = {port_user_comb[gp][USER_W-1:0], pos_hi_slice};
         end else if (ROW_W == USER_W) begin : gen_row_user_only
             assign port_row_comb[gp] = port_user_comb[gp][USER_W-1:0];
@@ -233,25 +238,19 @@ module taalas_hc2_disagg_sram_fabric #(
 
     // -------------------------------------------------------------------------
     // 5. 16-Bank Disaggregated 3D-SRAM Array & Per-User Context Virtualization
-    //    Per-user 16-bit monotonic generation epoch provides single-cycle
-    //    persistent slot clearing across all 16 banks without leaking stale data
-    //    or spurious ECC errors on subsequent reads.
+    //    Reset and slot clear invalidate the metadata, not the SRAM
+    //    payload. A finite generation counter could resurrect an old word
+    //    at reset or wrap. The tag also distinguishes modes and evictions.
     // -------------------------------------------------------------------------
-    logic [RAW_WIDTH-1:0]  sram_3d_array [0:TOTAL_WORDS-1];
-    logic [MAX_USERS-1:0]  user_active_bitmap_q;
-    logic [15:0]           user_epoch_q  [0:MAX_USERS-1];
+    logic [RAW_WIDTH-1:0] sram_3d_array [0:TOTAL_WORDS-1];
+    logic [MAX_USERS-1:0] user_active_bitmap_q;
 `ifndef FORMAL
-    logic [15:0]           sram_epoch_array [0:TOTAL_WORDS-1];
+    logic [WORDS_PER_USER-1:0] word_valid_q [0:MAX_USERS-1];
+    logic [POS_W+4:0] word_tag [0:TOTAL_WORDS-1];
 `endif
-
 `ifndef YOSYS
     initial begin
-        for (int idx = 0; idx < TOTAL_WORDS; idx++) begin
-            sram_3d_array[idx] = '0;
-`ifndef FORMAL
-            sram_epoch_array[idx] = 16'd0;
-`endif
-        end
+        for (int idx = 0; idx < TOTAL_WORDS; idx++) sram_3d_array[idx] = '0;
     end
 `endif
 
@@ -283,7 +282,9 @@ module taalas_hc2_disagg_sram_fabric #(
             port_dec_comb[p]        = {2'b00, port_inj_rd_comb[p][63:0]};
 `else
             port_entry_live_comb[p] = (!user_slot_clear_i[u_idx]) &&
-                                      (sram_epoch_array[port_word_idx_comb[p]] == user_epoch_q[u_idx]);
+                                      word_valid_q[u_idx][offset_comb[p]] &&
+                                      (word_tag[port_word_idx_comb[p]] ==
+                                       {mla_mode_en_i, port_tok_comb[p], port_head_comb[p]});
             port_dec_comb[p]        = secded_decode_72_64(
                 port_inj_rd_comb[p][63:0],
                 port_inj_rd_comb[p][71:64]
@@ -298,7 +299,9 @@ module taalas_hc2_disagg_sram_fabric #(
         if (!rst_n) begin
             user_active_bitmap_q <= '0;
             for (int u = 0; u < MAX_USERS; u++) begin
-                user_epoch_q[u] <= 16'd1;
+`ifndef FORMAL
+                word_valid_q[u] <= '0;
+`endif
             end
             port_resp_valid_o    <= '0;
             port_resp_rdata_o    <= '0;
@@ -312,7 +315,9 @@ module taalas_hc2_disagg_sram_fabric #(
             for (int u = 0; u < MAX_USERS; u++) begin
                 if (user_slot_clear_i[u]) begin
                     user_active_bitmap_q[u] <= 1'b0;
-                    user_epoch_q[u]         <= (user_epoch_q[u] == 16'hFFFF) ? 16'd1 : (user_epoch_q[u] + 16'd1);
+`ifndef FORMAL
+                    word_valid_q[u] <= '0;
+`endif
                 end
             end
             for (int p = 0; p < NUM_PORTS; p++) begin
@@ -328,7 +333,9 @@ module taalas_hc2_disagg_sram_fabric #(
                                 secded_encode_72_64(port_wdata_comb[p]),
                                 port_wdata_comb[p]
                             };
-                            sram_epoch_array[port_word_idx_comb[p]] <= user_epoch_q[u_idx];
+                            word_valid_q[u_idx][offset_comb[p]] <= 1'b1;
+                            word_tag[port_word_idx_comb[p]] <=
+                                {mla_mode_en_i, port_tok_comb[p], port_head_comb[p]};
 `endif
                         end
                         port_sec_err_o[p] <= 1'b0;
@@ -425,6 +432,18 @@ module taalas_hc2_disagg_sram_fabric #(
                     (port_row_comb[p] == port_row_comb[q])) begin
                     formal_user_row_isolated = 1'b0;
                 end
+`ifdef FORMAL
+                // A GQA token occupies eight words. Prove injectivity in the
+                // full resident window, without constraining the MLA proof.
+                if (!mla_mode_en_i && (ROW_W >= USER_W) &&
+                    (port_head_comb[p] < 8) && (port_head_comb[q] < 8) &&
+                    (port_tok_comb[p] < (WORDS_PER_USER / 8)) &&
+                    (port_tok_comb[q] < (WORDS_PER_USER / 8)) &&
+                    ({port_user_comb[p][USER_W-1:0], port_tok_comb[p], port_head_comb[p]} !=
+                     {port_user_comb[q][USER_W-1:0], port_tok_comb[q], port_head_comb[q]}) &&
+                    (port_word_idx_comb[p] == port_word_idx_comb[q]))
+                    formal_bijection_ok = 1'b0;
+`endif
                 if (mla_mode_en_i && (ROW_W >= USER_W) && (POS_W <= (ROW_W - USER_W + 4))) begin
                     if (({port_user_comb[p][USER_W-1:0], port_tok_comb[p]} !=
                          {port_user_comb[q][USER_W-1:0], port_tok_comb[q]}) &&

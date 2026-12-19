@@ -1,0 +1,12 @@
+# Run from the repository root with yosys -s formal/prove_hc2_addresses.ys.
+# Two arbitrary ports. Check the physical word index for all users, all
+# 1024 MLA positions or the resident 128 GQA positions x 8 heads per user.
+# Address-only proof. The payload memory does not feed the address cone.
+read_verilog -sv -formal rtl_hc2/taalas_hc2_disagg_sram_fabric.sv
+chparam -set NUM_PORTS 2 -set MAX_USERS 64 -set POS_W 10 -set BANK_DEPTH 4096 taalas_hc2_disagg_sram_fabric
+hierarchy -top taalas_hc2_disagg_sram_fabric
+proc; opt -fast
+delete taalas_hc2_disagg_sram_fabric/m:sram_3d_array
+prep -top taalas_hc2_disagg_sram_fabric
+memory_map; async2sync; dffunmap; opt -full
+sat -verify -seq 1 -prove formal_bijection_ok 1 -prove formal_user_row_isolated 1 -prove formal_no_bank_collision 1
