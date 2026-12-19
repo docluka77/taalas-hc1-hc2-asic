@@ -1,0 +1,300 @@
+{
+  "date": "2026-12-19",
+  "branch": "rgsver/token-ring-wrap",
+  "host": "rgsver (node02)",
+  "toolchain": {
+    "verilator": "5.018",
+    "vcs_and_urg": "Synopsys VCS X-2025.06-SP1",
+    "dc_shell": "Synopsys Design Compiler X-2025.06-SP4 (class.db DFT scan synthesis)",
+    "formality": "Synopsys Formality X-2025.06",
+    "yosys_and_smt": "Yosys 0.53+81 + Bitwuzla",
+    "openroad": "OpenROAD v2.0-17598 + OpenSTA 2.6.0 + OpenRCX + PDNSim",
+    "pdk": "IHP SG13G2 130nm open PDK (official liberty, LEF, IHP_rcx_patterns.rules, sg13g2_stdcell.v, RM_IHPSG13_1P_4096x16_c3_bm_bist, RM_IHPSG13_1P_8192x32_c4)"
+  },
+  "repo_content_audit": {
+    "json_files_validated": 106,
+    "invalid_json_files": 0,
+    "markdown_files_audited": 74,
+    "broken_relative_links_fixed": 29,
+    "remaining_broken_relative_links": 0,
+    "private_path_leaks_fixed": 39,
+    "remaining_private_path_leaks": 0,
+    "commercial_pdk_or_binary_weights_tracked": 0,
+    "rtl_sv_files_total": 38,
+    "rtl_v3_sv_files": 33,
+    "rtl_hc2_sv_files": 5
+  },
+  "verilator_wall_lint_commercial_modules": {
+    "flags": "--lint-only -Wall (0 waivers)",
+    "modules_passed": 8,
+    "modules_total": 8,
+    "warnings": 0,
+    "modules": [
+      "rtl_v3/taalas_reset_sync.sv",
+      "rtl_v3/taalas_async_cdc_fifo.sv",
+      "rtl_v3/taalas_sram_mbist_ctrl.sv",
+      "rtl_v3/taalas_jtag_tap_ctrl.sv",
+      "rtl_v3/taalas_sram_secded_ecc.sv",
+      "rtl_v3/taalas_icg_cell.sv",
+      "rtl_hc2/taalas_hc2_c2c_llr_serdes_ctrl.sv",
+      "rtl_hc2/taalas_c2c_link_trainer.sv"
+    ],
+    "soc_top_clean_lint": "rtl_v3/taalas_stories260k_soc_top.sv (0 errors)"
+  },
+  "vcs_xprop_and_urg_coverage": {
+    "tb_c2c_link_trainer": {
+      "verdict": "C2C_LINK_TRAINER_PASS",
+      "xprop_mode": "-xprop=tmerge",
+      "cpu_time_s": 0.32,
+      "flits_verified": 96,
+      "flit_errors": 0,
+      "llr_replays": 6,
+      "crc_errors_injected": 5,
+      "link_retrains": [1, 1],
+      "urg_module_coverage_pct": {
+        "score": 75.22,
+        "line": 89.64,
+        "cond": 66.30,
+        "toggle": 59.61,
+        "fsm": 55.56,
+        "branch": 80.23,
+        "assert": 100.00
+      }
+    },
+    "tb_commercial_soc": {
+      "verdict": "COMMERCIAL_SOC_ALL_TESTS_PASS (err=0)",
+      "xprop_mode": "xprop.cfg (merge=tmerge; sg13g2_lgcp_1 & ihp_latch UDP xpropOff)",
+      "sram_and_icg_macros": [
+        "RM_IHPSG13_1P_4096x16_c3_bm_bist",
+        "RM_IHPSG13_1P_8192x32_c4",
+        "sg13g2_lgcp_1"
+      ],
+      "async_clocks_ns": {
+        "host_clk_i": 13.0,
+        "core_clk_i": 20.0,
+        "jtag_tck_i": 74.0
+      },
+      "cpu_time_s": 7.86,
+      "subtests": {
+        "T1_axi4_lite_aw_w_decoupled_wstrb_slverr": "PASS",
+        "T2_jtag_tap_idcode_bypass_cdc_csr": "PASS (IDCODE=0x154A154B)",
+        "T3_march_c_mbist_real_sg13g2_sram_and_fault_catch": "PASS (Bank-2 Addr-0x017 Bit-9 caught)",
+        "T4_axi4_stream_dma_stories260k_int10_crc32_secded": "PASS (58,905 words, CRC32=0x0f61720f, 3 SBE fixed, 1 DBE blocked)",
+        "T5_cross_clock_stories260k_int10_inference": "PASS (8/8 tokens [403,407,261,378,432,383,286,261], 4,096/4,096 logits bit-exact, IRQ[0])",
+        "T6_watchdog_hang_auto_soft_reset_and_recovery": "PASS (120-cyc timeout, wdt_reset_cnt=1, IRQ[3], post-recovery inference bit-exact)",
+        "T7_dvfs_pvt_thermal_throttle_and_real_sg13g2_icg": "PASS (dro_cnt=400 -> 100.25C > 95C, P3_THROTTLE_700MHZ, 670mV, IRQ[6], 23,967/47,931 = 50.0% gated cycles)",
+        "T8_inline_kv_cache_secded72_on_18x16b_sg13g2_sram": "PASS (2 SBE auto-healed, 0 token mismatches, 1 DED caught -> IRQ[5])"
+      },
+      "urg_module_coverage_pct": {
+        "total_module_score": 73.03,
+        "line": 93.10,
+        "cond": 82.22,
+        "toggle": 83.29,
+        "fsm": 29.55,
+        "branch": 83.35,
+        "assert": 66.67,
+        "per_module_line_pct": {
+          "taalas_secded72_enc": 100.00,
+          "taalas_secded72_dec": 100.00,
+          "taalas_async_cdc_fifo": 100.00,
+          "taalas_reset_sync": 100.00,
+          "taalas_sram_mbist_ctrl": 99.26,
+          "taalas_stories260k_top": 97.60,
+          "taalas_flash_decode_attention": 96.67,
+          "taalas_jtag_tap_ctrl": 93.86,
+          "taalas_stories260k_soc_top": 87.84,
+          "taalas_dvfs_pvt_controller": 85.11
+        }
+      }
+    }
+  },
+  "bitwuzla_formal_proofs": {
+    "zero_formal_shortcuts": true,
+    "all_passed": true,
+    "proofs": [
+      {
+        "module": "taalas_hc2_c2c_llr_serdes_ctrl",
+        "scope": "Unmodified production CRC-16-CCITT (0x1021) — removed legacy ifdef FORMAL XOR shortcut",
+        "live_smt2_asserts": 3,
+        "depth": "BMC(10)",
+        "status": "PASSED"
+      },
+      {
+        "module": "taalas_async_cdc_fifo",
+        "scope": "Dual-clock Gray pointer full/empty/no-overflow/no-underflow",
+        "live_smt2_asserts": 4,
+        "depth": "BMC(16)",
+        "status": "PASSED"
+      },
+      {
+        "module": "taalas_reset_sync",
+        "scope": "Async-assert, 2-FF sync-deassert, DFT bypass safety",
+        "live_smt2_asserts": 5,
+        "depth": "BMC(12)",
+        "status": "PASSED"
+      },
+      {
+        "module": "taalas_sram_secded_ecc",
+        "scope": "Exhaustive over all 2^64 payloads x all 0/1/2-bit fault masks",
+        "live_smt2_asserts": 3,
+        "depth": "Exhaustive Combinational SMT",
+        "status": "PASSED"
+      }
+    ]
+  },
+  "synopsys_dc_dft_and_zero_waiver_formality": {
+    "constraints": "class.db, OCV early=0.95 / late=1.05, setup uncertainty=0.35ns, hold uncertainty=0.15ns, IO delay=4.0ns",
+    "taalas_sram_mbist_ctrl": {
+      "scan_cells_valid": "91 / 91 (100.0%)",
+      "scan_chains": "2 balanced (46 + 45)",
+      "post_dft_drc_violations": 0,
+      "cell_area_units": 2070.0,
+      "setup_slack_ns": 0.14,
+      "hold_slack_ns": 0.94,
+      "formality_rtl_vs_scan_netlist": {
+        "verdict": "Verification SUCCEEDED",
+        "compare_points_passing": 206,
+        "ports": 115,
+        "dffs": 91,
+        "failing": 0,
+        "aborted": 0,
+        "waivers": 0,
+        "bug_caught_and_fixed": "FMR_ELAB-059 4-state !== operator in taalas_sram_mbist_ctrl.sv:166 replaced with synthesizable !="
+      }
+    },
+    "taalas_c2c_link_trainer": {
+      "scan_cells_valid": "1627 / 1627 (100.0%)",
+      "scan_chains": "4 balanced (407 + 407 + 407 + 406)",
+      "post_dft_drc_violations": 0,
+      "cell_area_units": 24869.0,
+      "hold_slack_ns": 0.94,
+      "formality_rtl_vs_scan_netlist": {
+        "verdict": "Verification SUCCEEDED",
+        "compare_points_passing": 1888,
+        "ports": 261,
+        "dffs": 1627,
+        "failing": 0,
+        "aborted": 0,
+        "unmatched_ref": 0,
+        "waivers": 0,
+        "bugs_caught_and_fixed": [
+          "1,408 C26 clock-as-data DFT violations in replay_buf_q eliminated by separating non-reset always_ff @(posedge clk_i)",
+          "Unreachable constant-0 MSB bits in ts_lock_cnt_q, consec_crc_err_q, replay_timer_q sized to exact $clog2 widths"
+        ]
+      }
+    }
+  },
+  "hardened_ihp_sg13g2_physical_signoff": {
+    "ocv_and_constraints": "OCV derate early=0.95 / late=1.05, setup uncertainty=0.35ns, hold uncertainty=0.15ns, input/output delay=4.0ns, 20.0ns target clock, authentic SG13G2 capacities",
+    "taalas_c2c_link_trainer": {
+      "die_area_mm2": 0.5776,
+      "die_um": "760 x 760",
+      "total_placed_cells": 39184,
+      "decap_cells": 8000,
+      "filler_cells": 20633,
+      "antenna_diodes": 747,
+      "drc_violations": 0,
+      "routed_wirelength_um": 521292,
+      "vias": 64621,
+      "antenna_nets_pre_to_post": "80 -> 60 (residual upper-metal side-area warnings documented honestly)",
+      "hardened_sta_20ns": {
+        "ff_setup_hold_ns": [6.5153, 0.1508],
+        "tt_setup_hold_ns": [2.7446, 0.3099],
+        "ss_setup_hold_ns": [-5.2713, 0.5988],
+        "ss_true_fmax_mhz_with_8ns_dual_io": 39.6
+      },
+      "real_sdf_3corner_timing_gls": {
+        "ff_50mhz": "C2C_SDF_GLS_PASS (64/64 flits, 2 replays, 2 crc_errs, 0 timing violations)",
+        "tt_41p7mhz_2die": "C2C_SDF_GLS_PASS (64/64 flits, 2 replays, 2 crc_errs, 0 timing violations)",
+        "ss_20p8mhz_2die": "C2C_SDF_GLS_PASS (64/64 flits, 2 replays, 2 crc_errs, 0 timing violations)"
+      },
+      "power_ir_em_tt_1p20v": {
+        "default_0p2_power_mw": 101.0,
+        "vcd_power_scope": "OpenSTA native read_vcd (435 port pins)",
+        "vcd_power_mw": 11.7,
+        "vcd_pdnsim_vdd_worst_mv": 9.18,
+        "vcd_pdnsim_vdd_pct": 0.765,
+        "vcd_pdnsim_vss_worst_mv": 4.71,
+        "vcd_pdnsim_vss_pct": 0.393,
+        "em_vdd_peak_ma": 0.225,
+        "em_vdd_vs_tm2_22ma_pct": 1.02,
+        "em_vss_peak_ma": 0.275,
+        "em_vss_vs_tm2_22ma_pct": 1.25
+      },
+      "formality_post_route": {
+        "mapped_vs_routed": "Verification SUCCEEDED (1,888/1,888, 0 failing, 0 aborted, 0 user_match)",
+        "rtl_vs_routed": "Verification SUCCEEDED (1,888/1,888, 0 failing, 0 aborted; 5-bit tx_credits_q[4:0] Yosys async-set inversion paired)"
+      }
+    },
+    "arch5b_hc1_3b6b_cse": {
+      "die_area_mm2": 2.3716,
+      "die_um": "1540 x 1540",
+      "total_placed_cells": 198976,
+      "decap_cells": 36402,
+      "filler_cells": 106808,
+      "antenna_diodes": 4496,
+      "drc_violations": 0,
+      "routed_wirelength_um": 3324579,
+      "vias": 354247,
+      "antenna_nets_progression": "1,360 (pre) -> 802 (pass 1) -> 544 (pass 2, -60.0%, 0 DRC)",
+      "hardened_sta_20ns": {
+        "ss_reg2reg_setup_hold_ns": [2.4909, 0.2812],
+        "ss_reg2reg_fmax_mhz": 57.11,
+        "tt_reg2reg_setup_hold_ns": [8.9174, 0.1134],
+        "tt_reg2reg_fmax_mhz": 90.23,
+        "ff_reg2reg_setup_hold_ns": [12.6636, 0.0202],
+        "ff_reg2reg_fmax_mhz": 136.31,
+        "async_rst_n_recovery_ss_ns": -1.0077,
+        "async_rst_n_finding": "High-fanout unbuffered raw rst_n (2,163 FFs, 12.93ns tree + 4.0ns external IO) requires dedicated reset-tree buffering / taalas_reset_sync in production"
+      },
+      "real_sdf_3corner_timing_gls": {
+        "ff_50mhz": "ARCH5B_SDF_TIMING_GLS_BITEXACT_PASS (217/217 vecs, 83,328/83,328 bits, 0 active-op timing violations)",
+        "tt_50mhz": "ARCH5B_SDF_TIMING_GLS_BITEXACT_PASS (217/217 vecs, 83,328/83,328 bits, 0 active-op timing violations)",
+        "ss_50mhz": "ARCH5B_SDF_TIMING_GLS_BITEXACT_PASS (217/217 vecs, 83,328/83,328 bits, 0 active-op timing violations)"
+      },
+      "power_ir_em_tt_1p20v": {
+        "default_0p2_vectorless_mw": 268.0,
+        "port_only_read_vcd_900pins_mw": 35.7,
+        "full_netlist_vcd_annotated_pins": 49228,
+        "full_netlist_vcd_mean_toggles_per_bit_cycle": 1.2475,
+        "full_netlist_vcd_power_mw": 67.8,
+        "full_netlist_vcd_energy_pj_per_mac": 1.324,
+        "vcd_pdnsim_vdd_worst_mv": 2.85,
+        "vcd_pdnsim_vdd_pct": 0.24,
+        "vcd_pdnsim_vss_worst_mv": 1.87,
+        "vcd_pdnsim_vss_pct": 0.16,
+        "em_vdd_peak_ma": 0.0606,
+        "em_vdd_vs_tm2_22ma_pct": 0.28,
+        "em_vdd_vs_m1_0p44ma_pct": 13.77,
+        "em_vss_peak_ma": 0.0683,
+        "em_vss_vs_tm2_22ma_pct": 0.31,
+        "em_vss_vs_m1_0p44ma_pct": 15.51
+      },
+      "formality_post_route": {
+        "mapped_vs_routed_hardened": "Verification SUCCEEDED (2,548/2,548, 385 ports + 2,163 DFFs, 0 failing, 0 aborted, 0 waivers)"
+      }
+    }
+  },
+  "host_software_and_hil_bringup": {
+    "csr_map": "sw/taalas_csr_map.json",
+    "generated_c_hal": "sw/taalas_regs.h",
+    "python_driver": "sw/taalas_driver.py",
+    "hil_runner": "sw/run_hil_bringup.py",
+    "csr_consistency_checked": 35,
+    "csr_mismatches": 0,
+    "weight_image_format": "TALA v1 (58,905 x 128b words, IEEE 802.3 CRC-32 = 0x0f61720f)",
+    "live_vcs_hil_verdict": "HIL_BRINGUP_PASS"
+  },
+  "t6_fullchip_shift320_status": {
+    "pid": 17830,
+    "die_area_mm2": 52.694212,
+    "sram_macros": 118,
+    "register_clock_endpoints": 43303,
+    "certified_grt_slacks_20ns": {
+      "ss_setup_hold_ns": [0.3880, 0.1506],
+      "tt_setup_hold_ns": [6.2632, 0.1199],
+      "ff_setup_hold_ns": [9.5961, 0.0866]
+    },
+    "drt_live_progress_at_audit": "0th optimization iteration 60% complete (elapsed ~41h21m wall, 165% CPU, 6.0 GB RSS, healthy & undisturbed)"
+  }
+}

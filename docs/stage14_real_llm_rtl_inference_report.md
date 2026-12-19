@@ -173,9 +173,9 @@ Using the post-synthesis (`Stage 12`, `rtl_v3` @ `1.0 GHz` FreePDK45 scaled to `
 
 ## 5. Summary of Stage 14 Deliverables & Artifacts
 
-All Stage 14 code, Verilated hardware binaries, benchmark data, and publication figures have been verified and synchronized across both `ict-eda-9` (`/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/`) and the local workspace (`C:\Users\35481\.gemini\antigravity\scratch\taalas_hc1_marathon\`):
-- **Verilated C++17 Hardware Co-Simulation Harness**: [`uvm_tb/tb_stage14_real_llm_rtl_runner.cpp`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/uvm_tb/tb_stage14_real_llm_rtl_runner.cpp) and [`uvm_tb/build_and_run_stage14_rtl.sh`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/uvm_tb/build_and_run_stage14_rtl.sh)
-- **End-to-End Real HuggingFace LLM & RTL Evaluation Suite**: [`scripts/run_e2e_llm_rtl_inference.py`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/scripts/run_e2e_llm_rtl_inference.py)
-- **Complete Evaluation & Telemetry JSON**: [`results/stage14_real_llm_rtl_eval.json`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/results/stage14_real_llm_rtl_eval.json) and [`results/stage14_verilated_rtl_telemetry.json`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/results/stage14_verilated_rtl_telemetry.json)
+All Stage 14 code, Verilated hardware binaries, benchmark data, and publication figures have been verified inside the repository workspace (`$TAALAS_WORKSPACE`):
+- **Verilated C++17 Hardware Co-Simulation Harness**: [`uvm_tb/tb_stage14_real_llm_rtl_runner.cpp`](../uvm_tb/tb_stage14_real_llm_rtl_runner.cpp) and [`uvm_tb/build_and_run_stage14_rtl.sh`](../uvm_tb/build_and_run_stage14_rtl.sh)
+- **End-to-End Real HuggingFace LLM & RTL Evaluation Suite**: [`scripts/run_e2e_llm_rtl_inference.py`](../scripts/run_e2e_llm_rtl_inference.py)
+- **Complete Evaluation & Telemetry JSON**: [`results/stage14_real_llm_rtl_eval.json`](../results/stage14_real_llm_rtl_eval.json) and [`results/stage14_verilated_rtl_telemetry.json`](../results/stage14_verilated_rtl_telemetry.json)
 - **Publication-Quality Vector Plots**: `paper/figures/fig_stage14_llm_accuracy_efficiency.{pdf,png,svg}`
-- **Stage 14 Technical Report**: [`docs/stage14_real_llm_rtl_inference_report.md`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/docs/stage14_real_llm_rtl_inference_report.md)
+- **Stage 14 Technical Report**: [`docs/stage14_real_llm_rtl_inference_report.md`](../docs/stage14_real_llm_rtl_inference_report.md)

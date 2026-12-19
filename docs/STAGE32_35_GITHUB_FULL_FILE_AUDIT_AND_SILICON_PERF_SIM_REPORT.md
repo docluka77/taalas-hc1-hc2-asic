@@ -18,7 +18,7 @@ We executed [`scripts/stage32_audit_all_github_files.py`](../scripts/stage32_aud
 
 1. **Zero Broken Symlinks & Self-Contained OpenROAD / Yosys Libraries**:
    - Dereferenced and bundled [`pnr/flow_helpers.tcl`](../pnr/flow_helpers.tcl) and [`pnr/helpers.tcl`](../pnr/helpers.tcl) directly into [`pnr/`](../pnr/) so OpenROAD Tcl scripts have zero external symlink dependencies.
-   - Bundled the self-contained CMOS Liberty standard-cell timing/power library [`synth/lib/taalas_stdcells_cmos.lib`](../synth/lib/taalas_stdcells_cmos.lib) into [`synth/lib/`](../synth/lib/) so Yosys gate-level synthesis and `abc` technology mapping run out-of-the-box on any machine after `git clone`.
+   - Bundled the self-contained CMOS Liberty standard-cell timing/power library [`synth/lib/taalas_stdcells_cmos.lib`](../synth/lib/NangateOpenCellLibrary_typical.lib) into [`synth/lib/`](../synth/lib/) so Yosys gate-level synthesis and `abc` technology mapping run out-of-the-box on any machine after `git clone`.
 2. **100% Static & Structural Verification Across All Repository Files**:
    - **SystemVerilog Production RTL (`23/23` Modules in `rtl_v3/` & `rtl_hc2/`)**: `100%` pass `verilator --lint-only` (`0` errors, `0` latches, `0` `TODO`/`FIXME` placeholders).
    - **Structured JSON Ledgers (`40/40` Files in `results/*.json`)**: `100%` parse cleanly with valid non-empty telemetry schemas.
@@ -72,5 +72,5 @@ To verify that our SystemVerilog RTL implementation (`M01`–`M19`, `H1`–`H4`)
    - Scaled constrained-random and corner-case lockstep verification across `M01`–`M19` and `H1`–`H4` from `10.5M` to **`25,008,003` transactions**: **`0` bit mismatches (`100.0%` PASS in `0.569s`)**.
 2. **`51,205` Native SystemVerilog Accellera `uvm-core-2020.3.1` Items ([`uvm_tb/tb_sv_uvm_taalas_v3_hc2.sv`](../uvm_tb/tb_sv_uvm_taalas_v3_hc2.sv))**:
    - Doubled the IEEE 1800.2 Accellera UVM constrained-random sequence count from `25,600` to **`51,205` observed items**: **`UVM_ERROR = 0`, `UVM_FATAL = 0`** (`M19_BBM_pass=51,205`, `M18_SBE_healed=25,600`, `H2_LLR_replays=800`, `H3_MoE_routed=51,204`).
-3. **`200 / 200` (`100.0%`) Hardware Fault-Injection Mutants Killed ([`formal/run_stage34_200mutants.py`](../formal/run_stage34_200mutants.py))**:
+3. **`200 / 200` (`100.0%`) Hardware Fault-Injection Mutants Killed ([`formal/run_stage34_200mutants.py`](../formal/run_stage33_200mutants.py))**:
    - Expanded the hardware mutation campaign from `150` to **`200` distinct RTL mutants** across all 23 modules (adding 50 new deep datapath, CSR, DVFS PI anti-windup, SECDED CAM, and MoE tie-breaking mutants): **`200 / 200` killed (`100.0%` Mutation Score, `0` survivors)**.

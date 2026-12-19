@@ -6,7 +6,8 @@
 module taalas_stories260k_top #(
     parameter int MAC_ROWS=4,         // 1 or 4 independent output rows per vector beat
     parameter int HEAD_BITS=8,        // 8 or 10, Transformer weights remain signed INT8
-    parameter bit OPT_SQRT_RADIX4=0   // 0: 32-cyc baseline (T6 parity); 1: 16-cyc bit-exact Radix-4 sqrt
+    parameter bit OPT_SQRT_RADIX4=0,  // 0: 32-cyc baseline (T6 parity); 1: 16-cyc bit-exact Radix-4 sqrt
+    parameter bit OPT_KV_ECC=0        // 0: 256b KV baseline (T6 parity); 1: 288b inline 16x(72,64) SECDED ECC
 ) (
     input logic clk, rst_n,
     input logic cfg_valid_i, output logic cfg_ready_o,
@@ -401,19 +402,54 @@ module taalas_stories260k_top #(
     wire [11:0] kv_addr={layer,append ? pos_o : next_pos};
     wire [255:0] history[4],attention[4];
     wire [3:0] group_valid;
+    wire [3:0] kv_group_sec, kv_group_ded;
+    wire kv_ecc_sec_any = (state==SCAN) && (|kv_group_sec);
+    wire kv_ecc_ded_any = (state==SCAN) && (|kv_group_ded);
+    logic [15:0] kv_ecc_sec_cnt_q, kv_ecc_ded_cnt_q;
     wire attention_valid=&group_valid;
     logic history_valid,history_last;
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin history_valid<=0; history_last<=0; end
-        else begin
+        if (!rst_n) begin
+            history_valid<=0; history_last<=0;
+            kv_ecc_sec_cnt_q<=16'd0; kv_ecc_ded_cnt_q<=16'd0;
+        end else begin
             history_valid<=state==SCAN;
             history_last<=state==SCAN && scan_pos==pos_o;
+            if (OPT_KV_ECC && kv_ecc_sec_any) kv_ecc_sec_cnt_q <= kv_ecc_sec_cnt_q + 16'd1;
+            if (OPT_KV_ECC && kv_ecc_ded_any) kv_ecc_ded_cnt_q <= kv_ecc_ded_cnt_q + 16'd1;
         end
     end
     for (genvar h=0;h<4;h++) begin : kv_group
         wire [255:0] kv_in={value[128*h+:128],key[128*h+:128]};
-        taalas_stories_sram #(.DEPTH(2560),.WIDTH(256)) cache(
-            clk,append||prefetch,append,kv_addr,kv_in,history[h]);
+        if (OPT_KV_ECC) begin : gen_kv_ecc
+            wire [31:0]  kv_ecc_wr;
+            wire [287:0] kv_sram_rd;
+            wire [3:0]   lane_sec, lane_ded;
+            for (genvar ln=0; ln<4; ln++) begin : ecc_lane
+                wire [7:0] unused_syn;
+                taalas_secded72_enc u_kv_enc (
+                    .data_i (kv_in[64*ln +: 64]),
+                    .ecc_o  (kv_ecc_wr[8*ln +: 8])
+                );
+                taalas_secded72_dec u_kv_dec (
+                    .data_i      (kv_sram_rd[64*ln +: 64]),
+                    .ecc_i       (kv_sram_rd[256 + 8*ln +: 8]),
+                    .data_corr_o (history[h][64*ln +: 64]),
+                    .syndrome_o  (unused_syn),
+                    .sec_err_o   (lane_sec[ln]),
+                    .ded_err_o   (lane_ded[ln])
+                );
+            end
+            taalas_stories_sram #(.DEPTH(2560),.WIDTH(288)) cache(
+                clk,append||prefetch,append,kv_addr,{kv_ecc_wr,kv_in},kv_sram_rd);
+            assign kv_group_sec[h] = |lane_sec;
+            assign kv_group_ded[h] = |lane_ded;
+        end else begin : gen_kv_raw
+            taalas_stories_sram #(.DEPTH(2560),.WIDTH(256)) cache(
+                clk,append||prefetch,append,kv_addr,kv_in,history[h]);
+            assign kv_group_sec[h] = 1'b0;
+            assign kv_group_ded[h] = 1'b0;
+        end
         logic [255:0] data_q;
         always_ff @(posedge clk) if (state==SCAN) data_q<=history[h];
         taalas_flash_decode_attention #(.HEAD_DIM(8),.GQA_RATIO(2),
@@ -441,7 +477,7 @@ module taalas_stories260k_top #(
             best<=0; squares<=0; root<=0; root_bit<=0;
             variance<=0; reciprocal<=0; dividend<=0; remainder<=0;
         end else begin
-            error_o<=0; tap<=0; tap_layer<=layer;
+            error_o<=OPT_KV_ECC && kv_ecc_ded_any; tap<=0; tap_layer<=layer;
             if (act_valid[1]) vec[act_dst1]<=activated_q;
             if (norm_valid[2]) vec[norm_dst2]<=norm_wb_q;
             case (state)

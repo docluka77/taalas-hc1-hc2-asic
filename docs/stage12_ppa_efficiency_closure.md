@@ -33,7 +33,7 @@ In Stage 11 (`rtl_v2/taalas_flash_decode_attention.sv`), `M09` was the sole cata
 2. **Unbuffered High-Fanout Net (`Cout = 324.9 fF`)**: Because the Stage 11 synthesis script bypassed ABC fanout buffering on `M09`, a single minimum-sized `AOI22xp33_ASAP7_75t_R` gate drove **639 endpoints** across the multiplier arrays (`Load = 324.9 fF`, single-stage transition slew `5,459 ps`), inflating the critical path to **`2,903.22 ps`** (`0.344 GHz`).
 
 #### Stage 12 `rtl_v3` Hardware Restructuring
-In [`taalas_flash_decode_attention.sv`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl_v3/taalas_flash_decode_attention.sv):
+In [`taalas_flash_decode_attention.sv`](../rtl_v3/taalas_flash_decode_attention.sv):
 1. **Zero Division Operators & Single-Cycle 16-Segment PWL Reciprocal (`compute_recip_q30`)**:
    Instead of cascading two `32x32` Newton-Raphson multipliers in series with the output normalization stage, `compute_recip_q30(l_q15)` normalizes `l_q15` into $m \in [1.0, 2.0)$ via priority leading-one shift `k`, indexes a 16-entry piecewise-linear (PWL) reciprocal table (`base_q15[idx]`) with `m_q15[14:11]`, and computes a compact `8x11`-bit linear interpolation (`base_q15 - ((slope_u8 * delta) >> 11)`) followed by `(recip_m_q15 + (1 << (k-1))) >> k`.
    - For the Stage 10 adversarial benchmark (`BUG-HC1-001`, 2 equal-score tokens with $V = 256$, $L = 65536 = 2.0 \text{ in Q9.15}$), `k = 1`, `idx = 0`, `delta = 0`, `recip_m_q15 = 32768`, and `compute_recip_q30(65536) = 16384` ($0.5 \text{ in Q1.15}$), producing bit-exact `attn_out = 256` ($1.0 \text{ in Q8.8}$).
@@ -64,7 +64,7 @@ In Stage 11 (`rtl_v2/taalas_rmsnorm_engine.sv`), `M10` had a critical path of **
 - Meanwhile, `RMS_NR_ITER1` merely copied `x0_q14 <= rsqrt_seed_lut_q14(...)`, leaving `RMS_NR_ITER1` almost empty while packing three cascaded multipliers into `RMS_NR_ITER2`.
 
 #### Stage 12 `rtl_v3` Hardware Restructuring
-In [`taalas_rmsnorm_engine.sv`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl_v3/taalas_rmsnorm_engine.sv):
+In [`taalas_rmsnorm_engine.sv`](../rtl_v3/taalas_rmsnorm_engine.sv):
 1. **True Two-Cycle Retimed Newton-Raphson Pipeline (`RMS_NR_ITER1` $\rightarrow$ `RMS_NR_ITER2`)**:
    - **Cycle 1 (`RMS_NR_ITER1`, `nr_stage1_comb`)**: Evaluates `x0_seed = rsqrt_seed_lut_q14(m_norm_q14_q[13:10])`, computes `x0_sq_q14 = (x0_seed * x0_seed) >> 14` (which Yosys constant-folds into a direct 16-entry LUT over the 4-bit seed index `m_norm_q14_q[13:10]`!), multiplies `m_x0_sq_q14 = (m_norm_q14_q * x0_sq_q14) >> 14`, and latches both `x0_q14 <= x0_seed` and `m_x0_sq_q14_q <= m_x0_sq_q14`.
    - **Cycle 2 (`RMS_NR_ITER2`, `nr_step1_comb`)**: Reads the registered `m_x0_sq_q14_q` and `x0_q14`, computes a single `16x16` multiplication `x0_q14 * (49152 - m_x0_sq_q14_q) >> 15`, applies the exponent half-shift `norm_shift_q`, and latches `inv_rms_q8_8_q`.
@@ -81,11 +81,11 @@ In [`taalas_rmsnorm_engine.sv`](file:///C:/Users/35481/.gemini/antigravity/scrat
 ### 2.3 Optimization C (`rtl_v3/taalas_3b6b_wired_mac_array.sv` & `rtl_v3/taalas_lora_sram_overlay_engine.sv` — `M02` & `M07`): Zero-Weight / Inactive-Outlier & Rank-Gated Operand Isolation
 
 1. **`M02` (`taalas_3b6b_wired_mac_array.sv` — Inactive-Outlier & Zero-Weight Operand Isolation)**:
-   - In [`taalas_3b6b_wired_mac_array.sv`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl_v3/taalas_3b6b_wired_mac_array.sv), each output channel's `NUM_OUTLIERS` 64:1 activation muxes and 6-bit Booth/CSD shift-add trees previously toggled on every cycle even when `k >= active_outliers_i` or `w_out_val_6b[j][k] == 6'b000000` or `!valid_i`.
+   - In [`taalas_3b6b_wired_mac_array.sv`](../rtl_v3/taalas_3b6b_wired_mac_array.sv), each output channel's `NUM_OUTLIERS` 64:1 activation muxes and 6-bit Booth/CSD shift-add trees previously toggled on every cycle even when `k >= active_outliers_i` or `w_out_val_6b[j][k] == 6'b000000` or `!valid_i`.
    - Adding explicit operand isolation (`out_k_en = valid_i && (k < int'(active_outliers_i)) && (!zero_skip_en_i || (w_out_val_6b[j][k] != 6'b000000))`) forces both the 6-bit outlier weight code and the selected activation `x_sel` to `0` when inactive, while `dense_i_en = valid_i && !(zero_skip_en_i && (w3 == 3'b000))` isolates all dense 3-bit CSD shift-add operands.
    - **Measured ASAP7 Impact**: `M02` critical path improves from `247.10 ps` to **`233.89 ps` (`4.276 GHz`)**, macro cell count drops from `327,264` to **`314,784` cells (-3.81%)**, and macro power drops from `5.569 mW` to **`4.227 mW` (-24.09% dynamic power reduction)**.
 2. **`M07` (`taalas_lora_sram_overlay_engine.sv` — Rank-Gated Operand Isolation & Natural-Width Multipliers)**:
-   - In [`taalas_lora_sram_overlay_engine.sv`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl_v3/taalas_lora_sram_overlay_engine.sv), Phase-1 down-projection (`A * x`) previously cast 8-bit `eff_mat_a[r][i]` and 8-bit `act_elem[i]` to 28 bits before multiplying (`28'(a) * 28'(x)`), and Phase-2 up-projection (`B * h`) cast 8-bit `mat_b_s1_q[j][r]` and 24-bit `h_latent_s1_q[r]` to 40 bits before multiplying (`40'(b) * 40'(h)`).
+   - In [`taalas_lora_sram_overlay_engine.sv`](../rtl_v3/taalas_lora_sram_overlay_engine.sv), Phase-1 down-projection (`A * x`) previously cast 8-bit `eff_mat_a[r][i]` and 8-bit `act_elem[i]` to 28 bits before multiplying (`28'(a) * 28'(x)`), and Phase-2 up-projection (`B * h`) cast 8-bit `mat_b_s1_q[j][r]` and 24-bit `h_latent_s1_q[r]` to 40 bits before multiplying (`40'(b) * 40'(h)`).
    - Replacing these with natural-width `16'(a_iso) * 16'(x_iso)` (`8x8 -> 16b`) and `32'(b_iso) * 32'(h_iso)` (`8x24 -> 32b`) gated by `r_en = lora_en_i && (r < int'(active_rank_i))` and `r_up_en = lora_en_s1_q && (r < int'(active_rank_s1_q)) && (alpha_scale_s1_q != 16'sd0)` eliminates redundant sign-extension partial-product trees and silences unused LoRA rank lanes (e.g., when $r = 4$ or $r = 8$ out of $R_{\max} = 16$).
    - **Measured ASAP7 Impact**: `M07` macro cell count drops from `1,001,208` (Stage 11 report) / `1,380,120` (un-isolated) to **`743,608` cells (-25.73% / -46.12%)**, critical path drops from `538.94 ps` to **`428.35 ps` (`2.335 GHz`, -20.52%)**, and macro power drops from `14.129 mW` to **`8.471 mW` (-40.05%)**.
 
@@ -95,10 +95,10 @@ In [`taalas_rmsnorm_engine.sv`](file:///C:/Users/35481/.gemini/antigravity/scrat
 
 1. **`M15` (`taalas_hc1_chip_top.sv` — Balanced 4-Level Binary Tournament ArgMax Tree)**:
    - In Stage 11 (`rtl_v2/taalas_hc1_chip_top.sv`), the LM-Head ArgMax sampler evaluated a sequential 15-stage ripple-carry comparison loop (`for (int c = 1; c < HIDDEN_DIM; c++) if (lm_logits[c] > best_val_comb)`), creating a `67`-level topological path (`24` ABC levels) with a **`788.75 ps`** critical path (`-74.46 ps` negative slack at 1.40 GHz).
-   - In [`taalas_hc1_chip_top.sv`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl_v3/taalas_hc1_chip_top.sv), we replaced the linear loop with a **balanced 4-level binary tournament tree** (`l1_val[0..7]` $\rightarrow$ `l2_val[0..3]` $\rightarrow$ `l3_val[0..1]` $\rightarrow$ `best_val_comb`, depth $\log_2(16) = 4$ comparators) gated by `argmax_en = (chip_state_q == CHIP_LM_HEAD_ARGMAX)`. Strict `>` comparison (`a > b ? a : b`) preserves exact first-index tie-breaking equivalence.
+   - In [`taalas_hc1_chip_top.sv`](../rtl_v3/taalas_hc1_chip_top.sv), we replaced the linear loop with a **balanced 4-level binary tournament tree** (`l1_val[0..7]` $\rightarrow$ `l2_val[0..3]` $\rightarrow$ `l3_val[0..1]` $\rightarrow$ `best_val_comb`, depth $\log_2(16) = 4$ comparators) gated by `argmax_en = (chip_state_q == CHIP_LM_HEAD_ARGMAX)`. Strict `>` comparison (`a > b ? a : b`) preserves exact first-index tie-breaking equivalence.
    - **Measured ASAP7 Impact**: `M15` top-level glue critical path plummets from `788.75 ps` to **`189.83 ps` (-75.93%, `5.268 GHz`)**!
 2. **`M14` (`taalas_hc1_layer_tile.sv` — `TILE_SWIGLU_FFN` Residual Adder Isolation & Wavefront Gating)**:
-   - In [`taalas_hc1_layer_tile.sv`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl_v3/taalas_hc1_layer_tile.sv), the 16 parallel 25-bit `sat24_to_16(25'(act_buf_q[i]) + 25'(ffn_down_Element))` residual adders are isolated (`res_add_en = (state_q == TILE_SWIGLU_FFN) && ffn_valid_w`) when the tile FSM is not in `TILE_SWIGLU_FFN`.
+   - In [`taalas_hc1_layer_tile.sv`](../rtl_v3/taalas_hc1_layer_tile.sv), the 16 parallel 25-bit `sat24_to_16(25'(act_buf_q[i]) + 25'(ffn_down_Element))` residual adders are isolated (`res_add_en = (state_q == TILE_SWIGLU_FFN) && ffn_valid_w`) when the tile FSM is not in `TILE_SWIGLU_FFN`.
    - **Measured ASAP7 Impact**: `M14` top-level glue critical path drops from `633.90 ps` to **`147.83 ps` (-76.68%, `6.765 GHz`)**!
 
 
@@ -225,7 +225,7 @@ At the verified single-user decode throughput of **`16,850 tokens/sec/user`** ($
 
 - **Optimized RTL-v3 Source (`15/15` Modules)**: `rtl_v3/*.sv` (synced on `ict-eda-9` and local workspace)
 - **Multi-PDK Gate-Level Netlists (`48/48` Netlists)**: `synth/netlists_v3/*_{asap7_7nm,nangate_45nm,sky130_130nm}_netlist.v`
-- **Multi-PDK Synthesis Driver**: [`scripts/run_stage12_v3_synth.py`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/scripts/run_stage12_v3_synth.py)
-- **Quantitative PPA & Verification JSON**: [`results/stage12_ppa_v3_verification.json`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/results/stage12_ppa_v3_verification.json)
-- **Yosys Formal SAT Proof Script & Log (`10/10 Q.E.D.`)**: [`formal/prove_stage12_rtl_v3.ys`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/formal/prove_stage12_rtl_v3.ys) and `formal/stage12_yosys_formal_v3.log`
+- **Multi-PDK Synthesis Driver**: [`scripts/run_stage12_v3_synth.py`](../scripts/run_stage12_v3_synth.py)
+- **Quantitative PPA & Verification JSON**: [`results/stage12_ppa_v3_verification.json`](../results/stage12_ppa_v3_verification.json)
+- **Yosys Formal SAT Proof Script & Log (`10/10 Q.E.D.`)**: [`formal/prove_stage12_rtl_v3.ys`](../formal/prove_stage12_rtl_v3.ys) and `formal/stage12_yosys_formal_v3.log`
 - **C++ UVM Regression Log (`107,441` Txns, `0` Errors)**: `uvm_tb/stage12_cpp_uvm_v3.log`

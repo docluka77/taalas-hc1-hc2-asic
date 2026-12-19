@@ -1,8 +1,8 @@
 # Taalas HC1 & HC2 Hardware Reproduction Marathon — Stage 20 Final Audit Ledger & Sign-Off Certification
 
 - **Audit Document ID**: `TAALAS-STAGE20-FINAL-AUDIT-LEDGER-2026`
-- **Remote EDA Workspace (`ict-eda-9`)**: `/nfs/share/home/chenpei/hyr/taalas_hc1_marathon`
-- **Local Mirror Workspace**: `C:\Users\35481\.gemini\antigravity\scratch\taalas_hc1_marathon`
+- **Remote EDA Workspace**: `$TAALAS_WORKSPACE`
+- **Local Mirror Workspace**: ``
 - **Overall Sign-Off Status**: **100% PASS ACROSS ALL 20 STAGES (`0` Unresolved Bugs, `0` DRC Violations, `0` Formal Counterexamples, `0` Survived Mutants, `0` LaTeX Errors/Overfull Boxes)**
 
 ---

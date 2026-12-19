@@ -73,7 +73,7 @@ To guarantee that fabricated `Via-2` and `Metal-3` reticles are free of missing-
 
 ## 4. Real HuggingFace LLM Compilation Benchmarks (`ict-eda-9`)
 
-All benchmarks were executed on `ict-eda-9` (`/nfs/share/home/chenpei/hyr/taalas_hc1_marathon`) across real `.safetensors` checkpoints stored on `/nfs/share/home/chenpei/hyr/models` and full-scale `Llama-3.1-8B` layer tensors.
+All benchmarks were executed inside `$TAALAS_WORKSPACE` across real `.safetensors` checkpoints stored in `$HF_MODEL_CACHE` and full-scale `Llama-3.1-8B` layer tensors.
 
 ### 4.1 Model-Level Compilation Speed, SQNR, Via-2 Utilization & Lint Summary
 

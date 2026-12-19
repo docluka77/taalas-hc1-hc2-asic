@@ -72,7 +72,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.1 `[BUG-HC1-001]` (CRITICAL): Newton-Raphson Reciprocal Scaling Constant 2x Error in `taalas_flash_decode_attention` (M9)
-- **Exact Location**: [`rtl/taalas_flash_decode_attention.sv` lines 150–156](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv#L150-L156)
+- **Exact Location**: [`rtl/taalas_flash_decode_attention.sv` lines 150–156](../rtl/taalas_flash_decode_attention.sv#L150-L156)
 - **Faulty `v1` RTL Code**:
   ```systemverilog
   m_q15      = 16'(denom_q15 >> norm_shift); // in [32768, 65535] representing [1.0, 2.0)
@@ -91,7 +91,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.2 `[BUG-HC1-002]` (HIGH): Unreachable `rsqrt_seed_lut_q14` Lower Quadrant & 20% Seed Error in `taalas_rmsnorm_engine` (M10)
-- **Exact Location**: [`rtl/taalas_rmsnorm_engine.sv` lines 78–86 & line 169](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv#L78-L86)
+- **Exact Location**: [`rtl/taalas_rmsnorm_engine.sv` lines 78–86 & line 169](../rtl/taalas_rmsnorm_engine.sv#L78-L86)
 - **Faulty `v1` RTL Code**:
   ```systemverilog
   if (m_q14 < 16'd8192)  m_q14 = 16'd8192;
@@ -108,7 +108,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.3 `[BUG-HC1-003]` (HIGH): Sub-Word RMW Silently Re-Encodes Valid ECC Over Double-Bit Errors & Suppresses Error Counters in `taalas_sram_6t_banked_macro` (M5)
-- **Exact Location**: [`rtl/taalas_sram_6t_banked_macro.sv` lines 241–252 & lines 323–328](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_sram_6t_banked_macro.sv#L241-L252)
+- **Exact Location**: [`rtl/taalas_sram_6t_banked_macro.sv` lines 241–252 & lines 323–328](../rtl/taalas_sram_6t_banked_macro.sv#L241-L252)
 - **Faulty `v1` RTL Code**:
   ```systemverilog
   rmw_dec_comb         = secded_decode_72_64(raw_word_from_mem[63:0], raw_word_from_mem[71:64]);
@@ -133,7 +133,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.4 `[BUG-HC1-004]` (HIGH): Multi-Head KV Storage Aliasing & Sink-Token Boundary Wrap-Around in `taalas_kv_cache_manager` (M6)
-- **Exact Location**: [`rtl/taalas_kv_cache_manager.sv` lines 101, 175, 198–199, 265](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_kv_cache_manager.sv#L175-L199)
+- **Exact Location**: [`rtl/taalas_kv_cache_manager.sv` lines 101, 175, 198–199, 265](../rtl/taalas_kv_cache_manager.sv#L175-L199)
 - **Faulty `v1` RTL Code**:
   ```systemverilog
   localparam int TOTAL_ENTRIES = MAX_USERS * MAX_SEQ_LEN;
@@ -152,7 +152,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.5 `[BUG-HC1-005]` (MEDIUM): OCP MXFP4 `E8M0 = 8'hFF` (`NaN`) Block Scale Evaluated as Finite Exponent in `taalas_mxfp4_hc2_mac_lane` (M3)
-- **Exact Location**: [`rtl/taalas_mxfp4_hc2_mac_lane.sv` lines 132, 147, 184](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_mxfp4_hc2_mac_lane.sv#L132-L184)
+- **Exact Location**: [`rtl/taalas_mxfp4_hc2_mac_lane.sv` lines 132, 147, 184](../rtl/taalas_mxfp4_hc2_mac_lane.sv#L132-L184)
 - **Failure Mechanism**:
   Under the Open Compute Project (OCP) Microscaling Formats (MX) v1.0 Specification, the 8-bit unsigned shared exponent `E8M0 = 8'hFF` (`255`) is reserved exclusively for **`NaN`**, NOT $2^{255-127} = 2^{128}$. In `taalas_mxfp4_hc2_mac_lane.sv` line 184, `exp_comb_s1_d[l] = w_e8 + act_e8m0_i - 256` treats `w_e8 == 8'hFF` as `255`. When `w_e8m0_i = 8'hFF` and `act_e8m0_i = 8'd2`, `exp_comb = +1` and `normalize_int16_exp_to_fp32` outputs a finite normal FP32 value (`0x44000000`) instead of canonical IEEE-754 `qNaN` (`32'h7FC0_0000`); similarly, if `s_int == 0` while `w_e8m0_i == 8'hFF` or `act_e8m0_i == 8'hFF`, line 132 outputs `+0.0f` (`0x00000000`) instead of `qNaN`.
 - **Proposed Stage 10 RTL Fix**:
@@ -160,7 +160,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.6 `[BUG-HC1-006]` (MEDIUM): Global `active_skew_q` Register Overwrites In-Flight Skew Tap & Lacks Downstream Stall Gating in `taalas_lora_sram_overlay_engine` (M7)
-- **Exact Location**: [`rtl/taalas_lora_sram_overlay_engine.sv` lines 250–281](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_lora_sram_overlay_engine.sv#L250-L281)
+- **Exact Location**: [`rtl/taalas_lora_sram_overlay_engine.sv` lines 250–281](../rtl/taalas_lora_sram_overlay_engine.sv#L250-L281)
 - **Faulty `v1` RTL Code**:
   ```systemverilog
   if (valid_s1_q) begin
@@ -185,7 +185,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.7 `[BUG-HC1-007]` (HIGH): Cross-Port Phantom Upstream Credit Return & Zero-CRC8 False-Negative Waiver in `taalas_token_pipe_noc_router` (M12)
-- **Exact Location**: [`rtl/taalas_token_pipe_noc_router.sv` lines 105–123, line 284, line 296](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_token_pipe_noc_router.sv#L284-L297)
+- **Exact Location**: [`rtl/taalas_token_pipe_noc_router.sv` lines 105–123, line 284, line 296](../rtl/taalas_token_pipe_noc_router.sv#L284-L297)
 - **Faulty `v1` RTL Code**:
   ```systemverilog
   upstream_credit_ret_q <= fifo_pop_en;
@@ -207,7 +207,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 ---
 
 ### 3.8 `[BUG-HC1-008]` (HIGH): Unclamped 24-to-16-Bit FFN Residual Slice in `taalas_hc1_layer_tile` (M14) & Token Embedding 1-Cycle Latency Skid Overwrite in `taalas_hc1_chip_top` (M15)
-- **Exact Location**: [`rtl/taalas_hc1_layer_tile.sv` line 649](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_hc1_layer_tile.sv#L648-L653) & [`rtl/taalas_hc1_chip_top.sv` lines 184, 238–243, 348, 363](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/rtl/taalas_hc1_chip_top.sv#L184-L243)
+- **Exact Location**: [`rtl/taalas_hc1_layer_tile.sv` line 649](../rtl/taalas_hc1_layer_tile.sv#L648-L653) & [`rtl/taalas_hc1_chip_top.sv` lines 184, 238–243, 348, 363](../rtl/taalas_hc1_chip_top.sv#L184-L243)
 - **Faulty `v1` RTL Code**:
   ```systemverilog
   // In taalas_hc1_layer_tile.sv:649
@@ -234,7 +234,7 @@ Both verification environments were compiled and executed on `ict-eda-9`:
    - **Functional Coverage**: `100.00%` across all 15 modules (`M1..M15`), all 6 wide stimulus fill modes, all 256 MXFP4 `E8M0` scale bins, all 16 SRAM banks, and all 8 adversarial bug triggers.
    - **Aggregate Verilator Code/Branch/Toggle Coverage**: **`3,770 / 3,939` (`95.00%`)** (annotated source files in `uvm_tb/cov_annotated/*.sv`).
 2. **Native SystemVerilog Accellera IEEE 1800.2 UVM-2020.3.1 Environment (`sim_sv_uvm_taalas`)**:
-   - **Toolchain**: `/nfs/share/home/chenpei/verisegue_agent_v0/agent_v26/runs/uvm_gate0_20261104_221700/toolchain/verilator-5.054/bin/verilator` (`--timing --coverage-line --coverage-toggle --coverage-user`) + `uvm-core-2020.3.1/src/uvm_pkg.sv`
+   - **Toolchain**: `verilator` (v5.054) (`--timing --coverage-line --coverage-toggle --coverage-user`) + `uvm-core-2020.3.1/src/uvm_pkg.sv`
    - **Result**: `run_test("taalas_full_uvm_test")` completed cleanly at `5,600,000 ps` with `total_obs = 556`, `UVM_ERROR = 0`, `UVM_FATAL = 0`, and generated `uvm_tb/coverage_sv_uvm.dat`.
 
 ### Per-Module Annotated Coverage Breakdown (`uvm_tb/cov_annotated/`)

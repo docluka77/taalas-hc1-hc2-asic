@@ -199,7 +199,7 @@ At sequence completion (`seq_last_i`), `rtl_v3` normalizes $\mathbf{y} = \mathbf
 ## 4. Two-Mask Model-to-Silicon Compiler & Real HuggingFace Weight Compilation
 
 ### 4.1 Structured-ASIC Two-Mask (`Via-2` / `Metal-3`) Silicon Compilation Pipeline
-The Taalas Two-Mask Silicon Compiler ([`compiler/taalas_two_mask_compiler.py`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/compiler/taalas_two_mask_compiler.py)) bridges frozen PyTorch/HuggingFace model checkpoints (`safetensors` / `PyTorch` tensors) directly to physical BEOL mask programming files and synthesizable SystemVerilog ROM/CSD macro definitions. Because all front-end-of-line (FEOL) transistors (`M0`–`M2`) and upper power/clock routing layers (`M4`–`M14`) are pre-manufactured on generic TSMC N6 base wafers stored in a "wafer bank," personalizing a wafer for a new LLM requires only **2 custom reticle masks**:
+The Taalas Two-Mask Silicon Compiler ([`compiler/taalas_two_mask_compiler.py`](../compiler/taalas_two_mask_compiler.py)) bridges frozen PyTorch/HuggingFace model checkpoints (`safetensors` / `PyTorch` tensors) directly to physical BEOL mask programming files and synthesizable SystemVerilog ROM/CSD macro definitions. Because all front-end-of-line (FEOL) transistors (`M0`–`M2`) and upper power/clock routing layers (`M4`–`M14`) are pre-manufactured on generic TSMC N6 base wafers stored in a "wafer bank," personalizing a wafer for a new LLM requires only **2 custom reticle masks**:
 1. **`Via-2` Mask (`576 bits/row × 1,024 rows/subbank`)**: Programs the presence (`1`) or absence (`0`) of a tungsten/copper via connecting each `1T` ROM bitcell drain to the vertical `Metal-3` bitline (`BL` or `BL_bar`), hardwiring the `3-bit` base weight, `6-bit` outlier delta, and `FP16` group scale.
 2. **`Metal-3` Local CSD Routing Strap Mask**: Hardwires the Canonical Signed Digit (`CSD`) shift-tap polarity (`+1x`, `-1x`, `+2x`, `-2x`, `+3x`, `-3x`, `-4x`) and prunes zero-weight connections ($w_{k,c} = 0$) to `VSS`, completely eliminating dynamic switching capacitance on zero weights (`~20.1%` of all weights).
 
@@ -318,7 +318,7 @@ Stage 13 executed full **RTL-to-DEF/SPEF physical implementation** using `OpenRO
 ## 7. End-to-End Real LLM Co-Simulation, 32-Layer Reticle Wavefront, HC2 Cluster & Cosmic-Ray Scrubbing
 
 ### 7.1 Stage 14: End-to-End Real Pretrained LLM Inference & Runtime LoRA Adaptation on Verilated `rtl_v3`
-Stage 14 executed a dual-tier hardware-software co-simulation ([`scripts/run_stage14_e2e_llm_rtl_eval.py`](file:///C:/Users/35481/.gemini/antigravity/scratch/taalas_hc1_marathon/scripts/run_stage14_e2e_llm_rtl_eval.py)) coupling **3,648 real pretrained LLM weight slices** directly into the Verilated `rtl_v3` C++ binary (`44,769` simulated clock cycles in `1.92 s`) while evaluating full-sequence perplexity and token agreement across `HuggingFaceTB/SmolLM2-135M`, `Qwen/Qwen2.5-Coder-0.5B`, and `Qwen/Qwen2.5-Coder-7B-Instruct`:
+Stage 14 executed a dual-tier hardware-software co-simulation ([`scripts/run_stage14_e2e_llm_rtl_eval.py`](../scripts/run_e2e_llm_rtl_inference.py)) coupling **3,648 real pretrained LLM weight slices** directly into the Verilated `rtl_v3` C++ binary (`44,769` simulated clock cycles in `1.92 s`) while evaluating full-sequence perplexity and token agreement across `HuggingFaceTB/SmolLM2-135M`, `Qwen/Qwen2.5-Coder-0.5B`, and `Qwen/Qwen2.5-Coder-7B-Instruct`:
 - **Bit-Exact Verilated `rtl_v3` Hardware Telemetry (`results/stage14_verilated_rtl_telemetry.json`)**:
   - **`3,648 / 3,648` (`100.00%`) bit-exact hardware-to-Golden agreement (`0` bit mismatches)** across `512` `M02` `3b/6b` MAC tiles (`26.20%` dynamic zero-skip savings), `512` `M07` LoRA SRAM overlay tiles (`0` pipeline stall cycles), `512` `M04` group dequantizer tiles, `512` `M03` `MXFP4` tiles, `512` `M08` RoPE CORDIC slices (`mean_cos_vs_fp64 = 1.000000`), `512` `M09` Flash-Decode steps (`mean_cos_vs_fp64 = 0.999759`), `256` `M10` RMSNorm chunks (`mean_cos_vs_fp64 = 0.999999`), `256` `M11` SwiGLU slices (`mean_cos_vs_fp64 = 0.999955`), and `64` full-chip decoded tokens (`281.09 cycles` per 4-layer token).
   - **On-Die `6T` SRAM Rank-16 LoRA Residual Recovery**: On Verilated `M02 + M07` tiles, adding a Rank-16 `INT8` LoRA adapter stored in on-die `6T` SRAM boosts reconstruction SQNR by **`+3.96 dB`** (`17.66 dB` $\rightarrow$ **`21.62 dB`**, cosine similarity `0.9892` $\rightarrow$ **`0.9967`**) with **zero cycle latency penalty (`0` stall cycles)**.
@@ -603,7 +603,7 @@ flowchart LR
 
 ## 13. Complete Workspace Artifact Manifest, Reproducibility Runbook & Final Sign-Off
 
-### 13.1 Directory & Deliverable Manifest (`C:\Users\35481\.gemini\antigravity\scratch\taalas_hc1_marathon` & `ict-eda-9:/nfs/share/home/chenpei/hyr/taalas_hc1_marathon`)
+### 13.1 Directory & Deliverable Manifest
 
 | Directory / Path | Artifact Count | Description of Key Engineering Files |
 | :--- | :---: | :--- |
@@ -622,11 +622,11 @@ flowchart LR
 | **`paper/` & `paper/figures/`** | `15+` files | Publication-grade IEEE double-column LaTeX manuscript (`taalas_hc1_arch_verif.tex`), compiled PDF (`taalas_hc1_arch_verif.pdf`), and vector PDF/PNG/SVG figures. |
 
 ### 13.2 End-to-End One-Command Reproducibility Runbook on `ict-eda-9`
-All verification, formal proof, synthesis, physical implementation, and real LLM co-simulation flows can be reproduced deterministically inside `/nfs/share/home/chenpei/hyr/taalas_hc1_marathon` on `ict-eda-9`:
+All verification, formal proof, synthesis, physical implementation, and real LLM co-simulation flows can be reproduced deterministically from the repository root (`$TAALAS_WORKSPACE`) on `ict-eda-9`:
 
 ```bash
 # 1. Bit-Exact Python Golden Model Verification (2,320 vectors)
-cd /nfs/share/home/chenpei/hyr/taalas_hc1_marathon
+cd "$TAALAS_WORKSPACE"
 python3 golden_model/taalas_golden_model.py
 
 # 2. Two-Mask Model-to-Silicon Weight Compilation (89.75M real HuggingFace weights)

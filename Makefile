@@ -19,28 +19,31 @@ PNR_DIR      := pnr
 SCRIPTS_DIR  := scripts
 PAPER_DIR    := paper
 
-.PHONY: all help audit lint ref-model compiler uvm-lockstep uvm-sv perf-sim formal gate-equiv mutants synth pnr paper clean
+.PHONY: all help audit lint lint-commercial sw-regs hil-bringup ref-model compiler uvm-lockstep uvm-sv perf-sim formal gate-equiv mutants synth pnr paper clean
 
-all: ref-model lint uvm-lockstep perf-sim formal gate-equiv mutants audit
+all: ref-model lint lint-commercial sw-regs hil-bringup uvm-lockstep perf-sim formal gate-equiv mutants audit
 
 help:
 	@echo "=============================================================================="
-	@echo " Taalas HC1 (TSMC N6 815mm2 53B) & HC2 (MXFP4 + 3D-SRAM) Verification Targets"
+	@echo " Taalas HC1 / HC2 / Stories260K Commercial SoC — Verification & Sign-Off Suite"
 	@echo "=============================================================================="
-	@echo "  make ref-model     - Run 23-module bit-exact Python Golden Model (131,384 vectors)"
-	@echo "  make compiler      - Run Taalas Two-Mask ROM Compiler (Llama-3.1-8B / Qwen2.5)"
-	@echo "  make lint          - Run Verilator strict lint across all 23 RTL modules"
-	@echo "  make uvm-lockstep  - Build & run 25,008,003-txn C++ Lockstep UVM across all 23 modules"
-	@echo "  make uvm-sv        - Build & run Native SV Accellera uvm-core-2020.3.1 (51,205 items)"
-	@echo "  make perf-sim      - Run historical HC1/HC2 performance and energy scenario"
-	@echo "  make formal        - Run 19/19 Yosys unbounded Formal SAT proofs (Q.E.D.)"
-	@echo "  make gate-equiv    - Run 21/21 Post-Synthesis Gate-Level Equivalence (9,785 $equiv cells)"
-	@echo "  make mutants       - Run 200-Mutant Fault Injection Campaign (200/200 killed)"
-	@echo "  make synth         - Run Multi-PDK Yosys Synthesis (ASAP7 7nm, NanGate45, Sky130)"
-	@echo "  make pnr           - Run OpenROAD RTL-to-DEF/SPEF Physical Implementation (9 macros)"
-	@echo "  make audit         - Run Stage 31 Master Metrics & Stage 32 Full-Repo File Audit"
-	@echo "  make paper         - Compile 16-page IEEE-format LaTeX manuscript (taalas_hc1_arch_verif.pdf)"
-	@echo "  make clean         - Clean simulation build artifacts and temporary logs"
+	@echo "  make ref-model       - Run 23-module bit-exact Python Golden Model (131,384 vectors)"
+	@echo "  make compiler        - Run Taalas Two-Mask ROM Compiler (Llama-3.1-8B / Qwen2.5)"
+	@echo "  make lint            - Run Verilator lint across rtl_v3/ and rtl_hc2/"
+	@echo "  make lint-commercial - Run strict Verilator -Wall (0 waivers) on all commercial SoC/C2C RTL"
+	@echo "  make sw-regs         - Regenerate sw/taalas_regs.h from sw/taalas_csr_map.json"
+	@echo "  make hil-bringup     - Verify 35/35 CSR parity (JSON === C HAL === RTL) & driver bring-up"
+	@echo "  make uvm-lockstep    - Build & run 25,008,003-txn C++ Lockstep UVM (historical 23 modules)"
+	@echo "  make uvm-sv          - Build & run Native SV Accellera uvm-core-2020.3.1 (51,205 items)"
+	@echo "  make perf-sim        - Run historical HC1/HC2 performance and energy scenario"
+	@echo "  make formal          - Run Yosys unbounded Formal SAT proofs (Q.E.D.)"
+	@echo "  make gate-equiv      - Run 21/21 Post-Synthesis Gate-Level Equivalence (9,785 $$equiv cells)"
+	@echo "  make mutants         - Run 200-Mutant Fault Injection Campaign (200/200 killed)"
+	@echo "  make synth           - Run Multi-PDK Yosys Synthesis (ASAP7 7nm, NanGate45, Sky130)"
+	@echo "  make pnr             - Run OpenROAD RTL-to-DEF/SPEF Physical Implementation"
+	@echo "  make audit           - Run Stage 31 Master Metrics & Stage 32 Full-Repo File Audit"
+	@echo "  make paper           - Compile 16-page IEEE-format LaTeX manuscript (taalas_hc1_arch_verif.pdf)"
+	@echo "  make clean           - Clean simulation build artifacts and temporary logs"
 
 ref-model:
 	$(PYTHON) $(GOLDEN_DIR)/taalas_v3_hc2_exact_ref.py
@@ -54,6 +57,26 @@ lint:
 			-Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -I$(RTL_V3_DIR) -I$(RTL_HC2_DIR) $$f && \
 		echo "[LINT PASS] $$f"; \
 	done
+
+lint-commercial:
+	@for f in \
+		$(RTL_V3_DIR)/taalas_reset_sync.sv \
+		$(RTL_V3_DIR)/taalas_async_cdc_fifo.sv \
+		$(RTL_V3_DIR)/taalas_sram_mbist_ctrl.sv \
+		$(RTL_V3_DIR)/taalas_jtag_tap_ctrl.sv \
+		$(RTL_V3_DIR)/taalas_sram_secded_ecc.sv \
+		$(RTL_V3_DIR)/taalas_icg_cell.sv \
+		$(RTL_HC2_DIR)/taalas_hc2_c2c_llr_serdes_ctrl.sv \
+		$(RTL_HC2_DIR)/taalas_c2c_link_trainer.sv; do \
+		$(VERILATOR) --lint-only -Wall -I$(RTL_V3_DIR) -I$(RTL_HC2_DIR) $$f && \
+		echo "[LINT -Wall 0-WARN PASS] $$f"; \
+	done
+
+sw-regs:
+	$(PYTHON) sw/gen_regs_h.py
+
+hil-bringup: sw-regs
+	$(PYTHON) sw/run_hil_bringup.py
 
 uvm-lockstep:
 	$(VERILATOR) -Wno-fatal --cc --exe --build -j 8 -O3 \

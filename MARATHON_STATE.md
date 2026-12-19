@@ -1,7 +1,7 @@
 # Taalas HC1/HC2 Hardwired LLM Inference ASIC Full-Stack Reproduction & Verification Marathon (`MARATHON_STATE.md`)
 
-- **Local Workspace**: `C:\Users\35481\.gemini\antigravity\scratch\taalas_hc1_marathon`
-- **Remote Workspace (`ict-eda-9` NFS)**: `/nfs/share/home/chenpei/hyr/taalas_hc1_marathon` (STRICT RULE: All remote files, RTL, simulations, UVM, Formal, Synthesis, and PnR MUST reside inside `/nfs/share/home/chenpei/hyr/taalas_hc1_marathon`)
+- **Local Workspace**: ``
+- **Workspace Root**: `$TAALAS_WORKSPACE` (historical Stages 1–31 engineering execution ledger)
 - **Start Time**: `2026-11-06 01:01:09+08:00`
 - **Target Duration**: **6 to 8 Hours Continuous Autonomous Execution** (`2026-11-06 01:01` to `07:15+`)
 - **Architecture Mode**: `/marathon` Thin Orchestrator (< 50K context) + Fresh Full-IQ Subagent Relay + 180s Watchdog Timer + Iterative Design-Verify-Reflect-Fix Loop (`rtl` -> `rtl_v2` -> `rtl_v3`).

@@ -84,15 +84,12 @@ module taalas_hc2_c2c_llr_serdes_ctrl #(
         begin
             msg = {seq_in, data_in};
             crc = 16'hFFFF;
-`ifdef FORMAL
-            fb  = ^msg;
-            crc = msg[15:0] ^ msg[31:16] ^ msg[47:32] ^ msg[63:48] ^ {7'h2A, fb, msg[71:64]};
-`else
+            // Commercial integrity fix: always run exact CRC-16-CCITT (0x1021)
+            // in both simulation and FORMAL verification (zero formal shortcuts).
             for (int b = 71; b >= 0; b--) begin
                 fb  = msg[b] ^ crc[15];
                 crc = {crc[14:0], 1'b0} ^ (fb ? 16'h1021 : 16'h0000);
             end
-`endif
             calc_crc16_ccitt = crc;
         end
     endfunction
@@ -197,8 +194,15 @@ module taalas_hc2_c2c_llr_serdes_ctrl #(
         c2c_tx_ack_seq_o   = rx_frame_good_comb ? rx_seq_comb : rx_exp_seq_q;
     end
 
-    // Sequential State Update for TX Replay Buffer, Credits, and RX Delivery
-    // Simulation initializes this memory before its clocked writes.
+    // Replay buffer storage has no async reset: keep in a dedicated clocked
+    // block so synthesis never feeds `rst_n` into D-pins (eliminates 1,408 DFT C26 violations).
+    always_ff @(posedge clk) begin
+        if (tx_accept_new_comb) begin
+            replay_buf_q[tail_ptr_q] <= tx_new_frame_comb;
+        end
+    end
+
+    // Sequential State Update for TX Replay Pointers, Credits, and RX Delivery
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             head_ptr_q       <= '0;
@@ -220,7 +224,6 @@ module taalas_hc2_c2c_llr_serdes_ctrl #(
         end else begin
             // Update Replay Buffer Head & Unacked Count
             if (tx_accept_new_comb) begin
-                replay_buf_q[tail_ptr_q] <= tx_new_frame_comb;
                 tail_ptr_q               <= tail_ptr_q + 1'b1;
                 tx_next_seq_q            <= tx_next_seq_q + 1'b1;
                 tx_frame_cnt_o           <= tx_frame_cnt_o + 16'd1;
