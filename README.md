@@ -4,15 +4,16 @@
 [![Real Model RTL](https://img.shields.io/badge/Stories260K_INT8%2FINT10-1,146,880_Logits_%7C_0_Bit_Errors-2ea44f?style=for-the-badge)](docs/taalas_engineering_closure_20261218.md)
 [![Commercial SoC Signoff](https://img.shields.io/badge/Commercial_SoC_X--Prop-93.1%25_Line_Cov_%7C_35%2F35_CSR_HIL-2ea44f?style=for-the-badge)](docs/taalas_commercial_readiness_audit_20261219.md)
 [![Formal & DFT LEC](https://img.shields.io/badge/Bitwuzla_%2B_DC_DFT_%2B_Formality-100%25_Scan_%7C_0_Waivers-8a2be2?style=for-the-badge)](results/taalas_20261219_commercial_readiness.json)
-[![IHP SG13G2 Silicon](https://img.shields.io/badge/IHP_SG13G2_130nm-21_0--DRC_Blocks_%7C_3--Corner_SDF_GLS-ff6f00?style=for-the-badge)](results/taalas_20261218_weight_arch_sg13g2.json)
+[![IHP SG13G2 130nm](https://img.shields.io/badge/IHP_SG13G2_130nm-21_0--DRC_Blocks_%7C_1.324_pJ%2FMAC-ff6f00?style=for-the-badge)](results/taalas_20261218_weight_arch_sg13g2.json)
+[![Open ASAP7 7nm](https://img.shields.io/badge/ASAP7_7nm_FinFET-5_0--DRC_Blocks_%7C_58.7_fJ%2FMAC_(34.1_TOPS%2FW)-00897b?style=for-the-badge)](results/taalas_20261220_asap7_7nm_signoff.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-37474f?style=for-the-badge)](LICENSE)
 
-An independent, engineering-first open-source hardware reproduction of the **Taalas HC1** and **HC2** model-specific Transformer inference architecture — spanning **38 synthesizable SystemVerilog modules**, bit-exact real pretrained LLM execution (`Stories260K` INT8/INT10), a multi-clock commercial-grade SoC wrapper (AXI4-Lite, AXI4-Stream DMA + CRC-32/SECDED, March C- MBIST on real SRAM macros, IEEE 1149.1 JTAG TAP, Watchdog, foundry ICG, closed-loop DVFS/PVT), full-scale `64-user × 32-layer × 4-die × 1,024-depth` verification, unbounded Bitwuzla formal proofs, Synopsys DC DFT scan synthesis + zero-waiver Formality LEC, real **IHP SG13G2 130nm** physical implementation, and a complete host C/Python HAL stack (`sw/`).
+An independent, engineering-first open-source hardware reproduction of the **Taalas HC1** and **HC2** model-specific Transformer inference architecture — spanning **38 synthesizable SystemVerilog modules**, bit-exact real pretrained LLM execution (`Stories260K` INT8/INT10), a multi-clock commercial-grade SoC wrapper (AXI4-Lite, AXI4-Stream DMA + CRC-32/SECDED, March C- MBIST on real SRAM macros, IEEE 1149.1 JTAG TAP, Watchdog, foundry/7nm ICG, closed-loop DVFS/PVT), full-scale `64-user × 32-layer × 4-die × 1,024-depth` verification, unbounded Bitwuzla formal proofs, Synopsys DC DFT scan synthesis + zero-waiver Formality LEC, dual-node **IHP SG13G2 130nm (foundry)** & **Open ASAP7 7nm FinFET (predictive)** hardened physical implementation (`58.7 fJ/MAC` / `34.1 TOPS/W` real-SDF VCD), and a complete host C/Python HAL stack (`sw/`).
 
 > [!IMPORTANT]
 > **Honest Engineering Scope & Verification Boundaries**
-> - **What IS proven in this repository**: Bit-exact end-to-end Transformer inference on a real pretrained checkpoint (`Stories260K` INT8/INT10, `0` bit errors across `1,146,880` logits), multi-clock commercial SoC RTL verified under VCS X-Prop (`tmerge`) on real IHP SG13G2 SRAM/ICG behavioral macros, `64u × 32L × 4-Die × 1,024-depth` live Attention Sink wrap + SECDED fault retirement, zero-shortcut Bitwuzla formal proofs, Synopsys DC 100% DFT scan insertion + zero-waiver Formality, hardened IHP SG13G2 130nm block signoff (OCV, antenna diodes, decap/filler, 3-corner real-SDF timing GLS, 49,228-pin full-netlist real-SDF VCD dynamic power & PDNSim IR/EM), and live HIL software bring-up.
-> - **What is NOT claimed**: This repository does **not** reproduce full **Llama-3.1-8B** at **17,000 tok/s** on TSMC N6 (`815 mm²`, `53B` transistors), does **not** include proprietary foundry analog IP (PLLs, 112G PAM4 SerDes / UCIe / PCIe PHYs, ESD IO rings) or commercial N6 PDK files, and its 52.694 mm² 118-SRAM full-chip `T6` prototype is still completing multi-day detailed routing (`0`-overflow GRT closed; post-DRT full-chip extraction pending). See [Section 5](#5-official-taalas-hc1--hc2-comparison--commercial-readiness-boundaries) for exact quantitative gaps.
+> - **What IS proven in this repository**: Bit-exact end-to-end Transformer inference on a real pretrained checkpoint (`Stories260K` INT8/INT10, `0` bit errors across `1,146,880` logits), multi-clock commercial SoC RTL verified under VCS X-Prop (`tmerge`) on real IHP SG13G2 SRAM/ICG behavioral macros, `64u × 32L × 4-Die × 1,024-depth` live Attention Sink wrap + SECDED fault retirement, zero-shortcut Bitwuzla formal proofs, Synopsys DC 100% DFT scan insertion + zero-waiver Formality, hardened **IHP SG13G2 130nm** (`21` `0`-DRC blocks, `1.324 pJ/MAC` 49k-pin real-SDF VCD) and **Open ASAP7 7nm FinFET** (`5` `0`-DRC blocks, `58.7 fJ/MAC` / `34.1 TOPS/W` 41.7k-pin real-SDF VCD, 3-corner 100fs SDF GLS `0` active viols, plus `1.1664 mm²` / `0.4221 mm²`-active 53-`fakeram` full-chip `Stories260K` GRT + `1.064M`-gate real-model VCS inference), and live HIL software bring-up.
+> - **What is NOT claimed**: This repository does **not** reproduce full **Llama-3.1-8B** at **17,000 tok/s** on TSMC N6 (`815 mm²`, `53B` transistors), does **not** include proprietary foundry analog IP (PLLs, 112G PAM4 SerDes / UCIe / PCIe PHYs, ESD IO rings) or commercial/open PDK files in Git, treats **ASAP7 7nm** honestly as an academic predictive PDK (single-corner `0.70V` `fakeram` black boxes, no foundry Calibre/Pegasus deck) complementing foundry SG13G2 130nm, and both full-chip `Stories260K` prototypes (`52.694 mm²` 130nm `T6` and `0.4221 mm²` 7nm ASAP7) are GRT-closed checkpoints pending multi-day full-chip DRT extraction. See [Section 5](#5-official-taalas-hc1--hc2-comparison--commercial-readiness-boundaries) for exact quantitative gaps.
 
 ---
 
@@ -25,7 +26,7 @@ An independent, engineering-first open-source hardware reproduction of the **Taa
    - [1.4 Architecture & Historical Floorplan Gallery](#14-architecture--historical-floorplan-gallery)
 2. [Real-Model End-to-End Verification (`Stories260K` INT8 / INT10)](#2-real-model-end-to-end-verification-stories260k-int8--int10)
 3. [Commercial SoC, Full-Scale Multi-Die UVM, Formal & DFT Signoff](#3-commercial-soc-full-scale-multi-die-uvm-formal--dft-signoff)
-4. [Real IHP SG13G2 130nm Physical Implementation & Hardened Signoff](#4-real-ihp-sg13g2-130nm-physical-implementation--hardened-signoff)
+4. [Dual-Node Physical Implementation: IHP SG13G2 130nm & Open ASAP7 7nm FinFET](#4-dual-node-physical-implementation-ihp-sg13g2-130nm--open-asap7-7nm-finfet)
 5. [Official Taalas HC1 / HC2 Comparison & Commercial-Readiness Boundaries](#5-official-taalas-hc1--hc2-comparison--commercial-readiness-boundaries)
 6. [Host Software Stack (`sw/`) & Reproducible Quickstart](#6-host-software-stack-sw--reproducible-quickstart)
 7. [Repository Directory Map & Documentation Index](#7-repository-directory-map--documentation-index)
@@ -109,7 +110,7 @@ Every single SystemVerilog source file across [`rtl_v3/`](rtl_v3/) (`33` files) 
 | **`S04`** | [`rtl_v3/taalas_sram_mbist_ctrl.sv`](rtl_v3/taalas_sram_mbist_ctrl.sv) | 6-element March C- + Bit-Mask SRAM MBIST controller for real SG13G2 `_bm_bist` macros · **`-Wall` 0-warn, DC DFT 91/91 (`100%`, 0 DRC), Formality `206/206`, `99.26%` line cov** |
 | **`S05`** | [`rtl_v3/taalas_jtag_tap_ctrl.sv`](rtl_v3/taalas_jtag_tap_ctrl.sv) | IEEE 1149.1 16-state JTAG TAP (`IDCODE=0x154A154B`, `BYPASS`, `MBIST_CTRL`, `CSR_ACCESS`, `DEBUG_STAT`) + CDC toggle bridges · **`-Wall` 0-warn, `93.86%` line cov** |
 | **`S06`** | [`rtl_v3/taalas_sram_secded_ecc.sv`](rtl_v3/taalas_sram_secded_ecc.sv) | `(72,64)` Hsiao SECDED encoder/decoder (`taalas_secded72_enc/dec`) · **`-Wall` 0-warn, Bitwuzla exhaustive $2^{64}$ Q.E.D., `100%` line cov** |
-| **`S07`** | [`rtl_v3/taalas_icg_cell.sv`](rtl_v3/taalas_icg_cell.sv) | DFT-safe glitch-free ICG cell (`dft_scan_en_i` bypass); binds foundry `sg13g2_lgcp_1` under `TAALAS_STORIES_SG13` · **`-Wall` 0-warn, verified live 50.0% thermal gating** |
+| **`S07`** | [`rtl_v3/taalas_icg_cell.sv`](rtl_v3/taalas_icg_cell.sv) | DFT-safe glitch-free ICG cell (`dft_scan_en_i` bypass); binds foundry `sg13g2_lgcp_1` (`TAALAS_STORIES_SG13`) or native scan-aware `ICGx2_ASAP7_75t_R` (`TAALAS_STORIES_ASAP7`) · **`-Wall` 0-warn, verified live 50.0% thermal gating** |
 | **`S08`** | [`rtl_hc2/taalas_c2c_link_trainer.sv`](rtl_hc2/taalas_c2c_link_trainer.sv) | UCIe/SerDes Link Training FSM (`LT_DETECT->POLLING->CONFIG->ACTIVE<->RETRAIN`), registered PHY ACK/NACK, 16-cyc replay timer · **`-Wall` 0-warn, DC DFT 1,627/1,627 (`100%`, 0 DRC), SG13G2 0-DRC + 3-corner SDF GLS + Formality `1,888/1,888`** |
 
 #### B. Real-Model `Stories260K` Silicon Decoder Core (7 Modules in `rtl_v3/`)
@@ -117,7 +118,7 @@ Every single SystemVerilog source file across [`rtl_v3/`](rtl_v3/) (`33` files) 
 | File | Microarchitectural Function |
 |---|---|
 | [`rtl_v3/taalas_stories260k_top.sv`](rtl_v3/taalas_stories260k_top.sv) | Complete 5-layer real Transformer decoder (`STORIES_BITS=8/10`, `STORIES_ROWS=4`, 272-port `T6` PnR boundary, `OPT_SQRT_RADIX4` `-176` cyc/tok, `OPT_KV_ECC` inline 16-lane SECDED) |
-| [`rtl_v3/taalas_stories_sram.sv`](rtl_v3/taalas_stories_sram.sv) | Parameterized multi-bank SRAM wrapper binding behavioral or official IHP SG13G2 `RM_IHPSG13_1P_4096x16_c3_bm_bist` / `8192x32_c4` macros |
+| [`rtl_v3/taalas_stories_sram.sv`](rtl_v3/taalas_stories_sram.sv) | Parameterized multi-bank SRAM wrapper binding behavioral, official IHP SG13G2 (`RM_IHPSG13_1P_4096x16_c3_bm_bist` / `8192x32_c4`), or official ASAP7 7nm `fakeram` (`2048x128` / `512x128` / `2048x39` / `256x32`, 53 macros) |
 | [`rtl_v3/taalas_int8_dot.sv`](rtl_v3/taalas_int8_dot.sv) | 16-lane signed INT8 dot-product engine with optional registered product pipeline (closes 20 ns SS STA `+5.14 ns`) |
 | [`rtl_v3/taalas_scaled_argmax.sv`](rtl_v3/taalas_scaled_argmax.sv) | Streaming 48-bit scaled score ranker with lowest-ID deterministic tie-break (verified over 128,256-entry Llama-3.1 vocab & 1,728 live Stories260K checks) |
 | [`rtl_v3/taalas_vocab_projection.sv`](rtl_v3/taalas_vocab_projection.sv) | Single-bank streaming vocabulary classifier (`128,256 × 4,096` verified bit-exact) |
@@ -159,7 +160,7 @@ Every single SystemVerilog source file across [`rtl_v3/`](rtl_v3/) (`33` files) 
 
 ### 1.4 Architecture & Historical Floorplan Gallery
 
-> *Note: The figures below are conceptual/historical illustrations from the earlier multi-PDK research paper ([`paper/taalas_hc1_arch_verif.pdf`](paper/taalas_hc1_arch_verif.pdf)). For measured, non-extrapolated physical silicon data on official IHP SG13G2 130nm standard cells and SRAM hard macros, see [Section 4](#4-real-ihp-sg13g2-130nm-physical-implementation--hardened-signoff).*
+> *Note: The figures below are conceptual/historical illustrations from the earlier multi-PDK research paper ([`paper/taalas_hc1_arch_verif.pdf`](paper/taalas_hc1_arch_verif.pdf)). For measured, non-extrapolated physical silicon data on official IHP SG13G2 130nm and Open ASAP7 7nm FinFET, see [Section 4](#4-dual-node-physical-implementation-ihp-sg13g2-130nm--open-asap7-7nm-finfet).*
 
 <p align="center">
   <img src="paper/figures/fig_stage13_taalas_815mm2_floorplan.png" width="49%" alt="Conceptual Taalas HC1 815mm2 Reticle Floorplan & Thermal/IR Illustration"/>
@@ -217,9 +218,9 @@ Full signoff receipts: [`docs/taalas_commercial_readiness_audit_20261219.md`](do
 
 ---
 
-## 4. Real IHP SG13G2 130nm Physical Implementation & Hardened Signoff
+## 4. Dual-Node Physical Implementation: IHP SG13G2 130nm & Open ASAP7 7nm FinFET
 
-All IHP SG13G2 physical runs use **unaltered official routing track capacities**, `OpenROAD v2.0-17598`, `OpenSTA 2.6.0`, `OpenRCX` (`IHP_rcx_patterns.rules`), and `PDNSim` across **21 `0`-DRC routed blocks** (2 hardened commercial signoff blocks + 12 datapath winners + 4 weight architectures + 3 four-SRAM hard-macro corridor configs) plus the full-chip `T6` prototype.
+All physical runs use **unaltered official routing track capacities**, `OpenROAD v2.0-17598`, `OpenSTA 2.6.0`, `OpenRCX`, and `PDNSim` across **26 `0`-DRC post-DRT routed blocks** (**21** on foundry **IHP SG13G2 130nm** + **5** on predictive **Open ASAP7 7nm FinFET**) plus both full-chip `Stories260K` INT10 prototypes (`118`-SRAM 130nm `T6` and `53`-`fakeram` 7nm ASAP7).
 
 ### 4.1 Hardened Commercial Silicon Signoff (`arch5b_hc1_3b6b_cse` & `taalas_c2c_link_trainer`)
 
@@ -257,6 +258,21 @@ Receipt: [`results/taalas_20261218_weight_arch_sg13g2.json`](results/taalas_2026
   - **Certified Pre-DRT Baseline**: `0` disconnected nets across `1,000,625` nets (`handshake.connectivity.json`), `VDD`/`VSS` 100% connected, **zero-overflow GRT** (`154.92 m` global WL) closing 20 ns STA across all 3 corners (`SS +0.388/+0.151`, `TT +6.263/+0.120`, `FF +9.596/+0.087 ns`, `rc_estimate_only: true`), and `0`-DRC `kv_group[1]` hotspot corridor closure (`local20`).
   - **Live Detailed-Route Status (Honest)**: Full-chip DRT (`PID 17830`, 2 threads) completed Pin Access, Guide Query, and Track Assignment (`11.35M` wire segments) and is actively executing iteration 0 (`60%` complete; ~10–14 wall-clock days to 0-DRC convergence). Forensic analysis of full-chip Metal2 congestion (`79.3%` markers) and `510 nm : 480 nm` (`17:16`) vendor SRAM pin-pitch beat frequency is archived in [`results/taalas_20261218_fullchip_drc_forensics.json`](results/taalas_20261218_fullchip_drc_forensics.json).
 
+### 4.4 Open ASAP7 7nm FinFET Hardened Signoff & Full-Chip 53-`fakeram` `Stories260K` Closure
+
+To quantify advanced-node 7nm FinFET scaling under the **exact same hardened signoff rules** (`0.95/1.05` OCV, `35/15 ps` uncertainty, authentic `M2–M7` capacities, `DECAP/FILLER/TAPCELL`, `0-DRC` detailed route, OpenRCX SPEF, 3-corner 100fs real-SDF timing GLS, 100%-netlist real-SDF VCD power & PDNSim IR/EM, and Zero-Waiver Formality), we closed **5 post-DRT `0-DRC` blocks** plus the **full-chip 53-`fakeram` `Stories260K` INT10 ASIC** on official open ASAP7 7nm (`ORFS` `67451f6d`, [`pnr/asap7/`](pnr/asap7/), full report [`docs/taalas_asap7_7nm_physical_signoff_20261220.md`](docs/taalas_asap7_7nm_physical_signoff_20261220.md), receipt [`results/taalas_20261220_asap7_7nm_signoff.json`](results/taalas_20261220_asap7_7nm_signoff.json)):
+
+> **Tool Bug Caught & Fixed**: Real 3-corner SDF GLS + Formality caught a Yosys 0.53 `dfflibmap` polarity swap on `DFFASRHQNx1_ASAP7_75t_R` (`SETN`/`RESETN` swapped, causing async-reset FFs to reset to `1`). Fixed permanently via [`pnr/asap7/asap7_dff_techmap.v`](pnr/asap7/asap7_dff_techmap.v), enabling 100% automatic Zero-Waiver `RTL === routed.v` Formality matching.
+
+| ASAP7 7nm FinFET Target | Stage & DRC | Die / Active Area (vs. 130nm) | Hardened OCV $F_{\max}$ (`SS / TT / FF`) | Real-SDF GLS / Gate Inference | Power & PDNSim IR (`VDD / VSS`) | Formality (`0` Waivers) |
+|---|---|---|---|---|---|---|
+| **`arch5b_hc1_3b6b_cse`** *(1,024-MAC HC1 Core)* | **Post-DRT `0 DRC`** (`422k` vias) | **`0.020612 mm²`** (`115.1×` shrink) / `6,344 µm²` | **`503.6 / 742.9 / 982.3 MHz`** *(1.01 TMAC/s FF; `972×` SS density)* | **3/3 100fs SDF PASS** (`FF 909 / TT 714 / SS 476 MHz`, `83,328b`, **`0` active viols**) | **`42.9 mW` real-SDF VCD (`41,717` pins -> `58.7 fJ/MAC`, `34.1 TOPS/W`, `22.6×` vs 130nm)** · `0.27% / 0.29%` | **`2,548 / 2,548` PASS** |
+| **`taalas_c2c_link_trainer`** *(UCIe Link Layer)* | **Post-DRT `0 DRC`** (`98.6k` vias) | **`0.004187 mm²`** (`137.9×` shrink) / `1,337 µm²` | **`542.1 / 770.0 / 951.6 MHz`** *(`13.7×` SS speedup)* | **3/3 100fs SDF PASS** (2-die, `64/64` flits, **`0` viols**) | **`4.12 mW` real-SDF VCD (`7,189` pins @ 1GHz, `56.8×` energy gain)** · `0.34% / 0.35%` | **`1,888 / 1,888` PASS** *(RTL===routed)* |
+| **`taalas_sram_mbist_ctrl`** *(`S04` March C-)* | **Post-DRT `0 DRC`** (`7.9k` vias) | **`0.000600 mm²`** / `104 µm²` | **`1.16 / 1.69 / 2.28 GHz`** *(Hold 3/3 MET)* | Pre/Post-PnR verified | `1.17 mW` *(vec. @ 1.67GHz)* · `0.65% / 0.79%` | **`208 / 208` PASS** *(RTL===routed)* |
+| **`taalas_jtag_tap_ctrl`** *(`S05` Dual-Async)* | **Post-DRT `0 DRC`** (`12.0k` vias) | **`0.001049 mm²`** / `197 µm²` | **`1.34 / 1.95 / 2.48 GHz`** *(18/18 MET both clks)* | Pre/Post-PnR verified | `0.517 mW` *(vec.)* · `0.12% / 0.12%` | **`336 / 336` PASS** |
+| **`taalas_dvfs_pvt_controller`** *(`M19` 32-Tile)* | **Post-DRT `0 DRC`** (`41.7k` vias) | **`0.003293 mm²`** / `677 µm²` | **`241.3 / 362.0 / 509.0 MHz`** *(32-tile max+PI)* | Pre/Post-PnR verified | Vectorless artifact noted *(prod. `10–100 MHz`)* | **`280 / 280` PASS** |
+| **`Stories260K` INT10 Full Chip** *(`53` `fakeram`, `1.064M` insts)* | **Pre-DRT GRT-Closed** (`957,326` guided nets, `44,416` clk sinks) | **`1.1664 mm²` die (`69.4×`) / `0.4221 mm²` active (`124.8×` vs 130nm `52.694 mm²`)** | **`234.3 / 348.5 / 479.0 MHz`** *(`4.69×` SS speedup; `rc_estimate_only: true`)* | **`1.064M`-gate post-CTS/GRT VCS PASS** (`58,905` wds, `8/8` tok, `4,096` logits, `0` err) | `111 mW` *(vec. TT @ 400 MHz incl. 53 macros)* | **`48,321 / 48,321` PASS** *(0 unmatched, 0 waivers)* |
+
 ---
 
 ## 5. Official Taalas HC1 / HC2 Comparison & Commercial-Readiness Boundaries
@@ -279,7 +295,7 @@ Verified in [`experiments/scaling_analysis/`](experiments/scaling_analysis/) (VC
 |---|---|---|
 | **Multi-Clock Commercial SoC RTL & Host HAL (`sw/`)** | **CLOSED** (`-Wall` 0-warn, VCS X-Prop `93.1%` line cov, Bitwuzla Q.E.D., `35/35` CSR HIL) | Board boot ROM & production firmware signing keys |
 | **Real-Model Silicon Inference (`Stories260K` INT8/INT10)** | **CLOSED** (`2,240` pos / `1.15M` logits `0` err, 4-mode sampling, real SG13G2 SRAMs) | Llama-3.1-8B (`3.35 GB` weights, `105K` MACs) requires TSMC N6 reticle Mask-ROM (`WO2025217724A1`) |
-| **DFT Scan Synthesis, Zero-Waiver LEC & Hardened 130nm Block PnR** | **CLOSED** (`arch5b` & `taalas_c2c_link_trainer` + 19 `0`-DRC SG13G2 blocks, 3-corner SDF GLS, 49k-pin VCD IR/EM) | Full-chip `T6` DRT convergence; residual upper-metal antenna jumper rules; foundry Calibre/Pegasus DRC & LVS on target PDK |
+| **DFT Scan Synthesis, Zero-Waiver LEC & Dual-Node Hardened Block PnR** | **CLOSED** (`21` `0`-DRC SG13G2 130nm + `5` `0`-DRC ASAP7 7nm blocks, `58.7 fJ/MAC` 7nm real-SDF VCD, 3-corner SDF GLS, Formality `0` waivers) | Full-chip DRT convergence (`T6` 130nm & `Stories260K` 7nm); foundry Calibre/Pegasus DRC & LVS on commercial PDK (ASAP7 is predictive) |
 | **Analog PHYs, ESD IO Ring, Packaging & ATE** | **NOT INCLUDED** *(Digital-only open-source repo)* | Foundry-licensed PLLs, 112G PAM4 SerDes / UCIe / PCIe Gen5/6 analog PHYs, ESD IO pad ring, dynamic transient IR (RedHawk-SC), TetraMAX ATPG & HTOL silicon qual |
 
 ---
@@ -351,12 +367,12 @@ taalas-hc1-hc2-asic/
 │   ├── cross_macro_opt/            #   4-SRAM hard-macro corridor CTS & boundary-pipelining SG13G2 study
 │   ├── quant_benchmark/            #   5-way Stories260K quantization benchmark (FP32/INT10/INT8/MXFP4/3b+6b)
 │   └── scaling_analysis/           #   Parameterized multi-row Transformer scaling (Stories15M, SmolLM2-135M -> Llama-8B)
-├── pnr/                            # IHP SG13G2 full-top T6 scripts (pnr/ihp-sg13g2/stories/) & multi-PDK OpenROAD flows
+├── pnr/                            # Dual-node OpenROAD flows: IHP SG13G2 130nm (pnr/ihp-sg13g2/) & ASAP7 7nm (pnr/asap7/)
 ├── synth/                          # IHP SG13G2 datapath synthesis (synth/hc1_datapath/) & multi-PDK Yosys/ABC scripts
 ├── golden_model/                   # Bit-exact Python & C++17 golden reference models
 ├── compiler/                       # Taalas Two-Mask (Via-2 / Metal-3) ROM & MXFP4 weight compiler
-├── results/                        # 53 structured JSON verification, formal, DFT, HIL & SG13G2 silicon receipts
-├── docs/                           # 34 engineering signoff reports, architecture specs & 120-source literature audits
+├── results/                        # 54 structured JSON verification, formal, DFT, HIL, SG13G2 130nm & ASAP7 7nm receipts
+├── docs/                           # 35 engineering signoff reports, architecture specs & 120-source literature audits
 ├── paper/                          # 16-page IEEE-format manuscript (taalas_hc1_arch_verif.pdf) & figures
 ├── rtl/ & rtl_v2/                  # Archived early RTL revisions for PPA & bug-fix ablation
 └── scripts/                        # End-to-end LLM co-sim, multi-PDK drivers & repository integrity checkers
@@ -364,6 +380,7 @@ taalas-hc1-hc2-asic/
 
 ### 7.2 Key Engineering Reports & Receipts Index
 
+- **Open ASAP7 7nm FinFET Hardened Signoff & Full-Chip 53-`fakeram` `Stories260K` Closure (2026-12-20)**: [`docs/taalas_asap7_7nm_physical_signoff_20261220.md`](docs/taalas_asap7_7nm_physical_signoff_20261220.md) · [`results/taalas_20261220_asap7_7nm_signoff.json`](results/taalas_20261220_asap7_7nm_signoff.json) · [`pnr/asap7/README.md`](pnr/asap7/README.md)
 - **Commercial-Readiness Audit & Hardened SG13G2 / DFT / HIL Closure (2026-12-19)**: [`docs/taalas_commercial_readiness_audit_20261219.md`](docs/taalas_commercial_readiness_audit_20261219.md) · [`results/taalas_20261219_commercial_readiness.json`](results/taalas_20261219_commercial_readiness.json)
 - **Full Engineering Closure: Real Stories260K, 4-Die 1024-Depth, 6-Way Hardwired Silicon & 19 0-DRC SG13G2 Blocks (2026-12-18)**: [`docs/taalas_engineering_closure_20261218.md`](docs/taalas_engineering_closure_20261218.md)
 - **Official Benchmark Comparison & Measurement Boundaries**: [`docs/official_benchmark_comparison.md`](docs/official_benchmark_comparison.md)

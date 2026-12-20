@@ -1,0 +1,268 @@
+{
+  "date": "2026-12-20",
+  "branch": "rgsver/token-ring-wrap",
+  "host": "rgsver (node02)",
+  "pdk": {
+    "name": "Open ASAP7 7nm FinFET RVT (7.5-track)",
+    "source": "The-OpenROAD-Project/OpenROAD-flow-scripts (flow/platforms/asap7)",
+    "orfs_commit": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
+    "license": "BSD/Apache-2.0 (not committed to repository)",
+    "corners": {
+      "ss": "0.63V / 100C",
+      "tt": "0.70V / 25C",
+      "ff": "0.77V / 0C (SIMPLE_RVT_FF_nldm_250407.lib)"
+    },
+    "sram_macros": [
+      "fakeram_2048x128 (66.50 x 166.60 um)",
+      "fakeram_512x128 (66.50 x 42.00 um)",
+      "fakeram7_2048x39 (20.33 x 166.60 um)",
+      "fakeram7_256x32 (8.36 x 42.00 um)"
+    ],
+    "predictive_pdk_disclaimer": "ASAP7 is an academic predictive 7nm FinFET PDK with abstract single-corner (0.70V/25C) fakeram SRAM Liberty views and no foundry Calibre/Pegasus DRC/LVS/antenna deck; complements foundry-tapeout-ready IHP SG13G2 130nm signoff."
+  },
+  "toolchain": {
+    "yosys": "Yosys 0.53+81 + slang",
+    "openroad": "OpenROAD v2.0-17598 + OpenSTA 2.6.0 + OpenRCX (rcx_patterns.rules) + PDNSim",
+    "vcs": "Synopsys VCS X-2025.06-SP1 (-timescale=1ns/100fs -negdelay +sdfverbose)",
+    "formality": "Synopsys Formality X-2025.06 (0 waivers, 0 set_user_match)"
+  },
+  "critical_bug_caught_and_fixed": {
+    "tool_defect": "Yosys 0.53 dfflibmap swapped SETN and RESETN when mapping async-reset flip-flops to ASAP7 DFFASRHQNx1_ASAP7_75t_R, causing async-reset registers to reset to 1 instead of 0.",
+    "caught_by": "3-corner real-SDF timing GLS + Zero-Waiver Formality on taalas_c2c_link_trainer",
+    "permanent_fix": "pnr/asap7/asap7_dff_techmap.v (dfflegalize + gate-level $_NOT_ on D pin folded by ABC; non-inverted Q, 0 extra Q-side inverters, 100% automatic Zero-Waiver Formality matching)",
+    "rtl_portability_updates": [
+      "rtl_v3/taalas_stories_sram.sv (TAALAS_STORIES_ASAP7 53-fakeram backend)",
+      "rtl_v3/taalas_icg_cell.sv (TAALAS_STORIES_ASAP7 native ICGx2_ASAP7_75t_R scan-aware ICG; Verilator -Wall 0 warnings)"
+    ]
+  },
+  "hardened_post_drt_0drc_blocks": {
+    "arch5b_hc1_3b6b_cse": {
+      "role": "Real Layer-0 W_Q Taalas HC1 hardwired 3b+6b CSE core (1,024 MACs/cycle)",
+      "synth_cells": 39753,
+      "synth_area_um2": 5513.7,
+      "die_um": [143.568, 143.568],
+      "die_area_mm2": 0.020612,
+      "area_shrink_vs_130nm_sg13g2": 115.06,
+      "active_area_um2": 6344,
+      "utilization_pct": 35,
+      "total_placed_cells": 136818,
+      "decap_cells": 69353,
+      "filler_cells": 21288,
+      "tap_and_endcap_cells": 2259,
+      "detailed_route_drc": 0,
+      "wire_length_um": 273188,
+      "vias": 422441,
+      "target_period_ps": 1000.0,
+      "ocv_derate": [0.95, 1.05],
+      "uncertainty_ps": {"setup": 35.0, "hold": 15.0},
+      "io_delay_ps": 150.0,
+      "post_route_spef_sta": {
+        "ss_0p63v_100c": {"setup_slack_ps": -985.569, "fmax_mhz": 503.63, "hold_slack_ps": 12.787, "removal_slack_ps": 19.069, "recovery_slack_ps": -169.113, "tmac_s": 0.5157, "density_tmac_s_mm2": 25.02},
+        "tt_0p70v_25c": {"setup_slack_ps": -346.126, "fmax_mhz": 742.87, "hold_slack_ps": 41.038, "removal_slack_ps": 46.430, "recovery_slack_ps": 20.066, "tmac_s": 0.7607, "density_tmac_s_mm2": 36.91},
+        "ff_0p77v_0c": {"setup_slack_ps": -18.009, "fmax_mhz": 982.31, "hold_slack_ps": 25.549, "removal_slack_ps": 62.916, "recovery_slack_ps": 130.005, "tmac_s": 1.0059, "density_tmac_s_mm2": 48.80}
+      },
+      "real_100fs_sdf_timing_gls": {
+        "corners_passed": 3,
+        "vectors": 217,
+        "output_bits": 83328,
+        "bit_errors": 0,
+        "ff_909mhz_active_viols": 0,
+        "tt_714mhz_active_viols": 0,
+        "ss_476mhz_active_viols": 0,
+        "reset_cycle0_init_msgs": {"ff": 28, "tt": 44, "ss": 21}
+      },
+      "full_netlist_real_sdf_vcd_power_ir": {
+        "corner": "TT 0.70V / 25C @ 714.286 MHz (1.40 ns)",
+        "vcd_nets_parsed": 44282,
+        "internal_driver_pins_annotated": 41717,
+        "mean_toggle_per_bit_per_cyc": 1.1269,
+        "internal_mw": 20.5,
+        "switching_mw": 22.4,
+        "leakage_uw": 4.69,
+        "total_mw": 42.9,
+        "energy_fj_per_mac": 58.65,
+        "energy_pj_per_mac": 0.05865,
+        "efficiency_tmac_s_per_w": 17.05,
+        "efficiency_tops_per_w": 34.10,
+        "energy_gain_vs_130nm_sg13g2": 22.57,
+        "bump_pitch_um": 25,
+        "pdnsim_vdd": {"worst_ir_mv": 1.88, "pct_drop": 0.27, "max_current_ma": 0.227, "resistors": 620854},
+        "pdnsim_vss": {"worst_ir_mv": 2.00, "pct_drop": 0.29, "max_current_ma": 0.226, "resistors": 622427}
+      },
+      "formality_zero_waiver": {"mode": "mapped.v === routed.v", "status": "SUCCEEDED", "passing": 2548, "ports": 385, "dffs": 2163, "failing": 0, "aborted": 0, "waivers": 0}
+    },
+    "taalas_c2c_link_trainer": {
+      "role": "UCIe/SerDes Link Training FSM + CRC-16-CCITT Go-Back-N LLR",
+      "synth_cells": 7666,
+      "synth_area_um2": 1125.50,
+      "die_um": [64.707, 64.707],
+      "die_area_mm2": 0.004187,
+      "area_shrink_vs_130nm_sg13g2": 137.95,
+      "active_area_um2": 1337,
+      "utilization_pct": 42,
+      "total_placed_cells": 26094,
+      "detailed_route_drc": 0,
+      "wire_length_um": 55879,
+      "vias": 98570,
+      "target_period_ps": 1000.0,
+      "post_route_spef_sta": {
+        "ss_0p63v_100c": {"setup_slack_ps": -844.615, "fmax_mhz": 542.12, "hold_slack_ps": 14.188, "removal_slack_ps": 18.780, "recovery_slack_ps": 645.297},
+        "tt_0p70v_25c": {"setup_slack_ps": -298.693, "fmax_mhz": 770.00, "hold_slack_ps": 32.650, "removal_slack_ps": 61.403, "recovery_slack_ps": 662.210},
+        "ff_0p77v_0c": {"setup_slack_ps": -50.841, "fmax_mhz": 951.62, "hold_slack_ps": 17.731, "removal_slack_ps": 81.491, "recovery_slack_ps": 675.054}
+      },
+      "real_100fs_sdf_timing_gls": {
+        "corners_passed": 3,
+        "topology": "2-die cascade (64/64 flits, 2 replays, 2 injected CRC errors)",
+        "ff_625mhz_viols": 0,
+        "tt_417mhz_viols": 0,
+        "ss_278mhz_viols": 0
+      },
+      "full_netlist_real_sdf_vcd_power_ir": {
+        "corner": "TT 0.70V / 25C @ 1,000 MHz",
+        "internal_driver_pins_annotated": 7189,
+        "primary_ports_annotated": 435,
+        "mean_toggle_per_bit_per_cyc": 0.1328,
+        "internal_mw": 2.68,
+        "switching_mw": 1.44,
+        "leakage_uw": 1.36,
+        "total_mw": 4.12,
+        "vectorless_comparison_mw": 414.0,
+        "bump_pitch_um": 15,
+        "pdnsim_vdd": {"worst_ir_mv": 2.37, "pct_drop": 0.34, "max_current_ma": 0.186, "resistors": 110844},
+        "pdnsim_vss": {"worst_ir_mv": 2.45, "pct_drop": 0.35, "max_current_ma": 0.194, "resistors": 110846}
+      },
+      "formality_zero_waiver": {"mode": "RTL === routed.v", "status": "SUCCEEDED", "passing": 1888, "ports": 261, "dffs": 1627, "failing": 0, "aborted": 0, "waivers": 0}
+    },
+    "taalas_sram_mbist_ctrl": {
+      "role": "Commercial 6-element March C- + Bit-Mask SRAM MBIST Controller (S04)",
+      "synth_cells": 551,
+      "synth_area_um2": 81.66,
+      "die_um": [24.498, 24.498],
+      "die_area_mm2": 0.000600,
+      "active_area_um2": 104,
+      "utilization_pct": 39,
+      "detailed_route_drc": 0,
+      "wire_length_um": 4753,
+      "vias": 7915,
+      "target_period_ps": 600.0,
+      "post_route_spef_sta": {
+        "ss_0p63v_100c": {"setup_slack_ps": -262.945, "fmax_ghz": 1.159, "hold_slack_ps": 15.012},
+        "tt_0p70v_25c": {"setup_slack_ps": 9.869, "fmax_ghz": 1.695, "hold_slack_ps": 35.061},
+        "ff_0p77v_0c": {"setup_slack_ps": 162.016, "fmax_ghz": 2.283, "hold_slack_ps": 21.949}
+      },
+      "vectorless_power_mw": 1.17,
+      "vectorless_pdnsim_ir_pct": {"vdd": 0.65, "vss": 0.79},
+      "formality_zero_waiver": {"mode": "RTL === routed.v", "status": "SUCCEEDED", "passing": 208, "failing": 0, "waivers": 0}
+    },
+    "taalas_jtag_tap_ctrl": {
+      "role": "Dual-Async-Clock IEEE 1149.1 JTAG TAP Controller (S05)",
+      "synth_cells": 1021,
+      "synth_area_um2": 178.47,
+      "die_um": [32.390, 32.390],
+      "die_area_mm2": 0.001049,
+      "active_area_um2": 197,
+      "utilization_pct": 33,
+      "detailed_route_drc": 0,
+      "wire_length_um": 6282,
+      "vias": 11951,
+      "clocks_ps": {"core_clk_i": 1000.0, "tck_i": 2000.0},
+      "post_route_spef_sta": {
+        "all_18_checks_met": true,
+        "core_clk_fmax_ghz": {"ss": 1.339, "tt": 1.948, "ff": 2.477},
+        "min_hold_slack_ps": {"ss": 17.775, "tt": 36.673, "ff": 19.667}
+      },
+      "vectorless_power_mw": 0.517,
+      "vectorless_pdnsim_ir_pct": {"vdd": 0.12, "vss": 0.12},
+      "formality_zero_waiver": {"mode": "mapped.v === routed.v", "status": "SUCCEEDED", "passing": 336, "ports": 66, "dffs": 270, "failing": 0, "waivers": 0}
+    },
+    "taalas_dvfs_pvt_controller": {
+      "role": "32-Tile Closed-Loop Thermal/Droop PVT & DVFS Governor (M19)",
+      "synth_cells": 4797,
+      "synth_area_um2": 609.78,
+      "die_um": [57.387, 57.387],
+      "die_area_mm2": 0.003293,
+      "active_area_um2": 677,
+      "utilization_pct": 28,
+      "detailed_route_drc": 0,
+      "wire_length_um": 18644,
+      "vias": 41673,
+      "target_period_ps": 1500.0,
+      "post_route_spef_sta": {
+        "ss_0p63v_100c": {"setup_slack_ps": -2645.083, "fmax_mhz": 241.25, "hold_slack_ps": -0.015},
+        "tt_0p70v_25c": {"setup_slack_ps": -1262.114, "fmax_mhz": 362.04, "hold_slack_ps": 46.672},
+        "ff_0p77v_0c": {"setup_slack_ps": -464.511, "fmax_mhz": 509.03, "hold_slack_ps": 26.333}
+      },
+      "power_note": "Vectorless OpenSTA default toggles all 256 sensor input pins at 667 MHz (141 mW unphysical load); telemetry controller runs at 10-100 MHz in production.",
+      "formality_zero_waiver": {"mode": "mapped.v === routed.v", "status": "SUCCEEDED", "passing": 280, "ports": 145, "dffs": 135, "failing": 0, "waivers": 0}
+    }
+  },
+  "full_chip_stories260k_int10_53fakeram": {
+    "top_module": "taalas_stories260k_top",
+    "parameters": {"MAC_ROWS": 4, "HEAD_BITS": 10, "define": "TAALAS_STORIES_ASAP7"},
+    "closure_stage": "Post-Floorplan + 53-Macro PDN + Legalized Placement + 44,416-Sink CTS + Hold Repair + Authentic M2-M7 Global Route + 3-Corner OCV GRT STA + 1.06M-Gate Real-Model VCS Inference",
+    "rc_estimate_only": true,
+    "post_drt_pending": true,
+    "synthesis": {
+      "stdcells": 967513,
+      "dffs_total": 43315,
+      "dff_asrhqn": 5919,
+      "dff_hqn": 37396,
+      "stdcell_area_mm2": 0.117946,
+      "sram_macros_total": 53,
+      "sram_breakdown": {"fakeram_2048x128": 17, "fakeram7_2048x39": 20, "fakeram_512x128": 8, "fakeram7_256x32": 8},
+      "sram_area_mm2": 0.281230,
+      "pre_pnr_active_silicon_mm2": 0.399175
+    },
+    "physical_grt_checkpoint": {
+      "die_um": [1080.0, 1080.0],
+      "die_area_mm2": 1.166400,
+      "die_shrink_vs_130nm_81mm2": 69.44,
+      "active_design_area_um2": 422109,
+      "active_design_area_mm2": 0.422109,
+      "active_shrink_vs_130nm_52p694mm2": 124.84,
+      "utilization_pct": 38,
+      "total_physical_instances": 1064358,
+      "removed_pre_place_buffers": 112966,
+      "gpl_final_rc": 0.8564,
+      "gpl_final_overflow": 0.0998,
+      "cts_sinks": 44416,
+      "cts_buffers": 2756,
+      "cts_path_depth": [21, 22],
+      "hold_buffers_inserted": 21765,
+      "signal_nets": 957546,
+      "guided_nets": 957326,
+      "guide_boxes_m2_m7": 9011786
+    },
+    "real_model_vcs_gate_inference": {
+      "verdict": "STORIES260K_INT10_ASAP7_53FAKERAM_BITEXACT_PASS",
+      "verified_netlists": ["mapped.v (967,513 cells)", "grt_netlist.v (1,064,358 physical instances)"],
+      "weight_words": 58905,
+      "tokens_exact": "8/8",
+      "logits_exact": 4096,
+      "bit_errors": 0
+    },
+    "grt_3corner_ocv_sta_2500ps": {
+      "macro_liberty_note": "Single-corner TT 0.70V/25C fakeram Liberty loaded across ss/tt/ff alongside 3-corner RVT stdcells",
+      "internal_reg2reg": {
+        "ss_0p63v_100c": {"setup_slack_ps": -1767.377, "fmax_mhz": 234.34, "hold_slack_ps": 14.140, "recovery_slack_ps": 370.719},
+        "tt_0p70v_25c": {"setup_slack_ps": -369.698, "fmax_mhz": 348.47, "hold_slack_ps": -3.589, "recovery_slack_ps": 1105.063},
+        "ff_0p77v_0c": {"setup_slack_ps": 412.228, "fmax_mhz": 478.98, "hold_slack_ps": -73.904, "recovery_slack_ps": 1512.164}
+      },
+      "external_in2reg_hold_note": "TT -93.129 ps / FF -128.259 ps on cfg_data_i due to 250 ps min input delay vs 1.21 ns propagated 21-level clock tree insertion delay",
+      "vectorless_power_tt_400mhz_mw": {"internal": 89.0, "switching": 14.8, "leakage": 7.04, "total": 111.0}
+    },
+    "formality_lec": {
+      "mode": "mapped.v === grt_logic.v (53 fakeram Verilog-2001 blackboxed, zero-pin TAPCELL stripped)",
+      "status": "SUCCEEDED",
+      "passing": 48321,
+      "bbpins": 4938,
+      "ports": 68,
+      "dffs": 43315,
+      "unmatched_ref": 0,
+      "unmatched_impl": 0,
+      "failing": 0,
+      "aborted": 0,
+      "waivers": 0
+    }
+  }
+}

@@ -38,6 +38,54 @@ module taalas_stories_sram #(
             end
         end
     end
+`elsif TAALAS_STORIES_ASAP7
+    // Official OpenROAD ASAP7 7nm FakeRAM macro mapping (fakeram_2048x128,
+    // fakeram_512x128, fakeram7_2048x39, fakeram7_256x32) preserving exact
+    // 1-cycle synchronous read latency and zero width-folding RMW hazards.
+    localparam bit USE_SMALL32 = (DEPTH <= 512) && (WIDTH <= 32);
+    localparam bit USE_NARROW39 = (!USE_SMALL32) && (WIDTH <= 39);
+    localparam int MW = USE_SMALL32 ? 32 : (USE_NARROW39 ? 39 : 128);
+    localparam int MA = USE_SMALL32 ? 8  : 11;
+    localparam int NW = (WIDTH + MW - 1) / MW;
+    localparam int ND = (DEPTH + (1 << MA) - 1) >> MA;
+    localparam int SW = ND == 1 ? 1 : $clog2(ND);
+    wire [SW-1:0] slice = (ND == 1) ? 1'b0 : SW'(addr >> MA);
+    wire [NW*MW-1:0] padded = (NW*MW)'(din);
+    wire [NW*MW-1:0] data[ND];
+    logic [SW-1:0] selected;
+    always_ff @(posedge clk) if (en && !we) selected <= slice;
+    assign dout = WIDTH'(data[ND == 1 ? 0 : selected]);
+    for (genvar d = 0; d < ND; d++) begin : depth
+        localparam int REM = DEPTH - (d << MA);
+        wire ce = en && (ND == 1 ? 1'b1 : (slice == SW'(d)));
+        for (genvar w = 0; w < NW; w++) begin : width_bank
+            if (USE_SMALL32) begin : ram_256x32
+                fakeram7_256x32 ram (
+                    .clk(clk), .ce_in(ce), .we_in(we),
+                    .addr_in(8'(addr)), .wd_in(padded[w*MW +: MW]),
+                    .rd_out(data[d][w*MW +: MW])
+                );
+            end else if (USE_NARROW39) begin : ram_2048x39
+                fakeram7_2048x39 ram (
+                    .clk(clk), .ce_in(ce), .we_in(we),
+                    .addr_in(11'(addr)), .wd_in(padded[w*MW +: MW]),
+                    .rd_out(data[d][w*MW +: MW])
+                );
+            end else if (REM <= 512) begin : ram_512x128
+                fakeram_512x128 ram (
+                    .clk(clk), .ce_in(ce), .we_in(we),
+                    .addr_in(9'(addr)), .wd_in(padded[w*MW +: MW]),
+                    .rd_out(data[d][w*MW +: MW])
+                );
+            end else begin : ram_2048x128
+                fakeram_2048x128 ram (
+                    .clk(clk), .ce_in(ce), .we_in(we),
+                    .addr_in(11'(addr)), .wd_in(padded[w*MW +: MW]),
+                    .rd_out(data[d][w*MW +: MW])
+                );
+            end
+        end
+    end
 `else
     logic [WIDTH-1:0] mem[0:DEPTH-1];
     always_ff @(posedge clk) if (en) begin
