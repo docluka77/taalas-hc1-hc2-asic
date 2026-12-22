@@ -1,0 +1,356 @@
+{
+  "time": "2026-12-23T00:54:53+08:00",
+  "host": "rgsver/node02",
+  "openroad": "v2.0-17598-ga008522d8",
+  "platform": "predictive ASAP7 RVT",
+  "orfs": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
+  "source_base": "1f427055cd8ab1d68169ded30f09899fdcebed4a",
+  "scope": "Small MBIST tool regression, separate geometry fixture and controller replay",
+  "experiment_root": "taalas_20261222_hc",
+  "mbist": {
+    "top": "taalas_sram_mbist_ctrl",
+    "input_sha256": "f372cb870b959f09a3f30313cb46febf754bd5cae179a07531a02afbc360fefc",
+    "allocation": {
+      "cpu": 62,
+      "nice": 12,
+      "cpu_quota": 0.3,
+      "memory_gib": 1,
+      "threads": 1,
+      "gpu": false
+    },
+    "clock_ps": 600,
+    "io_delay_ps": 90,
+    "ocv": [
+      0.95,
+      1.05
+    ],
+    "signal_layers": [
+      "M2",
+      "M7"
+    ],
+    "clock_layers": [
+      "M3",
+      "M7"
+    ],
+    "resource_reduction": 0.25,
+    "stages": {
+      "seed": {
+        "run": "mb01_seed",
+        "corner": "ss",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10,
+            "IFP-0028": 1
+          },
+          "signoff": false
+        },
+        "sha256": {
+          "floorplan_pdn.odb": "0e3c59bf46884789a9ca98ca51fcd710d78e49c23afadb0a23fca8ddd79933c6",
+          "openroad.log": "206b67aaa75f571010575f1b1b342557c674c2c80cf9e71a83eeec4f5e00fbb0"
+        }
+      },
+      "gpl": {
+        "run": "mb01_gpl",
+        "corner": "ss",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10
+          },
+          "signoff": false,
+          "placement_overflow": 0.097945
+        },
+        "sha256": {
+          "gpl.odb": "1b9672c8824dfcdc1f2004755cdd736c0ef00b42b2d7cfa0aff52f2668939631",
+          "openroad.log": "15c7c0a8a519fa5032b61640c727da11fb6eab6108c3d8f558d663655470af10"
+        }
+      },
+      "cts": {
+        "run": "mb01_cts",
+        "corner": "ss",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10,
+            "RSZ-0065": 1,
+            "RSZ-0062": 1
+          },
+          "signoff": false,
+          "roots": 1,
+          "buffers": 9,
+          "sinks": 93
+        },
+        "sha256": {
+          "placed_cts.odb": "148675425aca50ad7cc83559fffb88a6e8b894bcae145a0c0bf14c1651a699e0",
+          "cts.rpt": "e3697f0de6d9799b260837ac2bd73f488d070cb6447a538ddc58fbe9b3b813d2",
+          "openroad.log": "56a2a1d4d7b9e025fa37b140f8a26c23a5626c06a89d28e4ab736355afa9686f"
+        }
+      },
+      "grt": {
+        "run": "mb01_grt",
+        "corner": "ff",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10
+          },
+          "signoff": false,
+          "passes": [
+            {
+              "resource": 92125,
+              "demand": 6678,
+              "overflow": 0,
+              "nets": 719
+            },
+            {
+              "resource": 92125,
+              "demand": 6689,
+              "overflow": 0,
+              "nets": 720
+            }
+          ],
+          "matched_nets": 720,
+          "nonzero_wire_segments": {
+            "M2": 1164,
+            "M3": 1134,
+            "M4": 183,
+            "M5": 125,
+            "M6": 7
+          }
+        },
+        "sha256": {
+          "grt.odb": "0802e2afbbbeff16c26a1c913865ffd164990be0222ce53b7afec78dc8598655",
+          "route.guide": "6e549437f81f2fbd6b67727eeff1611b6213f0a3f4cfa26f5975fa4e040bcd73",
+          "route.segments": "59c548fed0fadb441981227c2fcac1a60615f6e6e8973dcea3a31f0259d792e4",
+          "openroad.log": "33b84f9695a5ba267304fd446db3119c4b2b089913635c8f99a4b71c3102646d"
+        }
+      },
+      "sta_ss": {
+        "run": "mb01_sta_ss",
+        "corner": "ss",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10
+          },
+          "signoff": false,
+          "rc_estimate_only": true,
+          "worst_max_ps": -248.191,
+          "worst_min_ps": -71.682,
+          "tns_max_ps": -14059.0,
+          "timing_violations": true
+        },
+        "sha256": {
+          "max.rpt": "c5ac9d0d5b3aa10d0655c05fcaa01be9b8975b7de137c4d7975b8c9b96f5ca8a",
+          "min.rpt": "c6c4512409caa389300abd6421954ea48b921504fc48c5ecc4bf4b8753899a1d",
+          "openroad.log": "f375b5d6ec240cd4c004bc29313b54037fc5c72eac60d1be3f4592656748f9ee"
+        }
+      },
+      "sta_tt": {
+        "run": "mb01_sta_tt",
+        "corner": "tt",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10
+          },
+          "signoff": false,
+          "rc_estimate_only": true,
+          "worst_max_ps": 22.737,
+          "worst_min_ps": -17.532,
+          "tns_max_ps": 0.0,
+          "timing_violations": true
+        },
+        "sha256": {
+          "max.rpt": "70ab39f97e0274a43a4f83bd430ae2d5987a30b9c8528fd157576ab78e04fd07",
+          "min.rpt": "316c526f658833614109dbdec027edfd79c854ceabe27ac9bfa1d805da46d434",
+          "openroad.log": "198f7a48785810c5c8085497ce04d304acbad09ebc1da2881f50709628940a19"
+        }
+      },
+      "sta_ff": {
+        "run": "mb01_sta_ff",
+        "corner": "ff",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10
+          },
+          "signoff": false,
+          "rc_estimate_only": true,
+          "worst_max_ps": 172.204,
+          "worst_min_ps": 12.616,
+          "tns_max_ps": 0.0,
+          "timing_violations": false
+        },
+        "sha256": {
+          "max.rpt": "be2fd0974c1226f2329256d281d189b737e4d70fb0b914523caa477ea2a2ddc4",
+          "min.rpt": "40b2fda0aceb7fe130a0d2c0de8b510837d552be21c40ae16c126fc646fea0cb",
+          "openroad.log": "158947fa5f979371cfd5a7cd3c2a2d2af40c53d1725169d38615529b04f1ef28"
+        }
+      },
+      "drt": {
+        "run": "mb02_drt",
+        "corner": "ss",
+        "metrics": {
+          "warnings": {
+            "STA-1212": 10,
+            "GRT-0008": 1,
+            "DRT-0120": 1
+          },
+          "signoff": false,
+          "router_markers": [
+            249,
+            27,
+            21,
+            0
+          ],
+          "design_is_routed": true
+        },
+        "sha256": {
+          "routed.odb": "245e3576339851474b99d6d3b56b67142e226ac1ce85f45ca4706eff1d0b85ff",
+          "routed.v": "89a27b911062ce84eef947ae4c2fbd6397d80ae4f02a2eb670811956aa4720ad",
+          "coverage.csv": "d6c11df29001a98d2c0b2d442682e461698b373094cef44cf69c6459e352af26",
+          "drc.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "openroad.log": "4bda3215375db14ede8d6b462208c190836c25bc4a298c036a96eea16f98eb3b"
+        }
+      }
+    },
+    "critical_grt_estimates": {
+      "ss": {
+        "max": {
+          "start": "_909_ (rising edge-triggered flip-flop clocked by clk_i)",
+          "end": "_960_ (rising edge-triggered flip-flop clocked by clk_i)",
+          "slack_ps": -248.191
+        },
+        "min": {
+          "start": "rst_n_i (input port clocked by clk_i)",
+          "end": "_935_ (removal check against rising-edge clock clk_i)",
+          "slack_ps": -71.682
+        }
+      },
+      "tt": {
+        "max": {
+          "start": "_909_ (rising edge-triggered flip-flop clocked by clk_i)",
+          "end": "_960_ (rising edge-triggered flip-flop clocked by clk_i)",
+          "slack_ps": 22.737
+        },
+        "min": {
+          "start": "rst_n_i (input port clocked by clk_i)",
+          "end": "_935_ (removal check against rising-edge clock clk_i)",
+          "slack_ps": -17.532
+        }
+      },
+      "ff": {
+        "max": {
+          "start": "_909_ (rising edge-triggered flip-flop clocked by clk_i)",
+          "end": "_962_ (rising edge-triggered flip-flop clocked by clk_i)",
+          "slack_ps": 172.204
+        },
+        "min": {
+          "start": "rst_n_i (input port clocked by clk_i)",
+          "end": "_935_ (removal check against rising-edge clock clk_i)",
+          "slack_ps": 12.616
+        }
+      }
+    },
+    "signoff": false,
+    "drt_first_attempt": {
+      "exit_code": 124,
+      "timeout_s": 240,
+      "iteration": 0,
+      "within_iteration_pct": 80,
+      "log_sha256": "d78652701eadd7e0b6b5993cdf7383c8e7ea7bb135bafa826c37606a9c12bff5"
+    },
+    "drt_retry_timeout_s": 1800,
+    "reused_grt": true
+  },
+  "sram_lookup": {
+    "macros": 53,
+    "supply_bindings": 106,
+    "writes": 4236,
+    "addresses": 543,
+    "controls": 106,
+    "excluded_clocks": 53,
+    "total_nonclock_input_pins": 4885,
+    "fixture_log_sha256": "ca04ebf425b0628e10e28fda86770148c8d816ea0bf85755cd09220301cb6d87",
+    "functional_stimulus": false
+  },
+  "regression": {
+    "lint_modules": 8,
+    "verilator": "5.018",
+    "csr_checked": 35,
+    "csr_mismatch": 0,
+    "vcs_hil_rerun": false,
+    "controller": {
+      "replay_only": true,
+      "checks": [
+        "timeout",
+        "resume_from_cts",
+        "skip_verified_chain",
+        "changed_odb",
+        "empty_guides",
+        "overflow",
+        "wrong_net",
+        "wrong_corner",
+        "absent_drc",
+        "nonempty_drc",
+        "residual_markers",
+        "unrouted"
+      ]
+    }
+  },
+  "ihp_t6_snapshot": {
+    "pid": 17830,
+    "process_state": "R",
+    "iteration": 2,
+    "within_iteration_pct": 10,
+    "interim_markers": 1753092,
+    "last_completed_markers": 1759504,
+    "last_guard_event_utc": "2026-12-22T16:48:37Z RESUME pid=17830 avail=35867 load=9 heavy_or=2 sw=0 io=0"
+  },
+  "asap7_queue_snapshot": {
+    "time": "2026-12-23T00:53:55+08:00",
+    "host": "node02",
+    "pid": 60383,
+    "pgid": 60383,
+    "cpu": 49,
+    "revision": "5f2dcb76282133eded2f2a83817c00aa6db2f0f6",
+    "state": "waiting",
+    "stage": "map01",
+    "resources": {
+      "load1": 18.67,
+      "idle": 70.8,
+      "iowait": 0.1,
+      "available_gib": 25.7,
+      "free_disk_gib": 29.9,
+      "other_cpu": 18.39,
+      "physical_jobs": [
+        17704,
+        17830,
+        46708,
+        49133,
+        55133
+      ]
+    }
+  },
+  "upstream_snapshot": {
+    "time": "2026-12-23T00:53:36+08:00",
+    "state": "waiting_upstream",
+    "host": "node02",
+    "pid": 26887,
+    "pgid": 26887,
+    "stage": "floorplan01",
+    "cpu": 49,
+    "threads": 1,
+    "container_memory_gib": 12,
+    "gpu": false,
+    "source": "5f2dcb76282133eded2f2a83817c00aa6db2f0f6",
+    "flow": "1f427055cd8ab1d68169ded30f09899fdcebed4a",
+    "upstream": "waiting",
+    "stage_name": "map01",
+    "last_sample": "2026-12-23T00:51:22+08:00"
+  },
+  "production_limits": {
+    "cpu": 49,
+    "threads": 1,
+    "ram_gib": 18,
+    "drt_ram_gib": 24,
+    "gpu": false
+  },
+  "whole_chip_stages_executed": false,
+  "signoff": false
+}
