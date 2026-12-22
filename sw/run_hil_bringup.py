@@ -13,6 +13,7 @@ import argparse
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Dict
 
@@ -40,6 +41,9 @@ def verify_csr_consistency(repo_root: Path) -> Dict[str, object]:
             mismatches.append(f"RTL mismatch for {name}: spec=0x{off:02x} rtl={rtl_map.get(name)}")
         if hdr_map.get(name) != off:
             mismatches.append(f"Header mismatch for {name}: spec=0x{off:02x} hdr={hdr_map.get(name)}")
+    names = {reg["name"] for reg in spec["registers"]}
+    if len(names) != len(spec["registers"]) or names != set(hdr_map) or names != set(rtl_map):
+        mismatches.append("CSR names differ or the source map contains duplicates")
     if mismatches:
         raise RuntimeError("CSR map drift detected:\n" + "\n".join(mismatches))
     return {"checked_registers": len(spec["registers"]), "mismatches": 0, "status": "EXACT_MATCH"}
@@ -52,7 +56,20 @@ def main() -> None:
     ap.add_argument("--ref-tok", type=Path, default=None, help="Expected golden tokens file")
     ap.add_argument("--simv", type=Path, default=None, help="Optional compiled VCS simv_soc binary")
     ap.add_argument("--out-json", type=Path, default=None, help="Optional JSON receipt output")
+    ap.add_argument("--coverage", action="store_true", help="Collect VCS line/condition/branch/assert metrics")
+    ap.add_argument("--sim-log", type=Path, help="Keep full combined VCS output in a new file")
     args = ap.parse_args()
+    if args.simv and not (args.model_hex and args.ref_tok):
+        ap.error("--simv requires --model-hex and --ref-tok")
+    if (args.ref_tok or args.sim_log or args.coverage) and not args.simv:
+        ap.error("--ref-tok, --sim-log and --coverage require --simv")
+    for path in (args.model_hex, args.ref_tok, args.simv):
+        if path and not path.is_file():
+            ap.error(f"Missing input {path}")
+    if args.ref_tok:
+        tokens = args.ref_tok.read_text().split()
+        if len(tokens) < 8 or any(not t.isdecimal() or int(t) >= 512 for t in tokens[:8]):
+            ap.error("Expected eight valid Stories260K reference IDs")
 
     csr_res = verify_csr_consistency(args.repo)
     tr = ScriptedHILTransport()
@@ -62,10 +79,9 @@ def main() -> None:
     drv.run_mbist(max_addr=31, checkerboard=True)
 
     pack_meta = None
-    if args.model_hex and args.model_hex.exists():
-        tmp_bin = args.model_hex.with_suffix(".tala.bin")
-        pack_meta = pack_dma_binary(args.model_hex, tmp_bin)
-        tmp_bin.unlink(missing_ok=True)
+    if args.model_hex:
+        with tempfile.TemporaryDirectory() as tmp:
+            pack_meta = pack_dma_binary(args.model_hex, Path(tmp) / "image.tala.bin")
         # Also verify driver CRC helper on first 16 words
         sample_words = []
         with args.model_hex.open("r", encoding="utf-8") as f:
@@ -79,23 +95,44 @@ def main() -> None:
     drv.read_dvfs_telemetry()
 
     sim_pass = None
-    if args.simv and args.simv.exists() and args.model_hex and args.ref_tok:
-        cmd = [
-            str(args.simv),
-            "-no_save",
-            f"+MODEL_HEX={args.model_hex}",
-            f"+REF_TOK={args.ref_tok}",
-        ]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=360, check=False)
-        sim_pass = (proc.returncode == 0) and ("COMMERCIAL_SOC_ALL_TESTS_PASS" in proc.stdout)
-        if not sim_pass:
-            raise RuntimeError(f"HIL VCS run failed (rc={proc.returncode}):\n{proc.stdout[-2000:]}\n{proc.stderr[-1000:]}")
+    timing_messages = None
+    if args.simv:
+        cmd = [str(args.simv.resolve()), "-no_save", f"+MODEL_HEX={args.model_hex}",
+               f"+REF_TOK={args.ref_tok}"]
+        if args.coverage:
+            cmd.extend(["-cm", "line+cond+branch+assert"])
+        # The foundry model can emit gigabytes of timing diagnostics. Keep
+        # the transcript on disk and report these separately from function.
+        with (args.sim_log.open("x+b") if args.sim_log else tempfile.TemporaryFile()) as log:
+            proc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=360, check=False)
+            log.seek(0)
+            timing_messages = 0
+            tests, observed = [], []
+            verdict = False
+            assertion_failures = 0
+            for line in log:
+                assertion_failures += line.count(b" failed at ")
+                timing_messages += line.count(b"Timing violation")
+                if line.startswith(b"=== T"):
+                    tests.append(line.split(b":")[0])
+                if line.startswith(b"  [TOK "):
+                    observed.append(int(line.split(b" tok=")[1].split()[0]))
+                if line.strip() == b"COMMERCIAL_SOC_ALL_TESTS_PASS (err=0)":
+                    verdict = True
+            sim_pass = (proc.returncode == 0 and verdict and not assertion_failures and
+                        tests == [f"=== T{i}".encode() for i in range(1, 9)] and
+                        observed == list(map(int, tokens[:8])))
+            if not sim_pass:
+                log.seek(max(0, log.tell() - 2000))
+                raise RuntimeError(f"HIL VCS failed (rc={proc.returncode}, tests={tests}, "
+                                   f"assertion_failures={assertion_failures}, tokens={observed}):\n{log.read().decode(errors='replace')}")
 
     receipt = {
         "csr_consistency": csr_res,
         "driver_trace_ops": len(tr.trace),
         "weight_package": pack_meta,
         "hil_vcs_pass": sim_pass,
+        "vcs_timing_violation_messages": timing_messages,
         "status": "HIL_BRINGUP_PASS",
     }
     print(json.dumps(receipt, indent=2))

@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-22",
+  "baseline": "f8c4acf2990199365b0fe45690084aef55ac2542",
+  "branch": "rgsver/token-ring-wrap",
+  "host": {
+    "ssh_alias": "rgsver",
+    "hostname": "node02",
+    "logical_cpus": 64,
+    "affinity": [
+      49
+    ],
+    "library_threads": 1,
+    "gpu_used": false,
+    "initial_available_ram_gib": 43,
+    "initial_free_storage_gib": 30,
+    "initial_load": [
+      6.05,
+      5.81,
+      5.61
+    ],
+    "existing_openroad_untouched": [
+      17830,
+      3142,
+      41904
+    ]
+  },
+  "tools": {
+    "vcs": "X-2025.06-SP1_Full64",
+    "urg": "X-2025.06-SP1",
+    "verilator": "5.018",
+    "dc": "X-2025.06-SP4",
+    "dc_read_lib": "LCSH-3",
+    "fm_version_only": "X-2025.06",
+    "icc2_and_fc_version_only": "X-2025.06-SP1-T-20250922",
+    "yosys_slang": "0.53+81 86282027c",
+    "torch": "2.4.1+cu121",
+    "gcc": "14.2.0"
+  },
+  "inputs": {
+    "orfs": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
+    "ihp": "e73adb4045731ddec21634146d536380057f6a26",
+    "sha256": {
+      "stories260K.bin": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+      "tok512.model": "dfff07d929db979913f166ec94a6f5ecad4c70cfed8eb5c9cbe7e464455e46f5",
+      "TinyStories-valid.txt": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4",
+      "image.txt": "0ebc93a36010266deb91e42189f965d938122466ac5a1a82853e6c6bd7c0bcbb",
+      "logits.txt": "9b2c57551674154ae9ec54921bd7e0b5cd1f6b1aaa3fdf0cd7ee6cfee86e1ec5",
+      "ref.txt": "e46fffcb74d713bec082ae0781675eeed122bd2d9dfe6dca5417abffe89b85cb"
+    }
+  },
+  "rtl_sha256": {
+    "rtl_hc2/taalas_hc2_c2c_llr_serdes_ctrl.sv": "8c1f6c5c5ef478cf2bd7ada32d52391aa0331ff441308e4cc0acd03180713b93",
+    "rtl_v3/taalas_flash_decode_attention.sv": "379b03285a245c61a56ecb21686d534a6a100a6797a4d772dae858e5eea53142",
+    "rtl_v3/taalas_stories260k_soc_top.sv": "462f77c89020ca872a5f4a65b1af27f03d949b076a1472a27a82be4f07bb8847",
+    "rtl_v3/taalas_stories260k_top.sv": "90c6cb090dc654aeabf6d8cc2787301b66544a32ce2eeaa55bc1e768ad754946",
+    "rtl_v3/taalas_stories_sram.sv": "1b181378370a97e23db09d636172b29ea505ffa1ef6774507a4c6475834531a5"
+  },
+  "lint_commercial": {
+    "passed": 8,
+    "warnings": 0
+  },
+  "c2c": {
+    "summary": {
+      "sent": 96,
+      "recvd": 96,
+      "replays": 6,
+      "crc_errs": 5,
+      "retrains_a": 1,
+      "retrains_b": 1,
+      "errs": 0
+    },
+    "tmerge": {
+      "instrumentable": 114,
+      "instrumented": 110
+    },
+    "urg_module_definition_percent": {
+      "SCORE": 84.15,
+      "LINE": 89.6,
+      "COND": 66.3,
+      "BRANCH": 80.68,
+      "ASSERT": 100.0
+    }
+  },
+  "soc": {
+    "hil": {
+      "csr_consistency": {
+        "checked_registers": 35,
+        "mismatches": 0,
+        "status": "EXACT_MATCH"
+      },
+      "driver_trace_ops": 29,
+      "weight_package": {
+        "magic": "TALA",
+        "version": 1,
+        "words": 58905,
+        "ieee_crc32": "0x0f61720f"
+      },
+      "hil_vcs_pass": true,
+      "vcs_timing_violation_messages": 4966144,
+      "status": "HIL_BRINGUP_PASS"
+    },
+    "tests": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8"
+    ],
+    "reference_tokens": [
+      403,
+      407,
+      261,
+      378,
+      432,
+      383,
+      286,
+      261
+    ],
+    "tmerge": {
+      "instrumentable": 1227,
+      "instrumented": 1198
+    },
+    "urg_module_definition_percent": {
+      "SCORE": 82.81,
+      "LINE": 94.88,
+      "COND": 82.92,
+      "BRANCH": 86.76,
+      "ASSERT": 66.67
+    },
+    "soc_top_line_percent": 87.84,
+    "assertion_failures": 0,
+    "sg13_hold_messages": 4966144,
+    "timing_clean": false,
+    "no_image_all_pass_marker": false,
+    "invalid_inputs_rejected": [
+      "simv_only",
+      "absent_ref",
+      "seven_tokens"
+    ]
+  },
+  "asap7": {
+    "stage": "RTL",
+    "predictive": true,
+    "platform": "ORFS behavioral 39/32-bit models, parameterized 128-bit adapters",
+    "mac_rows": 4,
+    "head_bits": 10,
+    "kv_ecc": false,
+    "macros": {
+      "fakeram7_2048x39": 20,
+      "fakeram7_256x32": 8,
+      "fakeram_2048x128": 17,
+      "fakeram_512x128": 8
+    },
+    "elaboration_checks": 20,
+    "abc_cells_read": 169,
+    "tmerge": {
+      "instrumentable": 561,
+      "instrumented": 561
+    },
+    "tokens": 8,
+    "logits_compared": 4096,
+    "logit_mismatches": 0,
+    "blocked_rows": 512,
+    "blocked_cycles": 8704,
+    "negative_control": {
+      "changed_index": 317,
+      "detected_index": 317,
+      "observed": 838410,
+      "injected": 1000000000,
+      "simulator_rc": 0
+    }
+  },
+  "scope": {
+    "full_corpus_rerun_on_server": false,
+    "mapped_netlist_verified": false,
+    "full_chip_dft": false,
+    "routed_equivalence": false,
+    "detailed_route": false,
+    "sdf": false
+  }
+}

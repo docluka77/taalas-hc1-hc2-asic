@@ -107,14 +107,7 @@ module taalas_hc2_c2c_llr_serdes_ctrl #(
     logic [CRED_W-1:0]  tx_credits_q;     // Available downstream receiver credits
     logic               replay_mode_q;    // 1 = Retransmitting from replay_buf_q
 
-`ifndef YOSYS
-    initial begin
-        for (int i = 0; i < REPLAY_DEPTH; i++) begin
-            replay_buf_q[i] = '0;
-        end
-    end
-`endif
-
+    // Leave unwritten entries unknown, as in silicon. Only outstanding frames may replay.
     // Can accept a new user flit when not in replay mode, no active NACK, buffer not full, and credits > 0
     assign tx_flit_ready_o    = (!replay_mode_q) &&
                                 (!(c2c_rx_ack_valid_i && c2c_rx_ack_nack_i)) &&

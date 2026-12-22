@@ -59,7 +59,7 @@ lint:
 	done
 
 lint-commercial:
-	@for f in \
+	@set -e; for f in \
 		$(RTL_V3_DIR)/taalas_reset_sync.sv \
 		$(RTL_V3_DIR)/taalas_async_cdc_fifo.sv \
 		$(RTL_V3_DIR)/taalas_sram_mbist_ctrl.sv \
@@ -68,7 +68,7 @@ lint-commercial:
 		$(RTL_V3_DIR)/taalas_icg_cell.sv \
 		$(RTL_HC2_DIR)/taalas_hc2_c2c_llr_serdes_ctrl.sv \
 		$(RTL_HC2_DIR)/taalas_c2c_link_trainer.sv; do \
-		$(VERILATOR) --lint-only -Wall -I$(RTL_V3_DIR) -I$(RTL_HC2_DIR) $$f && \
+		$(VERILATOR) --lint-only -Wall -I$(RTL_V3_DIR) -I$(RTL_HC2_DIR) $$f; \
 		echo "[LINT -Wall 0-WARN PASS] $$f"; \
 	done
 

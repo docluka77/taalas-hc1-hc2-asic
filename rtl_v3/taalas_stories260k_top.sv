@@ -62,10 +62,12 @@ module taalas_stories260k_top #(
     logic [4:0] tap_kind;
     logic [8:0] tap_index;
     logic signed [31:0] tap_data;
-    task automatic observe(input logic [4:0] kind,input logic [8:0] lane,
-                           input logic signed [31:0] data);
-        begin tap<=1; tap_kind<=kind; tap_index<=lane; tap_data<=data; end
-    endtask
+    // Keep the main FSM instrumentable by VCS tmerge. A task with side
+    // effects here excludes the entire clocked process from X propagation.
+    function automatic logic [45:0] observation(input logic [4:0] kind,
+            input logic [8:0] lane, input logic signed [31:0] data);
+        observation = {kind, lane, data};
+    endfunction
 
     logic [3:0] cfg_pipe;
     assign busy_o=state!=IDLE;
@@ -202,9 +204,12 @@ module taalas_stories260k_top #(
         end
     end
     // Prime the synchronous scale while accumulating the last beat.
+    // With CE low, a synchronous RAM may invalidate its output. Re-read
+    // the current address while blocked, including a stalled last lane.
+    wire scale_read=state==DOT_DRAIN || (state==EMIT && (!advance || !last_lane));
     wire signed [31:0] row_scale;
     taalas_stories_sram #(.DEPTH(3512),.WIDTH(32)) scales(
-        clk,write_scale||state==DOT_DRAIN||(issue && !last_lane),write_scale,
+        clk,write_scale||scale_read,write_scale,
         write_scale ? cfg_addr[11:0] : scale_addr+12'(issue),cfg_word[31:0],row_scale);
     wire signed [31:0] embed_word,gain;
     wire [5:0] emb_next=state==EMBED_PRIME ? 0 : idx[5:0]+6'd1;
@@ -212,9 +217,9 @@ module taalas_stories260k_top #(
         clk,write_emb||state==EMBED_PRIME||(state==EMBED && idx<63),write_emb,
         write_emb ? cfg_addr[14:0] : {input_id,emb_next},cfg_word[31:0],embed_word);
     function automatic logic signed [31:0] sat(input logic signed [63:0] a);
-        if (a>2147483647) return 32'sh7fffffff;
-        if (a< -64'sd2147483648) return 32'sh80000000;
-        return a[31:0];
+        if (a>2147483647) sat = 32'sh7fffffff;
+        else if (a< -64'sd2147483648) sat = 32'sh80000000;
+        else sat = a[31:0];
     endfunction
     function automatic logic signed [31:0] q16(input logic signed [63:0] a);
         return sat((a+32768)>>>16);
@@ -222,9 +227,9 @@ module taalas_stories260k_top #(
     function automatic logic signed [15:0] q8(input logic signed [31:0] a);
         logic signed [63:0] t;
         t=(64'(a)+128)>>>8;
-        if (t>32767) return 16'sh7fff;
-        if (t< -32768) return 16'sh8000;
-        return t[15:0];
+        if (t>32767) q8 = 16'sh7fff;
+        else if (t< -32768) q8 = 16'sh8000;
+        else q8 = t[15:0];
     endfunction
     // Consume two radicand bits per cycle (or four when OPT_SQRT_RADIX4=1).
     // The reciprocal divider is idle during ROOT, so its 33-bit remainder can be reused.
@@ -500,7 +505,8 @@ module taalas_stories260k_top #(
                 end
                 EMBED_PRIME: state<=EMBED;
                 EMBED: begin
-                    x[idx[5:0]]<=embed_word; observe(0,idx,embed_word);
+                    x[idx[5:0]]<=embed_word;
+                    {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(0,idx,embed_word)};
                     if (idx==63) begin
                         weight_addr<=0; scale_addr<=0; matrix<=Q; squares<=0;
                         idx<=0; state<=NORM_SUM;
@@ -538,7 +544,7 @@ module taalas_stories260k_top #(
                 end
                 NORM_APPLY,NORM_DRAIN: begin
                     if (idx>=2) begin
-                        observe(matrix==Q ? 1 : (matrix==GATE ? 7 : 13),idx-2,normalized);
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(matrix==Q ? 1 : (matrix==GATE ? 7 : 13),idx-2,normalized)};
                     end
                     if (idx==63) state<=NORM_DRAIN;
                     if (idx==65) begin
@@ -582,7 +588,7 @@ module taalas_stories260k_top #(
                 end
                 ACT: begin
                     if (idx>=5) begin
-                        observe(10,idx-5,q16(act_product));
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(10,idx-5,q16(act_product))};
                     end
                     if (idx==176) begin
                         for (int i=172;i<176;i++) vec[i]<=0;
@@ -603,31 +609,38 @@ module taalas_stories260k_top #(
             if (emit) begin
                 case (matrix)
                     Q: begin
-                        qk[row[6:0]]<=projected; observe(2,row,projected);
+                        qk[row[6:0]]<=projected;
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(2,row,projected)};
                         if (row==63) begin matrix<=K; state<=FETCH; end
                     end
                     K: begin
-                        qk[64+row]<=projected; observe(3,row,projected);
+                        qk[64+row]<=projected;
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(3,row,projected)};
                         if (row==31) begin matrix<=V; state<=FETCH; end
                     end
                     V: begin
-                        value[16*row+:16]<=q8(projected); observe(4,row,projected);
+                        value[16*row+:16]<=q8(projected);
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(4,row,projected)};
                         if (row==31) state<=ROTATE;
                     end
                     O: begin
-                        x[row[5:0]]<=residual; observe(6,row,residual);
+                        x[row[5:0]]<=residual;
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(6,row,residual)};
                         if (row==63) begin matrix<=GATE; squares<=0; idx<=0; state<=NORM_SUM; end
                     end
                     GATE: begin
-                        gate[row[7:0]]<=projected; observe(8,row,projected);
+                        gate[row[7:0]]<=projected;
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(8,row,projected)};
                         if (row==171) begin matrix<=UP; state<=FETCH; end
                     end
                     UP: begin
-                        up[row[7:0]]<=projected; observe(9,row,projected);
+                        up[row[7:0]]<=projected;
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(9,row,projected)};
                         if (row==171) begin idx<=0; state<=ACT; end
                     end
                     DOWN: begin
-                        x[row[5:0]]<=residual; observe(11,row,residual);
+                        x[row[5:0]]<=residual;
+                        {tap,tap_kind,tap_index,tap_data} <= {1'b1,observation(11,row,residual)};
                         if (row==63) begin
                             matrix<=layer==4 ? HEAD : Q;
                             layer<=layer+1'b1; idx<=0; squares<=0; state<=NORM_SUM;

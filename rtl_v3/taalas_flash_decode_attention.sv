@@ -544,10 +544,10 @@ module taalas_flash_decode_attention #(
         r1={1'b0,prev.remainder}-{1'b0,trial};
         r2={1'b0,prev.remainder}-({1'b0,trial}<<1);
         r3={1'b0,prev.remainder}-{1'b0,triple};
-        if (!r3[50]) return {r3[49:0],prev.quotient[13:0],2'd3};
-        if (!r2[50]) return {r2[49:0],prev.quotient[13:0],2'd2};
-        if (!r1[50]) return {r1[49:0],prev.quotient[13:0],2'd1};
-        return {prev.remainder,prev.quotient[13:0],2'd0};
+        if (!r3[50]) next_pair = {r3[49:0],prev.quotient[13:0],2'd3};
+        else if (!r2[50]) next_pair = {r2[49:0],prev.quotient[13:0],2'd2};
+        else if (!r1[50]) next_pair = {r1[49:0],prev.quotient[13:0],2'd1};
+        else next_pair = {prev.remainder,prev.quotient[13:0],2'd0};
     endfunction
 
     if (SINGLE_SEQUENCE) begin : gen_reuse
@@ -641,11 +641,14 @@ module taalas_flash_decode_attention #(
         else        past_valid_q <= 1'b1;
     end
 
-    always_comb begin
+    // Both operands are registered. Sample on every active edge so reset
+    // propagation and NBA delta cycles cannot look like completed steps.
+    always_ff @(posedge clk) begin
         if (rst_n && past_valid_q && valid_s2_q) begin
-            assert (run_denom_q[0] >= 24'd32768);
-            assert (run_max_q[0] >= prev_max_q[0]);
-
+            for (int h = 0; h < GQA_RATIO; h++) begin
+                assert (run_denom_q[h] >= 24'd32768);
+                assert (run_max_q[h] >= prev_max_q[h]);
+            end
         end
     end
 

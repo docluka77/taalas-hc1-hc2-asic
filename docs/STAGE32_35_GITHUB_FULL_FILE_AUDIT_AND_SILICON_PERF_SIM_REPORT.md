@@ -18,7 +18,7 @@ We executed [`scripts/stage32_audit_all_github_files.py`](../scripts/stage32_aud
 
 1. **Zero Broken Symlinks & Self-Contained OpenROAD / Yosys Libraries**:
    - Dereferenced and bundled [`pnr/flow_helpers.tcl`](../pnr/flow_helpers.tcl) and [`pnr/helpers.tcl`](../pnr/helpers.tcl) directly into [`pnr/`](../pnr/) so OpenROAD Tcl scripts have zero external symlink dependencies.
-   - Bundled the self-contained CMOS Liberty standard-cell timing/power library [`synth/lib/taalas_stdcells_cmos.lib`](../synth/lib/NangateOpenCellLibrary_typical.lib) into [`synth/lib/`](../synth/lib/) so Yosys gate-level synthesis and `abc` technology mapping run out-of-the-box on any machine after `git clone`.
+   - The historical build bundled a Nangate45 library. Current checkouts use the [external Nangate45 view](../synth/lib/README.md) with a pinned checksum.
 2. **100% Static & Structural Verification Across All Repository Files**:
    - **SystemVerilog Production RTL (`23/23` Modules in `rtl_v3/` & `rtl_hc2/`)**: `100%` pass `verilator --lint-only` (`0` errors, `0` latches, `0` `TODO`/`FIXME` placeholders).
    - **Structured JSON Ledgers (`40/40` Files in `results/*.json`)**: `100%` parse cleanly with valid non-empty telemetry schemas.

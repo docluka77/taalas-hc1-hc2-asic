@@ -7,7 +7,7 @@ Inspects every tracked/shipped file across all 14 repository directories + root:
   2. Verifies all JSON files in results/*.json parse cleanly with non-empty schemas.
   3. Verifies all Python scripts compile cleanly via py_compile.
   4. Verifies all 23 production RTL modules (rtl_v3/*.sv + rtl_hc2/*.sv) pass Verilator 5.054 --lint-only.
-  5. Verifies self-contained PnR helper scripts and synthesis Liberty cell library exist as real files.
+  5. Verifies tracked PnR helper scripts and external Liberty setup instructions exist.
 """
 import hashlib
 import json
@@ -131,19 +131,25 @@ def main():
             "status": "PASS",
         })
 
-    # Verify self-contained PnR helpers & Liberty library
+    # Check versioned sources. Technology views are installed separately.
     required_helpers = [
         "pnr/flow_helpers.tcl",
         "pnr/helpers.tcl",
         "pnr/custom_flow.tcl",
         "pnr/asap7/asap7.vars",
         "pnr/sky130hd/sky130hd.vars",
-        "synth/lib/NangateOpenCellLibrary_typical.lib",
+        "synth/lib/README.md",
     ]
     for req in required_helpers:
         p = ROOT / req
         if not p.exists() or p.stat().st_size == 0:
-            issues.append(f"Missing required self-contained helper/library: {req}")
+            issues.append(f"Missing required helper or library setup guide: {req}")
+
+    ng45 = ROOT / "synth/lib/NangateOpenCellLibrary_typical.lib"
+    if ng45.is_file() and hashlib.sha256(ng45.read_bytes()).hexdigest() != (
+        "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1"
+    ):
+        issues.append("Unexpected external Nangate45 library digest")
 
     # Run Verilator 5.054 --lint-only across all 23 production RTL modules if available
     verilator_lint_status = "SKIPPED_LOCAL_NO_VERILATOR"

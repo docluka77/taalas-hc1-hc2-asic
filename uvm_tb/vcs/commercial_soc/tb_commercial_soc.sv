@@ -250,6 +250,9 @@ module tb_commercial_soc;
         if (!$value$plusargs("MODEL_HEX=%s", model_hex_path)) model_hex_path = "";
         if (!$value$plusargs("REF_TOK=%s", ref_tok_path))     ref_tok_path   = "";
 
+        if ((model_hex_path == "") != (ref_tok_path == ""))
+            $fatal(1, "Full T1-T8 requires both MODEL_HEX and REF_TOK");
+
         // Asynchronous reset release staggered across 3 clock domains
         #50;  host_rst_n  = 1'b1;
         #23;  core_rst_n  = 1'b1;
@@ -384,7 +387,10 @@ module tb_commercial_soc;
             end else begin
                 while (!$feof(fd)) begin
                     rc = $fscanf(fd, "%d %d %h\n", sp, addr_v, wval);
+                    if (rc != 3 && !(rc == -1 && $feof(fd)))
+                        $fatal(1, "Malformed model word %0d", word_cnt);
                     if (rc == 3) begin
+                        if ($isunknown(wval)) $fatal(1, "Unknown model word %0d", word_cnt);
                         if (word_cnt == 10 || word_cnt == 500 || word_cnt == 5000) begin
                             // Drain CDC FIFO first so SBE hits exact word cleanly
                             repeat (20) @(posedge host_clk);
@@ -406,6 +412,7 @@ module tb_commercial_soc;
             end
             repeat (40) @(posedge host_clk);
             axi_read(CSR_WEIGHT_WORDS, rdata, resp);
+            check_eq32("INT10_IMAGE_SIZE", word_cnt, 58905);
             check_eq32("WEIGHT_WORD_CNT", rdata, word_cnt);
             axi_read(CSR_WEIGHT_CRC32, rdata, resp);
             check_eq32("WEIGHT_CRC32_EXACT", rdata, ~ref_crc);
@@ -432,11 +439,12 @@ module tb_commercial_soc;
                     int tfd;
                     int tv;
                     tfd = $fopen(ref_tok_path, "r");
-                    while (!$feof(tfd) && n_exp < 8) begin
-                        if ($fscanf(tfd, "%d\n", tv) == 1) begin
-                            exp_toks[n_exp] = tv;
-                            n_exp++;
-                        end
+                    if (!tfd) $fatal(1, "Cannot open REF_TOK");
+                    repeat (8) begin
+                        if ($fscanf(tfd, "%d", tv) != 1 || tv < 0 || tv >= 512)
+                            $fatal(1, "Missing or invalid reference token %0d", n_exp);
+                        exp_toks[n_exp] = tv;
+                        n_exp++;
                     end
                     $fclose(tfd);
                 end
@@ -639,7 +647,8 @@ module tb_commercial_soc;
         end
 
         if (err_cnt == 0) begin
-            $display("COMMERCIAL_SOC_ALL_TESTS_PASS (err=0)");
+            if (model_hex_path == "") $display("COMMERCIAL_SOC_T1_T3_PASS (err=0)");
+            else $display("COMMERCIAL_SOC_ALL_TESTS_PASS (err=0)");
         end else begin
             $display("COMMERCIAL_SOC_TESTS_FAIL (err=%0d)", err_cnt);
             $fatal(1, "Commercial SoC verification failed");
