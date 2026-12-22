@@ -3,7 +3,11 @@
 // This test never drives a continuation ID or a reference logit into the DUT.
 module tb_asap7_logits;
     logic clk = 0, rst_n = 0;
+`ifdef TAALAS_POST_ROUTE
+    always #1.250 clk = ~clk; // 2500 ps in stories.sdc
+`else
     always #5 clk = ~clk;
+`endif
     logic cfg_valid_i = 0, cfg_ready_o;
     logic [2:0] cfg_space_i = 0;
     logic [15:0] cfg_addr_i = 0;
@@ -28,6 +32,23 @@ module tb_asap7_logits;
     logic signed [31:0] score_ref[0:4095];
     string img, tok, scores;
     bit check_outputs = 0;
+`ifdef TAALAS_POST_ROUTE
+    // Capture 64 cycles after accepting the prompt. Compare all 4096 logits.
+    string capture;
+    initial begin
+        wait (check_outputs);
+        $display("POST_ACTIVE_BEGIN");
+        wait (in_valid_i);
+        do @(posedge clk); while (in_ready_o !== 1);
+        if ($value$plusargs("VCD=%s",capture)) begin
+            @(negedge clk);
+            $dumpfile(capture);
+            $dumpvars(1,dut);
+            repeat (64) @(negedge clk);
+            $dumpoff;
+        end
+    end
+`endif
 
     // Keep every row of the first answer blocked for 17 full cycles.
     // Compare the value on each blocked cycle and the accepted cycle.

@@ -1,0 +1,531 @@
+{
+  "as_of": "2026-12-23T01:30:22+08:00",
+  "parent": "8eac31b221aa6410bfe507d9d368ea1ada848551",
+  "mbist": {
+    "mode": "mbist",
+    "started": "2026-12-23T01:19:40+08:00",
+    "metadata": {
+      "host": "node02",
+      "cpu": [
+        62
+      ],
+      "openroad_cpu_quota": 0.3,
+      "openroad_memory_gib": 1,
+      "threads": 1,
+      "make_jobs": 1,
+      "overlap": "T6 CPU set",
+      "gpu": false
+    },
+    "drt": {
+      "warnings": {
+        "STA-1212": 10,
+        "GRT-0008": 1,
+        "DRT-0120": 1
+      },
+      "signoff": false,
+      "router_markers": [
+        249,
+        27,
+        21,
+        0
+      ],
+      "design_is_routed": true
+    },
+    "drt_sha256": {
+      "routed.odb": "245e3576339851474b99d6d3b56b67142e226ac1ce85f45ca4706eff1d0b85ff",
+      "routed.v": "89a27b911062ce84eef947ae4c2fbd6397d80ae4f02a2eb670811956aa4720ad",
+      "coverage.csv": "d6c11df29001a98d2c0b2d442682e461698b373094cef44cf69c6459e352af26",
+      "drc.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "openroad.log": "4bda3215375db14ede8d6b462208c190836c25bc4a298c036a96eea16f98eb3b"
+    },
+    "inputs": {
+      "rcx_patterns.rules": "2bf589df5c939db1f7175d3f7edf08490dfa66eceed4c4cd4e654ca34037ef34",
+      "verilog/asap7_rvt_vcs_timing.v": "bb62b9ba6b1b27a3b8a5fc3689952889bc878e6d27a76380e44c5d6e11f6967a",
+      "verilog/asap7_rvt_formality.v": "b32aa1e22115530eb80079344a414be095520dc811f1388cdc144666f8ea9615"
+    },
+    "results": {
+      "rcx": {
+        "nets": 720,
+        "rsegs": 6734,
+        "caps": 6734,
+        "coupling": 8511,
+        "spef_sha256": "f4405b4d29d45fde714a938e1d96bf2f60e96743ebd15024388e34f07b6d5a30",
+        "rc_estimate_only": false,
+        "model": "nominal"
+      },
+      "sta_ss": {
+        "setup_ps": -231.8166,
+        "hold_ps": -68.0475,
+        "setup_tns_ps": -12826.9111,
+        "unannotated": 7,
+        "partially_unannotated": 0,
+        "timing_met": false,
+        "sdf_sha256": "c3eed8fe44829fe70435646984a6cda5a0f9667eb322bb0afbbd247b63e63cd7"
+      },
+      "sta_tt": {
+        "setup_ps": 33.0045,
+        "hold_ps": -15.6291,
+        "setup_tns_ps": 0.0,
+        "unannotated": 7,
+        "partially_unannotated": 0,
+        "timing_met": false,
+        "sdf_sha256": "5918975f70a1c5adbb0f0ea8a21237069399c739e107982cb777d68a788c4926"
+      },
+      "sta_ff": {
+        "setup_ps": 179.6528,
+        "hold_ps": 13.0856,
+        "setup_tns_ps": 0.0,
+        "unannotated": 7,
+        "partially_unannotated": 0,
+        "timing_met": true,
+        "sdf_sha256": "991f12bb968bc7566c89b6c1265dd2bbb11f9528b1ff33124a14ce4b40ffb0d4"
+      },
+      "fm": {
+        "passing": 208,
+        "unmatched": 0,
+        "user_matches": 0,
+        "waivers": 0,
+        "log_sha256": "47c4997fce9b87f84276b449eb57da0f40ad469b553ac573ad6d3afdb9514f9b"
+      },
+      "gls_ss": {
+        "period_ps": 600,
+        "process_exit": 0,
+        "annotation": {
+          "IOPATH": 4152,
+          "INTERCONNECT": 1917,
+          "TIMINGCHECK(ALL)": 1860,
+          "IOPATH Delays": 4366,
+          "Timing Checks": 2046,
+          "Annotated instances": 647,
+          "Total instances": 651
+        },
+        "compile_warnings": {
+          "OVRD_TMS": 1,
+          "TFIPC": 7,
+          "SDFCOM_UHICD": 115,
+          "SDFCOM_IWSBA": 29,
+          "SDFCOM_CFTC": 558,
+          "SDFCOM_NL": 468,
+          "DRTZ": 1
+        },
+        "scoreboard_pass": false,
+        "errors": 1,
+        "runtime_violations": 172,
+        "active_violations": 172,
+        "runtime_clean": false,
+        "log_sha256": "00748551cf1e73dd23a9ed1ff0402566e27ce00807a7d590ffa16fb56e84f32b"
+      },
+      "diagnostic_ss": {
+        "period_ps": 2000,
+        "process_exit": 0,
+        "annotation": {
+          "IOPATH": 4152,
+          "INTERCONNECT": 1917,
+          "TIMINGCHECK(ALL)": 1860,
+          "IOPATH Delays": 4366,
+          "Timing Checks": 2046,
+          "Annotated instances": 647,
+          "Total instances": 651
+        },
+        "compile_warnings": {
+          "OVRD_TMS": 1,
+          "TFIPC": 7,
+          "SDFCOM_UHICD": 115,
+          "SDFCOM_IWSBA": 29,
+          "SDFCOM_CFTC": 558,
+          "SDFCOM_NL": 468,
+          "DRTZ": 1
+        },
+        "scoreboard_pass": true,
+        "errors": 0,
+        "runtime_violations": 0,
+        "active_violations": 0,
+        "runtime_clean": true,
+        "log_sha256": "46088693aa1719d83fd8df4059efb7ad79d5111b5a9ff772341c59a0680afbff"
+      },
+      "gls_tt": {
+        "period_ps": 600,
+        "process_exit": 0,
+        "annotation": {
+          "IOPATH": 4152,
+          "INTERCONNECT": 1917,
+          "TIMINGCHECK(ALL)": 1860,
+          "IOPATH Delays": 4366,
+          "Timing Checks": 2046,
+          "Annotated instances": 647,
+          "Total instances": 651
+        },
+        "compile_warnings": {
+          "OVRD_TMS": 1,
+          "TFIPC": 7,
+          "SDFCOM_UHICD": 115,
+          "SDFCOM_IWSBA": 29,
+          "SDFCOM_CFTC": 558,
+          "SDFCOM_NL": 378,
+          "DRTZ": 1
+        },
+        "scoreboard_pass": true,
+        "errors": 0,
+        "runtime_violations": 0,
+        "active_violations": 0,
+        "runtime_clean": true,
+        "log_sha256": "f1a9a41f7463d73b7af32cea9c2a6ac2975d0c2bca6b14bc156357479370ea41"
+      },
+      "gls_ff": {
+        "period_ps": 600,
+        "process_exit": 0,
+        "annotation": {
+          "IOPATH": 4196,
+          "INTERCONNECT": 1917,
+          "TIMINGCHECK(ALL)": 1860,
+          "IOPATH Delays": 4410,
+          "Timing Checks": 2046,
+          "Annotated instances": 647,
+          "Total instances": 651
+        },
+        "compile_warnings": {
+          "OVRD_TMS": 1,
+          "TFIPC": 7,
+          "SDFCOM_UHICD": 115,
+          "SDFCOM_IWSBA": 29,
+          "SDFCOM_CFTC": 558,
+          "SDFCOM_NL": 378,
+          "DRTZ": 1
+        },
+        "scoreboard_pass": true,
+        "errors": 0,
+        "runtime_violations": 0,
+        "active_violations": 0,
+        "runtime_clean": true,
+        "log_sha256": "2e339de0649bf7d01a446c3f3fec3d21fa72679bb67842ef747ed044a801876f"
+      },
+      "activity": {
+        "timescale_fs": 100,
+        "start": 48000,
+        "end": 13050000,
+        "cycles": 2167,
+        "period_ps": 600,
+        "bits": 749,
+        "unknown_bits": 0,
+        "clock_edges": 4334,
+        "vcd_sha256": "e9241dbd4a5fd4bb733e00fa7d7d472c534596d81341ff94d0df9b1232ebb1ec",
+        "tsv_sha256": "149f310f13efe220b395e37fba333ccc9c240c917a483792815f807b7d067e46"
+      },
+      "power": {
+        "data_ports": 79,
+        "sdc_clocks": 1,
+        "drivers": 640,
+        "driven_nets": 640,
+        "missing": 0,
+        "internal_W": 0.000171,
+        "switching_W": 0.000173,
+        "leakage_W": 7.31e-08,
+        "total_W": 0.000344,
+        "em_limits_checked": false,
+        "supply_grid": "12um pitch, 3um bumps, interval 2",
+        "VDD": {
+          "drop_V": 0.00155,
+          "drop_percent": 0.22,
+          "max_segment_A": 0.0001473,
+          "peak_layers": [
+            "M5",
+            "M6"
+          ],
+          "resistors": 8555
+        },
+        "VSS": {
+          "drop_V": 0.00187,
+          "drop_percent": 0.27,
+          "max_segment_A": 0.0001549,
+          "peak_layers": [
+            "M5",
+            "M6"
+          ],
+          "resistors": 8767
+        }
+      }
+    },
+    "issues": [
+      "ss: STA violation",
+      "ss: review SPEF annotation",
+      "tt: STA violation",
+      "tt: review SPEF annotation",
+      "ff: review SPEF annotation",
+      "ss: GLS failed or timing violations",
+      "ss: review SDF warnings",
+      "tt: review SDF warnings",
+      "ff: review SDF warnings",
+      "EM currents only, no qualified current limits"
+    ],
+    "signoff": false,
+    "precision_fs": 100,
+    "predictive_pdk": true,
+    "nominal_sram_only": false,
+    "state": "evidence_with_gaps",
+    "step": "done",
+    "updated": "2026-12-23T01:29:53+08:00",
+    "group_slacks": {
+      "ss_min": {
+        "asynchronous": {
+          "start": "rst_n_i",
+          "end": "_958_",
+          "slack_ps": -68.0475
+        },
+        "clk_i": {
+          "start": "max_addr_i[7]",
+          "end": "_929_",
+          "slack_ps": -33.8594
+        }
+      },
+      "ss_max": {
+        "asynchronous": {
+          "start": "rst_n_i",
+          "end": "_957_",
+          "slack_ps": 460.6701
+        },
+        "clk_i": {
+          "start": "_909_",
+          "end": "_962_",
+          "slack_ps": -231.8166
+        }
+      },
+      "tt_min": {
+        "asynchronous": {
+          "start": "rst_n_i",
+          "end": "_958_",
+          "slack_ps": -15.6291
+        },
+        "clk_i": {
+          "start": "max_addr_i[7]",
+          "end": "_929_",
+          "slack_ps": 1.1797
+        }
+      },
+      "tt_max": {
+        "asynchronous": {
+          "start": "rst_n_i",
+          "end": "_957_",
+          "slack_ps": 462.4778
+        },
+        "clk_i": {
+          "start": "_909_",
+          "end": "_962_",
+          "slack_ps": 33.0045
+        }
+      },
+      "ff_min": {
+        "asynchronous": {
+          "start": "rst_n_i",
+          "end": "_958_",
+          "slack_ps": 13.0856
+        },
+        "clk_i": {
+          "start": "_973_",
+          "end": "_973_",
+          "slack_ps": 19.2913
+        }
+      },
+      "ff_max": {
+        "asynchronous": {
+          "start": "rst_n_i",
+          "end": "_945_",
+          "slack_ps": 452.4202
+        },
+        "clk_i": {
+          "start": "_909_",
+          "end": "_962_",
+          "slack_ps": 179.6528
+        }
+      }
+    },
+    "tool_versions": {
+      "openroad": "OpenROAD v2.0-17598-ga008522d8",
+      "opensta_sdf": "2.6.0",
+      "vcs": "X-2025.06-SP1_Full64",
+      "formality": "X-2025.06"
+    },
+    "scope": {
+      "design": "taalas_sram_mbist_ctrl",
+      "banks": 4,
+      "addresses_per_bank": 16,
+      "external_sram": true,
+      "clock_ps": 600,
+      "io_ps": 90,
+      "setup_uncertainty_ps": 35,
+      "hold_uncertainty_ps": 15,
+      "timing_derates": [
+        0.95,
+        1.05
+      ],
+      "pdk": "ASAP7 RVT, predictive",
+      "orfs": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
+      "observed_reads_per_pass": 972,
+      "writes_per_pass": 984,
+      "masked_writes": 12,
+      "injected": 1,
+      "sdf_coverage_complete": false,
+      "timing_closed": false,
+      "vcd_window": "three MBIST tests after reset, TT",
+      "formal_comparison": "RTL vs routed.v",
+      "fm_notifier_warning": "FM-399",
+      "driver_clock": "SDC cross-checked against VCD",
+      "power_model": "VCD-derived transition rates and duty, TT Liberty",
+      "em_qualified": false,
+      "unconnected_load_outputs": [
+        "clkload0/Y",
+        "clkload1/Y",
+        "clkload2/Y",
+        "clkload3/Y",
+        "clkload4/Y",
+        "clkload5/Y",
+        "clkload6/Y"
+      ]
+    },
+    "stage_hashes": {
+      "rcx/openroad.log": "a87f8f3ee44944f6ef88babd669e67f7e01b438875459dc17f49e75a8e079666",
+      "fm/fm.log": "47c4997fce9b87f84276b449eb57da0f40ad469b553ac573ad6d3afdb9514f9b",
+      "power/openroad.log": "8252c7716f75722af711f1757c72fdcd2a7f7ba5bec4ada876130b7ad622ca32",
+      "activity/activity.tsv": "149f310f13efe220b395e37fba333ccc9c240c917a483792815f807b7d067e46",
+      "power/grid.VDD.voltages.csv": "bc39c9e0915b7906ec282f9793e4a654a4c721b74aa415fd8e9046db6665e65d",
+      "power/grid.VDD.currents.csv": "b5c5249851130241979af4e244f02eb42fd49b51ec8e3ecdaeeaf9b1370a369b",
+      "power/grid.VSS.voltages.csv": "ee871e748bf18b114a6187b62773ce55d74fc22883fa0c906d18d0230c176939",
+      "power/grid.VSS.currents.csv": "e454454205e32d3456fc86480e1831d680b06d5190c2ba9cf5458ce59b20bf7a",
+      "sta_ss/annotation.rpt": "c9f146dbf9d5151aa5f9aba25d479a7ce906ec6c5329bfd7fe8a287a068fabcf",
+      "sta_ss/max.rpt": "401345c0f56d730cc9b433c6f1ff705627cdf18f5aeb1cdde7d721b8594d621e",
+      "sta_ss/min.rpt": "305e8e15285c9fbbd5ab75184b9c955551306e4c7611b4a0e4d3aacd81dc2c0f",
+      "sta_ss/openroad.log": "7d264ce0b6ebf8a6bdf922a5f2623363f5d9d37c69617d2a1034d7191b5063e6",
+      "sta_tt/annotation.rpt": "c9f146dbf9d5151aa5f9aba25d479a7ce906ec6c5329bfd7fe8a287a068fabcf",
+      "sta_tt/max.rpt": "2e0859161d7c74227a6a5e6462e0f6c471049f68aab6d6b22627ed16da9de959",
+      "sta_tt/min.rpt": "5b3ad0fedfed4428d59e6aa09266affd6437df9e026df0622af82817b059fb90",
+      "sta_tt/openroad.log": "70b639ede2864adfd6a020795cdfb49a16c5aab1969de2cc5d692c9ab9c8a0e3",
+      "sta_ff/annotation.rpt": "c9f146dbf9d5151aa5f9aba25d479a7ce906ec6c5329bfd7fe8a287a068fabcf",
+      "sta_ff/max.rpt": "781da51b08af7a092a74c6eb8f44aeefc9f4d825d071e374f3bedd2304d00f7b",
+      "sta_ff/min.rpt": "de55b4dc9b8f912f4f962af81758f565f11ce87d6146fc7d769ac17e39336a95",
+      "sta_ff/openroad.log": "a282cfd820ef09c3a6a958d555b399e80fc81fa7e61b5dbc4103b42e41ca8e4d",
+      "gls_ss/compile.log": "161b84cdc7418a111872ba4f06da2c24ada8df0d482bfb3fe1fd81816ae0d038",
+      "gls_ss/sdfAnnotateInfo": "90984794f1ba7e7bdc96bfa878852aee2a5b811d75b1ff47aa2e4de10ec86792",
+      "gls_ss/run.log": "00748551cf1e73dd23a9ed1ff0402566e27ce00807a7d590ffa16fb56e84f32b",
+      "gls_tt/compile.log": "7c766cc3b748d7f834b4cbda4bbdeef84f885db00a7ee2521de7b035cbcb0955",
+      "gls_tt/sdfAnnotateInfo": "17d1d37078f85276b679919ee9d39bb2cfb3c41bc84f100cabb83d71c8a68d9a",
+      "gls_tt/run.log": "f1a9a41f7463d73b7af32cea9c2a6ac2975d0c2bca6b14bc156357479370ea41",
+      "gls_ff/compile.log": "50ec70a78d64b25e41b0c776457146f013bcc4491dc15b24797ba2655cc53ada",
+      "gls_ff/sdfAnnotateInfo": "9dca21acf2fe47140933a49993773f48c66344a75ecf398dfeae66291756965b",
+      "gls_ff/run.log": "2e339de0649bf7d01a446c3f3fec3d21fa72679bb67842ef747ed044a801876f"
+    },
+    "allocation_log": [
+      {
+        "when": "2026-12-23T01:19:40+08:00",
+        "step": "rcx",
+        "available_GiB": 21.8
+      },
+      {
+        "when": "2026-12-23T01:19:55+08:00",
+        "step": "sta_ss",
+        "available_GiB": 21.0
+      },
+      {
+        "when": "2026-12-23T01:20:09+08:00",
+        "step": "sta_tt",
+        "available_GiB": 23.0
+      },
+      {
+        "when": "2026-12-23T01:20:22+08:00",
+        "step": "sta_ff",
+        "available_GiB": 23.0
+      },
+      {
+        "when": "2026-12-23T01:20:34+08:00",
+        "step": "fm",
+        "available_GiB": 21.5
+      },
+      {
+        "when": "2026-12-23T01:20:54+08:00",
+        "step": "gls_ss",
+        "available_GiB": 21.4
+      },
+      {
+        "when": "2026-12-23T01:22:36+08:00",
+        "step": "sim_ss",
+        "available_GiB": 19.0
+      },
+      {
+        "when": "2026-12-23T01:23:23+08:00",
+        "step": "diagnostic_ss",
+        "available_GiB": 17.3
+      },
+      {
+        "when": "2026-12-23T01:24:08+08:00",
+        "step": "gls_tt",
+        "available_GiB": 18.1
+      },
+      {
+        "when": "2026-12-23T01:26:23+08:00",
+        "step": "sim_tt",
+        "available_GiB": 15.4
+      },
+      {
+        "when": "2026-12-23T01:27:10+08:00",
+        "step": "gls_ff",
+        "available_GiB": 13.4
+      },
+      {
+        "when": "2026-12-23T01:29:01+08:00",
+        "step": "sim_ff",
+        "available_GiB": 14.7
+      },
+      {
+        "when": "2026-12-23T01:29:22+08:00",
+        "step": "activity",
+        "available_GiB": 26.8
+      },
+      {
+        "when": "2026-12-23T01:29:23+08:00",
+        "step": "power",
+        "available_GiB": 26.3
+      }
+    ],
+    "run": "post_mb02",
+    "run_receipt_sha256": "0428e409569bc050533b5094c2e0ae5560b33cd9d9c668d74c4e8ddf83c7ed3e",
+    "guard_rejections": [
+      "changed DRT netlist hash",
+      "rcx/routed.spef",
+      "sta_tt/routed.sdf",
+      "gls_tt/sdfAnnotateInfo",
+      "power/openroad.log",
+      "fm/fm.log",
+      "false pass after fatal",
+      "runtime violation",
+      "no pass banner",
+      "wrong VCD precision"
+    ]
+  },
+  "stories": {
+    "route": "pending",
+    "signoff": false,
+    "macros": 53,
+    "geometry": [
+      4,
+      10
+    ],
+    "clock_ps": 2500,
+    "vlogan_parse": true,
+    "formality_read_only": true,
+    "formality_read_warning": "FMR_VLOG-101",
+    "formal_proved": false,
+    "gate_inference": false,
+    "requested_vcd_cycles": 64,
+    "front_end_sha256": {
+      "fm_front.log": "c808ca60d59e30f5850f2cbfe75743a649f0096af0ad5cd5950472691fc8a42f",
+      "parse.log": "66f6d85bb6102a7fb5ebb7053d4c327ab0ceaa3776e70fa8f911fea6a1234504"
+    }
+  },
+  "sanity": {
+    "verilator": "5.018",
+    "wall_clean": 8,
+    "csr_checked": 35,
+    "mismatches": 0,
+    "live_soc_hil": false,
+    "scripted_hil_pass": true,
+    "make_log_sha256": "624adc6a1480d334861cf390b69972d40efb52af84ee6736d8d5bca766c9c0a4"
+  }
+}

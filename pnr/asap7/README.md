@@ -1,5 +1,7 @@
 # Open ASAP7 7nm FinFET Physical Implementation & Signoff Flow
 
+Use the [post-DRT driver](run_post.py) with the original detailed-route receipt. The [MBIST validation and commands](../../docs/taalas_post_route_20261223.md) describe extracted timing, VCS, Formality, direct VCD activity and PDNSim. The [negative tests](test_post_guards.py) use private copies of the reports.
+
 After a successful full-netlist floorplan, use the [staged OpenROAD driver](run_stages.py), [Tcl entry point](stories_stage.tcl) and [run instructions](../../docs/taalas_staged_route_20261223.md). Stages have independent processes and receipts. See the [replay checks](test_stage_guards.py) for the failure cases.
 
 For the current Stories260K INT10 run, see the [macro placement and independent corner checks](../../docs/taalas_macro_preflight_20261223.md) and [machine-readable receipt](../../results/taalas_20261223_macro_preflight.json). Use one OpenROAD process per timing corner. The macro fixture cannot generate a full-design checkpoint.
