@@ -1,0 +1,214 @@
+{
+  "time": "2026-12-23T00:10:23+08:00",
+  "host": "rgsver/node02",
+  "tools": {
+    "openroad": "v2.0-17598-ga008522d8",
+    "yosys_slang": "0.53+81 86282027c",
+    "verilator": "5.018"
+  },
+  "experiment": "taalas_20261222_hc",
+  "rtl_revision": "5f2dcb76282133eded2f2a83817c00aa6db2f0f6",
+  "tier": 1,
+  "top": "taalas_stories260k_top",
+  "mac_rows": 4,
+  "head_bits": 10,
+  "orfs": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
+  "process": "predictive ASAP7",
+  "nominal_sram": {
+    "volts": 0.7,
+    "temperature_C": 25,
+    "independent_views_per_type": 1
+  },
+  "resources": {
+    "online_logical": 64,
+    "account_budget": 6,
+    "yosys_names": {
+      "cpu": 62,
+      "nice": 15,
+      "peak_MB": 308.86
+    },
+    "geometry_openroad": {
+      "cpu": 62,
+      "nice": 12,
+      "quota_cores": 0.3,
+      "memory_limit_GiB": 1,
+      "threads": 1
+    },
+    "shared_cpu_with_existing_route": true,
+    "gpu_used": false,
+    "no_other_jobs_modified": true
+  },
+  "geometry": {
+    "scope": "macro_geometry_only",
+    "sha256_lf": {
+      "openRoad/make_tracks.tcl": "4693c8fc81cf9095ed7fba61e778ec81c16c3cadc747f9ce388acf38f8331632",
+      "lef/asap7_tech_1x_201209.lef": "7694bf4f8ef2f9745e4579f454788a0cf048e8605320f32d1d83ec540ed4ca41",
+      "lef/fakeram_2048x128.lef": "54f59347506306189d0d9e99db7a755ba60596be882b38b540c521013cdd21b5",
+      "lef/fakeram7_2048x39.lef": "d839554a2d5645a35340ecb0ee6654dd42e859af562de8fad89bf599a6f11727",
+      "lef/fakeram_512x128.lef": "9c750a479ac710e40db1bf7e2753e6c5fe5df7b5a1f4e6abf3eef236e258b92e",
+      "lef/fakeram7_256x32.lef": "3f4443f6fe38d0a391f48f13c77d53d0b593123bd7c80e958a3b5ba5f111cd14"
+    },
+    "m4_pitch_nm": 48,
+    "m4_offset_nm": 12,
+    "placement_grid_nm": 540,
+    "halo_nm": 2160,
+    "masters": {
+      "fakeram_2048x128": 17,
+      "fakeram7_2048x39": 20,
+      "fakeram_512x128": 8,
+      "fakeram7_256x32": 8
+    },
+    "original": {
+      "macros": 53,
+      "m4_signal_pins": 9174,
+      "off_track_macros": 26,
+      "off_track_centers": 4452,
+      "min_core_margin_nm": 16200,
+      "min_pair_separation_linf_nm": 18640,
+      "min_halo_gap_linf_nm": 14320
+    },
+    "aligned": {
+      "macros": 53,
+      "m4_signal_pins": 9174,
+      "off_track_macros": 0,
+      "off_track_centers": 0,
+      "min_core_margin_nm": 16200,
+      "min_pair_separation_linf_nm": 18640,
+      "min_halo_gap_linf_nm": 14320
+    }
+  },
+  "views": {
+    "scope": "macro geometry and seven-cell diagnostic path",
+    "supply_bindings": 106,
+    "corners": {
+      "ss": {
+        "warnings": {
+          "STA-1212": 10
+        },
+        "max_arrival_ps": 840.775,
+        "min_arrival_ps": 483.226
+      },
+      "tt": {
+        "warnings": {
+          "STA-1212": 10
+        },
+        "max_arrival_ps": 630.356,
+        "min_arrival_ps": 405.474
+      },
+      "ff": {
+        "warnings": {
+          "STA-1212": 10
+        },
+        "max_arrival_ps": 515.286,
+        "min_arrival_ps": 358.936
+      }
+    },
+    "legacy_plan_rejected": true
+  },
+  "diagnostics": {
+    "merged_view_warnings": {
+      "STA-1212": 30,
+      "STA-1140": 8,
+      "STA-1111": 28
+    },
+    "STA_1212_per_corner": {
+      "FAx1_ASAP7_75t_R": 7,
+      "HAxp5_ASAP7_75t_R": 3
+    },
+    "legacy_geometry_only": "dbcheck02 rejected",
+    "initial_includes": "dbcheck03 failed to locate Tcl dependency, fixed with STORIES_FLOW",
+    "independent_positive": [
+      "dbcheck05",
+      "dbcheck06",
+      "dbcheck07"
+    ],
+    "independent_negative": "dbcheck08 rejected",
+    "duplicate_corner_rejected": true,
+    "legacy_python_plan_rejected": true
+  },
+  "lint_zero_warning_modules": 8,
+  "csr": {
+    "matched": 35,
+    "mismatches": 0,
+    "fresh_vcs_hil": false
+  },
+  "ihp_t6_snapshot": {
+    "pid": 17830,
+    "threads": 2,
+    "cpus": [
+      62,
+      63
+    ],
+    "start_time": "2026-12-18T11:04:55+08:00",
+    "completed": [
+      {
+        "iteration": 0,
+        "markers": 2512094,
+        "metal2_total": 1684599,
+        "metal2_short": 1299470,
+        "metal2_spacing": 306763
+      },
+      {
+        "iteration": 1,
+        "markers": 1759504,
+        "metal2_total": 1386256,
+        "metal2_short": 1042932,
+        "metal2_spacing": 343192
+      }
+    ],
+    "current": {
+      "iteration": 2,
+      "within_iteration_pct": 10,
+      "interim_markers": 1753092
+    },
+    "drt_complete": false
+  },
+  "asap7_queue_snapshot": {
+    "time": "2026-12-23T00:07:57+08:00",
+    "host": "node02",
+    "pid": 60383,
+    "pgid": 60383,
+    "cpu": 49,
+    "revision": "5f2dcb76282133eded2f2a83817c00aa6db2f0f6",
+    "state": "waiting",
+    "stage": "map01",
+    "resources": {
+      "load1": 15.79,
+      "idle": 75.0,
+      "iowait": 2.1,
+      "available_gib": 35.4,
+      "free_disk_gib": 28.5,
+      "other_cpu": 13.88,
+      "physical_jobs": [
+        3142,
+        8741,
+        9406,
+        17830
+      ]
+    }
+  },
+  "closure": {
+    "whole_chip_mapped": false,
+    "whole_chip_pdn": false,
+    "whole_chip_sta": false,
+    "detailed_routing": false,
+    "post_route_sdf": false,
+    "extracted_rc": false,
+    "measured_power": false,
+    "rtl_vs_routed_lec": false,
+    "dft": false
+  },
+  "evidence_sha256": {
+    "pinplan01/names.log": "100c17df5d12ddadca4e380195af12097d9088c3bef8eddc9b85f0688d177ab6",
+    "plan01/plan.tsv": "5ae606f93e985418e18166bb958d2d899e309e3bc8ab7440bcc32465e432d326",
+    "logs/p1_make.log": "624adc6a1480d334861cf390b69972d40efb52af84ee6736d8d5bca766c9c0a4",
+    "dbcheck01/openroad.log": "f449473291750fb7fe339e2db3d844bd83da2922c8936993a48cd2e50f10d5d6",
+    "dbcheck02/openroad.log": "930fca2bcace51cf0fa61cd88f416dbdc6059af2c5a96ec4a2cc3b342f214a22",
+    "dbcheck03/openroad.log": "1842c98b8a27e38dbf7b9a2d056e8762578faf847187b7f41ddec67e324a6602",
+    "dbcheck04/openroad.log": "9f20822ee5d46ed757c3a8cdc7236a86c763325f637aac118a886eb557388eba",
+    "dbcheck05/openroad.log": "2d975667c580b230d862c72be63f455e381dc07b047955cb34608e1028d1eb7b",
+    "dbcheck06/openroad.log": "a607593a511e7ca72e406b8f4e60446c15894421248d1f8530b436881abbf5f5",
+    "dbcheck07/openroad.log": "ea7043cae315109537335c7980a5cbc0a10d158a970592f303d066cef79a5fdb",
+    "dbcheck08/openroad.log": "485a69c64b64ea66748914dd91f0d2cf5b060d9da5d1bb9c9157874694b6e912"
+  }
+}

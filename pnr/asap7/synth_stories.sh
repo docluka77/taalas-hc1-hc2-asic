@@ -48,6 +48,10 @@ select -assert-count 20 t:fakeram7_2048x39
 select -assert-count 8 t:fakeram7_256x32
 select -assert-count 20 t:\$check
 tee -o elaborate.rpt stat
+tee -o fakeram7_2048x39.names select -list t:fakeram7_2048x39
+tee -o fakeram7_256x32.names select -list t:fakeram7_256x32
+tee -o fakeram_2048x128.names select -list t:fakeram_2048x128
+tee -o fakeram_512x128.names select -list t:fakeram_512x128
 YS
 if [[ ${2:-map} == elaborate ]]; then
     yosys -m slang -s synth.ys >synth.log 2>&1 || { tail -20 synth.log; exit 1; }
