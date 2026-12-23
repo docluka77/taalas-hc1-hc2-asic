@@ -110,7 +110,7 @@ def audit_gls(work, mode, rc, diagnostic=False):
                 log_sha256=digest(work / filename))
 
 
-def audit_fm(work, mode):
+def audit_fm(work, mode, mbist_points=208):
     text = (work / "fm.log").read_text(errors="replace")
     count = int(match(r"^\s*(\d+) Passing compare points", text))
     require(re.search(r"(?m)^Verification SUCCEEDED\s*$", text) and
@@ -118,7 +118,7 @@ def audit_fm(work, mode):
             not re.search(r"(?im)^(?:error:|fatal:|set_user_match\b|set_dont_verify_points\b)", text),
             "Incomplete or failed equivalence")
     if mode == "mbist":
-        require(count == 208 and not re.search(r"Instances\s*:\s*[1-9]", text), "Unexpected MBIST abstraction")
+        require(count == mbist_points and not re.search(r"Instances\s*:\s*[1-9]", text), "Unexpected MBIST abstraction")
     else:
         # Four SRAM types. Each memory has one clock and all 4885 data/control inputs
         # are compared. No cutpoints or design-level black boxes are acceptable.

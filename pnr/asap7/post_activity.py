@@ -52,7 +52,9 @@ def convert(path, dest, mode):
             if line == "$dumpoff":
                 break
             if line[0] in "bB":
-                value, key = line[1:].lower().split()
+                # VCD identifiers are case sensitive, including A and a.
+                value, key = line[1:].split()
+                value = value.lower()
             elif line[0] in "01XxZz":
                 value, key = line[0].lower(), line[1:]
             else:

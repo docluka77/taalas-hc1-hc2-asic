@@ -81,6 +81,18 @@ module tb_mbist_post;
         $display("MBIST_CASE cb=%b injected=%b stage=%d count=%d",cb,fault,fail_stage_o,fail_cnt_o);
     endtask
     initial begin
+        // Negative control, a separate run. Sweep reset release over the
+        // entire period to prove the annotated monitor fires on the real pins.
+        if ($test$plusargs("REMOVAL_PROBE")) begin
+            $display("PROBE_RESET_BEGIN");
+            for (int ps=0;ps<600;ps+=2) begin
+                repeat (3) @(negedge clk_i);
+                #(ps * 0.001) rst_n_i=1;
+                repeat (2) @(negedge clk_i);
+                rst_n_i=0;
+            end
+            $fatal(1,"MISSING_RESET_CHECK");
+        end
         repeat (6) @(negedge clk_i);
         rst_n_i=1;
         repeat (2) @(negedge clk_i);

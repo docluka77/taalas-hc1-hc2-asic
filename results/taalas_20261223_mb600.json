@@ -1,0 +1,571 @@
+{
+  "as_of": "2026-12-23T09:47:07+08:00",
+  "parent": "d6c26ec2ae62ba2fe3e12f6b189d0decce6dfd25",
+  "scope": "predictive 7nm controller-only, sampled RTL proof plus extracted timing and SDF replay",
+  "tools": {
+    "yosys": "0.53+81 86282027c",
+    "openroad": "v2.0-17598-ga008522d8",
+    "vcs": "X-2025.06-SP1",
+    "formality": "X-2025.06",
+    "verilator": "5.018"
+  },
+  "platform": {
+    "orfs": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
+    "external_sha256": {
+      "lib/NLDM/asap7_rvt_ss_merged.lib": "2639df7fed71aeeb76f53e87906d106f7bf0179c417a1cd43055e91d21aed385",
+      "verilog/asap7_rvt_vcs_timing.v": "bb62b9ba6b1b27a3b8a5fc3689952889bc878e6d27a76380e44c5d6e11f6967a",
+      "verilog/asap7_rvt_formality.v": "b32aa1e22115530eb80079344a414be095520dc811f1388cdc144666f8ea9615",
+      "rcx_patterns.rules": "2bf589df5c939db1f7175d3f7edf08490dfa66eceed4c4cd4e654ca34037ef34"
+    }
+  },
+  "resources": {
+    "host": "node02",
+    "cpu_affinity": [
+      62
+    ],
+    "overlap": "existing T6 CPU set",
+    "nested_threads": 1,
+    "make_jobs": 1,
+    "gpu": false,
+    "openroad_cpu_quota": 0.8,
+    "route_memory_mib": 1500,
+    "post_memory_mib": 1024,
+    "sample_at": "2026-12-23T09:34:02+08:00",
+    "load1": 11.88,
+    "available_memory_approx_gib": 35
+  },
+  "physical": {
+    "utilization_target_pct": 30,
+    "signal_layers": "M2-M7",
+    "clock_layers": "M3-M7",
+    "capacity_reduction": 0.25,
+    "mapper_delay_target": 360,
+    "pre_eco_grt_setup_ps": -13.3135,
+    "post_eco_grt_setup_ps": 32.7152,
+    "post_eco_grt_min_ps": 10.7069,
+    "grt_sha256": "d002eb2757f2eaf40e4e71a8b5a29de0969d38ac75261d5a38affe54f2a87b1e",
+    "guide_sha256": "82dbc1050b5a10c481adda5610ba463e5019a5a8c77c81fc10b800fb50b1b241"
+  },
+  "prior_failed_route": "taalas_20261223_post_route.json",
+  "diagnostics": {
+    "intermediate_routed_setup_ss_ps": -12.8038,
+    "first_formality_passing": 235,
+    "first_formality_failing": 12,
+    "first_formality_sha256": "839aae36bd661e8c4119de3e6ef38f8ece03b5c07ebb57e871ed0a3ace08461e",
+    "four_bit_reference_fm_passed": true,
+    "four_bit_remap_different": true,
+    "four_bit_remap_used": false,
+    "initial_power_blocked_by_vcd_key_case": true,
+    "full_wrapper_executed_as_one_job": false
+  },
+  "validation": {
+    "baseline_negative_controls": [
+      "changed DRT netlist hash",
+      "rcx/routed.spef",
+      "sta_tt/routed.sdf",
+      "gls_tt/sdfAnnotateInfo",
+      "power/openroad.log",
+      "fm/fm.log",
+      "false pass after fatal",
+      "runtime violation",
+      "no pass banner",
+      "wrong VCD precision"
+    ],
+    "mb600_tests": [
+      "100fs warnings at 1fs",
+      "missing INTERCONNECT(MIPD)",
+      "missing RECREM",
+      "missing Negative Tchecks",
+      "missing Timing Checks",
+      "lost timing condition",
+      "recovery mistaken for removal",
+      "removal mistaken for recovery",
+      "incomplete equivalence",
+      "missing removal",
+      "case-sensitive VCD keys"
+    ],
+    "commercial_wall_modules": 8,
+    "candidate_wall_warnings": 0,
+    "csr_checked": 35,
+    "csr_mismatches": 0,
+    "hil_driver_ops": 12,
+    "hil_hardware_rerun": false,
+    "prior_vcd_replay_identical": true
+  },
+  "mbist": {
+    "top": "taalas_sram_mbist_ctrl",
+    "process": "ASAP7 predictive RVT",
+    "period_ps": 600,
+    "input_output_delay_ps": 90,
+    "early_late": [
+      0.95,
+      1.05
+    ],
+    "setup_hold_uncertainty_ps": [
+      35,
+      15
+    ],
+    "geometry": [
+      4,
+      12,
+      16
+    ],
+    "drt": {
+      "warnings": {
+        "STA-1212": 10,
+        "GRT-0008": 1,
+        "DRT-0120": 2
+      },
+      "signoff": false,
+      "router_markers": [
+        187,
+        35,
+        27,
+        0
+      ],
+      "design_is_routed": true
+    },
+    "drt_sha256": {
+      "routed.odb": "cb6886993fba91f2a5032f5596fdf4296729351c1c127908dc0a3b5561205992",
+      "routed.v": "39d606baa57184c5154e2f8f3589ef9d7ac58ad8d4edd0b0c6ae1c24f83a7bcd",
+      "coverage.csv": "e67e67684cf8054cfd8d9e4939439cb41ab974443fb35198dfbfb59ce40d59a4",
+      "drc.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "openroad.log": "6376a6f3e212053c4dcf38108a4be171182a2ababd4162ae18c0a517e7a84470"
+    },
+    "reference_sha256": "49401f663ef788845b893ed2ff1dde2f062b911c4e2440723fb175dc323471aa",
+    "build_sha256": {
+      "candidate.sv": "93046ffb957ae61d7016e7a6b8328dbabe2903a1a422e19e1b615dcccd0ae5ff",
+      "mapped.v": "c42106a93d9399f7a349a89d5b9773018ea1c93c75a254e552e6228de290c55e",
+      "proof.log": "cb63152b65f0fac62218d985e83e6526c5c3daca1aecff073c8e0dbfee93c071",
+      "relation.sv": "7dc6ad7a48dbd014b7df63aed819d006a37dca09ffab9f1b187f49391d266a83",
+      "prove.ys": "1dfaf00a25d3072d16dd54debc1ef802b2a3f4cc2f16be673147c5b082ea6d4a"
+    },
+    "induction": {
+      "depth": 5,
+      "reset_low_at_step": 1,
+      "passed": true,
+      "scope": "sampled cycle equivalence"
+    },
+    "formality": {
+      "passing": 247,
+      "unmatched": 0,
+      "user_matches": 0,
+      "waivers": 0,
+      "log_sha256": "2aaf7c20a13473b45d822480c1e0dfaa26d0f7dd635553f45eaa0351573a1e17",
+      "ports": 115,
+      "flops": 132,
+      "automatic_duplicate_register_merging": true,
+      "black_boxes": 0
+    },
+    "sta": {
+      "ss": {
+        "setup_ps": 40.5217,
+        "hold_ps": 10.0816,
+        "setup_tns_ps": 0.0,
+        "unannotated": 15,
+        "partially_unannotated": 0,
+        "timing_met": true,
+        "sdf_sha256": "bc9b576a11a1a1762ab8796ce4240a3573482a0e52d5c2d976a3b3c82761f8f4",
+        "unannotated_open_cts_outputs": 15,
+        "max": {
+          "asynchronous": {
+            "start": "rst_n_i",
+            "end": "_0990_",
+            "slack_ps": 357.8042
+          },
+          "clk_i": {
+            "start": "_0923_",
+            "end": "_0950_",
+            "slack_ps": 40.5217
+          }
+        },
+        "min": {
+          "asynchronous": {
+            "start": "rst_n_i",
+            "end": "_1011_",
+            "slack_ps": 10.0816
+          },
+          "clk_i": {
+            "start": "max_addr_i[5]",
+            "end": "_0941_",
+            "slack_ps": 12.44
+          }
+        }
+      },
+      "tt": {
+        "setup_ps": 202.613,
+        "hold_ps": 31.444,
+        "setup_tns_ps": 0.0,
+        "unannotated": 15,
+        "partially_unannotated": 0,
+        "timing_met": true,
+        "sdf_sha256": "14f20bcd3119df027c69e2f86fad8f476178c21a162b1b997423c64dbff5b4a9",
+        "unannotated_open_cts_outputs": 15,
+        "max": {
+          "asynchronous": {
+            "start": "rst_n_i",
+            "end": "_0990_",
+            "slack_ps": 364.1634
+          },
+          "clk_i": {
+            "start": "_0950_",
+            "end": "fail_exp_o[6]",
+            "slack_ps": 202.613
+          }
+        },
+        "min": {
+          "asynchronous": {
+            "start": "rst_n_i",
+            "end": "_1011_",
+            "slack_ps": 31.444
+          },
+          "clk_i": {
+            "start": "max_addr_i[5]",
+            "end": "_0941_",
+            "slack_ps": 34.6003
+          }
+        }
+      },
+      "ff": {
+        "setup_ps": 271.2237,
+        "hold_ps": 20.5639,
+        "setup_tns_ps": 0.0,
+        "unannotated": 15,
+        "partially_unannotated": 0,
+        "timing_met": true,
+        "sdf_sha256": "ee39ab76b7a2f464b7251954ac6d325acb1be126b3307c6d1dc7dc67984986dc",
+        "unannotated_open_cts_outputs": 15,
+        "max": {
+          "asynchronous": {
+            "start": "rst_n_i",
+            "end": "_0990_",
+            "slack_ps": 364.9833
+          },
+          "clk_i": {
+            "start": "_0950_",
+            "end": "fail_exp_o[6]",
+            "slack_ps": 271.2237
+          }
+        },
+        "min": {
+          "asynchronous": {
+            "start": "rst_n_i",
+            "end": "_1011_",
+            "slack_ps": 44.6641
+          },
+          "clk_i": {
+            "start": "_1005_",
+            "end": "_0917_",
+            "slack_ps": 20.5639
+          }
+        }
+      }
+    },
+    "simulation": {
+      "ss": {
+        "selection": "max",
+        "mapping": {
+          "output_receivers": 115,
+          "flops": 132,
+          "interconnect": 1989,
+          "original_limits": 2640,
+          "recrem": 528,
+          "setuphold": 528,
+          "width": 528,
+          "triplets_unchanged": true,
+          "iopath": 5500,
+          "vcs_sdf_sha256": "b6ea66a3978bb7caacff7dcac863051e563b8d1170ed7eba1ee5305ebaf69303",
+          "selected_nonzero_delay_fields_below_50fs": 257,
+          "minimum_nonzero_abs_ps": 0.02
+        },
+        "requested": {
+          "period_ps": 600,
+          "process_exit": 0,
+          "annotation": {
+            "IOPATH": 5500,
+            "INTERCONNECT": 1989,
+            "TIMINGCHECK(ALL)": 1584,
+            "IOPATH Delays": 5500,
+            "Timing Checks": 3960,
+            "Annotated instances": 953,
+            "Total instances": 969,
+            "INTERCONNECT(MIPD)": 1722,
+            "INTERCONNECT(MSID)": 267,
+            "SETUPHOLD": 528,
+            "RECREM": 528,
+            "WIDTH": 528,
+            "Negative Tchecks": 834
+          },
+          "compile_warnings": {
+            "DRTZ": 1
+          },
+          "scoreboard_pass": true,
+          "errors": 0,
+          "runtime_violations": 0,
+          "active_violations": 0,
+          "runtime_clean": true,
+          "log_sha256": "88d221e2cd2eb61100586dd3e80d9a3e600b3f312515f4339ded1aaf8f791360",
+          "precision_fs": 100,
+          "annotation_sha256": "04e712c77f74dd9a9890c3560cec458d3141e61e5ef1d0998eb5231d597bd410"
+        },
+        "precision_replay": {
+          "period_ps": 600,
+          "process_exit": 0,
+          "annotation": {
+            "IOPATH": 5500,
+            "INTERCONNECT": 1989,
+            "TIMINGCHECK(ALL)": 1584,
+            "IOPATH Delays": 5500,
+            "Timing Checks": 3960,
+            "Annotated instances": 953,
+            "Total instances": 969,
+            "INTERCONNECT(MIPD)": 1847,
+            "INTERCONNECT(MSID)": 142,
+            "SETUPHOLD": 528,
+            "RECREM": 528,
+            "WIDTH": 528,
+            "Negative Tchecks": 834
+          },
+          "compile_warnings": {},
+          "scoreboard_pass": true,
+          "errors": 0,
+          "runtime_violations": 0,
+          "active_violations": 0,
+          "runtime_clean": true,
+          "log_sha256": "b2d76f46ce2f7de8ab00e06957fdeff52156fb1e2beea04c266b688546e753a1",
+          "precision_fs": 1,
+          "annotation_sha256": "3d1f60b3e661f4b08b716809bf20e0ab15d3b597c81b858aca0e1613dbb9b609"
+        }
+      },
+      "tt": {
+        "selection": "max",
+        "mapping": {
+          "output_receivers": 115,
+          "flops": 132,
+          "interconnect": 1989,
+          "original_limits": 2640,
+          "recrem": 528,
+          "setuphold": 528,
+          "width": 528,
+          "triplets_unchanged": true,
+          "iopath": 5500,
+          "vcs_sdf_sha256": "d88046d7ca84b0546f29675b99e8ebfb1b1f9ab0b68be0308c155c4e3611d33c",
+          "selected_nonzero_delay_fields_below_50fs": 201,
+          "minimum_nonzero_abs_ps": 0.021
+        },
+        "requested": {
+          "period_ps": 600,
+          "process_exit": 0,
+          "annotation": {
+            "IOPATH": 5500,
+            "INTERCONNECT": 1989,
+            "TIMINGCHECK(ALL)": 1584,
+            "IOPATH Delays": 5500,
+            "Timing Checks": 3960,
+            "Annotated instances": 953,
+            "Total instances": 969,
+            "INTERCONNECT(MIPD)": 1748,
+            "INTERCONNECT(MSID)": 241,
+            "SETUPHOLD": 528,
+            "RECREM": 528,
+            "WIDTH": 528,
+            "Negative Tchecks": 834
+          },
+          "compile_warnings": {
+            "DRTZ": 1
+          },
+          "scoreboard_pass": true,
+          "errors": 0,
+          "runtime_violations": 0,
+          "active_violations": 0,
+          "runtime_clean": true,
+          "log_sha256": "ad7ddfcb242bc1406cb7823b6d590b2d49aa6f97df5c1e0a52528a3fe064a106",
+          "precision_fs": 100,
+          "annotation_sha256": "d4e50a8d2f50c394ef1b7baeb2ad133ad8bb6162d0a24c543ab454165d99de49"
+        },
+        "precision_replay": {
+          "period_ps": 600,
+          "process_exit": 0,
+          "annotation": {
+            "IOPATH": 5500,
+            "INTERCONNECT": 1989,
+            "TIMINGCHECK(ALL)": 1584,
+            "IOPATH Delays": 5500,
+            "Timing Checks": 3960,
+            "Annotated instances": 953,
+            "Total instances": 969,
+            "INTERCONNECT(MIPD)": 1847,
+            "INTERCONNECT(MSID)": 142,
+            "SETUPHOLD": 528,
+            "RECREM": 528,
+            "WIDTH": 528,
+            "Negative Tchecks": 834
+          },
+          "compile_warnings": {},
+          "scoreboard_pass": true,
+          "errors": 0,
+          "runtime_violations": 0,
+          "active_violations": 0,
+          "runtime_clean": true,
+          "log_sha256": "604347bb7bc1859689539646d5e7ccc1eda7cce6eb0ea29f31cd9ecc9f88fd0f",
+          "precision_fs": 1,
+          "annotation_sha256": "3d1f60b3e661f4b08b716809bf20e0ab15d3b597c81b858aca0e1613dbb9b609"
+        }
+      },
+      "ff": {
+        "selection": "min",
+        "mapping": {
+          "output_receivers": 115,
+          "flops": 132,
+          "interconnect": 1989,
+          "original_limits": 2640,
+          "recrem": 528,
+          "setuphold": 528,
+          "width": 528,
+          "triplets_unchanged": true,
+          "iopath": 5570,
+          "vcs_sdf_sha256": "e7259aef50d6e4c3f5aad5adff4fdff2d8318c79ab8a6761200a0ff52e7621dd",
+          "selected_nonzero_delay_fields_below_50fs": 287,
+          "minimum_nonzero_abs_ps": 0.013
+        },
+        "requested": {
+          "period_ps": 600,
+          "process_exit": 0,
+          "annotation": {
+            "IOPATH": 5570,
+            "INTERCONNECT": 1989,
+            "TIMINGCHECK(ALL)": 1584,
+            "IOPATH Delays": 5570,
+            "Timing Checks": 3960,
+            "Annotated instances": 953,
+            "Total instances": 969,
+            "INTERCONNECT(MIPD)": 1708,
+            "INTERCONNECT(MSID)": 281,
+            "SETUPHOLD": 528,
+            "RECREM": 528,
+            "WIDTH": 528,
+            "Negative Tchecks": 840
+          },
+          "compile_warnings": {
+            "DRTZ": 1
+          },
+          "scoreboard_pass": true,
+          "errors": 0,
+          "runtime_violations": 0,
+          "active_violations": 0,
+          "runtime_clean": true,
+          "log_sha256": "cff56773c58904ddfce1d1d905433b8cf1f382c41706ec9c4c99251614b8e67a",
+          "precision_fs": 100,
+          "annotation_sha256": "175103edf895e3444529d0bf554c0bfa9c98635226c08765c8f252516f238301"
+        },
+        "precision_replay": {
+          "period_ps": 600,
+          "process_exit": 0,
+          "annotation": {
+            "IOPATH": 5570,
+            "INTERCONNECT": 1989,
+            "TIMINGCHECK(ALL)": 1584,
+            "IOPATH Delays": 5570,
+            "Timing Checks": 3960,
+            "Annotated instances": 953,
+            "Total instances": 969,
+            "INTERCONNECT(MIPD)": 1847,
+            "INTERCONNECT(MSID)": 142,
+            "SETUPHOLD": 528,
+            "RECREM": 528,
+            "WIDTH": 528,
+            "Negative Tchecks": 840
+          },
+          "compile_warnings": {},
+          "scoreboard_pass": true,
+          "errors": 0,
+          "runtime_violations": 0,
+          "active_violations": 0,
+          "runtime_clean": true,
+          "log_sha256": "f282dd4fc432e1c0087e1a7da5da191447b80970ff23e279c28624298bbc7b80",
+          "precision_fs": 1,
+          "annotation_sha256": "e551388ec30cdd881b9afc651ae6bf7e11eedf93d379936d2bb36c79751604da"
+        }
+      }
+    },
+    "rcx": {
+      "nets": 783,
+      "rsegs": 6989,
+      "caps": 6989,
+      "coupling": 7927,
+      "spef_sha256": "0f8cb837e0eb92eeb0bdf4b9f7f52fbcc457b0f615b3a67db4fc6acea8949ff8",
+      "rc_estimate_only": false,
+      "model": "nominal"
+    },
+    "tt_negative_controls": {
+      "recovery": {
+        "reset_minus_clk_ps": -26.7,
+        "limit_ps": 27.9,
+        "expected_failure_observed": true,
+        "log_sha256": "e49e56b059326def4ec13fa8637278a10f45c8831350d3261974332206eb0e69"
+      },
+      "removal": {
+        "reset_minus_clk_ps": 2.0,
+        "limit_ps": 8.8,
+        "expected_failure_observed": true,
+        "log_sha256": "aa6bf54952afa3109e1919663a39aa3b165486502a68994f3908458477e04dac"
+      }
+    },
+    "activity": {
+      "timescale_fs": 100,
+      "start": 48000,
+      "end": 13050000,
+      "cycles": 2167,
+      "period_ps": 600,
+      "bits": 968,
+      "unknown_bits": 28,
+      "clock_edges": 4334,
+      "vcd_sha256": "78b84dd79e3fcf1c80dc6c82081ae356174cf281f89cf8c9969a97defad88216",
+      "tsv_sha256": "ed7095250e2e33fcd087f37c78eb3fbdf4de5dd2497420ce8359588da76e9337",
+      "undriven_vector_holes": {
+        "dec_group": 4,
+        "exp_word": 12,
+        "sig_exp": 12
+      }
+    },
+    "power": {
+      "data_ports": 79,
+      "sdc_clocks": 1,
+      "drivers": 703,
+      "driven_nets": 703,
+      "missing": 0,
+      "internal_W": 0.000299,
+      "switching_W": 0.000186,
+      "leakage_W": 8.57e-08,
+      "total_W": 0.000485,
+      "em_limits_checked": false,
+      "supply_grid": "12um pitch, 3um bumps, interval 2",
+      "VDD": {
+        "drop_V": 0.00152,
+        "drop_percent": 0.22,
+        "max_segment_A": 0.0001083,
+        "peak_layers": [
+          "M5",
+          "M6"
+        ],
+        "resistors": 11683
+      },
+      "VSS": {
+        "drop_V": 0.0015,
+        "drop_percent": 0.21,
+        "max_segment_A": 0.0001028,
+        "peak_layers": [
+          "M5",
+          "M6"
+        ],
+        "resistors": 12213
+      }
+    },
+    "block_checks_passed": true,
+    "foundry_signoff": false,
+    "scan_rebuilt": false,
+    "full_chip": false,
+    "zero_roundoff_at_100fs": false,
+    "all_static_checks_annotated": false
+  }
+}
