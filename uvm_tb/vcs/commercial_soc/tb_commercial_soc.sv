@@ -582,6 +582,8 @@ module tb_commercial_soc;
                             // Pos 0 is now stored in layer 0..4 KV SRAM; flip 1 data bit in Layer 0 Pos 0!
 `ifdef TAALAS_STORIES_SG13
                             dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].narrow.ram.i_SRAM_1P_behavioral_bm_bist.memory[0][3] ^= 1'b1;
+`elsif TAALAS_STORIES_ASAP7
+                            dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram.ram.mem[0][3] ^= 1'b1;
 `else
                             dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.mem[0][3] ^= 1'b1;
 `endif
@@ -621,6 +623,9 @@ module tb_commercial_soc;
 `ifdef TAALAS_STORIES_SG13
                             dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].narrow.ram.i_SRAM_1P_behavioral_bm_bist.memory[0][4] ^= 1'b1;
                             dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].narrow.ram.i_SRAM_1P_behavioral_bm_bist.memory[0][9] ^= 1'b1;
+`elsif TAALAS_STORIES_ASAP7
+                            dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram.ram.mem[0][4] ^= 1'b1;
+                            dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram.ram.mem[0][9] ^= 1'b1;
 `else
                             dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.mem[0][4] ^= 1'b1;
                             dut.u_stories260k_core.kv_group[0].gen_kv_ecc.cache.mem[0][9] ^= 1'b1;
