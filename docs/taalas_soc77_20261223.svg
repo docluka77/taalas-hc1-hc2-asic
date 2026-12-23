@@ -1,0 +1,464 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1220" viewBox="0 0 1480 1220" role="img" aria-labelledby="title desc">
+<title id="title">Stories260K INT10, ECC and MBIST macro floorplan</title>
+<desc id="desc">ASAP7 geometry-only view. Weights in the north, KV in the south and narrow SRAMs on both sides.</desc>
+<rect width="1480" height="1220" fill="#f6f8fa"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#172d43">
+<text x="38" y="47" text-anchor="start" font-size="30" font-weight="700" fill="#172d43">Stories260K INT10   /   77 SRAM macros</text>
+<text x="38" y="78" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">ASAP7 RVT    ·    1,080 × 1,080 µm    ·    lower-left origin    ·    geometry only</text>
+<rect x="38.00" y="100.00" width="1080.00" height="1080.00" fill="#fff" stroke="#284560" stroke-width="2"/>
+<rect x="48.80" y="110.80" width="1058.40" height="1058.40" fill="#fcfdfd" stroke="#8a9baf" stroke-dasharray="8 5"/>
+<g><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (25380, 28080) nm  MY</title>
+<rect x="61.22" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="63.38" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="127.88" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="96.63" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K0</text>
+</g>
+<g><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram  fakeram_2048x128  (112860, 28080) nm  MY</title>
+<rect x="148.70" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="150.86" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="215.36" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="184.11" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K0</text>
+</g>
+<g><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (287820, 28080) nm  MY</title>
+<rect x="323.66" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="325.82" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="390.32" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="359.07" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K1</text>
+</g>
+<g><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram  fakeram_2048x128  (375300, 28080) nm  MY</title>
+<rect x="411.14" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="413.30" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="477.80" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="446.55" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K1</text>
+</g>
+<g><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (550260, 28080) nm  R0</title>
+<rect x="586.10" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="588.26" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="588.26" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="621.51" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K2</text>
+</g>
+<g><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram  fakeram_2048x128  (637740, 28080) nm  R0</title>
+<rect x="673.58" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="675.74" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="675.74" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="708.99" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K2</text>
+</g>
+<g><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (812700, 28080) nm  R0</title>
+<rect x="848.54" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="850.70" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="850.70" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="883.95" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K3</text>
+</g>
+<g><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram  fakeram_2048x128  (900180, 28080) nm  R0</title>
+<rect x="936.02" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="938.18" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="938.18" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="971.43" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K3</text>
+</g>
+<g><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram  fakeram_512x128  (25380, 216000) nm  MY</title>
+<rect x="61.22" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="63.38" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="127.88" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="96.63" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K0</text>
+</g>
+<g><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram  fakeram_512x128  (112860, 216000) nm  MY</title>
+<rect x="148.70" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="150.86" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="215.36" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="184.11" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K0</text>
+</g>
+<g><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram  fakeram_512x128  (287820, 216000) nm  MY</title>
+<rect x="323.66" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="325.82" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="390.32" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="359.07" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K1</text>
+</g>
+<g><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram  fakeram_512x128  (375300, 216000) nm  MY</title>
+<rect x="411.14" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="413.30" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="477.80" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="446.55" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K1</text>
+</g>
+<g><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram  fakeram_512x128  (550260, 216000) nm  R0</title>
+<rect x="586.10" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="588.26" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="588.26" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="621.51" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K2</text>
+</g>
+<g><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram  fakeram_512x128  (637740, 216000) nm  R0</title>
+<rect x="673.58" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="675.74" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="675.74" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="708.99" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K2</text>
+</g>
+<g><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram  fakeram_512x128  (812700, 216000) nm  R0</title>
+<rect x="848.54" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="850.70" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="850.70" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="883.95" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K3</text>
+</g>
+<g><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram  fakeram_512x128  (900180, 216000) nm  R0</title>
+<rect x="936.02" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="938.18" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="938.18" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="971.43" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K3</text>
+</g>
+<g><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram  fakeram_2048x128  (200340, 28080) nm  MY</title>
+<rect x="236.18" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="238.34" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="302.84" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="271.59000000000003" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K0</text>
+</g>
+<g><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram  fakeram_512x128  (200340, 216000) nm  MY</title>
+<rect x="236.18" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="238.34" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="302.84" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="271.59000000000003" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K0</text>
+</g>
+<g><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram  fakeram_2048x128  (462780, 28080) nm  MY</title>
+<rect x="498.62" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="500.78" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="565.28" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="534.03" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K1</text>
+</g>
+<g><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram  fakeram_512x128  (462780, 216000) nm  MY</title>
+<rect x="498.62" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="500.78" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="565.28" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="534.03" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K1</text>
+</g>
+<g><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram  fakeram_2048x128  (725220, 28080) nm  R0</title>
+<rect x="761.06" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="763.22" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="763.22" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="796.47" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K2</text>
+</g>
+<g><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram  fakeram_512x128  (725220, 216000) nm  R0</title>
+<rect x="761.06" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="763.22" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="763.22" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="796.47" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K2</text>
+</g>
+<g><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram  fakeram_2048x128  (987660, 28080) nm  R0</title>
+<rect x="1023.50" y="983.16" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1025.66" y="985.32" width="66.50" height="166.60" fill="#0c7268" stroke="none" />
+<rect x="1025.66" y="985.32" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="1058.9099999999999" y="1074.6200000000001" text-anchor="middle" font-size="17" font-weight="700" fill="white">K3</text>
+</g>
+<g><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram  fakeram_512x128  (987660, 216000) nm  R0</title>
+<rect x="1023.50" y="919.84" width="70.82" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="1025.66" y="922.00" width="66.50" height="42.00" fill="#0c7268" stroke="none" />
+<rect x="1025.66" y="922.00" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+<text x="1058.9099999999999" y="949.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">K3</text>
+</g>
+<g><title>u_stories260k_core.rows[0].weights.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (34560, 885600) nm  MY</title>
+<rect x="70.40" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="72.56" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="137.06" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="105.81" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W0</text>
+</g>
+<g><title>u_stories260k_core.rows[0].weights.depth[1].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (153360, 885600) nm  MY</title>
+<rect x="189.20" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="191.36" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="255.86" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="224.61" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W0</text>
+</g>
+<g><title>u_stories260k_core.rows[1].weights.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (272160, 885600) nm  MY</title>
+<rect x="308.00" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="310.16" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="374.66" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="343.41" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W1</text>
+</g>
+<g><title>u_stories260k_core.rows[1].weights.depth[1].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (390960, 885600) nm  MY</title>
+<rect x="426.80" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="428.96" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="493.46" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="462.21" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W1</text>
+</g>
+<g><title>u_stories260k_core.phases.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (509760, 885600) nm  R0</title>
+<rect x="545.60" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="547.76" y="127.80" width="66.50" height="166.60" fill="#86610f" stroke="none" />
+<rect x="547.76" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[2].weights.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (628560, 885600) nm  R0</title>
+<rect x="664.40" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="666.56" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="666.56" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="699.81" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W2</text>
+</g>
+<g><title>u_stories260k_core.rows[2].weights.depth[1].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (747360, 885600) nm  R0</title>
+<rect x="783.20" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="785.36" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="785.36" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="818.61" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W2</text>
+</g>
+<g><title>u_stories260k_core.rows[3].weights.depth[0].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (866160, 885600) nm  R0</title>
+<rect x="902.00" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="904.16" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="904.16" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="937.41" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W3</text>
+</g>
+<g><title>u_stories260k_core.rows[3].weights.depth[1].width_bank[0].ram_2048x128.ram  fakeram_2048x128  (984960, 885600) nm  R0</title>
+<rect x="1020.80" y="125.64" width="70.82" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1022.96" y="127.80" width="66.50" height="166.60" fill="#285596" stroke="none" />
+<rect x="1022.96" y="127.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+<text x="1056.21" y="217.09999999999997" text-anchor="middle" font-size="17" font-weight="700" fill="white">W3</text>
+</g>
+<g><title>u_stories260k_core.rows[0].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram  fakeram7_256x32  (123120, 885600) nm  MY</title>
+<rect x="158.96" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="161.12" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="167.48" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[0].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram  fakeram7_256x32  (241920, 885600) nm  MY</title>
+<rect x="277.76" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="279.92" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="286.28" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[1].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram  fakeram7_256x32  (360720, 885600) nm  MY</title>
+<rect x="396.56" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="398.72" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="405.08" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[1].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram  fakeram7_256x32  (479520, 885600) nm  MY</title>
+<rect x="515.36" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="517.52" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="523.88" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[2].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram  fakeram7_256x32  (598320, 885600) nm  R0</title>
+<rect x="634.16" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="636.32" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="636.32" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[2].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram  fakeram7_256x32  (717120, 885600) nm  R0</title>
+<rect x="752.96" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="755.12" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="755.12" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[3].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram  fakeram7_256x32  (835920, 885600) nm  R0</title>
+<rect x="871.76" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="873.92" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="873.92" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.rows[3].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram  fakeram7_256x32  (954720, 885600) nm  R0</title>
+<rect x="990.56" y="250.24" width="12.68" height="46.32" fill="#e3e9f1" stroke="none" />
+<rect x="992.72" y="252.40" width="8.36" height="42.00" fill="#85459e" stroke="none" />
+<rect x="992.72" y="252.40" width="2.00" height="42.00" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[0].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (27000, 280800) nm  MY</title>
+<rect x="62.84" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="65.00" y="732.60" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="83.33" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[0].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (75600, 280800) nm  MY</title>
+<rect x="111.44" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="113.60" y="732.60" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="131.93" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[0].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (124200, 280800) nm  MY</title>
+<rect x="160.04" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="162.20" y="732.60" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="180.53" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[0].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (172800, 280800) nm  MY</title>
+<rect x="208.64" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="210.80" y="732.60" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="229.13" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[1].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (221400, 280800) nm  MY</title>
+<rect x="257.24" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="259.40" y="732.60" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="277.73" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[1].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (270000, 280800) nm  MY</title>
+<rect x="305.84" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="308.00" y="732.60" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="326.33" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[1].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (270000, 475200) nm  MY</title>
+<rect x="305.84" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="308.00" y="538.20" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="326.33" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[1].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (221400, 475200) nm  MY</title>
+<rect x="257.24" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="259.40" y="538.20" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="277.73" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[2].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (172800, 475200) nm  MY</title>
+<rect x="208.64" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="210.80" y="538.20" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="229.13" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[2].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (124200, 475200) nm  MY</title>
+<rect x="160.04" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="162.20" y="538.20" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="180.53" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[2].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (75600, 475200) nm  MY</title>
+<rect x="111.44" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="113.60" y="538.20" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="131.93" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[2].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (27000, 475200) nm  MY</title>
+<rect x="62.84" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="65.00" y="538.20" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="83.33" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[3].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (27000, 669600) nm  MY</title>
+<rect x="62.84" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="65.00" y="343.80" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="83.33" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[3].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (75600, 669600) nm  MY</title>
+<rect x="111.44" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="113.60" y="343.80" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="131.93" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[3].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (124200, 669600) nm  MY</title>
+<rect x="160.04" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="162.20" y="343.80" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="180.53" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>gen_mbist_sram_bank[3].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (172800, 669600) nm  MY</title>
+<rect x="208.64" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="210.80" y="343.80" width="20.33" height="166.60" fill="#a94337" stroke="none" />
+<rect x="229.13" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.scales.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (221400, 669600) nm  MY</title>
+<rect x="257.24" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="259.40" y="343.80" width="20.33" height="166.60" fill="#86610f" stroke="none" />
+<rect x="277.73" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.scales.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (270000, 669600) nm  MY</title>
+<rect x="305.84" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="308.00" y="343.80" width="20.33" height="166.60" fill="#86610f" stroke="none" />
+<rect x="326.33" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (1031400, 280800) nm  R0</title>
+<rect x="1067.24" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1069.40" y="732.60" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="1069.40" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[1].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (982800, 280800) nm  R0</title>
+<rect x="1018.64" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1020.80" y="732.60" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="1020.80" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[2].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (934200, 280800) nm  R0</title>
+<rect x="970.04" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="972.20" y="732.60" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="972.20" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[3].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (885600, 280800) nm  R0</title>
+<rect x="921.44" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="923.60" y="732.60" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="923.60" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[4].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (837000, 280800) nm  R0</title>
+<rect x="872.84" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="875.00" y="732.60" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="875.00" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[5].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (788400, 280800) nm  R0</title>
+<rect x="824.24" y="730.44" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="826.40" y="732.60" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="826.40" y="732.60" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[6].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (788400, 475200) nm  R0</title>
+<rect x="824.24" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="826.40" y="538.20" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="826.40" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[7].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (837000, 475200) nm  R0</title>
+<rect x="872.84" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="875.00" y="538.20" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="875.00" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[8].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (885600, 475200) nm  R0</title>
+<rect x="921.44" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="923.60" y="538.20" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="923.60" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[9].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (934200, 475200) nm  R0</title>
+<rect x="970.04" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="972.20" y="538.20" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="972.20" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[10].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (982800, 475200) nm  R0</title>
+<rect x="1018.64" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1020.80" y="538.20" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="1020.80" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[11].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (1031400, 475200) nm  R0</title>
+<rect x="1067.24" y="536.04" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1069.40" y="538.20" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="1069.40" y="538.20" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[12].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (1031400, 669600) nm  R0</title>
+<rect x="1067.24" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1069.40" y="343.80" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="1069.40" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[13].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (982800, 669600) nm  R0</title>
+<rect x="1018.64" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="1020.80" y="343.80" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="1020.80" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[14].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (934200, 669600) nm  R0</title>
+<rect x="970.04" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="972.20" y="343.80" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="972.20" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.embeddings.depth[15].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (885600, 669600) nm  R0</title>
+<rect x="921.44" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="923.60" y="343.80" width="20.33" height="166.60" fill="#347d9e" stroke="none" />
+<rect x="923.60" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.gamma.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (837000, 669600) nm  R0</title>
+<rect x="872.84" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="875.00" y="343.80" width="20.33" height="166.60" fill="#86610f" stroke="none" />
+<rect x="875.00" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<g><title>u_stories260k_core.sigmoid.depth[0].width_bank[0].ram_2048x39.ram  fakeram7_2048x39  (788400, 669600) nm  R0</title>
+<rect x="824.24" y="341.64" width="24.65" height="170.92" fill="#e3e9f1" stroke="none" />
+<rect x="826.40" y="343.80" width="20.33" height="166.60" fill="#86610f" stroke="none" />
+<rect x="826.40" y="343.80" width="2.00" height="166.60" fill="#ffa835" stroke="none" />
+</g>
+<text x="578" y="600" text-anchor="middle" font-size="23" font-weight="700" fill="#4f687d">Standard-cell placement region</text>
+<text x="578" y="633" text-anchor="middle" font-size="17" font-weight="400" fill="#62778c">No standard cells placed in this view</text>
+<text x="1155" y="136" text-anchor="start" font-size="22" font-weight="700" fill="#172d43">Macro groups</text>
+<rect x="1156.00" y="169.00" width="22.00" height="22.00" fill="#a94337" stroke="none" />
+<text x="1194" y="187" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">MBIST</text>
+<text x="1425" y="187" text-anchor="end" font-size="19" font-weight="700" fill="#172d43">16</text>
+<rect x="1156.00" y="221.00" width="22.00" height="22.00" fill="#0c7268" stroke="none" />
+<text x="1194" y="239" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">KV</text>
+<text x="1425" y="239" text-anchor="end" font-size="19" font-weight="700" fill="#172d43">24</text>
+<rect x="1156.00" y="273.00" width="22.00" height="22.00" fill="#285596" stroke="none" />
+<text x="1194" y="291" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">Weights</text>
+<text x="1425" y="291" text-anchor="end" font-size="19" font-weight="700" fill="#172d43">8</text>
+<rect x="1156.00" y="325.00" width="22.00" height="22.00" fill="#85459e" stroke="none" />
+<text x="1194" y="343" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">High planes</text>
+<text x="1425" y="343" text-anchor="end" font-size="19" font-weight="700" fill="#172d43">8</text>
+<rect x="1156.00" y="377.00" width="22.00" height="22.00" fill="#347d9e" stroke="none" />
+<text x="1194" y="395" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">Embeddings</text>
+<text x="1425" y="395" text-anchor="end" font-size="19" font-weight="700" fill="#172d43">16</text>
+<rect x="1156.00" y="429.00" width="22.00" height="22.00" fill="#86610f" stroke="none" />
+<text x="1194" y="447" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">Tables</text>
+<text x="1425" y="447" text-anchor="end" font-size="19" font-weight="700" fill="#172d43">5</text>
+<text x="1155" y="555" text-anchor="start" font-size="21" font-weight="700" fill="#172d43">Pin orientation</text>
+<rect x="1156.00" y="581.00" width="5.00" height="26.00" fill="#ffa835" stroke="none" />
+<text x="1177" y="602" text-anchor="start" font-size="17" font-weight="400" fill="#172d43">M4 signal edge</text>
+<text x="1155" y="688" text-anchor="start" font-size="21" font-weight="700" fill="#172d43">Clearances</text>
+<text x="1155" y="734" text-anchor="start" font-size="17" font-weight="400" fill="#172d43">Core margin</text>
+<text x="1436" y="734" text-anchor="end" font-size="17" font-weight="700" fill="#172d43">14.58 µm</text>
+<text x="1155" y="777" text-anchor="start" font-size="17" font-weight="400" fill="#172d43">Macro gap</text>
+<text x="1436" y="777" text-anchor="end" font-size="17" font-weight="700" fill="#172d43">20.98 µm</text>
+<text x="1155" y="820" text-anchor="start" font-size="17" font-weight="400" fill="#172d43">Halo per side</text>
+<text x="1436" y="820" text-anchor="end" font-size="17" font-weight="700" fill="#172d43">2.16 µm</text>
+<text x="1155" y="863" text-anchor="start" font-size="17" font-weight="400" fill="#172d43">Free gap</text>
+<text x="1436" y="863" text-anchor="end" font-size="17" font-weight="700" fill="#172d43">16.66 µm</text>
+<text x="1155" y="960" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">W = weight row group</text>
+<text x="1155" y="992" text-anchor="start" font-size="18" font-weight="400" fill="#172d43">K = KV cache group</text>
+<text x="1155" y="1116" text-anchor="start" font-size="17" font-weight="400" fill="#172d43">Precise positions in nm</text>
+<text x="1155" y="1145" text-anchor="start" font-size="17" font-weight="400" fill="#172d43">are in soc_macros.tsv.</text>
+</g></svg>

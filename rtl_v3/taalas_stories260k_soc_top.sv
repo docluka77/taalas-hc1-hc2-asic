@@ -858,6 +858,23 @@ module taalas_stories260k_soc_top #(
             .A_BIST_DIN  (mbist_bist_din),
             .A_BIST_BM   (mbist_bist_bm)
         );
+`elsif TAALAS_STORIES_ASAP7
+        // The controller writes FFFF or 00FF. Independent enables preserve
+        // the upper byte in M6 without a read-modify-write cycle.
+        // Each logical 4096x8 byte lane uses two 2048x39 macros.
+        for (genvar lane = 0; lane < 2; lane++) begin : byte_lane
+            wire lane_write = mbist_bist_wen && (&mbist_bist_bm[lane*8 +: 8]);
+            wire lane_enable = mbist_bist_en && mbist_bist_men[bk] &&
+                               (mbist_bist_ren || lane_write);
+            taalas_stories_sram #(.DEPTH(1 << MBIST_ADDR_W), .WIDTH(8)) storage (
+                .clk  (core_clk_i),
+                .en   (lane_enable),
+                .we   (lane_write),
+                .addr (mbist_bist_addr),
+                .din  (mbist_bist_din[lane*8 +: 8]),
+                .dout (bank_raw_dout[lane*8 +: 8])
+            );
+        end
 `else
         logic [15:0] mem_bank [0:(1<<MBIST_ADDR_W)-1];
         logic [15:0] dout_q;

@@ -53,7 +53,7 @@ module tb_commercial_soc;
     localparam logic [15:0] CSR_DVFS_THERMAL   = 16'h0084;
     localparam logic [15:0] CSR_SOC_POWER_STAT = 16'h0088;
 
-    // Three coprime asynchronous clocks
+    // Three independent clocks
     logic host_clk = 0, core_clk = 0, jtag_tck = 0;
     always #6.5  host_clk = ~host_clk; // 13 ns (~76.92 MHz)
     always #10.0 core_clk = ~core_clk; // 20 ns ( 50.00 MHz)
@@ -246,6 +246,42 @@ module tb_commercial_soc;
     logic [1:0]  resp;
     logic [63:0] jtag_out;
 
+`ifdef TAALAS_STORIES_ASAP7
+    // Independent logical-memory oracle. Sample requests before the edge,
+    // then compare the registered response after NBA updates. Fault XOR
+    // sits after each bank and only affects the controller's comparison.
+    bit track_banks;
+    int bank_reads, bank_writes, bank_partial;
+    logic [15:0] reference_bank [0:3][0:4095];
+    for (genvar b = 0; b < 4; b++) begin : monitor_bank
+        always @(posedge core_clk) begin : check_request
+            logic [11:0] address;
+            logic [15:0] mask, expected;
+            if (track_banks && dut.mbist_bist_en && dut.mbist_bist_men[b]) begin
+                address = dut.mbist_bist_addr;
+                mask = dut.mbist_bist_bm;
+                if ($isunknown({address, dut.mbist_bist_ren, dut.mbist_bist_wen}) ||
+                    !(dut.mbist_bist_ren ^ dut.mbist_bist_wen) || !$onehot(dut.mbist_bist_men))
+                    $fatal(1, "Invalid MBIST request");
+                if (dut.mbist_bist_wen) begin
+                    if (mask !== 16'hffff && mask !== 16'h00ff)
+                        $fatal(1, "Unexpected write mask %h", mask);
+                    reference_bank[b][address] = (reference_bank[b][address] & ~mask) |
+                                                 (dut.mbist_bist_din & mask);
+                    bank_writes++;
+                    if (mask == 16'h00ff) bank_partial++;
+                end else begin
+                    expected = reference_bank[b][address];
+                    #1ps;
+                    if ($isunknown(expected) || dut.gen_mbist_sram_bank[b].bank_raw_dout !== expected)
+                        $fatal(1, "MBIST bank %0d address %h data mismatch", b, address);
+                    bank_reads++;
+                end
+            end
+        end
+    end
+`endif
+
     initial begin
         if (!$value$plusargs("MODEL_HEX=%s", model_hex_path)) model_hex_path = "";
         if (!$value$plusargs("REF_TOK=%s", ref_tok_path))     ref_tok_path   = "";
@@ -348,6 +384,45 @@ module tb_commercial_soc;
         axi_read(CSR_MBIST_FAILDATA, rdata, resp);
         check_eq32("MBIST_FAIL_BITMASK", {16'd0, (rdata[31:16] ^ rdata[15:0])}, 32'h0200);
         mbist_fault_inj_en = 1'b0;
+
+`ifdef TAALAS_STORIES_ASAP7
+        if ($test$plusargs("MBIST_FULL")) begin : all_addresses
+            // Both M0 backgrounds over all four banks, including the
+            // 0x7ff/0x800 depth boundary. The second run targets the last word.
+            for (int inject=0; inject<2; inject++) begin
+                int guard;
+                mbist_fault_inj_en = inject[0];
+                mbist_fault_bank   = 2'd3;
+                mbist_fault_addr   = 12'hfff;
+                mbist_fault_mask   = 16'h8001;
+                bank_reads = 0;
+                bank_writes = 0;
+                bank_partial = 0;
+                track_banks = 1;
+                axi_write(CSR_IRQ_STATUS, 32'h10, 4'hf, 0, resp);
+                axi_write(CSR_MBIST_CTRL, {16'd0, 12'hfff, 2'b00, ~inject[0], 1'b1}, 4'hf, 0, resp);
+                guard = 0;
+                while (!irq_o && guard<400000) begin @(posedge host_clk); guard++; end
+                if (irq_o !== 1'b1) $fatal(1, "Full MBIST IRQ timeout");
+                track_banks = 0;
+                axi_read(CSR_MBIST_STATUS, rdata, resp);
+                check_eq32("FULL_MBIST_FLAGS", rdata[31:28], inject ? 4'b1010 : 4'b1100);
+                if (inject) begin
+                    check_eq32("FULL_MBIST_BANK", rdata[24:21], 3);
+                    check_eq32("FULL_MBIST_ADDR", rdata[20:9], 12'hfff);
+                    check_eq32("FULL_MBIST_ERRORS", rdata[8:0], 5);
+                    axi_read(CSR_MBIST_FAILDATA, rdata, resp);
+                    check_eq32("FULL_MBIST_MASK", rdata[31:16] ^ rdata[15:0], 16'h8001);
+                end
+                if (bank_reads != 81924 || bank_writes != 81928 || bank_partial != 4)
+                    $fatal(1, "Incomplete March sweep r=%0d w=%0d mask=%0d", bank_reads, bank_writes, bank_partial);
+                $display("MBIST_SWEEP inject=%0d reads=%0d writes=%0d partial=%0d",
+                         inject, bank_reads, bank_writes, bank_partial);
+                axi_write(CSR_IRQ_STATUS, 32'h10, 4'hf, 0, resp);
+                mbist_fault_inj_en = 1'b0;
+            end
+        end
+`endif
 
         // =====================================================================
         // T4 & T5: Real Stories260K INT10 DMA Load + ECC SBE/DBE + CRC-32 + Inference

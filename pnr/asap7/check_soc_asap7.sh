@@ -21,7 +21,10 @@ vcs -full64 -sverilog -timescale=1ns/100fs -negdelay +neg_tchk -xprop=tmerge \
     "$R"/rtl_v3/taalas_{reset_sync,async_cdc_fifo,sram_mbist_ctrl,jtag_tap_ctrl,sram_secded_ecc,icg_cell,dvfs_pvt_controller,flash_decode_attention,stories_sram,stories260k_top,stories260k_soc_top}.sv \
     "$R/uvm_tb/vcs/commercial_soc/tb_commercial_soc.sv" >compile.log 2>&1
 test -x simv_soc
-./simv_soc -no_save >partial.log 2>&1
+./simv_soc -no_save -cm line+cond+branch+assert -cm_name mbist_full +MBIST_FULL >partial.log 2>&1
+for inject in 0 1; do
+    grep -Fx "MBIST_SWEEP inject=$inject reads=81924 writes=81928 partial=4" partial.log
+done
 grep -Fx 'COMMERCIAL_SOC_T1_T3_PASS (err=0)' partial.log
 if grep -q 'ALL_TESTS_PASS' partial.log; then exit 2; fi
 python3 -B "$R/sw/run_hil_bringup.py" --simv "$PWD/simv_soc" --model-hex "$V/image.txt" \
@@ -35,4 +38,7 @@ if grep -Ei ' failed at |Timing violation|^(Fatal|Error)[-:]' partial.log run.lo
 echo P1_SOC_PASS
 urg -dir simv_soc.vdb -format text >urg.log 2>&1
 test -s urgReport/dashboard.txt
+grep -Eq '^Number of tests: +2[[:space:]]*$' urgReport/dashboard.txt
+grep -q 'mbist_full' urgReport/tests.txt
+python3 -B "$R/pnr/asap7/check_soc_urg.py" urgReport/hierarchy.txt >soc_macros.json
 echo P1_SOC_URG_PASS
