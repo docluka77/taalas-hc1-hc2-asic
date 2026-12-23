@@ -6,9 +6,13 @@ set flow $::env(STORIES_FLOW)
 set mode $::env(STORIES_MODE)
 set step $::env(STORIES_STAGE)
 set in $::env(STORIES_INPUT)
-if {$mode ni {stories mbist}} {error "Unknown design $mode"}
+if {$mode ni {stories mbist soc}} {error "Unknown design $mode"}
 set smoke [expr {$mode eq "mbist"}]
-set top [expr {$smoke ? "taalas_sram_mbist_ctrl" : "taalas_stories260k_top"}]
+set soc [expr {$mode eq "soc"}]
+set top [dict get {mbist taalas_sram_mbist_ctrl stories taalas_stories260k_top soc taalas_stories260k_soc_top} $mode]
+if {$soc && ([info exists ::env(SOC_CDC_REVIEW)] && $::env(SOC_CDC_REVIEW) ne "0")} {
+    error "Use the functional SDC for implementation"
+}
 set masters {fakeram_2048x128 fakeram_512x128 fakeram7_2048x39 fakeram7_256x32}
 source "$flow/stories_corners.tcl"
 set corners [dict create seed ss gpl ss cts ss grt ff sta_ss ss sta_tt tt sta_ff ff drt ss]
@@ -33,11 +37,13 @@ if {$smoke} {
     set_timing_derate -late 1.05
     set_input_delay 90.0 -clock clk_i [all_inputs -no_clocks]
     set_output_delay 90.0 -clock clk_i [all_outputs]
+} elseif {$soc} {
+    source "$flow/soc.sdc"
 } else {
     source "$flow/stories.sdc"
 }
 source "$pdk/setRC.tcl"
-if {[llength [all_clocks]] != 1} {error "Expected one Tier 1 clock"}
+if {[llength [all_clocks]] != ($soc ? 3 : 1)} {error "Clock count mismatch for $mode"}
 set_dont_use {ICG* SDF* *xp33* *xp5* *xp67* *x1p*}
 set_placement_padding -global -left 1 -right 1
 if {$step ni {seed gpl cts}} {set_propagated_clock [all_clocks]}
@@ -46,7 +52,7 @@ if {$step ni {seed gpl}} {
     set_global_routing_layer_adjustment M2-M7 0.25
 }
 proc verify_macros {} {
-    global smoke block
+    global smoke block soc
     if {$smoke} {return}
     set plan [open $::env(MACRO_PLAN) r]
     set found {}
@@ -69,11 +75,12 @@ proc verify_macros {} {
         }
     }
     close $plan
-    if {[dict size $found] != 53} {error "Incomplete SRAM plan"}
-    puts "STORIES_RAM_LOCK count=53 pg=106"
+    set n [expr {$soc ? 77 : 53}]
+    if {[dict size $found] != $n} {error "Incomplete SRAM plan"}
+    puts "STORIES_RAM_LOCK count=$n pg=[expr {2*$n}]"
 }
 proc ram_inputs {} {
-    global block
+    global block soc
     set inputs {}
     set counts [dict create]
     set f [open $::env(MACRO_PLAN) r]
@@ -99,10 +106,12 @@ proc ram_inputs {} {
         if {$targets != $expected} {error "RAM endpoint count $name $targets"}
     }
     close $f
-    foreach {key number} {clocks 53 wd_in 4236 addr_in 543 we_in 53 ce_in 53} {
+    set expect {clocks 53 wd_in 4236 addr_in 543 we_in 53 ce_in 53}
+    if {$soc} {set expect {clocks 77 wd_in 5884 addr_in 799 we_in 77 ce_in 77}}
+    foreach {key number} $expect {
         if {[dict get $counts $key] != $number} {error "Unexpected $key count: $counts"}
     }
-    puts "STORIES_RAM_INPUTS data=4236 address=543 controls=106 excluded_clocks=53"
+    puts "STORIES_RAM_INPUTS data=[dict get $counts wd_in] address=[dict get $counts addr_in] controls=[expr {2*[dict get $counts we_in]}] excluded_clocks=[dict get $counts clocks]"
     return $inputs
 }
 proc save_checkpoint {stem} {

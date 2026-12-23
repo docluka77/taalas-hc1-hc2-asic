@@ -6,12 +6,12 @@ R=$(cd "$(dirname "$0")/../.." && pwd -P)
 A=$(realpath -e "$ASAP7")
 out=$(realpath -m "${1:?new output directory required}")
 [[ "$out/" != "$R/"* && "$out$A$R" != *[[:space:]]* ]] || exit 2
-case ${2:-map} in map|elaborate) ;; *) exit 2 ;; esac
+case ${2:-map} in map|elaborate|prepare) ;; *) exit 2 ;; esac
 mkdir "$out"
 cd "$out"
 export TMPDIR="$out" OMP_NUM_THREADS=1
 # ABC needs a single mapping library. Preserve each individual file for STA.
-python3 - "$A" <<'PY'
+python3 -B - "$A" <<'PY'
 from pathlib import Path
 import gzip, re, sys
 platform = Path(sys.argv[1])
@@ -38,6 +38,7 @@ endmodule
 PY
 echo 'strash; dc2; strash; &get -n; &nf -D 1400; &put; buffer -p -N 10; upsize -D 1400; dnsize -D 1400' >map.abc
 printf 'set_driving_cell BUFx2_ASAP7_75t_R\nset_load 10\n' >drive.constr
+if [[ ${2:-map} == prepare ]]; then exit 0; fi
 cat >synth.ys <<YS
 read_slang --top taalas_stories260k_top -G HEAD_BITS=10 -G MAC_ROWS=4 -D TAALAS_STORIES_ASAP7 ram39.sv $A/verilog/fakeram7_256x32.sv $A/verilog/fakeram_2048x128.sv $A/verilog/fakeram_512x128.sv $R/rtl_v3/taalas_sram_secded_ecc.sv $R/rtl_v3/taalas_stories_sram.sv $R/rtl_v3/taalas_flash_decode_attention.sv $R/rtl_v3/taalas_stories260k_top.sv
 hierarchy -check -top taalas_stories260k_top

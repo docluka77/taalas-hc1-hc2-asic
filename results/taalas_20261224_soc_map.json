@@ -1,0 +1,124 @@
+{
+  "as_of": "2026-12-24T01:39:50+08:00",
+  "baseline": "c95aa8c8281b9fedbfbf9a05c8013c100535e283",
+  "rgsver": {
+    "t6": {
+      "as_of": "2026-12-24T01:49:13+08:00",
+      "process": "SG13G2",
+      "drt_iteration_ordinal": 2,
+      "progress_percent_within_iteration": 50,
+      "previous_40_percent_markers": 1721661,
+      "markers": 1709494,
+      "final": false
+    },
+    "map01": {
+      "top": "taalas_stories260k_top",
+      "source": "5f2dcb76282133eded2f2a83817c00aa6db2f0f6",
+      "start": "2026-12-23T21:52:45+08:00",
+      "end": "2026-12-23T23:06:34+08:00",
+      "rc": 0,
+      "tool": "Yosys 0.53+81 (86282027c)",
+      "peak_mb": 3905.15,
+      "yosys_log_hash": "93bf61308f",
+      "mapped_bytes": 116534975,
+      "cells": 964513,
+      "sram_cells": 53,
+      "reset_flops": 5919,
+      "dffhqn": 37396,
+      "area_excluding_sram_um2": 117841.77108
+    },
+    "floorplan01": {
+      "as_of": "2026-12-24T01:47:33+08:00",
+      "state": "waiting_resources"
+    }
+  },
+  "ict": {
+    "top": "taalas_stories260k_soc_top",
+    "config": {
+      "HEAD_BITS": 10,
+      "MAC_ROWS": 4,
+      "OPT_KV_ECC": 1,
+      "OPT_SQRT_RADIX4": 1,
+      "MBIST_ADDR_W": 12,
+      "MBIST_NUM_BANKS": 4
+    },
+    "target_sram": 77,
+    "platform": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
+    "predictive": true,
+    "nominal_sram_only": true,
+    "tool_sha256": {
+      "libexec/yosys": "1610043af742f2ca4b0683b7d9d7ba780bdc35ba1ed3fd4c086408931077514c",
+      "libexec/yosys-abc": "e15d8394201d84053ffde20ef614d9a92fcbcc6b283fb1320c0ccbd6192074ac",
+      "share/yosys/plugins/slang.so": "52bc573987b5d6070923db73bfe5e4950508719ec7e685b5232d8c67d17a37c3"
+    },
+    "dff_sha256": "e099ac5d1386359f2edbd5f51ebf3ecce59a7495aa6093d8c7de476f13faf987",
+    "abc_script_sha256": "b6fd8fe4cc6ee06b3635643498639a71db88c85b0138cc4ea9a6dcee3643e246",
+    "resources": {
+      "affinity": [
+        137
+      ],
+      "threads": 1,
+      "concurrent_stages": 1,
+      "gpu": false,
+      "host_cpus": 384,
+      "max_load1_exclusive": 307.2,
+      "min_idle_percent": 30,
+      "group_rss_sampled_mib": {
+        "map": 6144,
+        "physical": 7168
+      }
+    },
+    "queue_stage": "pilot",
+    "queue_state": "guarded",
+    "last_wait_sample": {
+      "run": "test24",
+      "at": "2026-12-24T01:39:20+08:00",
+      "load": 404.25,
+      "avail_gib": 796.9,
+      "idle": 5,
+      "io": 0,
+      "swapout": 0,
+      "mem_stall": 0.0
+    },
+    "jobs": {
+      "probe24": {
+        "start": "2026-12-24T01:38:51+08:00",
+        "cpu": [
+          137
+        ],
+        "limit_mib": 512,
+        "virtual_cap_mib_per_process": 8192,
+        "timeout": 120,
+        "peak_group_kib": 10484,
+        "peak_child_kib": 61108,
+        "finished": "2026-12-24T01:38:53+08:00",
+        "rc": 0,
+        "elapsed_s": 2.1,
+        "remaining_pids": [],
+        "initial": {
+          "at": "2026-12-24T01:38:50+08:00",
+          "load": 278.03,
+          "avail_gib": 803.7,
+          "idle": 32,
+          "io": 1,
+          "swapout": 0,
+          "mem_stall": 0.0
+        },
+        "paused_times": 0,
+        "pass": true
+      }
+    },
+    "netlist_accepted": false,
+    "floorplan_accepted": false,
+    "drt_accepted": false,
+    "signoff": false,
+    "probed_tools": {
+      "yosys": "0.53+81 (86282027c)",
+      "slang": "read_slang help, log 8af22a115f",
+      "abc": "1.01 (May 31 2025)",
+      "openroad": "v2.0-17598-ga008522d8",
+      "suite_files_checked": 24,
+      "platform_files_checked": 32
+    }
+  }
+}
