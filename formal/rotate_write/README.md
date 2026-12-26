@@ -32,7 +32,7 @@ not constitute an unbounded proof of the enclosing controller.
 OLD_RUN and NEW_RUN hold map10 and compare from the same four-row SG13
 flow and the path_groups.py endpoint report. MODEL_LOGS contains
 build8 and build10 in the layout accepted by norm_writeback/audit.py.
-Node02 VCS X-2025.06-SP1 passed smoke, greedy, long and quality at both
+rgsver VCS X-2025.06-SP1 passed smoke, greedy, long and quality at both
 widths. All eight traces matched the preceding revision byte for byte.
 The RMSNorm DC cut was extracted again and was unchanged. No new full
 chip Formality result is implied. results.json compares ideal-clock maps.

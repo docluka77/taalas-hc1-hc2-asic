@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "host": "rgsver (node02)",
+  "host": "rgsver",
   "module": "arch5b_hc1_3b6b_cse",
   "description": "Taalas HC1 3-bit Base + 6-bit Outlier Hardwired CSE Matrix Core (Real Stories260K Layer-0 W_Q 16x64 weights)",
   "pdk": "IHP SG13G2 130nm",

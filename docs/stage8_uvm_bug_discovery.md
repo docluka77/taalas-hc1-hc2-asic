@@ -226,7 +226,7 @@ Through white-box mathematical analysis and live adversarial UVM sequences (`run
 
 ## 4. Full-Hierarchy Code Coverage, SVA & Dual-UVM Closure Summary (`v1` RTL)
 
-Both verification environments were compiled and executed on `ict-eda-9`:
+Both verification environments were compiled and executed on `ICT`:
 1. **107,441-Transaction C++ IEEE 1800.2-Style UVM Environment (`Vtaalas_uvm_all_modules_top`)**:
    - **Command**: `/usr/bin/verilator --cc --exe --build -j 8 --coverage --assert --trace -sv` + `/usr/bin/verilator_coverage --annotate-all --annotate-min 1 --annotate uvm_tb/cov_annotated uvm_tb/coverage.dat`
    - **Total Simulation Cycles**: `527,792` (`107,441` transactions = `2,434` directed + `105,000` constrained-random + `7` multi-cycle adversarial bug audit sequences)

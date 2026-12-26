@@ -1541,9 +1541,17 @@ def verify_all_14_modules_and_real_llms(output_json_path: str) -> Dict[str, Any]
     # 9. Verify M14 on Real Pretrained HuggingFace LLM Checkpoints
     # ------------------------------------------------------------------------
     real_llm_evals: Dict[str, Any] = {}
-    smollm2_path = "/nfs/share/home/chenpei/hyr/models/official/HuggingFaceTB__SmolLM2-135M/model.safetensors"
-    qwen05b_path = "/nfs/share/home/chenpei/hyr/models/official/Qwen__Qwen2.5-Coder-0.5B/model.safetensors"
-    qwen7b_path = "/nfs/share/home/chenpei/hyr/models/qwen2.5-coder-7b-instruct/model-00001-of-00004.safetensors"
+    # An explicit model root is resolved before any changes to the working directory.
+    default_root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
+    model_root = os.path.abspath(os.path.expanduser(os.environ.get("TAALAS_MODEL_ROOT", default_root)))
+    if "TAALAS_MODEL_ROOT" in os.environ and not os.path.isdir(model_root):
+        raise FileNotFoundError("TAALAS_MODEL_ROOT must name a model directory")
+    smollm2_path = os.path.join(model_root, "official/HuggingFaceTB__SmolLM2-135M/model.safetensors")
+    qwen05b_path = os.path.join(model_root, "official/Qwen__Qwen2.5-Coder-0.5B/model.safetensors")
+    qwen7b_path = os.path.join(model_root, "qwen2.5-coder-7b-instruct/model-00001-of-00004.safetensors")
+    for checkpoint in (smollm2_path, qwen05b_path, qwen7b_path):
+        if not os.path.isfile(checkpoint):
+            print("Checkpoint absent: " + os.path.relpath(checkpoint, model_root), file=sys.stderr)
 
     try:
         from safetensors import safe_open

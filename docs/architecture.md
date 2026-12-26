@@ -6,9 +6,9 @@
 
 The [HC1 announcement](https://taalas.com/the-path-to-ubiquitous-ai/) describes a fixed Llama 3.1 8B model with mixed 3-bit and 6-bit parameters, a configurable context window and LoRA support. The [product page](https://taalas.com/products/) gives the vendor's workload and operating figures. Those numbers apply to the vendor system. The experiments in this repository have different models, interfaces and process assumptions.
 
-![Conceptual diagrams of candidate product selection and separate storage for base parameters and fine-tuning parameters.](figures/reference.svg)
+![Conceptual diagrams of candidate product selection and separate storage for base parameters and fine-tuning parameters.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/reference.svg)
 
-**Two ideas from public patent applications.** Both panels are original explanatory drawings. They illustrate possible implementations, with no assertion about the exact circuitry in a shipped device. [Editable source](figures/reference.drawio)
+**Two ideas from public patent applications.** Both panels are original explanatory drawings. They illustrate possible implementations, with no assertion about the exact circuitry in a shipped device. [Original SVG](figures/reference.svg) · [Editable source](figures/reference.drawio)
 
 - **a · Encoded weights.** For a teaching example, take the coefficient table [−1, 0, 2]. Given one scalar x, compute three candidate products. Codes [0, 2, 2, 1, 0] select [−x, 2x, 2x, 0, −x]. A filled junction marks the selected candidate on each row. The published design describes a read circuit driving the selection network. [US20250225198A1, Fig. 1](https://patents.google.com/patent/US20250225198A1/en)
 - **b · Adaptation.** The model core holds the base parameters and a separate store supplies the fine-tuning parameters. The diagram leaves the scheduling and fusion arithmetic open. [US20250238726A1, Fig. 1](https://patents.google.com/patent/US20250238726A1/en)

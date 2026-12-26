@@ -1930,7 +1930,7 @@
     }
   },
   "execution": {
-    "host": "rgsver/node02",
+    "host": "rgsver",
     "full_and_controls_cpus": [
       0,
       1

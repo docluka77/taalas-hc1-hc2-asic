@@ -29,8 +29,8 @@
     },
     "native_sv_accellera_uvm_2020_3_1": {
       "top_module": "tb_sv_uvm_taalas_top",
-      "uvm_library": "/nfs/share/home/chenpei/verisegue_agent_v0/agent_v26/runs/uvm_gate0_20261104_221700/toolchain/uvm-core-2020.3.1/src/uvm_pkg.sv",
-      "simulator": "/nfs/share/home/chenpei/verisegue_agent_v0/agent_v26/runs/uvm_gate0_20261104_221700/toolchain/verilator-5.054/bin/verilator (--timing --coverage-line --coverage-toggle --coverage-user)",
+      "uvm_library": "${UVM_HOME}/src/uvm_pkg.sv",
+      "simulator": "${VERILATOR_5_054} (--timing --coverage-line --coverage-toggle --coverage-user)",
       "testbench_files": [
         "uvm_tb/tb_sv_uvm_taalas_top.sv",
         "uvm_tb/sim_sv_uvm_main.cpp"

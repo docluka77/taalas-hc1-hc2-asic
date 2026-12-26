@@ -1,7 +1,7 @@
 {
   "stage": "Stage 13: OpenROAD Physical Implementation (Floorplan, Placement, CTS, Detailed Routing, SPEF RCX, STA, & PDNSim IR Drop)",
   "timestamp": "2026-11-05T19:00:25Z",
-  "openroad_binary": "/home/chenpei1/ISPD26-Contest/OpenROAD/build/bin/openroad",
+  "openroad_binary": "${OPENROAD}",
   "total_runtime_sec": 395.15,
   "asap7_7nm_pnr_runs": [
     {
@@ -130,7 +130,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_3b6b_wired_mac_array_asap7/results/taalas_3b6b_wired_mac_array_asap7_route-tcl.def",
+        "def_path": "pnr/taalas_3b6b_wired_mac_array_asap7/results/taalas_3b6b_wired_mac_array_asap7_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -159,7 +159,7 @@
         "io_pins_count": 391,
         "total_routed_wirelength_um": 73684.09,
         "total_vias": 146326,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_3b6b_wired_mac_array_asap7_route.def"
+        "top_def_path": "pnr/taalas_3b6b_wired_mac_array_asap7_route.def"
       },
       "pnr_runtime_sec": 22.35
     },
@@ -289,7 +289,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/baseline_fp16_int8_mac_array_asap7/results/baseline_fp16_int8_mac_array_asap7_route-tcl.def",
+        "def_path": "pnr/baseline_fp16_int8_mac_array_asap7/results/baseline_fp16_int8_mac_array_asap7_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -316,7 +316,7 @@
         "io_pins_count": 487,
         "total_routed_wirelength_um": 102954.99,
         "total_vias": 230417,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/baseline_fp16_int8_mac_array_asap7_route.def"
+        "top_def_path": "pnr/baseline_fp16_int8_mac_array_asap7_route.def"
       },
       "pnr_runtime_sec": 334.14
     },
@@ -446,7 +446,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_sram_6t_banked_macro_asap7/results/taalas_sram_6t_banked_macro_asap7_route-tcl.def",
+        "def_path": "pnr/taalas_sram_6t_banked_macro_asap7/results/taalas_sram_6t_banked_macro_asap7_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -475,7 +475,7 @@
         "io_pins_count": 430,
         "total_routed_wirelength_um": 76105.75,
         "total_vias": 129357,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_sram_6t_banked_macro_asap7_route.def"
+        "top_def_path": "pnr/taalas_sram_6t_banked_macro_asap7_route.def"
       },
       "pnr_runtime_sec": 230.31
     },
@@ -605,7 +605,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_mxfp4_hc2_mac_lane_asap7/results/taalas_mxfp4_hc2_mac_lane_asap7_route-tcl.def",
+        "def_path": "pnr/taalas_mxfp4_hc2_mac_lane_asap7/results/taalas_mxfp4_hc2_mac_lane_asap7_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -634,7 +634,7 @@
         "io_pins_count": 438,
         "total_routed_wirelength_um": 42587.09,
         "total_vias": 89743,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_mxfp4_hc2_mac_lane_asap7_route.def"
+        "top_def_path": "pnr/taalas_mxfp4_hc2_mac_lane_asap7_route.def"
       },
       "pnr_runtime_sec": 155.52
     },
@@ -764,7 +764,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_token_pipe_noc_router_asap7/results/taalas_token_pipe_noc_router_asap7_route-tcl.def",
+        "def_path": "pnr/taalas_token_pipe_noc_router_asap7/results/taalas_token_pipe_noc_router_asap7_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -793,7 +793,7 @@
         "io_pins_count": 899,
         "total_routed_wirelength_um": 58643.53,
         "total_vias": 84347,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_token_pipe_noc_router_asap7_route.def"
+        "top_def_path": "pnr/taalas_token_pipe_noc_router_asap7_route.def"
       },
       "pnr_runtime_sec": 283.51
     }
@@ -925,7 +925,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_3b6b_wired_mac_array_sky130hd/results/taalas_3b6b_wired_mac_array_sky130hd_route-tcl.def",
+        "def_path": "pnr/taalas_3b6b_wired_mac_array_sky130hd/results/taalas_3b6b_wired_mac_array_sky130hd_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -953,7 +953,7 @@
         "io_pins_count": 389,
         "total_routed_wirelength_um": 582594.34,
         "total_vias": 60161,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_3b6b_wired_mac_array_sky130hd_route.def"
+        "top_def_path": "pnr/taalas_3b6b_wired_mac_array_sky130hd_route.def"
       },
       "pnr_runtime_sec": 214.39
     },
@@ -1083,7 +1083,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/baseline_fp16_int8_mac_array_sky130hd/results/baseline_fp16_int8_mac_array_sky130hd_route-tcl.def",
+        "def_path": "pnr/baseline_fp16_int8_mac_array_sky130hd/results/baseline_fp16_int8_mac_array_sky130hd_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -1111,7 +1111,7 @@
         "io_pins_count": 485,
         "total_routed_wirelength_um": 814030.46,
         "total_vias": 95710,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/baseline_fp16_int8_mac_array_sky130hd_route.def"
+        "top_def_path": "pnr/baseline_fp16_int8_mac_array_sky130hd_route.def"
       },
       "pnr_runtime_sec": 372.78
     },
@@ -1241,7 +1241,7 @@
         }
       },
       "physical_layout_stats": {
-        "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_token_pipe_noc_router_sky130hd/results/taalas_token_pipe_noc_router_sky130hd_route-tcl.def",
+        "def_path": "pnr/taalas_token_pipe_noc_router_sky130hd/results/taalas_token_pipe_noc_router_sky130hd_route-tcl.def",
         "def_file_exists": true,
         "spef_file_exists": true,
         "drc_report_exists": true,
@@ -1269,7 +1269,7 @@
         "io_pins_count": 897,
         "total_routed_wirelength_um": 349726.23,
         "total_vias": 28167,
-        "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_token_pipe_noc_router_sky130hd_route.def"
+        "top_def_path": "pnr/taalas_token_pipe_noc_router_sky130hd_route.def"
       },
       "pnr_runtime_sec": 91.74
     }

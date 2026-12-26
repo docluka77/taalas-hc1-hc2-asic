@@ -19,7 +19,7 @@
     }
   },
   "resources": {
-    "host": "node02",
+    "host": "rgsver",
     "cpu_affinity": [
       62
     ],

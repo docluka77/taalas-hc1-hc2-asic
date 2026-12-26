@@ -4,7 +4,7 @@
 - **Target Architectures**:
   - **Taalas HC1**: TSMC N6 (`6nm` FinFET), `815 mm²` Full-Reticle Monolithic Die, `53.00 Billion` Transistors, Hardwired `Meta-Llama-3.1-8B` (`8,030,261,248` parameters) in Two Custom Metal/Via Masks (`Via-2` / `Metal-3`), `3-bit` Base CSD + `6-bit` Outlier Sparse Fusion + On-Die `6T SRAM` Rank-16 LoRA & GQA KV-Cache (`320 MB`), `0 GB` External HBM, `16,850 tok/s/user` at `218.4 W` (`12.96 mJ/token`).
   - **Taalas HC2**: TSMC N4P (`4nm` FinFET), OCP `MXFP4` (`E2M1` + Shared `E8M0` Block Exponent) Compute Lanes, Disaggregated 3D-Stacked `6T SRAM` Fabric (`8x` DeepSeek-R1 MLA KV Compression), `112 Gbps` PAM4 Chip-to-Chip (C2C) Link-Layer Retry (LLR) Interconnect, and Top-$K$ (`K=2` of `16`) Mixture-of-Experts (MoE) Multi-Chip Pipeline Cluster (`81.25%` Inactive Expert Tile Clock Gating).
-- **Verification & Implementation Toolchain (`ict-eda-9`)**:
+- **Verification & Implementation Toolchain (`ICT`)**:
   - **Simulation & UVM**: `Verilator 4.038` (C++ IEEE 1800.2-style UVM, `107,441` transactions) & `Verilator 5.054 --timing` with native Accellera `uvm-core-2020.3.1` (`uvm_pkg.sv`).
   - **Formal Verification**: `Yosys 0.60` (`sat -verify -prove-asserts`, Combinational Miters, Bounded Model Checking up to `k=20`, Sequential Equivalence Checking `rtl_v2 == rtl_v3`).
   - **Logic Synthesis & STA**: `Yosys 0.60 + ABC` across **ASAP7 (`7nm` FinFET / TSMC N6 Scaled)**, **Nangate OpenCell (`45nm`)**, and **SkyWater Sky130HD (`130nm`)**.
@@ -216,7 +216,7 @@ $$\alpha_g^* = \arg\min_{\alpha} \left\| \mathbf{w}_g - \alpha \left( \text{clip
    - Synthesizable hardwired SystemVerilog ROM & CSD array modules (`compiler/generated/taalas_compiled_rom_*.sv`), verified with `Verilator --lint-only -Wall` (`0` warnings, `0` errors).
 
 ### 4.3 Multi-Model Real Weight Compilation Benchmarks (`89,751,552` Weights Compiled)
-In Stage 7, `taalas_two_mask_compiler.py` compiled **89,751,552 real neural network weights** across four Transformer architectures in **31.505 seconds** (`~28.5M weights/sec` combined throughput on `ict-eda-9`):
+In Stage 7, `taalas_two_mask_compiler.py` compiled **89,751,552 real neural network weights** across four Transformer architectures in **31.505 seconds** (`~28.5M weights/sec` combined throughput on `ICT`):
 
 | Compiled Model Architecture | Weights Compiled | Compile Time ($\text{s}$) | Naive `INT3` SQNR ($\text{dB}$) | **Taalas HC1 `3b+6b` SQNR ($\text{dB}$)** | **HC1 Gain vs. `INT3` ($\text{dB}$)** | **Taalas HC2 `MXFP4` SQNR ($\text{dB}$)** | **HC1 Cosine Similarity** | Zero-Weight Gated Cells (`%`) | Active `Via-2` Mask Util. (`%`) | Verilator Lint |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -236,7 +236,7 @@ In Stage 7, `taalas_two_mask_compiler.py` compiled **89,751,552 real neural netw
 ## 5. Dual-UVM Verification, 8-Bug Discovery Ledger, Formal SAT Proofs & Mutation Campaign
 
 ### 5.1 Dual-UVM Verification Architecture (`107,441` C++ UVM Transactions + Native Accellera UVM)
-To achieve industrial pre-tapeout verification sign-off, Stage 8 and Stage 10 deployed **two complementary IEEE 1800.2 UVM environments** on `ict-eda-9`:
+To achieve industrial pre-tapeout verification sign-off, Stage 8 and Stage 10 deployed **two complementary IEEE 1800.2 UVM environments** on `ICT`:
 1. **High-Throughput Cycle-Accurate C++ IEEE 1800.2-Style UVM Harness (`uvm_tb/tb_uvm_taalas_all_modules.cpp` + `uvm_tb/taalas_uvm_pkg.sv`)**:
    - Compiled with `Verilator 4.038 (--cc --exe --build -j 8 --coverage --assert --trace -sv)` across all `15` core modules simultaneously (`taalas_uvm_all_modules_top.sv`).
    - Executed **`107,441` total UVM transactions** (`2,434` directed corner-case sweeps + `105,000` constrained-random transactions across `15` modules + `7` adversarial white-box fault-injection sequences) over **`527,792` simulation cycles**.
@@ -272,7 +272,7 @@ Using `Yosys 0.60` (`sat -verify -prove-asserts -show-all`), we proved **100% ma
 ## 6. Multi-PDK Synthesis, `rtl_v2 -> rtl_v3` PPA Closure & OpenROAD Physical Implementation
 
 ### 6.1 Multi-PDK Gate-Level Synthesis (`ASAP7 7nm`, `Nangate 45nm`, `Sky130 130nm`)
-Using `Yosys 0.60 + ABC` on `ict-eda-9`, all `15` Taalas HC1 modules plus the industry-standard `baseline_fp16_int8_mac_array` (`M02_BASE`: `64×16` Booth-encoded `INT8×INT8` multiplier + `FP16` scale + SRAM weight buffer) were synthesized across three technology nodes (`48` gate-level netlists in Stage 11 for `rtl_v2/`, followed by `48` optimized netlists in Stage 12 for `rtl_v3/`).
+Using `Yosys 0.60 + ABC` on `ICT`, all `15` Taalas HC1 modules plus the industry-standard `baseline_fp16_int8_mac_array` (`M02_BASE`: `64×16` Booth-encoded `INT8×INT8` multiplier + `FP16` scale + SRAM weight buffer) were synthesized across three technology nodes (`48` gate-level netlists in Stage 11 for `rtl_v2/`, followed by `48` optimized netlists in Stage 12 for `rtl_v3/`).
 
 In Stage 11 (`rtl_v2`), static timing analysis (`STA`) exposed two severe timing and area bottlenecks that prevented `rtl_v2` from closing the `1.25 GHz` (`800 ps`) nominal / `1.40 GHz` (`714 ps`) turbo clock:
 1. **`M09` (`taalas_flash_decode_attention`)**: Unrolled combinational Newton-Raphson reciprocal and wide `exp2` scaling trees exploded to **`1,886,624` gates** with a **`2,903.17 ps` (`0.344 GHz`)** critical path and `30.77 mW` power per unit.
@@ -302,7 +302,7 @@ Stage 12 re-architected `rtl_v3/` with: (1) 2-stage pipelined Newton-Raphson rec
 | **`M15`** | `taalas_hc1_chip_top` (4-Layer) | `17,284,828` | **`7,147,097`** | **`-58.65%`** | `2,903.17` | **`516.23`** | **`-82.22%`** | `0.344` | **`1.937`** | `306.244` | **`120.6299`** | **`-60.61%`** |
 
 ### 6.3 OpenROAD Physical Implementation (`ASAP7 7nm` & `Sky130`), SPEF Power, Thermal PDE & IR-Drop
-Stage 13 executed full **RTL-to-DEF/SPEF physical implementation** using `OpenROAD v2.0-8765` on `ict-eda-9` across **7 macro layouts** (`5` in ASAP7 `7nm` FinFET and `2` in SkyWater `Sky130HD 130nm`), achieving **`0` placement/routing overflows and `0` DRC violations** across all runs:
+Stage 13 executed full **RTL-to-DEF/SPEF physical implementation** using `OpenROAD v2.0-8765` on `ICT` across **7 macro layouts** (`5` in ASAP7 `7nm` FinFET and `2` in SkyWater `Sky130HD 130nm`), achieving **`0` placement/routing overflows and `0` DRC violations** across all runs:
 - **Post-Route Head-to-Head (`M02` Taalas Hardwired `3b/6b` CSD MAC vs. `M02_BASE` Conventional `INT8` Booth + `FP16` MAC in ASAP7 `7nm`)**:
   - **Routed Silicon Area**: **`1,816.0 um²`** (`M02` Taalas) vs. **`3,274.0 um²`** (`M02_BASE` Booth) $\implies$ **`1.803x` smaller area (`-44.53%`)**.
   - **Total Routed Wirelength**: **`73,684.1 um`** vs. **`102,955.0 um`** $\implies$ **`1.397x` shorter interconnect (`-28.43%`)**.
@@ -621,8 +621,8 @@ flowchart LR
 | **`docs/`** | `14+` `.md` files | Stage reports (`stage1_*.md` .. `stage19_*.md`) + this Master Engineering Encyclopedia (`TAALAS_HC1_HC2_COMPLETE_REPRODUCTION_REPORT.md`). |
 | **`paper/` & `paper/figures/`** | `15+` files | Publication-grade IEEE double-column LaTeX manuscript (`taalas_hc1_arch_verif.tex`), compiled PDF (`taalas_hc1_arch_verif.pdf`), and vector PDF/PNG/SVG figures. |
 
-### 13.2 End-to-End One-Command Reproducibility Runbook on `ict-eda-9`
-All verification, formal proof, synthesis, physical implementation, and real LLM co-simulation flows can be reproduced deterministically from the repository root (`$TAALAS_WORKSPACE`) on `ict-eda-9`:
+### 13.2 End-to-End One-Command Reproducibility Runbook on `ICT`
+All verification, formal proof, synthesis, physical implementation, and real LLM co-simulation flows can be reproduced deterministically from the repository root (`$TAALAS_WORKSPACE`) on `ICT`:
 
 ```bash
 # 1. Bit-Exact Python Golden Model Verification (2,320 vectors)

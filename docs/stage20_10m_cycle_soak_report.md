@@ -1,7 +1,7 @@
 # Stage 20C — 10,000,000-Cycle Continuous Hardware Soak & Corner-Case Stress Report
 
 ## 1. Executive Summary
-To prove silicon-grade long-horizon stability across the integrated Taalas HC1 (TSMC N6) and HC2 (TSMC N4P) hardwired LLM inference architectures, we constructed and executed a **10,000,000-cycle (`10^7` clock cycles)** continuous multi-subsystem hardware soak harness (`rtl_v3/taalas_stage20_soak_top.sv` + `uvm_tb/tb_stage20_10m_cycle_soak.cpp`) on `ict-eda-9`.
+To prove silicon-grade long-horizon stability across the integrated Taalas HC1 (TSMC N6) and HC2 (TSMC N4P) hardwired LLM inference architectures, we constructed and executed a **10,000,000-cycle (`10^7` clock cycles)** continuous multi-subsystem hardware soak harness (`rtl_v3/taalas_stage20_soak_top.sv` + `uvm_tb/tb_stage20_10m_cycle_soak.cpp`) on `ICT`.
 
 Across **10,000,000 continuous clock cycles** and **22,504,706 verified hardware transactions** spanning all 9 core compute, memory, NoC, C2C SerDes, MoE routing, and autonomous reliability engines simultaneously, the hardware achieved:
 - **Total Simulated Clock Cycles**: `10,000,000` (`10^7` cycles)

@@ -9,7 +9,7 @@ for Taalas HC1 / HC2 Hardwired LLM Inference Processor across:
 
 Synthesizes all 15 optimized Taalas HC1/HC2 `rtl_v3/*.sv` modules + 1 Conventional
 Multiplier-Based INT8xINT8/FP16 MAC Baseline (`synth/baseline_fp16_int8_mac_array.sv`)
-using `/usr/local/bin/yosys` and `/usr/local/bin/yosys-abc` on `ict-eda-9`, saving
+using `yosys` and `yosys-abc` on `ICT`, saving
 all 48 gate-level netlists to `synth/netlists_v3/` and comparing `rtl_v2` vs `rtl_v3`.
 """
 
@@ -21,12 +21,14 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 WORKSPACE = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-YOSYS_BIN = "/usr/local/bin/yosys"
+YOSYS_BIN = os.path.expanduser(os.environ.get("YOSYS", "yosys"))
+if os.path.dirname(YOSYS_BIN):
+    YOSYS_BIN = os.path.abspath(YOSYS_BIN)
 
 PDK_CONFIGS = {
     "asap7_7nm": {
         "name": "ASAP7 7nm FinFET (Scaled to TSMC N6 6nm)",
-        "lib_path": f"{WORKSPACE}/synth/lib/asap7_rvt_ff.lib",
+        "lib_path": "synth/lib/asap7_rvt_ff.lib",
         "node_nm": 7,
         "vdd_v": 0.70,
         "target_freq_mhz": 1250.0,
@@ -44,7 +46,7 @@ PDK_CONFIGS = {
     },
     "nangate_45nm": {
         "name": "Nangate 45nm Open Cell Library",
-        "lib_path": f"{WORKSPACE}/synth/lib/NangateOpenCellLibrary_typical.lib",
+        "lib_path": "synth/lib/NangateOpenCellLibrary_typical.lib",
         "node_nm": 45,
         "vdd_v": 1.10,
         "target_freq_mhz": 625.0,
@@ -62,7 +64,7 @@ PDK_CONFIGS = {
     },
     "sky130_130nm": {
         "name": "SkyWater Sky130 130nm High-Density",
-        "lib_path": f"{WORKSPACE}/synth/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
+        "lib_path": "synth/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
         "node_nm": 130,
         "vdd_v": 1.80,
         "target_freq_mhz": 250.0,
@@ -298,7 +300,7 @@ def run_single_synth(pdk_key: str, spec: dict) -> dict:
     lib = cfg["lib_path"]
     d_arg = cfg["abc_D_arg"]
     mod_name = spec["name"]
-    rtl_str = " ".join(f"{WORKSPACE}/{f}" for f in spec["rtl"])
+    rtl_str = " ".join(spec["rtl"])
 
     chparam_str = " ".join(f"-chparam {k} {v}" for k, v in spec["chparams"].items())
     mem_flow = (
@@ -308,8 +310,8 @@ def run_single_synth(pdk_key: str, spec: dict) -> dict:
     )
 
     if spec["id"] in ("M14", "M15"):
-        sub_str = " ".join(f"{WORKSPACE}/{f}" for f in spec["rtl"][:-1])
-        top_str = f"{WORKSPACE}/{spec['rtl'][-1]}"
+        sub_str = " ".join(spec["rtl"][:-1])
+        top_str = spec["rtl"][-1]
         read_cmd = (
             f"read_verilog -sv -lib {sub_str};\n"
             f"read_verilog -sv -DYOSYS {top_str};\n"
@@ -338,6 +340,8 @@ def run_single_synth(pdk_key: str, spec: dict) -> dict:
     ys_script_path = f"{ys_dir}/{mod_name}_{pdk_key}.ys"
     log_path = f"{log_dir}/{mod_name}_{pdk_key}.log"
 
+    # Yosys resolves input and output paths from its working directory.
+    netlist_rel = os.path.relpath(netlist_path, WORKSPACE)
     ys_cmd = (
         f"read_liberty -lib {lib};\n"
         f"{read_cmd}"
@@ -347,7 +351,7 @@ def run_single_synth(pdk_key: str, spec: dict) -> dict:
         f"dfflibmap -liberty {lib};\n"
         f"abc -D {d_arg} -liberty {lib} -script {abc_script};\n"
         f"stat -liberty {lib};\n"
-        f"write_verilog -noattr -noexpr {netlist_path};\n"
+        f"write_verilog -noattr -noexpr {netlist_rel};\n"
     )
 
     with open(ys_script_path, "w", encoding="utf-8") as f:
@@ -355,7 +359,7 @@ def run_single_synth(pdk_key: str, spec: dict) -> dict:
 
     t0 = time.time()
     proc = subprocess.run(
-        [YOSYS_BIN, "-s", ys_script_path],
+        [YOSYS_BIN, "-s", os.path.relpath(ys_script_path, WORKSPACE)], cwd=WORKSPACE,
         capture_output=True,
         text=True,
         timeout=300,
@@ -473,7 +477,7 @@ def run_single_synth(pdk_key: str, spec: dict) -> dict:
         "dynamic_power_mw": dyn_pwr_mw,
         "leakage_power_mw": leak_pwr_mw,
         "total_power_mw": round(dyn_pwr_mw + leak_pwr_mw, 4),
-        "netlist_path": netlist_path,
+        "netlist_path": netlist_rel,
         "runtime_sec": elapsed,
         "returncode": retcode,
     }
@@ -488,7 +492,7 @@ def main():
 
     print(f"[Stage 12] Launching {len(jobs)} Yosys+ABC v3 synthesis & STA jobs across 3 PDKs...")
     results = []
-    with ThreadPoolExecutor(max_workers=12) as ex:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("TAALAS_SYNTH_JOBS", "1"))) as ex:
         fut_map = {ex.submit(run_single_synth, pdk, sp): (pdk, sp["name"]) for pdk, sp in jobs}
         for fut in as_completed(fut_map):
             pdk, mname = fut_map[fut]

@@ -4,7 +4,7 @@
   "branch": "rgsver/token-ring-wrap",
   "host": {
     "ssh_alias": "rgsver",
-    "hostname": "node02",
+    "hostname": "rgsver",
     "logical_cpus": 64,
     "affinity": [
       49

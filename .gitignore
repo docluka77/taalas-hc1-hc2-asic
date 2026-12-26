@@ -75,3 +75,27 @@ csrc/
 *.ckpt
 *.pt
 *.pth
+
+# Local roots, scratch outputs, tool credentials and external model assets
+/.build/
+/models/
+/weights/
+/pdk/
+.env
+.env.*
+!.env.example
+*.lic
+*.pem
+*.p12
+*.sldb
+*.ddc
+*.svf
+*.gdsii
+*.gguf
+*.onnx
+*.npz
+*.npy
+*.fst
+*.spef.bz2
+*.sdf.bz2
+*.vcd.bz2

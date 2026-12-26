@@ -507,7 +507,9 @@ class TaalasTwoMaskSiliconCompiler:
             f2.write("\n".join(hc2_rom["hex_lines"]) + "\n")
 
         bist_crc_val = int(hc1_rom["hardware_bist_crc16_hex"], 16)
-        hc1_hex_abs = os.path.abspath(hc1_hex_path).replace("\\", "/")
+        # ROM_INIT_FILE is interpreted by the simulator at run time, from the repository root.
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        hc1_hex_rel = os.path.relpath(hc1_hex_path, repo_root).replace("\\", "/")
         bank_crc_comment = ", ".join(hc1_rom["per_bank_crc16_hex"])
 
         sv_lines = [
@@ -528,7 +530,7 @@ class TaalasTwoMaskSiliconCompiler:
             f"    parameter int    NUM_BANKS     = {self.rom_num_banks},",
             f"    parameter int    ROWS          = {self.rom_rows_per_bank},",
             f"    parameter int    COLS          = {self.rom_cols},",
-            f"    parameter string ROM_INIT_FILE = \"{hc1_hex_abs}\"",
+            f"    parameter string ROM_INIT_FILE = \"{hc1_hex_rel}\"",
             ") (",
             "    input  logic                          clk,",
             "    input  logic                          rst_n,",
@@ -754,6 +756,8 @@ class TaalasTwoMaskSiliconCompiler:
             proc = subprocess.run(lint_cmd, capture_output=True, text=True, timeout=30)
             lint_ok = proc.returncode == 0
             lint_msg = (proc.stdout + proc.stderr).strip()
+            repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            lint_msg = lint_msg.replace(repo_root + os.sep, "")
         except FileNotFoundError:
             lint_ok = False
             lint_msg = "verilator binary not found on local host"
@@ -837,9 +841,17 @@ def run_all_stage7_benchmarks(
     gen_dir = os.path.join(base_dir, "compiler", "generated")
     rtl_macro = os.path.join(base_dir, "rtl", "taalas_via_mask_rom_macro.sv")
 
-    smollm2_path = "/nfs/share/home/chenpei/hyr/models/official/HuggingFaceTB__SmolLM2-135M/model.safetensors"
-    qwen05b_path = "/nfs/share/home/chenpei/hyr/models/official/Qwen__Qwen2.5-Coder-0.5B/model.safetensors"
-    qwen7b_path = "/nfs/share/home/chenpei/hyr/models/qwen2.5-coder-7b-instruct/model-00001-of-00004.safetensors"
+    # An explicit model root is resolved before any changes to the working directory.
+    default_root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
+    model_root = os.path.abspath(os.path.expanduser(os.environ.get("TAALAS_MODEL_ROOT", default_root)))
+    if "TAALAS_MODEL_ROOT" in os.environ and not os.path.isdir(model_root):
+        raise FileNotFoundError("TAALAS_MODEL_ROOT must name a model directory")
+    smollm2_path = os.path.join(model_root, "official/HuggingFaceTB__SmolLM2-135M/model.safetensors")
+    qwen05b_path = os.path.join(model_root, "official/Qwen__Qwen2.5-Coder-0.5B/model.safetensors")
+    qwen7b_path = os.path.join(model_root, "qwen2.5-coder-7b-instruct/model-00001-of-00004.safetensors")
+    for checkpoint in (smollm2_path, qwen05b_path, qwen7b_path):
+        if not os.path.isfile(checkpoint):
+            print("Checkpoint absent: " + os.path.relpath(checkpoint, model_root), file=sys.stderr)
 
     from safetensors import safe_open
 
@@ -885,6 +897,8 @@ def run_all_stage7_benchmarks(
     grand_total_weights = 0
     for m_name, m_slug, m_tensors in model_suites:
         rep = compiler.compile_model_suite(m_name, m_slug, m_tensors, gen_dir, rtl_macro)
+        for key in ("generated_sv_module", "generated_hc1_hex", "generated_hc2_hex"):
+            rep[key] = os.path.relpath(rep[key], base_dir)
         reports[m_slug] = rep
         grand_total_weights += rep["total_weights_compiled"]
         all_lint_ok = all_lint_ok and rep["verilator_lint_pass"]
@@ -907,7 +921,7 @@ def run_all_stage7_benchmarks(
 
 
 if __name__ == "__main__":
-    root = sys.argv[1] if len(sys.argv) > 1 else "."
+    root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     res = run_all_stage7_benchmarks(base_dir=root)
     print(
         f"[TAALAS-TWO-MASK-COMPILER] Status={res['status']} | "

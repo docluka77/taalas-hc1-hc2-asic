@@ -2,7 +2,7 @@
 
 **Project**: Taalas HC1 / HC2 Hardwired LLM Inference ASIC Marathon  
 **Stage**: Stage 14 — End-to-End Real Pretrained HuggingFace LLM Co-Simulation, On-Die 6T SRAM Rank-16 LoRA Recovery, and Commercial AI Accelerator Benchmarking  
-**Execution Node**: `ict-eda-9` (`NVIDIA RTX 6000 Ada Generation` 48 GB + Verilator `-O3` C++17 Hardware Co-Simulation)  
+**Execution Node**: `ICT` (`NVIDIA RTX 6000 Ada Generation` 48 GB + Verilator `-O3` C++17 Hardware Co-Simulation)
 **Target RTL**: Timing-Closed `rtl_v3/` (`1.0 GHz` on FreePDK45 / NanGate 45nm, `+0.17 ns` WNS, `0.00 ns` TNS, `0` DRC violations)  
 **Verification Status**: **PASS (`100.0%` Bit-Exact Match across `3,648` Real LLM Hardware Slices, `0` Bit Mismatches)**
 
@@ -85,7 +85,7 @@ During execution, `scripts/run_e2e_llm_rtl_inference.py` extracts **512 real `64
 
 ### 3.1 Five-Mode Hardware Quantization & LoRA Evaluation Methodology
 
-We evaluated three real pretrained HuggingFace models on `ict-eda-9` (`cuda:0`, NVIDIA RTX 6000 Ada Generation):
+We evaluated three real pretrained HuggingFace models on `ICT` (`cuda:0`, NVIDIA RTX 6000 Ada Generation):
 1. **`HuggingFaceTB/SmolLM2-135M`** (`135M` parameters, `d_model = 576`, `30` layers)
 2. **`Qwen/Qwen2.5-Coder-0.5B`** (`494M` parameters, `d_model = 896`, `24` layers)
 3. **`Qwen/Qwen2.5-Coder-7B-Instruct`** (`7.61B` parameters, `d_model = 3584`, `28` layers, `3584 x 3584` and `18944 x 3584` projections)

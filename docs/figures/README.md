@@ -11,6 +11,10 @@ Each figure has a GitHub-ready SVG and a diagrams.net drawing with individual sh
 | [Partition and cluster](fabric.svg) | [Draw.io](fabric.drawio) | [HC1 run](../../results/taalas_20261218_multidie4x8_depth1024.json) · [HC2 top](../../rtl_hc2/taalas_hc2_multichip_cluster_top.sv) |
 | [Public design concepts](reference.svg) | [Draw.io](reference.drawio) | [Original examples and patent references](../architecture.md#public-design-references) |
 
+## Publishing
+
+The project overview and architecture guide use jsDelivr URLs pinned to an immutable Git commit. Each caption also links to the original repository SVG for offline use. After changing a figure, commit its SVG, drawing and generator first. Verify the new SVG through the CDN, then update the corresponding commit in the embed URL. Run `python3 -B scripts/audit_portability.py` to compare each URL with its local source using the pinned Git object when available.
+
 ## Regeneration
 
 Use Node.js 20 or later from the repository root. The [generator](build.mjs) uses built-in modules only.

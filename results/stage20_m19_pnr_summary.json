@@ -124,7 +124,7 @@
     }
   },
   "physical_layout_stats": {
-    "def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_dvfs_pvt_controller_asap7/results/taalas_dvfs_pvt_controller_asap7_route-tcl.def",
+    "def_path": "pnr/taalas_dvfs_pvt_controller_asap7/results/taalas_dvfs_pvt_controller_asap7_route-tcl.def",
     "def_file_exists": true,
     "spef_file_exists": true,
     "drc_report_exists": true,
@@ -153,7 +153,7 @@
     "io_pins_count": 221,
     "total_routed_wirelength_um": 31049.65,
     "total_vias": 72274,
-    "top_def_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/pnr/taalas_dvfs_pvt_controller_asap7_route.def"
+    "top_def_path": "pnr/taalas_dvfs_pvt_controller_asap7_route.def"
   },
   "pnr_runtime_sec": 140.8
 }

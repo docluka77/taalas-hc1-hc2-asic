@@ -1,0 +1,60 @@
+{
+  "baseline": "50fd06ac96985e5506636020cb09818c64f15545",
+  "scope": "Development checkout portability and pre-publication checks. No new silicon or physical results.",
+  "baseline_review": {
+    "public_branches": 3,
+    "reachable_commits": 107,
+    "distinct_blobs": 1557,
+    "development_files_with_host_paths": 71,
+    "other_branch_tips_modified": false,
+    "history_rewritten": false
+  },
+  "comparison": {
+    "prior_json_files": 116,
+    "records_with_normalized_text": 26,
+    "normalized_string_values": 184,
+    "unchanged_other_strings": 18093,
+    "unchanged_numbers_booleans_nulls": 39513,
+    "keys_and_list_order_preserved": true,
+    "tracked_synthesis_scripts": 102,
+    "changed_path_prefix_only": 53,
+    "replayed_command_generation": 100,
+    "matching_archived_commands": 94,
+    "matching_distinct_historical_generator_digests": 6,
+    "generated_rom_wrappers": 4,
+    "unchanged_ascii_roms": 8
+  },
+  "validation": {
+    "host_family": "rgsver",
+    "logical_cpus": 64,
+    "affinity": [
+      56
+    ],
+    "omp_threads": 1,
+    "blas_threads": 1,
+    "make_jobs": 1,
+    "gpu": false,
+    "virtual_memory_limit_kib": 650000,
+    "smoke_start_load1": 4.14,
+    "smoke_start_available_mib": 46226,
+    "tool": "Verilator 5.018",
+    "commercial_lint_modules": 8,
+    "rom_lint_modules": 4,
+    "csr_offsets": 35,
+    "scripted_host_status": "HIL_BRINGUP_PASS",
+    "hil_vcs_pass": null,
+    "python_compile": "Python 3.8.8",
+    "python_sources": 251,
+    "bash_syntax": 49,
+    "tool_launch_intercepted_in_generator_test": true,
+    "synthesis_rerun": false,
+    "route_rerun": false
+  },
+  "images": {
+    "source": "docs/figures/",
+    "source_pin": "50fd06ac96985e5506636020cb09818c64f15545",
+    "cdn": "cdn.jsdelivr.net",
+    "verified_svg_files": 6,
+    "local_source_links": true
+  }
+}

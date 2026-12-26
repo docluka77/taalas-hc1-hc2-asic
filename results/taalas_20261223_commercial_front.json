@@ -34,7 +34,7 @@
     "completed_attempts_including_failures": 14,
     "unreaped_active_children": 0,
     "pause_events": 11,
-    "compute_host": "ICT gpu09",
+    "compute_host": "ICT",
     "max_eda_concurrency_observed": 1
   },
   "inputs": {

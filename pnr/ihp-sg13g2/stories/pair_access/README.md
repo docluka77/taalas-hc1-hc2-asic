@@ -18,7 +18,7 @@ The quoted arrival for each bank uses only its own clock group and
 includes the propagated clock, SRAM output arc, buffer and extracted
 interconnect to the boundary. These times cannot establish top-level WNS.
 
-## Measured on rgsver (node02)
+## Measured on rgsver
 
 OpenROAD v2.0-17598-ga008522d8 used one thread on CPU 62 with a 1,300 MiB
 container limit per trial. Every case used the same connectivity and trace.

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "host": "rgsver (node02)",
+  "host": "rgsver",
   "suite": "hc1_multidie4x8_depth1024",
   "verdict": "PASS",
   "seed": 7961,

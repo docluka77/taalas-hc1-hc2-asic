@@ -71,7 +71,7 @@ To guarantee that fabricated `Via-2` and `Metal-3` reticles are free of missing-
 
 ---
 
-## 4. Real HuggingFace LLM Compilation Benchmarks (`ict-eda-9`)
+## 4. Real HuggingFace LLM Compilation Benchmarks (`ICT`)
 
 All benchmarks were executed inside `$TAALAS_WORKSPACE` across real `.safetensors` checkpoints stored in `$HF_MODEL_CACHE` and full-scale `Llama-3.1-8B` layer tensors.
 
@@ -138,7 +138,7 @@ Every model compilation emits three hardware files ready for Verilator RTL simul
 2. **`compiler/generated/taalas_compiled_rom_<model>_hc1.hex`**: 2,048 rows $\times$ 512 bits (128 hex characters/line) HC1 Via-2 / Metal-3 physical ROM bitmap image.
 3. **`compiler/generated/taalas_compiled_rom_<model>_hc2.hex`**: 2,048 rows $\times$ 512 bits (128 hex characters/line) HC2 OCP MXFP4 (`E2M1` + `E8M0`) physical ROM bitmap image.
 
-All four generated `.sv` modules were verified on `ict-eda-9` using:
+All four generated `.sv` modules were verified on `ICT` using:
 ```bash
 verilator --lint-only -sv -Wall --top-module taalas_compiled_rom_<model> \
     rtl/taalas_via_mask_rom_macro.sv compiler/generated/taalas_compiled_rom_<model>.sv

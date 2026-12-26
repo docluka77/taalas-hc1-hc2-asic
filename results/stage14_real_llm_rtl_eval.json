@@ -413,8 +413,8 @@
     }
   },
   "generated_figures": [
-    "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/paper/figures/fig_stage14_llm_accuracy_efficiency.pdf",
-    "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/paper/figures/fig_stage14_llm_accuracy_efficiency.png",
-    "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/paper/figures/fig_stage14_llm_accuracy_efficiency.svg"
+    "paper/figures/fig_stage14_llm_accuracy_efficiency.pdf",
+    "paper/figures/fig_stage14_llm_accuracy_efficiency.png",
+    "paper/figures/fig_stage14_llm_accuracy_efficiency.svg"
   ]
 }

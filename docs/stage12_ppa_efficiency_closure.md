@@ -165,7 +165,7 @@ With Stage 12 operand isolation applied to `rtl_v3/taalas_3b6b_wired_mac_array.s
 ## 4. Formal Verification (`10/10 Q.E.D.`), Lint (`15/15` Clean) & UVM Regression (`107,441` Txns)
 
 ### 4.1 Verilator Strict Lint Closure (`15/15` Modules Clean)
-All 15 SystemVerilog modules in `rtl_v3/*.sv` passed `/usr/bin/verilator --lint-only -sv -Wall -Irtl_v3` on `ict-eda-9` with **`0` warnings and `0` errors** (`ALL_15_VERILATOR_LINT_CLEAN_CONFIRMED`).
+All 15 SystemVerilog modules in `rtl_v3/*.sv` passed `/usr/bin/verilator --lint-only -sv -Wall -Irtl_v3` on `ICT` with **`0` warnings and `0` errors** (`ALL_15_VERILATOR_LINT_CLEAN_CONFIRMED`).
 
 ### 4.2 Yosys Formal SAT Bounded Model Checking (`10/10 Q.E.D.`)
 Running `/usr/local/bin/yosys -s formal/prove_stage12_rtl_v3.ys` (`formal/stage12_yosys_formal_v3.log`) mathematically proved all inline assertions and all 8 Stage 10 adversarial bug-closure properties (`PROP_BUG001..008`) across 8 sequential BMC steps (`10/10 SAT proof finished - no model found: SUCCESS!`):
@@ -223,7 +223,7 @@ At the verified single-user decode throughput of **`16,850 tokens/sec/user`** ($
 
 ## 6. Stage 12 Verification & Deliverable Artifact Index
 
-- **Optimized RTL-v3 Source (`15/15` Modules)**: `rtl_v3/*.sv` (synced on `ict-eda-9` and local workspace)
+- **Optimized RTL-v3 Source (`15/15` Modules)**: `rtl_v3/*.sv` (synced on `ICT` and local workspace)
 - **Multi-PDK Gate-Level Netlists (`48/48` Netlists)**: `synth/netlists_v3/*_{asap7_7nm,nangate_45nm,sky130_130nm}_netlist.v`
 - **Multi-PDK Synthesis Driver**: [`scripts/run_stage12_v3_synth.py`](../scripts/run_stage12_v3_synth.py)
 - **Quantitative PPA & Verification JSON**: [`results/stage12_ppa_v3_verification.json`](../results/stage12_ppa_v3_verification.json)

@@ -3,11 +3,11 @@
 ## 1. Executive Summary
 In Stage 19 of the Taalas HC1/HC2 Autonomous Hardware Engineering Marathon, we executed a dual mathematical and adversarial sign-off across our entire SystemVerilog RTL codebase:
 1. **Part A — Formal Sequential Equivalence & Contract Verification (`rtl_v2` vs. `rtl_v3` across all 15 Core Modules `M01`..`M15`)**:
-   - Using Yosys 0.60 (`miter -equiv`, `equiv_make / equiv_simple / equiv_induct`, and retimed/PWL contract miters) across 16 parallel workers on `ict-eda-9`, we proved **15 / 15 (`100.0%`) sequential equivalence targets (`SEQ-EQ-M01` through `SEQ-EQ-M15`) `PROVEN_QED`** (`1,096,383` SAT variables, `3,130,026` CNF clauses, solved in `12.72 s` wall-clock time).
+   - Using Yosys 0.60 (`miter -equiv`, `equiv_make / equiv_simple / equiv_induct`, and retimed/PWL contract miters) across 16 parallel workers on `ICT`, we proved **15 / 15 (`100.0%`) sequential equivalence targets (`SEQ-EQ-M01` through `SEQ-EQ-M15`) `PROVEN_QED`** (`1,096,383` SAT variables, `3,130,026` CNF clauses, solved in `12.72 s` wall-clock time).
    - Mathematically certifies that the aggressive Stage 12 (`rtl_v3`) PPA optimizations — zero-weight/inactive-rank operand isolation (`M02`, `M04`, `M07`, `M08`, `M11`, `M14`), 4-level balanced binary tournament ArgMax tree (`M15`, `-75.93%` critical path), 2-cycle retimed Newton-Raphson `rsqrt` (`M10`, `-35.09%` critical path, `0` ULP difference), and 16-segment PWL reciprocal + time-shared Stage-2/Stage-3 multipliers (`M09`, `-95.79%` cells, `-86.81%` critical path, `<= 1` LSB bounded error) — preserve exact functional and protocol equivalence with `rtl_v2`.
 2. **Part B — Exhaustive 100-Mutant Hardware Mutation Testing Campaign (`MUT-001` through `MUT-100`)**:
    - Expanded our Stage 10 mutation suite (`40` mutants) by `2.5x` to **100 synthetic RTL mutants (`MUT-001`..`MUT-100`)** spanning **all 21 SystemVerilog RTL modules** (`M01`..`M15` in `rtl_v3/`, `taalas_hc1_32layer_reticle_top.sv` `M16`, `taalas_ecc_bist_scrubber.sv` `M18`, and `H1`..`H4` in `rtl_hc2/`) across 8 distinct fault classes.
-   - Achieved a **100 / 100 (`100.00%`) Mutation Kill Rate (`0` surviving mutants)** across `3,012,480+` SAT variables in `25.92 s` wall-clock time on `ict-eda-9`.
+   - Achieved a **100 / 100 (`100.00%`) Mutation Kill Rate (`0` surviving mutants)** across `3,012,480+` SAT variables in `25.92 s` wall-clock time on `ICT`.
 
 ---
 

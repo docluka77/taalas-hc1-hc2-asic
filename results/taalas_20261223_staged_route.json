@@ -1,6 +1,6 @@
 {
   "time": "2026-12-23T00:54:53+08:00",
-  "host": "rgsver/node02",
+  "host": "rgsver",
   "openroad": "v2.0-17598-ga008522d8",
   "platform": "predictive ASAP7 RVT",
   "orfs": "67451f6d240b9b2f66367c4e80b6fbc99d8d62b9",
@@ -304,7 +304,7 @@
   },
   "asap7_queue_snapshot": {
     "time": "2026-12-23T00:53:55+08:00",
-    "host": "node02",
+    "host": "rgsver",
     "pid": 60383,
     "pgid": 60383,
     "cpu": 49,
@@ -330,7 +330,7 @@
   "upstream_snapshot": {
     "time": "2026-12-23T00:53:36+08:00",
     "state": "waiting_upstream",
-    "host": "node02",
+    "host": "rgsver",
     "pid": 26887,
     "pgid": 26887,
     "stage": "floorplan01",

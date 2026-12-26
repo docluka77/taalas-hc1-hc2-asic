@@ -30,7 +30,7 @@ five inputs per 16-bit weight code. The ordinary weighted branch has its
 own 327,680 cases. The 74-step RMSNorm assertions and covers and the
 integer decomposition check also passed.
 
-The INT8 and INT10 complete-model runs on node02 used VCS X-2025.06-SP1,
+The INT8 and INT10 complete-model runs on rgsver used VCS X-2025.06-SP1,
 UVM 1.2, four rows and external SG13 functional SRAMs. Smoke, greedy,
 long and quality used seeds 8600 through 8603, respectively. Eight
 trace files matched the same fixed-point fixtures used before this
@@ -38,7 +38,7 @@ change. The long test is one 512-position sequence per width. The 1,536
 quality positions per width are separate requests. Totals count both
 widths, not unique prompts. No new floating-point accuracy claim is made.
 
-results.json records the paired traces. receipt.py audits the node02
+results.json records the paired traces. receipt.py audits the rgsver
 experiment layout. It expects opt14/build{8,10}/CASE with sim.log and
 events.txt, stressout, digits1, tb_flash_reuse, tb_mac_groups, dc14a,
 fm2out and the two proof logs tp2run.log and tmore.log. The prior

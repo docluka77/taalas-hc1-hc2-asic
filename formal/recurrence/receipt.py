@@ -36,7 +36,7 @@ fm=log('fm2out/fm.log')
 require('Verification SUCCEEDED' in fm and '342 Passing compare points' in fm and
         'FM_RESULT 1' in fm.splitlines(),'Formality compare')
 print(json.dumps(dict(parent='207f86b0c16caaa40f96d41f96cd3be45bc00ad8',
-    host='node02',vcs='X-2025.06-SP1',totals=totals,suites=data['suites'],
+    host='rgsver',vcs='X-2025.06-SP1',totals=totals,suites=data['suites'],
     inputs={s:sha(repo/s) for s in files},
     norm_dc='X-2025.06-SP4 lsi_10k.db',norm_fm='X-2025.06',norm_points=342,
     norm_mapped_sha256=sha(root/'dc14a/norm_mapped.v'),

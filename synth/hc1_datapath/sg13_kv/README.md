@@ -140,7 +140,7 @@ that mapped Verilog, set `KV_TOP=taalas_hc1_32layer_reticle_top`, and use
 `KV_FLOORPLAN_ONLY=1` to stop at the retained-macro floorplan.
 
 The rgsver run is under
-`/home/heyiran/docluka77-chip-verification/runs/kv_sg13`.
+`${TAALAS_RUNS}/kv_sg13`.
 `real_tops/results.tsv`, `retimed_ded/results.tsv` and
 `boundary_final/results.tsv` index the VCS logs. `sta_8users`,
 `sta_64users` and `sta_direct_{8,64}` contain mapping and STA reports.
@@ -174,7 +174,7 @@ ends in the first Flash scoring stage. The SRAM read arc itself reaches
 multi-corner timing target open.
 
 The rgsver evidence is under
-`/home/heyiran/docluka77-chip-verification/runs/kv_sg13_close`.
+`${TAALAS_RUNS}/kv_sg13_close`.
 `rt_top/run.log`, `detail/run.log` and `extracted/run.log` report routing,
 detailed DRC and extracted timing. `detail/routed.odb` and
 `extracted/routed.spef` contain the routed checkpoint and parasitics.
@@ -274,7 +274,7 @@ cell PVTs produce the following worst slacks.
 | SS | +2.7672 | +0.0778 |
 | FF | +13.2764 | +0.0353 |
 
-The rgsver run is `/home/heyiran/docluka77-chip-verification/runs/kv_sg13_20ns`.
+The rgsver run is `${TAALAS_RUNS}/kv_sg13_20ns`.
 `score_slice_receipt.json` records the constrained SRAM and end-to-end
 timing groups. The detailed route and SPEF are in `guarded_detail` and
 `guarded_extract`. The retimed ECC key-to-dot and dot-to-score paths

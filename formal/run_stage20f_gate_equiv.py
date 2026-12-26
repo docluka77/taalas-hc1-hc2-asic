@@ -19,7 +19,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 RTL_V3_DIR = ROOT_DIR / "rtl_v3"
 RTL_HC2_DIR = ROOT_DIR / "rtl_hc2"
 RESULTS_DIR = ROOT_DIR / "results"
-YOSYS_BIN = "/usr/local/bin/yosys" if os.path.exists("/usr/local/bin/yosys") else "yosys"
+YOSYS_BIN = os.path.expanduser(os.environ.get("YOSYS", "yosys"))
+if os.path.dirname(YOSYS_BIN):
+    YOSYS_BIN = os.path.abspath(YOSYS_BIN)
 
 MODULES = [
     {

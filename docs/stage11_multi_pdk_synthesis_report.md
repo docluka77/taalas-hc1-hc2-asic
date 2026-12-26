@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary & Physical Synthesis Methodology
 
-In Stage 11, all **15 synthesizable SystemVerilog RTL modules** of the **Taalas HC1 / HC2 Hardwired LLM Inference Processor** (`M01`–`M15`) plus a cycle-accurate iso-throughput **Conventional INT8 Booth Multiplier + Weight Buffer MAC Baseline** (`synth/baseline_fp16_int8_mac_array.sv`, `M02_BASE`) were synthesized to gate-level standard-cell netlists and analyzed with Liberty Static Timing Analysis (STA) on `ict-eda-9` using **Yosys 0.60 (`git sha1 5bafeb77d`)** and **yosys-abc** across three open-source Process Design Kits (PDKs):
+In Stage 11, all **15 synthesizable SystemVerilog RTL modules** of the **Taalas HC1 / HC2 Hardwired LLM Inference Processor** (`M01`–`M15`) plus a cycle-accurate iso-throughput **Conventional INT8 Booth Multiplier + Weight Buffer MAC Baseline** (`synth/baseline_fp16_int8_mac_array.sv`, `M02_BASE`) were synthesized to gate-level standard-cell netlists and analyzed with Liberty Static Timing Analysis (STA) on `ICT` using **Yosys 0.60 (`git sha1 5bafeb77d`)** and **yosys-abc** across three open-source Process Design Kits (PDKs):
 
 1. **ASAP7 7nm Predictive FinFET (`asap7_rvt_ff.lib`, scaled to TSMC N6 6nm):**
    - Operating voltage $V_{DD} = 0.70\text{ V}$, nominal target clock $f_{\text{nom}} = 1.25\text{ GHz}$ ($T_{\text{clk}} = 800.0\text{ ps}$), turbo target clock $f_{\text{turbo}} = 1.40\text{ GHz}$ ($T_{\text{clk}} = 714.29\text{ ps}$).
@@ -12,7 +12,7 @@ In Stage 11, all **15 synthesizable SystemVerilog RTL modules** of the **Taalas 
 3. **SkyWater Sky130 130nm High-Density (`sky130_fd_sc_hd__tt_025C_1v80.lib`):**
    - Operating voltage $V_{DD} = 1.80\text{ V}$, nominal target clock $f_{\text{nom}} = 250\text{ MHz}$ ($T_{\text{clk}} = 4000.0\text{ ps}$), turbo target clock $f_{\text{turbo}} = 300\text{ MHz}$ ($T_{\text{clk}} = 3333.3\text{ ps}$).
 
-### Key Quantitative Highlights from Real Gate-Level Synthesis (`ict-eda-9`)
+### Key Quantitative Highlights from Real Gate-Level Synthesis (`ICT`)
 
 - **Taalas Multiplierless 3b/6b CSD Wired MAC (`taalas_3b6b_wired_mac_array`) vs. Conventional INT8 Booth Multiplier + SRAM Weight Buffer Baseline (`baseline_fp16_int8_mac_array`):**
   - Across all 3 PDKs (`1,024 MACs/cycle`, `VEC_LEN=64, OUT_CHANNELS=16`), Taalas's multiplierless 3-bit Canonical-Signed-Digit (CSD) shift-add datapath with 4-lane 6-bit sparse outlier correction eliminates **100% of Booth multiplier trees** and **100% of local SRAM weight-holding flip-flop buffers**:

@@ -4,7 +4,7 @@
 Stage 14: End-to-End Real Pretrained LLM Inference & Runtime LoRA Adaptation
 on Verilated `rtl_v3` SystemVerilog Hardware
 ============================================================================
-Executes hardware-in-the-loop LLM evaluation on `ict-eda-9` combining:
+Executes hardware-in-the-loop LLM evaluation on `ICT` combining:
   1. Real HuggingFace LLM Checkpoints (`SmolLM2-135M`, `Qwen2.5-Coder-0.5B`,
      `Qwen2.5-Coder-7B-Instruct`) + architectural scaling to `Llama-3.1-8B`
      and `DeepSeek-R1-671B` (30-Chip Multi-Die Pipeline).
@@ -1007,22 +1007,27 @@ def main() -> None:
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     real_tile_collector: List[Tuple[str, torch.Tensor, torch.Tensor]] = []
 
+    # An explicit model root is resolved before any changes to the working directory.
+    default_root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
+    model_root = os.path.abspath(os.path.expanduser(os.environ.get("TAALAS_MODEL_ROOT", default_root)))
+    if "TAALAS_MODEL_ROOT" in os.environ and not os.path.isdir(model_root):
+        raise FileNotFoundError("TAALAS_MODEL_ROOT must name a model directory")
     smol_res = evaluate_hf_model_five_modes(
         "HuggingFaceTB/SmolLM2-135M",
         "smollm2_135m",
-        "/nfs/share/home/chenpei/hyr/models/official/HuggingFaceTB__SmolLM2-135M",
+        os.path.join(model_root, "official/HuggingFaceTB__SmolLM2-135M"),
         real_tile_collector,
         quant_layers=1,
     )
     qwen05_res = evaluate_hf_model_five_modes(
         "Qwen/Qwen2.5-Coder-0.5B",
         "qwen25_coder_05b",
-        "/nfs/share/home/chenpei/hyr/models/official/Qwen__Qwen2.5-Coder-0.5B",
+        os.path.join(model_root, "official/Qwen__Qwen2.5-Coder-0.5B"),
         real_tile_collector,
         quant_layers=1,
     )
     qwen7b_res = evaluate_qwen7b_and_frontier_scaling(
-        "/nfs/share/home/chenpei/hyr/models/qwen2.5-coder-7b-instruct/model-00001-of-00004.safetensors",
+        os.path.join(model_root, "qwen2.5-coder-7b-instruct/model-00001-of-00004.safetensors"),
         real_tile_collector,
     )
 
@@ -1045,7 +1050,7 @@ def main() -> None:
     }
 
     fig_paths = generate_stage14_figures(base_dir, summary)
-    summary["generated_figures"] = fig_paths
+    summary["generated_figures"] = [os.path.relpath(p, base_dir) for p in fig_paths]
 
     out_json = os.path.join(base_dir, "results", "stage14_real_llm_rtl_eval.json")
     os.makedirs(os.path.dirname(out_json), exist_ok=True)

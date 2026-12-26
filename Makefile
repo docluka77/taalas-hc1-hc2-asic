@@ -6,6 +6,7 @@
 PYTHON       ?= python3
 VERILATOR    ?= verilator
 YOSYS        ?= yosys
+export YOSYS
 PDFLATEX     ?= pdflatex
 UVM_HOME     ?= $(HOME)/uvm-core-2020.3.1
 

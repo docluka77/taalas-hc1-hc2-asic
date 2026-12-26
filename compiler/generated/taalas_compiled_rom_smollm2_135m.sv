@@ -15,7 +15,7 @@ module taalas_compiled_rom_smollm2_135m #(
     parameter int    NUM_BANKS     = 8,
     parameter int    ROWS          = 256,
     parameter int    COLS          = 512,
-    parameter string ROM_INIT_FILE = "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/compiler/generated/taalas_compiled_rom_smollm2_135m_hc1.hex"
+    parameter string ROM_INIT_FILE = "compiler/generated/taalas_compiled_rom_smollm2_135m_hc1.hex"
 ) (
     input  logic                          clk,
     input  logic                          rst_n,

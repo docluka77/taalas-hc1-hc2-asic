@@ -133,7 +133,7 @@ continued from fanout to batch2. Use `run.sh 10 audit_power batch2` to
 check VDD and VSS connectivity and dump the same signal pins. A power
 connectivity check does not measure IR drop or electromigration.
 
-On node02 the placement experiments used two disjoint sets of three
+On rgsver the placement experiments used two disjoint sets of three
 logical CPUs with nested library threads limited to one. OpenROAD was
 v2.0-17598-ga008522d8. No RTL changed. Both archived INT8 and INT10
 model replays were rechecked against the previous event streams, with

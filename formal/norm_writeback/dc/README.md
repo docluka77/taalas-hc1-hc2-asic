@@ -11,7 +11,7 @@ saturation, lane and validity. It does not model the memory, reciprocal
 generator, scheduling state machine or vector register file. Those are
 exercised by the complete Stories runs.
 
-On node02, DC X-2025.06-SP4 mapped this cut with lsi_10k.db. Direct
+On rgsver, DC X-2025.06-SP4 mapped this cut with lsi_10k.db. Direct
 SG13 Liberty import was unavailable in that DC environment. The 20 ns
 constraint produced -56.51 ns setup in this example library. It should
 not be used for SG13 timing or silicon area. Formality X-2025.06 read

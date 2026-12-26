@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "branch": "rgsver/token-ring-wrap",
-  "host": "rgsver (node02)",
+  "host": "rgsver",
   "pdk": {
     "name": "Open ASAP7 7nm FinFET RVT (7.5-track)",
     "source": "The-OpenROAD-Project/OpenROAD-flow-scripts (flow/platforms/asap7)",

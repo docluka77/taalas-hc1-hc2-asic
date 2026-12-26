@@ -11,7 +11,7 @@
     "MBIST_NUM_BANKS": 4,
     "MBIST_ADDR_W": 12
   },
-  "host": "ICT gpu09",
+  "host": "ICT",
   "allocation": {
     "online": 384,
     "affinity": [

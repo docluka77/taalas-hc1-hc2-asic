@@ -257,7 +257,7 @@
   "pdk_configs": {
     "asap7_7nm": {
       "name": "ASAP7 7nm FinFET (Scaled to TSMC N6 6nm)",
-      "lib_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/lib/asap7_rvt_ff.lib",
+      "lib_path": "synth/lib/asap7_rvt_ff.lib",
       "node_nm": 7,
       "vdd_v": 0.7,
       "target_freq_mhz": 1250.0,
@@ -275,7 +275,7 @@
     },
     "nangate_45nm": {
       "name": "Nangate 45nm Open Cell Library",
-      "lib_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/lib/NangateOpenCellLibrary_typical.lib",
+      "lib_path": "synth/lib/NangateOpenCellLibrary_typical.lib",
       "node_nm": 45,
       "vdd_v": 1.1,
       "target_freq_mhz": 625.0,
@@ -293,7 +293,7 @@
     },
     "sky130_130nm": {
       "name": "SkyWater Sky130 130nm High-Density",
-      "lib_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
+      "lib_path": "synth/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
       "node_nm": 130,
       "vdd_v": 1.8,
       "target_freq_mhz": 250.0,
@@ -347,7 +347,7 @@
       "dynamic_power_mw": 0.4934,
       "leakage_power_mw": 0.1303,
       "total_power_mw": 0.6237,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_via_mask_rom_macro_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_via_mask_rom_macro_asap7_7nm_netlist.v",
       "runtime_sec": 1.74,
       "returncode": 0
     },
@@ -387,7 +387,7 @@
       "dynamic_power_mw": 3.4952,
       "leakage_power_mw": 0.7321,
       "total_power_mw": 4.2273,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_3b6b_wired_mac_array_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_3b6b_wired_mac_array_asap7_7nm_netlist.v",
       "runtime_sec": 18.09,
       "returncode": 0
     },
@@ -427,7 +427,7 @@
       "dynamic_power_mw": 20.5842,
       "leakage_power_mw": 1.4711,
       "total_power_mw": 22.0553,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/baseline_fp16_int8_mac_array_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/baseline_fp16_int8_mac_array_asap7_7nm_netlist.v",
       "runtime_sec": 17.74,
       "returncode": 0
     },
@@ -467,7 +467,7 @@
       "dynamic_power_mw": 0.6066,
       "leakage_power_mw": 0.1084,
       "total_power_mw": 0.715,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_mxfp4_hc2_mac_lane_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_mxfp4_hc2_mac_lane_asap7_7nm_netlist.v",
       "runtime_sec": 5.86,
       "returncode": 0
     },
@@ -507,7 +507,7 @@
       "dynamic_power_mw": 1.6121,
       "leakage_power_mw": 0.272,
       "total_power_mw": 1.8841,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_group_dequant_scale_unit_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_group_dequant_scale_unit_asap7_7nm_netlist.v",
       "runtime_sec": 15.86,
       "returncode": 0
     },
@@ -547,7 +547,7 @@
       "dynamic_power_mw": 1.112,
       "leakage_power_mw": 0.2413,
       "total_power_mw": 1.3533,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_sram_6t_banked_macro_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_sram_6t_banked_macro_asap7_7nm_netlist.v",
       "runtime_sec": 6.84,
       "returncode": 0
     },
@@ -587,7 +587,7 @@
       "dynamic_power_mw": 2.3037,
       "leakage_power_mw": 0.4373,
       "total_power_mw": 2.741,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_kv_cache_manager_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_kv_cache_manager_asap7_7nm_netlist.v",
       "runtime_sec": 7.3,
       "returncode": 0
     },
@@ -627,7 +627,7 @@
       "dynamic_power_mw": 6.8152,
       "leakage_power_mw": 1.656,
       "total_power_mw": 8.4712,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_lora_sram_overlay_engine_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_lora_sram_overlay_engine_asap7_7nm_netlist.v",
       "runtime_sec": 34.88,
       "returncode": 0
     },
@@ -667,7 +667,7 @@
       "dynamic_power_mw": 1.3784,
       "leakage_power_mw": 0.2326,
       "total_power_mw": 1.611,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_rope_cordic_unit_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_rope_cordic_unit_asap7_7nm_netlist.v",
       "runtime_sec": 22.46,
       "returncode": 0
     },
@@ -707,7 +707,7 @@
       "dynamic_power_mw": 1.0836,
       "leakage_power_mw": 0.1732,
       "total_power_mw": 1.2568,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_flash_decode_attention_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_flash_decode_attention_asap7_7nm_netlist.v",
       "runtime_sec": 7.61,
       "returncode": 0
     },
@@ -747,7 +747,7 @@
       "dynamic_power_mw": 0.8491,
       "leakage_power_mw": 0.1664,
       "total_power_mw": 1.0155,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_rmsnorm_engine_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_rmsnorm_engine_asap7_7nm_netlist.v",
       "runtime_sec": 19.63,
       "returncode": 0
     },
@@ -787,7 +787,7 @@
       "dynamic_power_mw": 0.9011,
       "leakage_power_mw": 0.1479,
       "total_power_mw": 1.049,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_swiglu_ffn_pipe_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_swiglu_ffn_pipe_asap7_7nm_netlist.v",
       "runtime_sec": 15.37,
       "returncode": 0
     },
@@ -827,7 +827,7 @@
       "dynamic_power_mw": 0.0928,
       "leakage_power_mw": 0.0201,
       "total_power_mw": 0.1129,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_token_pipe_noc_router_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_token_pipe_noc_router_asap7_7nm_netlist.v",
       "runtime_sec": 2.56,
       "returncode": 0
     },
@@ -867,7 +867,7 @@
       "dynamic_power_mw": 0.058,
       "leakage_power_mw": 0.0176,
       "total_power_mw": 0.0756,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_pcie_csr_ctrl_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_pcie_csr_ctrl_asap7_7nm_netlist.v",
       "runtime_sec": 3.55,
       "returncode": 0
     },
@@ -907,7 +907,7 @@
       "dynamic_power_mw": 23.1956,
       "leakage_power_mw": 4.7791,
       "total_power_mw": 27.9747,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_hc1_layer_tile_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_hc1_layer_tile_asap7_7nm_netlist.v",
       "runtime_sec": 40.68,
       "returncode": 0,
       "top_glue_delay_ps": 147.83
@@ -948,7 +948,7 @@
       "dynamic_power_mw": 100.1084,
       "leakage_power_mw": 20.5215,
       "total_power_mw": 120.6299,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_hc1_chip_top_asap7_7nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_hc1_chip_top_asap7_7nm_netlist.v",
       "runtime_sec": 12.26,
       "returncode": 0,
       "top_glue_delay_ps": 189.83
@@ -989,7 +989,7 @@
       "dynamic_power_mw": 0.5659,
       "leakage_power_mw": 0.3117,
       "total_power_mw": 0.8776,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_via_mask_rom_macro_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_via_mask_rom_macro_nangate_45nm_netlist.v",
       "runtime_sec": 0.56,
       "returncode": 0
     },
@@ -1029,7 +1029,7 @@
       "dynamic_power_mw": 4.0629,
       "leakage_power_mw": 1.7746,
       "total_power_mw": 5.8375,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_3b6b_wired_mac_array_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_3b6b_wired_mac_array_nangate_45nm_netlist.v",
       "runtime_sec": 16.65,
       "returncode": 0
     },
@@ -1069,7 +1069,7 @@
       "dynamic_power_mw": 23.3719,
       "leakage_power_mw": 3.4829,
       "total_power_mw": 26.8548,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/baseline_fp16_int8_mac_array_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/baseline_fp16_int8_mac_array_nangate_45nm_netlist.v",
       "runtime_sec": 15.62,
       "returncode": 0
     },
@@ -1109,7 +1109,7 @@
       "dynamic_power_mw": 0.7089,
       "leakage_power_mw": 0.2641,
       "total_power_mw": 0.973,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_mxfp4_hc2_mac_lane_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_mxfp4_hc2_mac_lane_nangate_45nm_netlist.v",
       "runtime_sec": 4.75,
       "returncode": 0
     },
@@ -1149,7 +1149,7 @@
       "dynamic_power_mw": 1.8758,
       "leakage_power_mw": 0.66,
       "total_power_mw": 2.5358,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_group_dequant_scale_unit_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_group_dequant_scale_unit_nangate_45nm_netlist.v",
       "runtime_sec": 14.23,
       "returncode": 0
     },
@@ -1189,7 +1189,7 @@
       "dynamic_power_mw": 1.206,
       "leakage_power_mw": 0.5456,
       "total_power_mw": 1.7516,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_sram_6t_banked_macro_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_sram_6t_banked_macro_nangate_45nm_netlist.v",
       "runtime_sec": 5.91,
       "returncode": 0
     },
@@ -1229,7 +1229,7 @@
       "dynamic_power_mw": 2.5382,
       "leakage_power_mw": 1.0047,
       "total_power_mw": 3.5429,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_kv_cache_manager_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_kv_cache_manager_nangate_45nm_netlist.v",
       "runtime_sec": 6.23,
       "returncode": 0
     },
@@ -1269,7 +1269,7 @@
       "dynamic_power_mw": 8.028,
       "leakage_power_mw": 4.0675,
       "total_power_mw": 12.0955,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_lora_sram_overlay_engine_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_lora_sram_overlay_engine_nangate_45nm_netlist.v",
       "runtime_sec": 34.29,
       "returncode": 0
     },
@@ -1309,7 +1309,7 @@
       "dynamic_power_mw": 1.7738,
       "leakage_power_mw": 0.6241,
       "total_power_mw": 2.3979,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_rope_cordic_unit_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_rope_cordic_unit_nangate_45nm_netlist.v",
       "runtime_sec": 24.12,
       "returncode": 0
     },
@@ -1349,7 +1349,7 @@
       "dynamic_power_mw": 1.4715,
       "leakage_power_mw": 0.4905,
       "total_power_mw": 1.962,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_flash_decode_attention_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_flash_decode_attention_nangate_45nm_netlist.v",
       "runtime_sec": 11.99,
       "returncode": 0
     },
@@ -1389,7 +1389,7 @@
       "dynamic_power_mw": 0.969,
       "leakage_power_mw": 0.3959,
       "total_power_mw": 1.3649,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_rmsnorm_engine_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_rmsnorm_engine_nangate_45nm_netlist.v",
       "runtime_sec": 19.8,
       "returncode": 0
     },
@@ -1429,7 +1429,7 @@
       "dynamic_power_mw": 1.0617,
       "leakage_power_mw": 0.3635,
       "total_power_mw": 1.4252,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_swiglu_ffn_pipe_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_swiglu_ffn_pipe_nangate_45nm_netlist.v",
       "runtime_sec": 13.38,
       "returncode": 0
     },
@@ -1469,7 +1469,7 @@
       "dynamic_power_mw": 0.103,
       "leakage_power_mw": 0.0466,
       "total_power_mw": 0.1496,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_token_pipe_noc_router_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_token_pipe_noc_router_nangate_45nm_netlist.v",
       "runtime_sec": 1.34,
       "returncode": 0
     },
@@ -1509,7 +1509,7 @@
       "dynamic_power_mw": 0.0653,
       "leakage_power_mw": 0.0413,
       "total_power_mw": 0.1066,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_pcie_csr_ctrl_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_pcie_csr_ctrl_nangate_45nm_netlist.v",
       "runtime_sec": 1.36,
       "returncode": 0
     },
@@ -1549,7 +1549,7 @@
       "dynamic_power_mw": 26.9975,
       "leakage_power_mw": 11.5833,
       "total_power_mw": 38.5808,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_hc1_layer_tile_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_hc1_layer_tile_nangate_45nm_netlist.v",
       "runtime_sec": 39.61,
       "returncode": 0,
       "top_glue_delay_ps": 314.85
@@ -1590,7 +1590,7 @@
       "dynamic_power_mw": 115.7158,
       "leakage_power_mw": 49.4333,
       "total_power_mw": 165.1491,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_hc1_chip_top_nangate_45nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_hc1_chip_top_nangate_45nm_netlist.v",
       "runtime_sec": 11.29,
       "returncode": 0,
       "top_glue_delay_ps": 399.16
@@ -1631,7 +1631,7 @@
       "dynamic_power_mw": 0.5393,
       "leakage_power_mw": 0.2141,
       "total_power_mw": 0.7534,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_via_mask_rom_macro_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_via_mask_rom_macro_sky130_130nm_netlist.v",
       "runtime_sec": 0.73,
       "returncode": 0
     },
@@ -1671,7 +1671,7 @@
       "dynamic_power_mw": 3.1441,
       "leakage_power_mw": 0.9899,
       "total_power_mw": 4.134,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_3b6b_wired_mac_array_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_3b6b_wired_mac_array_sky130_130nm_netlist.v",
       "runtime_sec": 18.5,
       "returncode": 0
     },
@@ -1711,7 +1711,7 @@
       "dynamic_power_mw": 18.3945,
       "leakage_power_mw": 1.9759,
       "total_power_mw": 20.3704,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/baseline_fp16_int8_mac_array_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/baseline_fp16_int8_mac_array_sky130_130nm_netlist.v",
       "runtime_sec": 16.37,
       "returncode": 0
     },
@@ -1751,7 +1751,7 @@
       "dynamic_power_mw": 0.5624,
       "leakage_power_mw": 0.151,
       "total_power_mw": 0.7134,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_mxfp4_hc2_mac_lane_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_mxfp4_hc2_mac_lane_sky130_130nm_netlist.v",
       "runtime_sec": 5.25,
       "returncode": 0
     },
@@ -1791,7 +1791,7 @@
       "dynamic_power_mw": 1.4416,
       "leakage_power_mw": 0.3656,
       "total_power_mw": 1.8072,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_group_dequant_scale_unit_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_group_dequant_scale_unit_sky130_130nm_netlist.v",
       "runtime_sec": 15.82,
       "returncode": 0
     },
@@ -1831,7 +1831,7 @@
       "dynamic_power_mw": 1.1446,
       "leakage_power_mw": 0.3732,
       "total_power_mw": 1.5178,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_sram_6t_banked_macro_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_sram_6t_banked_macro_sky130_130nm_netlist.v",
       "runtime_sec": 5.14,
       "returncode": 0
     },
@@ -1871,7 +1871,7 @@
       "dynamic_power_mw": 2.1192,
       "leakage_power_mw": 0.6047,
       "total_power_mw": 2.7239,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_kv_cache_manager_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_kv_cache_manager_sky130_130nm_netlist.v",
       "runtime_sec": 5.74,
       "returncode": 0
     },
@@ -1911,7 +1911,7 @@
       "dynamic_power_mw": 6.1578,
       "leakage_power_mw": 2.249,
       "total_power_mw": 8.4068,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_lora_sram_overlay_engine_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_lora_sram_overlay_engine_sky130_130nm_netlist.v",
       "runtime_sec": 37.46,
       "returncode": 0
     },
@@ -1951,7 +1951,7 @@
       "dynamic_power_mw": 1.2878,
       "leakage_power_mw": 0.3266,
       "total_power_mw": 1.6144,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_rope_cordic_unit_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_rope_cordic_unit_sky130_130nm_netlist.v",
       "runtime_sec": 22.3,
       "returncode": 0
     },
@@ -1991,7 +1991,7 @@
       "dynamic_power_mw": 0.9755,
       "leakage_power_mw": 0.2344,
       "total_power_mw": 1.2099,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_flash_decode_attention_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_flash_decode_attention_sky130_130nm_netlist.v",
       "runtime_sec": 6.83,
       "returncode": 0
     },
@@ -2031,7 +2031,7 @@
       "dynamic_power_mw": 0.7481,
       "leakage_power_mw": 0.2204,
       "total_power_mw": 0.9685,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_rmsnorm_engine_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_rmsnorm_engine_sky130_130nm_netlist.v",
       "runtime_sec": 18.7,
       "returncode": 0
     },
@@ -2071,7 +2071,7 @@
       "dynamic_power_mw": 0.8215,
       "leakage_power_mw": 0.2027,
       "total_power_mw": 1.0242,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_swiglu_ffn_pipe_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_swiglu_ffn_pipe_sky130_130nm_netlist.v",
       "runtime_sec": 15.17,
       "returncode": 0
     },
@@ -2111,7 +2111,7 @@
       "dynamic_power_mw": 0.0781,
       "leakage_power_mw": 0.0255,
       "total_power_mw": 0.1036,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_token_pipe_noc_router_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_token_pipe_noc_router_sky130_130nm_netlist.v",
       "runtime_sec": 1.53,
       "returncode": 0
     },
@@ -2151,7 +2151,7 @@
       "dynamic_power_mw": 0.0498,
       "leakage_power_mw": 0.0227,
       "total_power_mw": 0.0725,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_pcie_csr_ctrl_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_pcie_csr_ctrl_sky130_130nm_netlist.v",
       "runtime_sec": 1.66,
       "returncode": 0
     },
@@ -2191,7 +2191,7 @@
       "dynamic_power_mw": 21.3495,
       "leakage_power_mw": 6.615,
       "total_power_mw": 27.9645,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_hc1_layer_tile_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_hc1_layer_tile_sky130_130nm_netlist.v",
       "runtime_sec": 36.48,
       "returncode": 0,
       "top_glue_delay_ps": 758.46
@@ -2232,7 +2232,7 @@
       "dynamic_power_mw": 92.6606,
       "leakage_power_mw": 28.5566,
       "total_power_mw": 121.2172,
-      "netlist_path": "/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/synth/netlists_v3/taalas_hc1_chip_top_sky130_130nm_netlist.v",
+      "netlist_path": "synth/netlists_v3/taalas_hc1_chip_top_sky130_130nm_netlist.v",
       "runtime_sec": 11.39,
       "returncode": 0,
       "top_glue_delay_ps": 1159.14

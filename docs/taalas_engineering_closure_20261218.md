@@ -1,7 +1,7 @@
 # Taalas HC1 / HC2 ASIC Engineering Verification, Architecture Audit & Physical Closure Report (2026-12-18)
 
 **Branch**: `rgsver/token-ring-wrap` (baseline handoff commit `0860bc813cacf28cb26cbb725e47e8972d96c286`)
-**Compute Host**: `rgsver` (`node02`) — Synopsys VCS `X-2025.06-SP1` + UVM 1.2, Formality `X-2025.06`, Yosys `0.53+81` + `bitwuzla`, OpenROAD `v2.0-17598`, OpenSTA `2.6.0`, OpenRCX (`IHP_rcx_patterns.rules`), IHP SG13G2 130nm PDK.
+**Compute Host**: `rgsver` — Synopsys VCS `X-2025.06-SP1` + UVM 1.2, Formality `X-2025.06`, Yosys `0.53+81` + `bitwuzla`, OpenROAD `v2.0-17598`, OpenSTA `2.6.0`, OpenRCX (`IHP_rcx_patterns.rules`), IHP SG13G2 130nm PDK.
 
 ---
 
@@ -9,7 +9,7 @@
 
 Before making any RTL or physical modification, the live server state was audited against GitHub `rgsver/token-ring-wrap`:
 
-- **Stale server checkout**: `/home/heyiran/docluka77-chip-verification/taalas-hc1-hc2-asic` remained at commit `8b1c720` and was left untouched (zero edits to server Git/GitHub configuration).
+- **Stale server checkout**: `${TAALAS_WORKSPACE}/taalas-hc1-hc2-asic` remained at commit `8b1c720` and was left untouched (zero edits to server Git/GitHub configuration).
 - **Latest RTL alignment**: Active experiment tree `$R/rope/taalas/rtl_v3/` (`taalas_stories260k_top.sv`, `taalas_flash_decode_attention.sv`, `taalas_stories_sram.sv`) matched GitHub commit `0860bc81` byte-for-byte (`SHA-256` recorded in `results/taalas_20261218_stories260k_int8_int10.json`).
 - **Active physical checkpoints protected**: Legacy paused DRT runs (`PID 29899` `eco/pd`, `PID 41904` `balance`) were kept untouched in `Tsl`, while the active parent candidate `T6 shift320/pd` (`PID 17830`, nine-buffer split parent, 320 nm four-site macro shift) was unblocked from false peer starvation (`grid20/watch` counting lightweight `simv` jobs as heavy OpenROAD peers) using an isolated memory/load-aware watchdog (`t6_guard`).
 

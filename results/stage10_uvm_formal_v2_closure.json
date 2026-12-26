@@ -6,7 +6,7 @@
   "timestamp": "2026-11-06T03:00:00+08:00",
   "lint_verification": {
     "tool_verilator_4": "/usr/bin/verilator --lint-only -sv -Wall -Irtl_v2",
-    "tool_verilator_5": "/nfs/share/home/chenpei/verisegue_agent_v0/agent_v26/runs/uvm_gate0_20261104_221700/toolchain/verilator-5.054/bin/verilator --lint-only -sv -Wall -Irtl_v2",
+    "tool_verilator_5": "${VERILATOR_5_054} --lint-only -sv -Wall -Irtl_v2",
     "modules_checked": 15,
     "errors": 0,
     "warnings": 0,
@@ -211,7 +211,7 @@
 
   "verification_environments_v2": {
     "cpp_ieee1800_2_uvm_v2": {
-      "simulator": "Verilator 4.038 (Ubuntu 22.04 LTS on ict-eda-9)",
+      "simulator": "Verilator 4.038 (Ubuntu 22.04 LTS on ICT)",
       "binary": "obj_dir_uvm_v2/Vtaalas_uvm_all_modules_top_v2",
       "log_file": "uvm_tb/stage10_cpp_uvm_v2.log",
       "total_cycles": 527843,
@@ -226,7 +226,7 @@
       "adversarial_bugs_found": 0
     },
     "native_sv_accellera_uvm_2020_3_1_v2": {
-      "simulator": "Verilator 5.054-devel (--binary --timing +incdir+/nfs/share/home/chenpei/hyr/tools/uvm-2020.3.1/src)",
+      "simulator": "Verilator 5.054-devel (--binary --timing +incdir+${UVM_HOME}/src)",
       "binary": "obj_dir_sv_uvm_v2/sim_sv_uvm_taalas_v2",
       "log_file": "uvm_tb/stage10_sv_uvm_v2.log",
       "simulation_time_ps": 5600000,

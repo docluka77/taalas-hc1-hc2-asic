@@ -2,9 +2,9 @@
 set -e
 cd "$(dirname "$0")/.."
 
-OBJ_DIR="/tmp/taalas_stage5_obj"
-rm -rf "$OBJ_DIR"
-mkdir -p "$OBJ_DIR" results
+mkdir -p .build results
+OBJ_DIR=$(mktemp -d "$PWD/.build/stage5.XXXXXXXX")
+trap 'rm -rf -- "$OBJ_DIR"' EXIT
 
 for mod in taalas_rope_cordic_unit taalas_flash_decode_attention taalas_rmsnorm_engine taalas_swiglu_ffn_pipe; do
     verilator -cc -sv "rtl/${mod}.sv" --Mdir "$OBJ_DIR" --prefix "V${mod}" -CFLAGS "-O2 -std=c++17"

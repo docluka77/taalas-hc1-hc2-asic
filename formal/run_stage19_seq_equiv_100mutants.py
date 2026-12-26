@@ -29,7 +29,9 @@ RESULTS_DIR = ROOT_DIR / "results"
 DOCS_DIR = ROOT_DIR / "docs"
 TMP_MUT_DIR = FORMAL_DIR / "tmp_stage19_mutants"
 
-YOSYS_BIN = "/usr/local/bin/yosys" if os.path.exists("/usr/local/bin/yosys") else "yosys"
+YOSYS_BIN = os.path.expanduser(os.environ.get("YOSYS", "yosys"))
+if os.path.dirname(YOSYS_BIN):
+    YOSYS_BIN = os.path.abspath(YOSYS_BIN)
 
 # =============================================================================
 # PART A: 15-Module Sequential Equivalence Miter Specifications (rtl_v2 vs rtl_v3)

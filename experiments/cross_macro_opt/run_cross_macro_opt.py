@@ -382,7 +382,7 @@ endmodule
 
     receipt = {
         "date": "2026-12-18",
-        "host": "rgsver (node02)",
+        "host": "rgsver",
         "pdk": "IHP SG13G2 130nm",
         "sram_macros": "4 x RM_IHPSG13_1P_4096x16_c3_bm_bist (32 KB total, 416.64 x 618.30 um each)",
         "die_area_mm2": 2.0648,

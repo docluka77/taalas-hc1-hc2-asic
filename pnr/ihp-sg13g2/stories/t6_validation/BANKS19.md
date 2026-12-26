@@ -4,7 +4,7 @@ Both [iteration 60 markers](edge.json) overlap bank 9 of group 1 in the nine-buf
 
 ## Independent effects of macro phase and four-row placement
 
-[Raw results and input digests](banks19.json) come from four independent runs of OpenROAD v2.0-17598-ga008522d8 on node02, one worker on CPU 62 at a time with a 1,050 MiB memory cap. The four runs share seed 1701, zero capacity perturbation, the netlist, input activity and all 134 fixture cells. The original pair has 981,493 usable global resources. Shifting the macros by +320 and −320 nm changes that figure to 981,496. Each row-only change must preserve all seven layer capacities at the same phase. The checker rejects underflow, layer overflow and changes in any of the seven expected counts.
+[Raw results and input digests](banks19.json) come from four independent runs of OpenROAD v2.0-17598-ga008522d8 on rgsver, one worker on CPU 62 at a time with a 1,050 MiB memory cap. The four runs share seed 1701, zero capacity perturbation, the netlist, input activity and all 134 fixture cells. The original pair has 981,493 usable global resources. Shifting the macros by +320 and −320 nm changes that figure to 981,496. Each row-only change must preserve all seven layer capacities at the same phase. The checker rejects underflow, layer overflow and changes in any of the seven expected counts.
 
 | Placement | Metal2 shorts by iteration | Detailed wire (µm) | Active net C (pF) | SS / TT / FF bank arrival (ns) | VDD / VSS drop (µV) |
 | --- | --- | ---: | ---: | --- | --- |

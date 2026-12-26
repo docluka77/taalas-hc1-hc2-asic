@@ -1,8 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-OUT="${1:-/tmp/p1_formal_out}"
+OUT="${1:-$REPO/.build/p1_formal_out}"
 mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd -P)
 cd "$REPO"
 
 echo "=== 1. Formal Proof: HC2 64-user x 1024-pos (65,536-slot) Bijectivity & Isolation (Bitwuzla) ==="

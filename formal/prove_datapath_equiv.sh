@@ -1,8 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-OUT="${1:-/tmp/datapath_formal_out}"
+OUT="${1:-$REPO/.build/datapath_formal_out}"
 mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd -P)
 cd "$REPO"
 
 cat > "$OUT/miter_datapath.sv" << 'EOF'

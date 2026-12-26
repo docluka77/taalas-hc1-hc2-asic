@@ -436,7 +436,7 @@ We conclude with a first-principles 3-year TCO comparison between a **1-Rack Taa
 | **Delivered Inference Cost ($\$/1\text{M Tokens}$)** | $\$0.100\text{--}\$0.200 / 1\text{M tokens}$ | **$\$0.0075 / 1\text{M tokens}$** | **$13\text{--}26\times$ Cost Reduction** |
 
 ---
-*End of Stage 1 Complete Technical Intelligence & Physical Reconciliation Report. Verified and synced to local and `ict-eda-9` repositories.*
+*End of Stage 1 Complete Technical Intelligence & Physical Reconciliation Report. Verified and synced to local and `ICT` repositories.*
 
 
 ---

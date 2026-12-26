@@ -1,6 +1,6 @@
 # Stories260K on rgsver, 22 December 2026
 
-The [machine-readable receipt](../results/taalas_20261222_rgsver_bringup.json) records the tests on `node02` against the changes from GitHub commit `f8c4acf`. The run used one logical CPU (49), one thread per numerical library and no GPU. Two OpenROAD jobs were active at admission. The earlier 130 nm route was left running.
+The [machine-readable receipt](../results/taalas_20261222_rgsver_bringup.json) records the tests on `rgsver` against the changes from GitHub commit `f8c4acf`. The run used one logical CPU (49), one thread per numerical library and no GPU. Two OpenROAD jobs were active at admission. The earlier 130 nm route was left running.
 
 ## Backpressure exposed a scale read hazard
 

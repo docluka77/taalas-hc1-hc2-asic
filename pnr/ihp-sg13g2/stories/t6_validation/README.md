@@ -10,7 +10,7 @@ The [full-top global route](split.json) finished with zero overflow on all seven
 | TT | +5.9608 | +0.0821 | 0 / 0 |
 | FF | +9.1096 | +0.0553 | 0 / 0 |
 
-These checks use the exported global segments, estimated RC and propagated clocks. There were 1,416 macro and 519,636 register clock observations. The route used a single worker on node02 with a 16 GiB memory cap and file-backed allocation. The wall time includes pauses. The result applies to the parent before moving KV banks. The single-buffer comparison, T6 full routing, extracted slack and full-chip power require separate results.
+These checks use the exported global segments, estimated RC and propagated clocks. There were 1,416 macro and 519,636 register clock observations. The route used a single worker on rgsver with a 16 GiB memory cap and file-backed allocation. The wall time includes pauses. The result applies to the parent before moving KV banks. The single-buffer comparison, T6 full routing, extracted slack and full-chip power require separate results.
 
 The [last two transient markers](edge.json) both overlap the north edge of KV group 1, depth 0, width bank 9. Overflow fell to 2 at iteration 45, climbed to 18 at 55 and returned to 2 at 60. The final export reached zero. All four named nets cross the two marker latitudes east of their original boxes. The nearest offsets from each box centerline span 12.6 to 113.4 µm across Metal2, Metal4 and TopMetal1. The marker report provides no layer assignment. The measured offsets describe final global segments. Detailed Metal2 shorts require a separate DRC check.
 
@@ -23,7 +23,7 @@ python3 -B -m unittest test_choose test_retire test_edge_routes
 
 ## Model and formal evidence
 
-[The regression receipt](regression.json) records the model image, event and activity digests. On node02 VCS X-2025.06-SP1 and UVM 1.2 replayed 40 requests across 30 smoke, 162 greedy, 512 long and 1,536 quality positions. The four traces match archived fixed-point results over 11,200 layer outputs, 13,950,720 stage lanes and 1,146,880 logits. Quality contains 32 requests of 48 positions. Its last retirement occurred at cycle 18,891,069. The check reuses the reference streams and makes no new PyTorch accuracy measurement.
+[The regression receipt](regression.json) records the model image, event and activity digests. On rgsver VCS X-2025.06-SP1 and UVM 1.2 replayed 40 requests across 30 smoke, 162 greedy, 512 long and 1,536 quality positions. The four traces match archived fixed-point results over 11,200 layer outputs, 13,950,720 stage lanes and 1,146,880 logits. Quality contains 32 requests of 48 positions. Its last retirement occurred at cycle 18,891,069. The check reuses the reference streams and makes no new PyTorch accuracy measurement.
 
 Formality X-2025.06 and Yosys SAT verified four comparison points for each Flash cut and detected the injected errors. The RTL proofs cover 15 checks on six blocks. Their scope excludes full-chip equivalence and post-layout simulation.
 

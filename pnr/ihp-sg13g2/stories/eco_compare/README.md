@@ -60,7 +60,7 @@ The final clock, detailed-route and supply checks remain mandatory.
 
 The new VCS X-2025.06-SP1_Full64 four-row smoke, greedy, long and quality
 runs used the IHP functional memories, UVM 1.2 and seeds 8600 through 8603.
-They ran serially on CPU 62 of node02. The event streams matched three
+They ran serially on CPU 62 of rgsver. The event streams matched three
 saved runs byte for byte, including the model-verified baseline. Activity
 files also matched the preceding instrumented run. The stage bit counts
 in replay.json come from the corresponding model replay with identical

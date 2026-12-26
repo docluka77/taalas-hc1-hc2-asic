@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "host": "rgsver (node02)",
+  "host": "rgsver",
   "design": "taalas_stories260k_top (INT10, 52.694212 mm2, 118 SRAM macros, 43,303 reg clock endpoints, 1,000,625 nets)",
   "active_t6_shift320_drt": {
     "pid": 17830,

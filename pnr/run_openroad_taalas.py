@@ -22,14 +22,37 @@ RESULTS_DIR = os.path.join(ROOT, "results")
 
 ASAP7_LIB_PATH = os.path.join(SYNTH_DIR, "lib", "asap7_rvt_ff.lib")
 SKY130_LIB_PATH = os.path.join(SYNTH_DIR, "lib", "sky130_fd_sc_hd__tt_025C_1v80.lib")
-ABC_SPEED_SCRIPT = "/home/chenpei1/MLBuf_MLCAD/OpenROAD-flow-scripts/flow/scripts/abc_speed.script"
-GBI_TEST_DIR = "/home/chenpei1/benchmark/gbi/test"
+# Legacy Stage 13/20 harness. Never look up another user's checkout.
+def tool(name, default):
+    command = os.path.expanduser(os.environ.get(name, default))
+    return os.path.abspath(command) if os.path.dirname(command) else command
 
-OPENROAD_CANDIDATES = [
-    "/home/chenpei1/ISPD26-Contest/OpenROAD/build/bin/openroad",
-    "/nfs/share/home/chenpei/hyr/dac2027/runs/architecture_p31_cluster_intervals_v1/tools/api_prebuilt/usr/bin/openroad",
-]
-OPENROAD_BIN = next((p for p in OPENROAD_CANDIDATES if os.path.exists(p)), OPENROAD_CANDIDATES[0])
+
+def external(name):
+    path = os.environ.get(name)
+    return os.path.abspath(os.path.expanduser(path)) if path else None
+
+
+YOSYS_BIN = tool("YOSYS", "yosys")
+OPENROAD_BIN = tool("OPENROAD", "openroad")
+GBI_TEST_DIR = external("GBI_TEST_DIR")
+ABC_SPEED_SCRIPT = external("ABC_SPEED_SCRIPT")
+if not ABC_SPEED_SCRIPT and external("ORFS_ROOT"):
+    ABC_SPEED_SCRIPT = os.path.join(external("ORFS_ROOT"), "flow", "scripts", "abc_speed.script")
+OR_THREADS = int(os.environ.get("TAALAS_PNR_THREADS", "1"))
+if OR_THREADS < 1:
+    raise ValueError("TAALAS_PNR_THREADS must be positive")
+
+
+def check_inputs(platform):
+    if not GBI_TEST_DIR:
+        raise ValueError("Set GBI_TEST_DIR to the external OpenROAD test harness directory")
+    for name in ("helpers.tcl", "flow_helpers.tcl", "flow.tcl", f"{platform}/{platform}.vars"):
+        if not os.path.isfile(os.path.join(GBI_TEST_DIR, name)):
+            raise FileNotFoundError(f"Missing {name} in GBI_TEST_DIR")
+    if not ABC_SPEED_SCRIPT or not os.path.isfile(ABC_SPEED_SCRIPT):
+        raise FileNotFoundError("Set ABC_SPEED_SCRIPT or ORFS_ROOT to supply abc_speed.script")
+
 
 os.makedirs(PNR_DIR, exist_ok=True)
 os.makedirs(LOGS_DIR, exist_ok=True)
@@ -177,13 +200,17 @@ def run_openroad_pnr_module(cfg):
     unit_str = "ps" if platform == "asap7" else "ns"
     print(f"\n[Stage 13] Running Yosys + OpenROAD Full P&R ({platform.upper()}) for '{design_name}' (target clk={clk_period} {unit_str})...")
 
+    check_inputs(platform)
     work_dir = os.path.join(PNR_DIR, sub_dir)
     os.makedirs(os.path.join(work_dir, "results"), exist_ok=True)
 
     for link_name in [platform, "helpers.tcl", "flow_helpers.tcl"]:
         dst = os.path.join(work_dir, link_name)
-        if not os.path.exists(dst):
-            os.symlink(os.path.join(GBI_TEST_DIR, link_name), dst)
+        src = os.path.join(GBI_TEST_DIR, link_name)
+        if os.path.islink(dst) and os.path.realpath(dst) != os.path.realpath(src):
+            raise RuntimeError(f"Existing {link_name} symlink points to a different harness")
+        if not os.path.lexists(dst):
+            os.symlink(src, dst)
 
     netlist_v = os.path.join(work_dir, f"{design_name}_netlist.v")
     mem_map_cmd = "" if "sram_6t" in design_name else "memory_map; opt -fast; "
@@ -218,7 +245,7 @@ def run_openroad_pnr_module(cfg):
             f"write_verilog -noattr -noexpr -nohex -nodec {netlist_v}"
         )
 
-    y_res = subprocess.run(["/usr/local/bin/yosys", "-p", yosys_cmd], check=True, capture_output=True, text=True)
+    y_res = subprocess.run([YOSYS_BIN, "-p", yosys_cmd], check=True, capture_output=True, text=True)
     y_out = y_res.stdout
 
     synth_cells = 0
@@ -248,7 +275,7 @@ def run_openroad_pnr_module(cfg):
 
     with open(os.path.join(GBI_TEST_DIR, "flow.tcl"), "r") as f:
         flow_txt = f.read()
-    flow_txt = flow_txt.replace("set_thread_count [cpu_count]", "set_thread_count 16")
+    flow_txt = flow_txt.replace("set_thread_count [cpu_count]", f"set_thread_count {OR_THREADS}")
     flow_txt = flow_txt.replace("global_placement -routability_driven", "global_placement")
     flow_txt = flow_txt.replace("repair_timing -skip_gate_cloning", "repair_timing -hold -skip_gate_cloning")
     vdd_v = 0.77 if platform == "asap7" else 1.80
@@ -294,10 +321,10 @@ exit
 
     if not (os.path.exists(top_def_check) and os.path.exists(top_log_path) and os.path.getsize(top_def_check) > 1000):
         env = os.environ.copy()
-        env["OMP_NUM_THREADS"] = "16"
+        env["OMP_NUM_THREADS"] = str(OR_THREADS)
         with open(log_path, "w") as lf:
             subprocess.run(
-                [OPENROAD_BIN, "-threads", "16", "-exit", "run_pnr.tcl"],
+                [OPENROAD_BIN, "-threads", str(OR_THREADS), "-exit", "run_pnr.tcl"],
                 cwd=work_dir,
                 env=env,
                 stdout=lf,
@@ -408,6 +435,10 @@ exit
         top_def = os.path.join(PNR_DIR, f"{design_name}_{platform}_route.def")
         shutil.copyfile(def_spef_info["def_path"], top_def)
         def_spef_info["top_def_path"] = top_def
+    # Preserve absolute paths until all DEF reads and copies have finished.
+    for key in ("def_path", "top_def_path"):
+        if key in def_spef_info:
+            def_spef_info[key] = os.path.relpath(def_spef_info[key], ROOT)
 
     elapsed = round(time.time() - t0, 2)
     fmax_mhz = round((1000000.0 if platform == "asap7" else 1000.0) / max(crit_path, 1e-3), 2)
@@ -553,7 +584,7 @@ def main():
 
     import concurrent.futures
     all_configs = asap7_configs + sky130_configs
-    with concurrent.futures.ProcessPoolExecutor(max_workers=6) as ex:
+    with concurrent.futures.ProcessPoolExecutor(max_workers=int(os.environ.get("TAALAS_PNR_JOBS", "1"))) as ex:
         all_results = list(ex.map(run_openroad_pnr_module, all_configs))
     asap7_results = [r for r in all_results if r["platform"] == "asap7"]
     sky130_results = [r for r in all_results if r["platform"] == "sky130hd"]
@@ -622,7 +653,7 @@ def main():
     summary = {
         "stage": "Stage 13: OpenROAD Physical Implementation (Floorplan, Placement, CTS, Detailed Routing, SPEF RCX, STA, & PDNSim IR Drop)",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "openroad_binary": OPENROAD_BIN,
+        "openroad_binary": "${OPENROAD}",
         "total_runtime_sec": round(time.time() - t0_all, 2),
         "asap7_7nm_pnr_runs": asap7_results,
         "sky130hd_130nm_pnr_runs": sky130_results,

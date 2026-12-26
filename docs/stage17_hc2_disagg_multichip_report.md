@@ -51,7 +51,7 @@ flowchart LR
 ## 3. Formal SAT & 26,000-Transaction UVM Verification Sign-Off
 
 ### 3.1 Verilator Strict Lint (`0` Warnings, `0` Errors)
-All 4 new RTL modules in `rtl_hc2/*.sv` plus `rtl_v2/taalas_mxfp4_hc2_mac_lane.sv` passed `/usr/bin/verilator --lint-only -sv -Wall --top-module taalas_hc2_multichip_cluster_top` on `ict-eda-9` with **0 warnings and 0 errors**.
+All 4 new RTL modules in `rtl_hc2/*.sv` plus `rtl_v2/taalas_mxfp4_hc2_mac_lane.sv` passed `/usr/bin/verilator --lint-only -sv -Wall --top-module taalas_hc2_multichip_cluster_top` on `ICT` with **0 warnings and 0 errors**.
 
 ### 3.2 Yosys 8-Cycle Bounded Model Checking (`formal/prove_stage17_hc2_cluster.ys`)
 All 12 inline SystemVerilog Assertions (SVA) across `H1`, `H2`, `H3`, and `H4` were mathematically proven (`100% Q.E.D.`) using Yosys `sat -verify -seq 8 -set-init-zero -prove-asserts`:
@@ -64,7 +64,7 @@ All 12 inline SystemVerilog Assertions (SVA) across `H1`, `H2`, `H3`, and `H4` w
 | **H4** | `taalas_hc2_multichip_cluster_top` | $49$ | $121$ | `PROP_HC2_CLUSTER_NO_CORRUPT_HOP`, `PROP_HC2_CLUSTER_MOE_SAVINGS`, `PROP_HC2_CLUSTER_MLA_8X_INVARIANT` | **PASS (`SUCCESS!`)** |
 
 ### 3.3 IEEE 1800.2-Style C++ UVM Verification (`uvm_tb/tb_stage17_hc2_cluster.cpp`)
-Compiled with `-O3` (`OPT_FAST="-O3"`) on `ict-eda-9`, the Stage 17 UVM testbench executed **26,000 transactions across 27,074 clock cycles** with **0 scoreboard errors**:
+Compiled with `-O3` (`OPT_FAST="-O3"`) on `ICT`, the Stage 17 UVM testbench executed **26,000 transactions across 27,074 clock cycles** with **0 scoreboard errors**:
 - **Phase 1 — 4-Port $\times$ 16-Bank Disaggregated 3D-SRAM & DeepSeek-R1 MLA $8\times$ Latent Cache (`20,000` Port Transactions)**:
   - Executed $10,000$ 4-port writes and $10,000$ 4-port reads across all 16 concurrent user context slots (`user_id = 0..15`), verifying **`0` physical bank collisions** across all granted ports and exact **$8\times$ KV footprint compression** in DeepSeek-R1 MLA mode (`1` 64-bit word per token storing `{k_t^R[15:0], c_t^KV[47:0]}` vs. `8` words in GQA mode).
   - Injected $833$ single-bit faults across all 64 bit positions (`833 / 833 = 100.0%` auto-corrected by `(72,64)` Hsiao SECDED with zero data mismatch) and $151$ double-bit faults (`151 / 151 = 100.0%` detected via `port_ded_err_o`).

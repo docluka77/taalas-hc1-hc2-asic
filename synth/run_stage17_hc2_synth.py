@@ -10,15 +10,18 @@ import re
 import subprocess
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-LIB_PATH = f"{ROOT_DIR}/synth/lib/asap7_rvt_ff.lib"
-NET_DIR  = f"{ROOT_DIR}/synth/netlists"
-os.makedirs(NET_DIR, exist_ok=True)
+YOSYS_BIN = os.path.expanduser(os.environ.get("YOSYS", "yosys"))
+if os.path.dirname(YOSYS_BIN):
+    YOSYS_BIN = os.path.abspath(YOSYS_BIN)
+LIB_PATH = "synth/lib/asap7_rvt_ff.lib"
+NET_DIR = "synth/netlists"
+os.makedirs(os.path.join(ROOT_DIR, NET_DIR), exist_ok=True)
 
 MODULES = [
     {
         "id": "H1",
         "name": "taalas_hc2_disagg_sram_fabric",
-        "files": [f"{ROOT_DIR}/rtl_hc2/taalas_hc2_disagg_sram_fabric.sv"],
+        "files": ["rtl_hc2/taalas_hc2_disagg_sram_fabric.sv"],
         "chparam": "-chparam NUM_PORTS 4 -chparam NUM_BANKS 16 -chparam BANK_DEPTH 4",
         "delete_sub": "",
         "slice_scale": 16,
@@ -28,7 +31,7 @@ MODULES = [
     {
         "id": "H2",
         "name": "taalas_hc2_c2c_llr_serdes_ctrl",
-        "files": [f"{ROOT_DIR}/rtl_hc2/taalas_hc2_c2c_llr_serdes_ctrl.sv"],
+        "files": ["rtl_hc2/taalas_hc2_c2c_llr_serdes_ctrl.sv"],
         "chparam": "-chparam REPLAY_DEPTH 8 -chparam MAX_CREDITS 8",
         "delete_sub": "",
         "slice_scale": 2,
@@ -38,7 +41,7 @@ MODULES = [
     {
         "id": "H3",
         "name": "taalas_hc2_moe_mla_router",
-        "files": [f"{ROOT_DIR}/rtl_hc2/taalas_hc2_moe_mla_router.sv"],
+        "files": ["rtl_hc2/taalas_hc2_moe_mla_router.sv"],
         "chparam": "-chparam NUM_EXPERTS 16 -chparam DIM_GATE 8 -chparam MAX_K 4 -chparam NUM_CHIPS 4",
         "delete_sub": "",
         "slice_scale": 8,
@@ -49,7 +52,7 @@ MODULES = [
         "id": "H4",
         "name": "taalas_hc2_multichip_cluster_top",
         "files": [
-            f"{ROOT_DIR}/rtl_hc2/taalas_hc2_multichip_cluster_top.sv",
+            "rtl_hc2/taalas_hc2_multichip_cluster_top.sv",
         ],
         "chparam": "",
         "delete_sub": "delete taalas_hc2_multichip_cluster_top/c:gen_hc2_dies*;",
@@ -81,7 +84,7 @@ write_verilog -noattr -noexpr {NET_DIR}/{name}_asap7_7nm_netlist.v;
     with open(ys_path, "w") as f:
         f.write(ys_script.strip() + "\n")
 
-    proc = subprocess.run(["yosys", "-s", ys_path], capture_output=True, text=True, check=True)
+    proc = subprocess.run([YOSYS_BIN, "-s", os.path.relpath(ys_path, ROOT_DIR)], cwd=ROOT_DIR, capture_output=True, text=True, check=True)
     out = proc.stdout + "\n" + proc.stderr
 
     cells_list = re.findall(r"Number of cells:\s+(\d+)", out)

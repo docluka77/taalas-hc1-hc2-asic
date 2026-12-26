@@ -16,7 +16,7 @@ coordinates come from the folded INT10 design. The local origin is at
 
 ## Results
 
-OpenROAD v2.0-17598-ga008522d8 ran on node02 with one thread and a
+OpenROAD v2.0-17598-ga008522d8 ran on rgsver with one thread and a
 1,100 MiB container limit for each local run. All six designs finished
 with zero OpenROAD DRC markers and connected VDD/VSS. The repeat run
 matched the entire results file, including DEF hashes, exactly.
@@ -80,7 +80,7 @@ checks separate from the nine-buffer run.
 
 ## Whole-design placement check
 
-The placement-only run in top_probe.json used one thread on node02. A
+The placement-only run in top_probe.json used one thread on rgsver. A
 first attempt at 3,200 MiB did not complete. A fresh 6,144 MiB run
 completed. The buffer output landed at (1792.797, 2005.331) um. Legalization
 moved cells 53.0 um in total, at most 11.5 um for one cell. OpenROAD

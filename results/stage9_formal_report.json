@@ -1,6 +1,6 @@
 {
   "stage": "Stage 9 \u2014 Deep Formal Verification & Miter Equivalence Suite",
-  "solver": "Yosys Built-in MiniSAT / EzSAT Formal Engine (/usr/local/bin/yosys)",
+  "solver": "Yosys Built-in MiniSAT / EzSAT Formal Engine (${YOSYS})",
   "total_formal_targets": 21,
   "miter_targets": 6,
   "subsystem_seq12_targets": 15,
@@ -337,14 +337,14 @@
       "returncode": 0,
       "status": "PROVEN_QED",
       "sample_constraints": [
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$456_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:449$458_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:450$460_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
-        "$logic_and$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:454$464_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:454$461_EN.",
-        "$logic_and$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:455$468_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:454$461_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$456_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:449$458_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:450$460_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rope_cordic_unit.sv:448$455_EN."
+        "$eq$rtl/taalas_rope_cordic_unit.sv:448$456_Y when $assert$rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
+        "$eq$rtl/taalas_rope_cordic_unit.sv:449$458_Y when $assert$rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
+        "$eq$rtl/taalas_rope_cordic_unit.sv:450$460_Y when $assert$rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
+        "$logic_and$rtl/taalas_rope_cordic_unit.sv:454$464_Y when $assert$rtl/taalas_rope_cordic_unit.sv:454$461_EN.",
+        "$logic_and$rtl/taalas_rope_cordic_unit.sv:455$468_Y when $assert$rtl/taalas_rope_cordic_unit.sv:454$461_EN.",
+        "$eq$rtl/taalas_rope_cordic_unit.sv:448$456_Y when $assert$rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
+        "$eq$rtl/taalas_rope_cordic_unit.sv:449$458_Y when $assert$rtl/taalas_rope_cordic_unit.sv:448$455_EN.",
+        "$eq$rtl/taalas_rope_cordic_unit.sv:450$460_Y when $assert$rtl/taalas_rope_cordic_unit.sv:448$455_EN."
       ]
     },
     {
@@ -361,14 +361,14 @@
       "returncode": 0,
       "status": "PROVEN_QED",
       "sample_constraints": [
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_flash_decode_attention.sv:399$341_EN."
+        "$ge$rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN.",
+        "$ge$rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN.",
+        "$ge$rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN.",
+        "$ge$rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN.",
+        "$ge$rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN.",
+        "$ge$rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN.",
+        "$ge$rtl/taalas_flash_decode_attention.sv:399$342_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN.",
+        "$ge$rtl/taalas_flash_decode_attention.sv:401$344_Y when $assert$rtl/taalas_flash_decode_attention.sv:399$341_EN."
       ]
     },
     {
@@ -385,14 +385,14 @@
       "returncode": 0,
       "status": "PROVEN_QED",
       "sample_constraints": [
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:416$269_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:416$268_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:418$276_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:418$275_EN.",
-        "$logic_and$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:422$283_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:422$280_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:426$287_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:426$286_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:416$269_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:416$268_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:418$276_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:418$275_EN.",
-        "$logic_and$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:422$283_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:422$280_EN.",
-        "$ge$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:426$287_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_rmsnorm_engine.sv:426$286_EN."
+        "$ge$rtl/taalas_rmsnorm_engine.sv:416$269_Y when $assert$rtl/taalas_rmsnorm_engine.sv:416$268_EN.",
+        "$ge$rtl/taalas_rmsnorm_engine.sv:418$276_Y when $assert$rtl/taalas_rmsnorm_engine.sv:418$275_EN.",
+        "$logic_and$rtl/taalas_rmsnorm_engine.sv:422$283_Y when $assert$rtl/taalas_rmsnorm_engine.sv:422$280_EN.",
+        "$ge$rtl/taalas_rmsnorm_engine.sv:426$287_Y when $assert$rtl/taalas_rmsnorm_engine.sv:426$286_EN.",
+        "$ge$rtl/taalas_rmsnorm_engine.sv:416$269_Y when $assert$rtl/taalas_rmsnorm_engine.sv:416$268_EN.",
+        "$ge$rtl/taalas_rmsnorm_engine.sv:418$276_Y when $assert$rtl/taalas_rmsnorm_engine.sv:418$275_EN.",
+        "$logic_and$rtl/taalas_rmsnorm_engine.sv:422$283_Y when $assert$rtl/taalas_rmsnorm_engine.sv:422$280_EN.",
+        "$ge$rtl/taalas_rmsnorm_engine.sv:426$287_Y when $assert$rtl/taalas_rmsnorm_engine.sv:426$286_EN."
       ]
     },
     {
@@ -409,14 +409,14 @@
       "returncode": 0,
       "status": "PROVEN_QED",
       "sample_constraints": [
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$310_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:334$314_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:334$313_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:338$316_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$310_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:334$314_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:334$313_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:338$316_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:330$310_EN.",
-        "$eq$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:334$314_Y when $assert$/nfs/share/home/chenpei/hyr/taalas_hc1_marathon/rtl/taalas_swiglu_ffn_pipe.sv:334$313_EN."
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:330$310_EN.",
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:334$314_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:334$313_EN.",
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:338$316_EN.",
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:330$310_EN.",
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:334$314_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:334$313_EN.",
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:338$316_EN.",
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:330$311_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:330$310_EN.",
+        "$eq$rtl/taalas_swiglu_ffn_pipe.sv:334$314_Y when $assert$rtl/taalas_swiglu_ffn_pipe.sv:334$313_EN."
       ]
     },
     {

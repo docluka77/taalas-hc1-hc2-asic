@@ -4,9 +4,9 @@
 
 What changes when a neural network's weights become part of the circuit? This independent SystemVerilog project studies that question at two scales. A **five-layer Stories260K decoder** runs a pretrained model from SRAM. A separate **fixed-weight circuit** implements 1,024 coefficients from its first query projection. Both have physical implementation results, at different stages of completion.
 
-![Three-clock SoC. Three asynchronous FIFOs carry weights, commands and prompt tokens to a gated decoder. Two return token records and logits. JTAG can start the dedicated memory test.](docs/figures/soc.svg)
+![Three-clock SoC. Three asynchronous FIFOs carry weights, commands and prompt tokens to a gated decoder. Two return token records and logits. JTAG can start the dedicated memory test.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/soc.svg)
 
-**Figure 1 · Inside the 77-macro SoC.** Blue arrows carry inputs and purple arrows carry results. Each FIFO label gives the width in bits and depth in entries. Dashed orange arrows show selected test and clock controls. Periods are [SDC targets](pnr/asap7/soc.sdc). [SoC RTL](rtl_v3/taalas_stories260k_soc_top.sv) · [Signal guide](docs/architecture.md#host-to-core) · [Editable figure](docs/figures/soc.drawio)
+**Figure 1 · Inside the 77-macro SoC.** Blue arrows carry inputs and purple arrows carry results. Each FIFO label gives the width in bits and depth in entries. Dashed orange arrows show selected test and clock controls. Periods are [SDC targets](pnr/asap7/soc.sdc). [SoC RTL](rtl_v3/taalas_stories260k_soc_top.sv) · [Signal guide](docs/architecture.md#host-to-core) · [Original SVG](docs/figures/soc.svg) · [Editable figure](docs/figures/soc.drawio)
 
 | Engineering question | What the repository demonstrates | Evidence |
 |---|---|---|
@@ -19,7 +19,7 @@ What changes when a neural network's weights become part of the circuit? This in
 
 ## Quick start
 
-Run the host checks from the repository root with Python 3 and GNU Make. The first check regenerates `sw/taalas_regs.h` and uses a scripted transport. It needs no model download, PDK or commercial simulator.
+Read the [portable setup guide](docs/portability.md) for tool overrides, model paths and historical receipts. Run the host checks from the repository root with Python 3 and GNU Make. The first check regenerates `sw/taalas_regs.h` and uses a scripted transport. It needs no model download, PDK or commercial simulator.
 
 ```sh
 git clone --branch rgsver/token-ring-wrap https://github.com/docluka77/taalas-hc1-hc2-asic.git
@@ -40,9 +40,9 @@ Look for `EXACT_MATCH` on 35 registers and `HIL_BRINGUP_PASS`. A null `hil_vcs_p
 
 The host loads the model once, then submits a length command and prompt IDs. One datapath visits all five layers. Four MAC rows each consume 16 activations per beat. During greedy generation, the selected token goes straight back to the embedding lookup. The host can stall the result streams without supplying the next answer.
 
-![Decoder layer with Q, K and V projections, RoPE on Q and K, four Flash Decode groups, two residual paths and a second panel showing internal token feedback.](docs/figures/decoder.svg)
+![Decoder layer with Q, K and V projections, RoPE on Q and K, four Flash Decode groups, two residual paths and a second panel showing internal token feedback.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/decoder.svg)
 
-**Figure 2 · From prompt to next token.** The upper panel follows mathematical dependencies. The lower panel shows hardware reuse. Only the vocabulary head changes precision. The Transformer matrices stay INT8. [Decoder RTL](rtl_v3/taalas_stories260k_top.sv) · [Flash Decode](rtl_v3/taalas_flash_decode_attention.sv) · [Pipeline](docs/stories_pipeline.md) · [Editable figure](docs/figures/decoder.drawio)
+**Figure 2 · From prompt to next token.** The upper panel follows mathematical dependencies. The lower panel shows hardware reuse. Only the vocabulary head changes precision. The Transformer matrices stay INT8. [Decoder RTL](rtl_v3/taalas_stories260k_top.sv) · [Flash Decode](rtl_v3/taalas_flash_decode_attention.sv) · [Pipeline](docs/stories_pipeline.md) · [Original SVG](docs/figures/decoder.svg) · [Editable figure](docs/figures/decoder.drawio)
 
 ### Numerical agreement
 
@@ -60,15 +60,15 @@ The INT10 run also shared a 235-token prefix with FP32 in a separate 512-positio
 
 Take the first 16 output rows of the first layer's query matrix. Across 64 inputs, the mixed 3/6-bit encoding produces **264 zero coefficients**, compared with 11 for INT8. Fixed zeros remove arithmetic. Repeated terms can share an adder through common subexpression elimination (CSE).
 
-![The real 16 by 64 matrix shape, an illustrative shared sum and a chart of die area and cycles for four detailed-routed IHP designs.](docs/figures/weights.svg)
+![The real 16 by 64 matrix shape, an illustrative shared sum and a chart of die area and cycles for four detailed-routed IHP designs.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/weights.svg)
 
-**Figure 3 · Area versus cycles.** Four IHP implementations evaluate the same shape with different encodings and schedules. The fixed circuit takes one cycle per slice, the mask ROM design takes 64. Panel b uses a teaching example. Panel c uses the [original comparison run](results/taalas_20261218_weight_arch_sg13g2.json). Its 2.2801 mm² CSE floorplan precedes the 2.3716 mm² hardened design. [Generator](experiments/weight_arch_compare/gen_architectures.py) · [Editable figure](docs/figures/weights.drawio)
+**Figure 3 · Area versus cycles.** Four IHP implementations evaluate the same shape with different encodings and schedules. The fixed circuit takes one cycle per slice, the mask ROM design takes 64. Panel b uses a teaching example. Panel c uses the [original comparison run](results/taalas_20261218_weight_arch_sg13g2.json). Its 2.2801 mm² CSE floorplan precedes the 2.3716 mm² hardened design. [Generator](experiments/weight_arch_compare/gen_architectures.py) · [Original SVG](docs/figures/weights.svg) · [Editable figure](docs/figures/weights.drawio)
 
 ## Physical implementation
 
-![Measured macro coordinates on a square 1,080 micrometre die, a count breakdown and the byte-lane and depth mapping of one dedicated MBIST bank.](docs/figures/memory.svg)
+![Measured macro coordinates on a square 1,080 micrometre die, a count breakdown and the byte-lane and depth mapping of one dedicated MBIST bank.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/memory.svg)
 
-**Figure 4 · The 77-macro plan.** The floorplan uses the [checked coordinates](pnr/asap7/soc_macros.tsv). The upper-right strip counts instances, independent of area. The 16 dedicated test macros exercise March C− and byte writes. They do **not** test the 61 inference macros through a production test mux. [Full placement](docs/taalas_soc77_20261223.svg) · [MBIST mapping](docs/taalas_soc77_20261223.md) · [Editable figure](docs/figures/memory.drawio)
+**Figure 4 · The 77-macro plan.** The floorplan uses the [checked coordinates](pnr/asap7/soc_macros.tsv). The upper-right strip counts instances, independent of area. The 16 dedicated test macros exercise March C− and byte writes. They do **not** test the 61 inference macros through a production test mux. [Full placement](docs/taalas_soc77_20261223.svg) · [MBIST mapping](docs/taalas_soc77_20261223.md) · [Original SVG](docs/figures/memory.svg) · [Editable figure](docs/figures/memory.drawio)
 
 | Design and process | Published checkpoint | Remaining boundary |
 |---|---|---|
@@ -90,9 +90,9 @@ These are simulation-based power estimates using annotated switching activity fo
 
 ## Multi-die experiments
 
-![The HC1 partition test with four groups of eight tiles, KV wrap at slot four and the separately instantiated HC2 hop with replay, SRAM, routing and arithmetic side paths.](docs/figures/fabric.svg)
+![The HC1 partition test with four groups of eight tiles, KV wrap at slot four and the separately instantiated HC2 hop with replay, SRAM, routing and arithmetic side paths.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/fabric.svg)
 
-**Figure 5 · Two independent RTL experiments.** The HC1 test retired 1,105 live tokens across four partitions. The HC2 model forwards a 64-bit payload and exposes arithmetic results separately. These digital tests do not establish physical SerDes performance or an end-to-end four-die Stories260K implementation. [Partition test](uvm_tb/vcs/hc1_multidie4x8_depth1024/) · [HC2 top](rtl_hc2/taalas_hc2_multichip_cluster_top.sv) · [Editable figure](docs/figures/fabric.drawio)
+**Figure 5 · Two independent RTL experiments.** The HC1 test retired 1,105 live tokens across four partitions. The HC2 model forwards a 64-bit payload and exposes arithmetic results separately. These digital tests do not establish physical SerDes performance or an end-to-end four-die Stories260K implementation. [Partition test](uvm_tb/vcs/hc1_multidie4x8_depth1024/) · [HC2 top](rtl_hc2/taalas_hc2_multichip_cluster_top.sv) · [Original SVG](docs/figures/fabric.svg) · [Editable figure](docs/figures/fabric.drawio)
 
 ## Engineering index
 

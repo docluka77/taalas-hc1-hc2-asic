@@ -1,6 +1,6 @@
 {
   "parent": "207f86b0c16caaa40f96d41f96cd3be45bc00ad8",
-  "host": "node02",
+  "host": "rgsver",
   "vcs": "X-2025.06-SP1",
   "totals": {
     "stage_bits": 824033280,

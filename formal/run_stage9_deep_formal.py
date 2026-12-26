@@ -22,7 +22,9 @@ FORMAL_DIR = ROOT_DIR / "formal"
 RESULTS_DIR = ROOT_DIR / "results"
 DOCS_DIR = ROOT_DIR / "docs"
 
-YOSYS_BIN = "/usr/local/bin/yosys" if os.path.exists("/usr/local/bin/yosys") else "yosys"
+YOSYS_BIN = os.path.expanduser(os.environ.get("YOSYS", "yosys"))
+if os.path.dirname(YOSYS_BIN):
+    YOSYS_BIN = os.path.abspath(YOSYS_BIN)
 
 FORMAL_JOBS = [
     {
@@ -262,7 +264,7 @@ FORMAL_JOBS = [
 
 
 def run_yosys_formal_job(job: dict) -> dict:
-    files_str = " ".join(str(ROOT_DIR / f) for f in job["files"])
+    files_str = " ".join(job["files"])
     chparam_cmds = []
     for k, v in job["chparam"].items():
         chparam_cmds.append(f"-chparam {k} {v}")
@@ -353,7 +355,7 @@ def main():
 
     summary = {
         "stage": "Stage 9 — Deep Formal Verification & Miter Equivalence Suite",
-        "solver": "Yosys Built-in MiniSAT / EzSAT Formal Engine (/usr/local/bin/yosys)",
+        "solver": "Yosys Built-in MiniSAT / EzSAT Formal Engine (${YOSYS})",
         "total_formal_targets": len(results),
         "miter_targets": sum(1 for r in results if r["id"].startswith("MITER_")),
         "subsystem_seq12_targets": sum(1 for r in results if not r["id"].startswith("MITER_")),

@@ -4,7 +4,7 @@
     "Yosys": "0.53+81",
     "Bitwuzla": "1.0-prerelease"
   },
-  "host": "rgsver (node02)",
+  "host": "rgsver",
   "cpu": 62,
   "cuts": {
     "orig": {
