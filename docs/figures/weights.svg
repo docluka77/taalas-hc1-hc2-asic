@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="536" viewBox="0 0 1080 536" role="img" aria-labelledby="title desc">
+<title id="title">Fixed projection | area and issue cost</title><desc id="desc">One real 16 by 64 query slice. A numerical example shows common subexpression elimination. Four routed 130 nm designs differ in both die area and cycles.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Liberation Sans, DejaVu Sans, sans-serif" stroke-linejoin="round">
+<rect x="22" y="17" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="35.5" y="37.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">a</text>
+<text x="61" y="38.24" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Layer 0 query projection</text>
+<rect x="544" y="17" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="557.5" y="37.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">b</text>
+<text x="583" y="38.24" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Sharing an adder</text>
+<text x="1055" y="36.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="end">Illustrative coefficients</text>
+<polyline points="516,17 516,243" stroke="#c4d1dc" stroke-width="1.5" fill="none"/>
+<rect x="24" y="77" width="192" height="100" rx="0" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.4"></rect>
+<polyline points="24,83.25 216,83.25" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,89.5 216,89.5" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,95.75 216,95.75" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,102 216,102" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,108.25 216,108.25" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,114.5 216,114.5" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,120.75 216,120.75" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,127 216,127" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,133.25 216,133.25" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,139.5 216,139.5" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,145.75 216,145.75" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,152 216,152" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,158.25 216,158.25" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,164.5 216,164.5" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="24,170.75 216,170.75" stroke="#98bce0" stroke-width="0.8" fill="none"/>
+<polyline points="27,77 27,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="30,77 30,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="33,77 33,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="36,77 36,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="39,77 39,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="42,77 42,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="45,77 45,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="48,77 48,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="51,77 51,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="54,77 54,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="57,77 57,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="60,77 60,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="63,77 63,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="66,77 66,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="69,77 69,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="72,77 72,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="75,77 75,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="78,77 78,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="81,77 81,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="84,77 84,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="87,77 87,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="90,77 90,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="93,77 93,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="96,77 96,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="99,77 99,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="102,77 102,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="105,77 105,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="108,77 108,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="111,77 111,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="114,77 114,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="117,77 117,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="120,77 120,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="123,77 123,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="126,77 126,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="129,77 129,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="132,77 132,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="135,77 135,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="138,77 138,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="141,77 141,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="144,77 144,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="147,77 147,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="150,77 150,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="153,77 153,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="156,77 156,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="159,77 159,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="162,77 162,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="165,77 165,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="168,77 168,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="171,77 171,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="174,77 174,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="177,77 177,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="180,77 180,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="183,77 183,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="186,77 186,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="189,77 189,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="192,77 192,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="195,77 195,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="198,77 198,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="201,77 201,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="204,77 204,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="207,77 207,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="210,77 210,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<polyline points="213,77 213,177" stroke="#98bce0" stroke-width="0.65" fill="none"/>
+<rect x="24" y="77" width="192" height="6.25" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"></rect>
+<text x="120" y="67.52" fill="#175ca3" font-size="16" font-weight="700" text-anchor="middle">64 inputs</text>
+<text x="120" y="200.52" fill="#175ca3" font-size="16" font-weight="700" text-anchor="middle">16 output rows</text>
+<polyline points="216,127 247.25,127" stroke="#175ca3" stroke-width="2.3" fill="none"/>
+<polygon points="245,122.6 254,127 245,131.4" fill="#175ca3"/>
+<text x="272" y="92.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="start">Zero coefficients</text>
+<text x="272" y="120.86" fill="#4b6277" font-size="17" font-weight="700" text-anchor="start">INT8</text>
+<text x="490" y="120.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="end">11 / 1,024</text>
+<rect x="272" y="130" width="218" height="10" rx="0" fill="#e2e9f0" stroke="#c4d1dc" stroke-width="0"></rect>
+<rect x="272" y="130" width="2.34" height="10" rx="0" fill="#4b6277" stroke="#4b6277" stroke-width="0"></rect>
+<text x="272" y="171.87" fill="#175ca3" font-size="17" font-weight="700" text-anchor="start">3b + 6b</text>
+<text x="490" y="171.52" fill="#175ca3" font-size="16" font-weight="400" text-anchor="end">264 / 1,024</text>
+<rect x="272" y="181" width="218" height="10" rx="0" fill="#e2e9f0" stroke="#c4d1dc" stroke-width="0"></rect>
+<rect x="272" y="181" width="56.2" height="10" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"></rect>
+<text x="24" y="235.87" fill="#4b6277" font-size="17" font-weight="400" text-anchor="start">1,024 fixed coefficients per matrix slice</text>
+<text x="555" y="98.56" fill="#172f49" font-size="19" font-weight="700" text-anchor="start">x₀</text>
+<text x="555" y="152.56" fill="#172f49" font-size="19" font-weight="700" text-anchor="start">x₁</text>
+<polyline points="585,92 658,92 658,97.25" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="662.4,95 658,104 653.6,95" fill="#172f49"/>
+<polyline points="585,146 658,146 658,140.75" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="653.6,143 658,134 662.4,143" fill="#172f49"/>
+<circle cx="658" cy="119" r="15" fill="#ffffff" stroke="#172f49" stroke-width="2"/>
+<polyline points="651,119 665,119" stroke="#172f49" stroke-width="2.2" fill="none"/>
+<polyline points="658,112 658,126" stroke="#172f49" stroke-width="2.2" fill="none"/>
+<polyline points="673,119 722,119" stroke="#175ca3" stroke-width="2.5" fill="none"/>
+<circle cx="722" cy="119" r="4" fill="#175ca3" stroke="#175ca3" stroke-width="1"/>
+<text x="705" y="106.56" fill="#175ca3" font-size="19" font-weight="700" text-anchor="middle">s</text>
+<polyline points="722,119 722,81 763.25,81" stroke="#175ca3" stroke-width="2.4" fill="none"/>
+<polygon points="761,76.6 770,81 761,85.4" fill="#175ca3"/>
+<polyline points="722,119 722,165 763.25,165" stroke="#175ca3" stroke-width="2.4" fill="none"/>
+<polygon points="761,160.6 770,165 761,169.4" fill="#175ca3"/>
+<rect x="770" y="59" width="110" height="44" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="825" y="87.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">s + x₂</text>
+<rect x="770" y="143" width="110" height="44" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="825" y="171.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">2s − x₃</text>
+<polyline points="880,81 935.25,81" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="933,76.6 942,81 933,85.4" fill="#172f49"/>
+<polyline points="880,165 935.25,165" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="933,160.6 942,165 933,169.4" fill="#172f49"/>
+<text x="956" y="88.25" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">y₀</text>
+<text x="956" y="172.25" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">y₁</text>
+<text x="554" y="235.87" fill="#4b6277" font-size="17" font-weight="400" text-anchor="start">Compute s = x₀ + x₁ once. Reuse it in two rows.</text>
+<polyline points="22,253 1058,253" stroke="#c4d1dc" stroke-width="1.5" fill="none"/>
+<rect x="22" y="270" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="35.5" y="290.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">c</text>
+<text x="61" y="291.25" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Routed area for the same 16 × 64 shape</text>
+<text x="1058" y="289.87" fill="#4b6277" font-size="17" font-weight="700" text-anchor="end">IHP SG13G2   ·   130 nm</text>
+<text x="298" y="330.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="middle">0</text>
+<polyline points="298,341 298,507" stroke="#4b6277" stroke-width="1.2" fill="none"/>
+<text x="448" y="330.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="middle">1</text>
+<polyline points="448,341 448,507" stroke="#c4d1dc" stroke-width="1.2" fill="none" stroke-dasharray="7 5"/>
+<text x="598" y="330.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="middle">2</text>
+<polyline points="598,341 598,507" stroke="#c4d1dc" stroke-width="1.2" fill="none" stroke-dasharray="7 5"/>
+<text x="748" y="330.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="middle">3</text>
+<polyline points="748,341 748,507" stroke="#c4d1dc" stroke-width="1.2" fill="none" stroke-dasharray="7 5"/>
+<text x="31" y="330.87" fill="#172f49" font-size="17" font-weight="700" text-anchor="start">Implementation</text>
+<text x="904" y="330.87" fill="#172f49" font-size="17" font-weight="700" text-anchor="end">Die (mm²)</text>
+<text x="1052" y="330.87" fill="#172f49" font-size="17" font-weight="700" text-anchor="end">Cycles</text>
+<text x="31" y="367.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="start">Mask ROM + MAC</text>
+<rect x="298" y="351" width="103.33" height="20" rx="1" fill="#607d96" stroke="#607d96" stroke-width="0"></rect>
+<text x="904" y="367.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="end">0.6889</text>
+<text x="1052" y="367.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="end">64</text>
+<text x="31" y="409.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="start">Fixed LUT4 + MAC</text>
+<rect x="298" y="393" width="234.38" height="20" rx="1" fill="#607d96" stroke="#607d96" stroke-width="0"></rect>
+<text x="904" y="409.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="end">1.5625</text>
+<text x="1052" y="409.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="end">16</text>
+<text x="31" y="451.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="start">3b + 6b CSE</text>
+<rect x="298" y="435" width="342.01" height="20" rx="1" fill="#175ca3" stroke="#175ca3" stroke-width="0"></rect>
+<text x="904" y="451.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="end">2.2801</text>
+<text x="1052" y="451.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="end">1</text>
+<text x="31" y="493.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="start">SRAM + MAC</text>
+<rect x="298" y="477" width="496.86" height="20" rx="1" fill="#607d96" stroke="#607d96" stroke-width="0"></rect>
+<text x="904" y="493.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="end">3.3124</text>
+<text x="1052" y="493.21" fill="#607d96" font-size="18" font-weight="700" text-anchor="end">64</text>
+</g></svg>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="544" viewBox="0 0 1080 544" role="img" aria-labelledby="title desc">
+<title id="title">Token execution | five passes over one datapath</title><desc id="desc">Pre-normalized attention and feed-forward branches each add a residual. The same four MAC rows run all matrix operations. The head streams each score and returns the chosen token to the embedding lookup.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Liberation Sans, DejaVu Sans, sans-serif" stroke-linejoin="round">
+<rect x="22" y="17" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="35.5" y="37.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">a</text>
+<text x="61" y="38.24" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">One Transformer layer</text>
+<text x="1058" y="36.87" fill="#4b6277" font-size="17" font-weight="700" text-anchor="end">Shared hardware   ·   layers 0–4</text>
+<rect x="18" y="62" width="1044" height="246" rx="7" fill="#f5f8fb" stroke="#c4d1dc" stroke-width="1.5"></rect>
+<text x="36" y="167.59" fill="#172f49" font-size="22" font-weight="700" text-anchor="start">x</text>
+<polyline points="55,160 99.25,160" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="97,155.6 106,160 97,164.4" fill="#172f49"/>
+<circle cx="76" cy="160" r="4" fill="#172f49" stroke="#172f49" stroke-width="1"/>
+<rect x="106" y="131" width="116" height="58" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="164" y="155.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">RMSNorm</text>
+<text x="164" y="177.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">64 values</text>
+<polyline points="222,160 246.25,160" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="244,155.6 253,160 244,164.4" fill="#172f49"/>
+<rect x="253" y="131" width="105" height="58" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="305.5" y="155.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Q / K / V</text>
+<text x="305.5" y="177.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">INT8</text>
+<polyline points="358,160 384.25,160" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="382,155.6 391,160 382,164.4" fill="#172f49"/>
+<rect x="391" y="131" width="101" height="58" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="441.5" y="155.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">RoPE</text>
+<text x="441.5" y="177.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">Q, K</text>
+<polyline points="492,160 519.25,160" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="517,155.6 526,160 517,164.4" fill="#172f49"/>
+<rect x="526" y="131" width="161" height="58" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="606.5" y="155.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Flash Decode</text>
+<text x="606.5" y="177.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">4 groups</text>
+<polyline points="687,160 712.25,160" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="710,155.6 719,160 710,164.4" fill="#172f49"/>
+<rect x="719" y="131" width="91" height="58" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="764.5" y="155.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">O</text>
+<text x="764.5" y="177.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">64 out</text>
+<polyline points="810,160 837.25,160" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="835,155.6 844,160 835,164.4" fill="#172f49"/>
+<circle cx="859" cy="160" r="15" fill="#ffffff" stroke="#172f49" stroke-width="2"/>
+<polyline points="852,160 866,160" stroke="#172f49" stroke-width="2.2" fill="none"/>
+<polyline points="859,153 859,167" stroke="#172f49" stroke-width="2.2" fill="none"/>
+<polyline points="76,160 76,94 859,94 859,138.25" stroke="#714692" stroke-width="2.3" fill="none"/>
+<polygon points="863.4,136 859,145 854.6,136" fill="#714692"/>
+<text x="451" y="87.52" fill="#714692" font-size="16" font-weight="700" text-anchor="middle">Attention residual</text>
+<polyline points="306,189 306,219 578,219 578,223.25" stroke="#056f68" stroke-width="2" fill="none"/>
+<polygon points="582.4,221 578,230 573.6,221" fill="#056f68"/>
+<polyline points="475,189 475,201 616,201 616,223.25" stroke="#056f68" stroke-width="2" fill="none"/>
+<polygon points="620.4,221 616,230 611.6,221" fill="#056f68"/>
+<text x="509" y="151.18" fill="#175ca3" font-size="15" font-weight="700" text-anchor="middle">Q</text>
+<text x="509" y="192.18" fill="#056f68" font-size="15" font-weight="700" text-anchor="middle">K</text>
+<text x="390" y="210.18" fill="#056f68" font-size="15" font-weight="700" text-anchor="middle">V bypasses RoPE</text>
+<rect x="564" y="230" width="141" height="51" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="560" y="234" width="141" height="51" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="556" y="238" width="141" height="51" rx="5" fill="#e2f5ef" stroke="#056f68" stroke-width="1.8"></rect>
+<text x="626.5" y="258.71" fill="#056f68" font-size="18" font-weight="700" text-anchor="middle">KV cache</text>
+<text x="626.5" y="281.02" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">16 ECC lanes</text>
+<polyline points="655,230 655,195.75" stroke="#056f68" stroke-width="2.3" fill="none"/>
+<polygon points="650.6,198 655,189 659.4,198" fill="#056f68"/>
+<polyline points="874,160 989,160 989,261 957.75,261" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="960,265.4 951,261 960,256.6" fill="#172f49"/>
+<circle cx="989" cy="198" r="4" fill="#172f49" stroke="#172f49" stroke-width="1"/>
+<polyline points="989,198 1028,198 1028,337 128,337 128,282.75" stroke="#714692" stroke-width="2.3" fill="none"/>
+<polygon points="123.6,285 128,276 132.4,285" fill="#714692"/>
+<text x="561" y="358.52" fill="#714692" font-size="16" font-weight="700" text-anchor="middle">Feed-forward residual</text>
+<rect x="824" y="234" width="127" height="54" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="887.5" y="256.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">RMSNorm</text>
+<text x="887.5" y="278.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">64 values</text>
+<polyline points="824,261 805.75,261" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="808,265.4 799,261 808,256.6" fill="#172f49"/>
+<rect x="722" y="234" width="77" height="54" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="760.5" y="255.87" fill="#175ca3" font-size="17" font-weight="700" text-anchor="middle">Gate</text>
+<text x="760.5" y="278.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">+ Up</text>
+<polyline points="722,261 713,261 713,300 503,300 503,261 482.75,261" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="485,265.4 476,261 485,256.6" fill="#172f49"/>
+<rect x="337" y="234" width="139" height="54" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="406.5" y="256.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">SwiGLU</text>
+<text x="406.5" y="278.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">172 active</text>
+<polyline points="337,261 311.75,261" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="314,265.4 305,261 314,256.6" fill="#172f49"/>
+<rect x="183" y="234" width="122" height="54" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="244" y="256.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Down</text>
+<text x="244" y="278.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">64 out</text>
+<polyline points="183,261 149.75,261" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="152,265.4 143,261 152,256.6" fill="#172f49"/>
+<circle cx="128" cy="261" r="15" fill="#ffffff" stroke="#172f49" stroke-width="2"/>
+<polyline points="121,261 135,261" stroke="#172f49" stroke-width="2.2" fill="none"/>
+<polyline points="128,254 128,268" stroke="#172f49" stroke-width="2.2" fill="none"/>
+<polyline points="113,261 78.75,261" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="81,265.4 72,261 81,256.6" fill="#172f49"/>
+<text x="51" y="268.25" fill="#172f49" font-size="21" font-weight="700" text-anchor="middle">x′</text>
+<rect x="22" y="381" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="35.5" y="401.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">b</text>
+<text x="61" y="402.25" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Token loop</text>
+<text x="1056" y="399.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="end">KV state persists across positions</text>
+<rect x="25" y="432" width="134" height="56" rx="5" fill="#f1eafa" stroke="#714692" stroke-width="1.8"></rect>
+<text x="92" y="455.21" fill="#714692" font-size="18" font-weight="700" text-anchor="middle">Token ID</text>
+<text x="92" y="477.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">9 bits</text>
+<polyline points="159,460 191.25,460" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="189,455.6 198,460 189,464.4" fill="#172f49"/>
+<rect x="198" y="432" width="154" height="56" rx="5" fill="#e2f5ef" stroke="#056f68" stroke-width="1.8"></rect>
+<text x="275" y="455.21" fill="#056f68" font-size="18" font-weight="700" text-anchor="middle">Embedding</text>
+<text x="275" y="477.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">64 × Q16.16</text>
+<polyline points="352,460 383.25,460" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="381,455.6 390,460 381,464.4" fill="#172f49"/>
+<rect x="390" y="432" width="165" height="56" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="472.5" y="455.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Layer × 5</text>
+<text x="472.5" y="477.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">as in (a)</text>
+<polyline points="555,460 586.25,460" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="584,455.6 593,460 584,464.4" fill="#172f49"/>
+<rect x="593" y="432" width="185" height="56" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="685.5" y="455.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Norm + head</text>
+<text x="685.5" y="477.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">INT8 or INT10</text>
+<polyline points="778,460 812.25,460" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="810,455.6 819,460 810,464.4" fill="#172f49"/>
+<rect x="819" y="432" width="126" height="56" rx="5" fill="#f1eafa" stroke="#714692" stroke-width="1.8"></rect>
+<text x="882" y="455.21" fill="#714692" font-size="18" font-weight="700" text-anchor="middle">Argmax</text>
+<text x="882" y="477.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">512 scores</text>
+<polyline points="945,460 976.25,460" stroke="#714692" stroke-width="2.3" fill="none"/>
+<polygon points="974,455.6 983,460 974,464.4" fill="#714692"/>
+<text x="1020" y="465.87" fill="#714692" font-size="17" font-weight="700" text-anchor="middle">Token</text>
+<polyline points="882,488 882,521 92,521 92,494.75" stroke="#714692" stroke-width="2.2" fill="none"/>
+<polygon points="87.6,497 92,488 96.4,497" fill="#714692"/>
+<rect x="333" y="505" width="310" height="30" rx="5" fill="#ffffff" stroke="#ffffff" stroke-width="0"></rect>
+<text x="488" y="526.52" fill="#714692" font-size="16" font-weight="700" text-anchor="middle">On-chip feedback during generation</text>
+</g></svg>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="424" viewBox="0 0 1080 424" role="img" aria-labelledby="title desc">
+<title id="title">Two public design examples | conceptual redraw</title><desc id="desc">On the left, three candidate products supply five coefficient positions. On the right, fixed model parameters and trainable adapter parameters feed an inference engine. These are independent examples.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Liberation Sans, DejaVu Sans, sans-serif" stroke-linejoin="round">
+<rect x="22" y="18" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="35.5" y="38.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">a</text>
+<text x="61" y="39.24" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Selection by weight code</text>
+<rect x="618" y="18" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="631.5" y="38.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">b</text>
+<text x="657" y="39.24" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Parameter storage</text>
+<polyline points="590,20 590,400" stroke="#c4d1dc" stroke-width="1.5" fill="none"/>
+<text x="22" y="80.86" fill="#172f49" font-size="17" font-weight="700" text-anchor="start">Scalar x</text>
+<polyline points="96,75 131.25,75" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="129,70.6 138,75 129,79.4" fill="#172f49"/>
+<rect x="138" y="51" width="140" height="48" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="208" y="81.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Candidates</text>
+<polyline points="208,99 208,125 128,125 128,144.25" stroke="#175ca3" stroke-width="2" fill="none"/>
+<polygon points="132.4,142 128,151 123.6,142" fill="#175ca3"/>
+<polyline points="208,125 371,125" stroke="#175ca3" stroke-width="2" fill="none"/>
+<polyline points="249,125 249,144.25" stroke="#175ca3" stroke-width="2.3" fill="none"/>
+<polygon points="253.4,142 249,151 244.6,142" fill="#175ca3"/>
+<polyline points="371,125 371,144.25" stroke="#175ca3" stroke-width="2.3" fill="none"/>
+<polygon points="375.4,142 371,151 366.6,142" fill="#175ca3"/>
+<circle cx="208" cy="125" r="3" fill="#175ca3" stroke="#175ca3" stroke-width="1"/>
+<circle cx="249" cy="125" r="3" fill="#175ca3" stroke="#175ca3" stroke-width="1"/>
+<rect x="95" y="151" width="66" height="34" rx="4" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.4"></rect>
+<text x="128" y="173.87" fill="#175ca3" font-size="17" font-weight="700" text-anchor="middle">−x</text>
+<polyline points="128,185 128,369" stroke="#175ca3" stroke-width="2" fill="none"/>
+<rect x="216" y="151" width="66" height="34" rx="4" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.4"></rect>
+<text x="249" y="173.87" fill="#175ca3" font-size="17" font-weight="700" text-anchor="middle">0</text>
+<polyline points="249,185 249,369" stroke="#175ca3" stroke-width="2" fill="none"/>
+<rect x="338" y="151" width="66" height="34" rx="4" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.4"></rect>
+<text x="371" y="173.87" fill="#175ca3" font-size="17" font-weight="700" text-anchor="middle">2x</text>
+<polyline points="371,185 371,369" stroke="#175ca3" stroke-width="2" fill="none"/>
+<text x="55" y="172.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">Code</text>
+<text x="511" y="172.52" fill="#172f49" font-size="16" font-weight="700" text-anchor="middle">Product</text>
+<rect x="24" y="190" width="62" height="28" rx="4" fill="#e2f5ef" stroke="#056f68" stroke-width="1.2"></rect>
+<text x="55" y="209.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">0</text>
+<polyline points="86,204 128,204" stroke="#056f68" stroke-width="1.6" fill="none" stroke-dasharray="7 5"/>
+<polyline points="128,204 470.25,204" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="468,199.6 477,204 468,208.4" fill="#172f49"/>
+<circle cx="128" cy="204" r="5" fill="#172f49" stroke="#172f49" stroke-width="1"/>
+<text x="511" y="210.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="middle">−x</text>
+<rect x="24" y="229" width="62" height="28" rx="4" fill="#e2f5ef" stroke="#056f68" stroke-width="1.2"></rect>
+<text x="55" y="248.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">2</text>
+<polyline points="86,243 371,243" stroke="#056f68" stroke-width="1.6" fill="none" stroke-dasharray="7 5"/>
+<polyline points="371,243 470.25,243" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="468,238.6 477,243 468,247.4" fill="#172f49"/>
+<circle cx="371" cy="243" r="5" fill="#172f49" stroke="#172f49" stroke-width="1"/>
+<text x="511" y="249.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="middle">2x</text>
+<rect x="24" y="268" width="62" height="28" rx="4" fill="#e2f5ef" stroke="#056f68" stroke-width="1.2"></rect>
+<text x="55" y="287.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">2</text>
+<polyline points="86,282 371,282" stroke="#056f68" stroke-width="1.6" fill="none" stroke-dasharray="7 5"/>
+<polyline points="371,282 470.25,282" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="468,277.6 477,282 468,286.4" fill="#172f49"/>
+<circle cx="371" cy="282" r="5" fill="#172f49" stroke="#172f49" stroke-width="1"/>
+<text x="511" y="288.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="middle">2x</text>
+<rect x="24" y="307" width="62" height="28" rx="4" fill="#e2f5ef" stroke="#056f68" stroke-width="1.2"></rect>
+<text x="55" y="326.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">1</text>
+<polyline points="86,321 249,321" stroke="#056f68" stroke-width="1.6" fill="none" stroke-dasharray="7 5"/>
+<polyline points="249,321 470.25,321" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="468,316.6 477,321 468,325.4" fill="#172f49"/>
+<circle cx="249" cy="321" r="5" fill="#172f49" stroke="#172f49" stroke-width="1"/>
+<text x="511" y="327.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="middle">0</text>
+<rect x="24" y="346" width="62" height="28" rx="4" fill="#e2f5ef" stroke="#056f68" stroke-width="1.2"></rect>
+<text x="55" y="365.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">0</text>
+<polyline points="86,360 128,360" stroke="#056f68" stroke-width="1.6" fill="none" stroke-dasharray="7 5"/>
+<polyline points="128,360 470.25,360" stroke="#172f49" stroke-width="2" fill="none"/>
+<polygon points="468,355.6 477,360 468,364.4" fill="#172f49"/>
+<circle cx="128" cy="360" r="5" fill="#172f49" stroke="#172f49" stroke-width="1"/>
+<text x="511" y="366.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="middle">−x</text>
+<text x="23" y="401.52" fill="#172f49" font-size="16" font-weight="700" text-anchor="start">●  Selected candidate</text>
+<text x="558" y="401.52" fill="#056f68" font-size="16" font-weight="400" text-anchor="end">Dashed lines carry codes</text>
+<rect x="639" y="85" width="177" height="67" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="635" y="89" width="177" height="67" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="631" y="93" width="177" height="67" rx="5" fill="#e2f5ef" stroke="#056f68" stroke-width="1.8"></rect>
+<text x="719.5" y="121.71" fill="#056f68" font-size="18" font-weight="700" text-anchor="middle">Model core</text>
+<text x="719.5" y="144.02" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">Base parameters</text>
+<rect x="865" y="85" width="178" height="67" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="861" y="89" width="178" height="67" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="857" y="93" width="178" height="67" rx="5" fill="#e2f5ef" stroke="#056f68" stroke-width="1.8"></rect>
+<text x="946" y="121.71" fill="#056f68" font-size="18" font-weight="700" text-anchor="middle">Fine-tuning</text>
+<text x="946" y="144.02" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">Adapter values</text>
+<polyline points="720,160 720,215.25" stroke="#056f68" stroke-width="2.3" fill="none"/>
+<polygon points="724.4,213 720,222 715.6,213" fill="#056f68"/>
+<polyline points="946,160 946,215.25" stroke="#056f68" stroke-width="2.3" fill="none"/>
+<polygon points="950.4,213 946,222 941.6,213" fill="#056f68"/>
+<rect x="686" y="222" width="302" height="65" rx="5" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.8"></rect>
+<text x="837" y="249.71" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Inference engine</text>
+<text x="837" y="272.02" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">Uses both parameter sets</text>
+<text x="619" y="260.52" fill="#172f49" font-size="16" font-weight="700" text-anchor="start">Input</text>
+<polyline points="662,255 679.25,255" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="677,250.6 686,255 677,259.4" fill="#172f49"/>
+<polyline points="837,287 837,327.25" stroke="#172f49" stroke-width="2.3" fill="none"/>
+<polygon points="841.4,325 837,334 832.6,325" fill="#172f49"/>
+<text x="837" y="359.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="middle">Model output</text>
+<text x="837" y="400.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="middle">Functional split only</text>
+</g></svg>

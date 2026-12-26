@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="546" viewBox="0 0 1080 546" role="img" aria-labelledby="title desc">
+<title id="title">Stories260K SoC | the three clock domains</title><desc id="desc">The host sends configuration, commands and input tokens through three FIFOs. Two FIFOs return tokens and logits. The gated decoder accesses 61 SRAMs. March testing has its own 16 SRAMs.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Liberation Sans, DejaVu Sans, sans-serif" stroke-linejoin="round">
+<rect x="16" y="17" width="272" height="411" rx="8" fill="#f3f8fe" stroke="#c4d1dc" stroke-width="1.4"></rect>
+<text x="33" y="51.90" fill="#175ca3" font-size="20" font-weight="700" text-anchor="start">HOST</text>
+<text x="271" y="50.52" fill="#175ca3" font-size="16" font-weight="400" text-anchor="end">5 ns</text>
+<polyline points="33,66 271,66" stroke="#175ca3" stroke-width="1.3" fill="none"/>
+<rect x="306" y="17" width="232" height="411" rx="8" fill="#f5f8fb" stroke="#c4d1dc" stroke-width="1.4"></rect>
+<text x="323" y="51.90" fill="#4b6277" font-size="20" font-weight="700" text-anchor="start">CDC FIFO</text>
+<text x="521" y="50.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="end">bits × depth</text>
+<polyline points="323,66 521,66" stroke="#4b6277" stroke-width="1.3" fill="none"/>
+<rect x="556" y="17" width="508" height="411" rx="8" fill="#f1faf7" stroke="#c4d1dc" stroke-width="1.4"></rect>
+<text x="573" y="51.90" fill="#056f68" font-size="20" font-weight="700" text-anchor="start">CORE</text>
+<text x="1047" y="50.52" fill="#056f68" font-size="16" font-weight="400" text-anchor="end">2.5 ns</text>
+<polyline points="573,66 1047,66" stroke="#056f68" stroke-width="1.3" fill="none"/>
+<rect x="831" y="91" width="207" height="307" rx="7" fill="#ffffff" stroke="#056f68" stroke-width="2"></rect>
+<text x="934.5" y="123.25" fill="#056f68" font-size="21" font-weight="700" text-anchor="middle">Stories260K</text>
+<text x="934.5" y="145.87" fill="#172f49" font-size="17" font-weight="400" text-anchor="middle">5-layer decoder</text>
+<rect x="849" y="166" width="38" height="34" rx="3" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.5"></rect>
+<text x="868" y="188.52" fill="#175ca3" font-size="16" font-weight="700" text-anchor="middle">R0</text>
+<rect x="893" y="166" width="38" height="34" rx="3" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.5"></rect>
+<text x="912" y="188.52" fill="#175ca3" font-size="16" font-weight="700" text-anchor="middle">R1</text>
+<rect x="937" y="166" width="38" height="34" rx="3" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.5"></rect>
+<text x="956" y="188.52" fill="#175ca3" font-size="16" font-weight="700" text-anchor="middle">R2</text>
+<rect x="981" y="166" width="38" height="34" rx="3" fill="#e7f1fc" stroke="#175ca3" stroke-width="1.5"></rect>
+<text x="1000" y="188.52" fill="#175ca3" font-size="16" font-weight="700" text-anchor="middle">R3</text>
+<text x="934" y="225.87" fill="#175ca3" font-size="17" font-weight="700" text-anchor="middle">4 MAC rows</text>
+<polyline points="850,241 1019,241" stroke="#c4d1dc" stroke-width="1.5" fill="none"/>
+<rect x="861" y="259" width="155" height="51" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="857" y="263" width="155" height="51" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="853" y="267" width="155" height="51" rx="5" fill="#e2f5ef" stroke="#056f68" stroke-width="1.8"></rect>
+<text x="930.5" y="287.71" fill="#056f68" font-size="18" font-weight="700" text-anchor="middle">Model SRAM</text>
+<text x="930.5" y="310.02" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">37 macros</text>
+<rect x="861" y="332" width="155" height="45" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="857" y="336" width="155" height="45" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="853" y="340" width="155" height="45" rx="5" fill="#e2f5ef" stroke="#056f68" stroke-width="1.8"></rect>
+<text x="930.5" y="357.71" fill="#056f68" font-size="18" font-weight="700" text-anchor="middle">KV + ECC</text>
+<text x="930.5" y="380.02" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">24 macros</text>
+<rect x="34" y="84" width="231" height="52" rx="4" fill="#ffffff" stroke="#aec8e2" stroke-width="1.4"></rect>
+<text x="48" y="106.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="start">AXI4-Stream</text>
+<text x="48" y="126.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="start">128-bit DMA + ECC</text>
+<rect x="328" y="86" width="188" height="48" rx="4" fill="#ffffff" stroke="#c4d1dc" stroke-width="1.3"></rect>
+<rect x="340" y="98" width="8" height="24" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="351" y="98" width="8" height="24" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="362" y="98" width="8" height="24" rx="0" fill="#e7f1fc" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="373" y="98" width="8" height="24" rx="0" fill="#e7f1fc" stroke="#175ca3" stroke-width="1"></rect>
+<text x="447" y="116.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">163 × 16</text>
+<polyline points="265,110 321.25,110" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="319,105.6 328,110 319,114.4" fill="#175ca3"/>
+<polyline points="516,110 585.25,110" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="583,105.6 592,110 583,114.4" fill="#175ca3"/>
+<polyline points="785,110 824.25,110" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="822,105.6 831,110 822,114.4" fill="#175ca3"/>
+<text x="688.5" y="106.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Weight image</text>
+<text x="688.5" y="127.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">SECDED + CRC-32</text>
+<polyline points="596,144 781,144" stroke="#cadfd9" stroke-width="1" fill="none"/>
+<rect x="34" y="152" width="231" height="52" rx="4" fill="#ffffff" stroke="#aec8e2" stroke-width="1.4"></rect>
+<text x="48" y="174.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="start">AXI4-Lite</text>
+<text x="48" y="194.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="start">35 control registers</text>
+<rect x="328" y="154" width="188" height="48" rx="4" fill="#ffffff" stroke="#c4d1dc" stroke-width="1.3"></rect>
+<rect x="340" y="166" width="8" height="24" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="351" y="166" width="8" height="24" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="362" y="166" width="8" height="24" rx="0" fill="#e7f1fc" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="373" y="166" width="8" height="24" rx="0" fill="#e7f1fc" stroke="#175ca3" stroke-width="1"></rect>
+<text x="447" y="184.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">30 × 8</text>
+<polyline points="265,178 321.25,178" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="319,173.6 328,178 319,182.4" fill="#175ca3"/>
+<polyline points="516,178 585.25,178" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="583,173.6 592,178 583,182.4" fill="#175ca3"/>
+<polyline points="785,178 824.25,178" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="822,173.6 831,178 822,182.4" fill="#175ca3"/>
+<text x="688.5" y="174.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Command</text>
+<text x="688.5" y="195.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">Length / EOS</text>
+<polyline points="596,212 781,212" stroke="#cadfd9" stroke-width="1" fill="none"/>
+<rect x="34" y="220" width="231" height="52" rx="4" fill="#ffffff" stroke="#aec8e2" stroke-width="1.4"></rect>
+<text x="48" y="242.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="start">Prompt queue</text>
+<text x="48" y="262.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="start">Token input</text>
+<rect x="328" y="222" width="188" height="48" rx="4" fill="#ffffff" stroke="#c4d1dc" stroke-width="1.3"></rect>
+<rect x="340" y="234" width="8" height="24" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="351" y="234" width="8" height="24" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="362" y="234" width="8" height="24" rx="0" fill="#e7f1fc" stroke="#175ca3" stroke-width="1"></rect>
+<rect x="373" y="234" width="8" height="24" rx="0" fill="#e7f1fc" stroke="#175ca3" stroke-width="1"></rect>
+<text x="447" y="252.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">20 × 16</text>
+<polyline points="265,246 321.25,246" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="319,241.6 328,246 319,250.4" fill="#175ca3"/>
+<polyline points="516,246 585.25,246" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="583,241.6 592,246 583,250.4" fill="#175ca3"/>
+<polyline points="785,246 824.25,246" stroke="#175ca3" stroke-width="2.6" fill="none"/>
+<polygon points="822,241.6 831,246 822,250.4" fill="#175ca3"/>
+<text x="688.5" y="242.21" fill="#175ca3" font-size="18" font-weight="700" text-anchor="middle">Prompt</text>
+<text x="688.5" y="263.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">Input ID</text>
+<polyline points="596,280 781,280" stroke="#cadfd9" stroke-width="1" fill="none"/>
+<rect x="34" y="288" width="231" height="52" rx="4" fill="#ffffff" stroke="#c3aed7" stroke-width="1.4"></rect>
+<text x="48" y="310.21" fill="#714692" font-size="18" font-weight="700" text-anchor="start">Token readback</text>
+<text x="48" y="330.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="start">Status + position</text>
+<rect x="328" y="290" width="188" height="48" rx="4" fill="#ffffff" stroke="#c4d1dc" stroke-width="1.3"></rect>
+<rect x="340" y="302" width="8" height="24" rx="0" fill="#f1eafa" stroke="#714692" stroke-width="1"></rect>
+<rect x="351" y="302" width="8" height="24" rx="0" fill="#f1eafa" stroke="#714692" stroke-width="1"></rect>
+<rect x="362" y="302" width="8" height="24" rx="0" fill="#714692" stroke="#714692" stroke-width="1"></rect>
+<rect x="373" y="302" width="8" height="24" rx="0" fill="#714692" stroke="#714692" stroke-width="1"></rect>
+<text x="447" y="320.21" fill="#714692" font-size="18" font-weight="700" text-anchor="middle">20 × 16</text>
+<polyline points="328,314 271.75,314" stroke="#714692" stroke-width="2.6" fill="none"/>
+<polygon points="274,318.4 265,314 274,309.6" fill="#714692"/>
+<polyline points="592,314 522.75,314" stroke="#714692" stroke-width="2.6" fill="none"/>
+<polygon points="525,318.4 516,314 525,309.6" fill="#714692"/>
+<polyline points="831,314 791.75,314" stroke="#714692" stroke-width="2.6" fill="none"/>
+<polygon points="794,318.4 785,314 794,309.6" fill="#714692"/>
+<text x="688.5" y="310.21" fill="#714692" font-size="18" font-weight="700" text-anchor="middle">Token</text>
+<text x="688.5" y="331.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">ID + pos + flags</text>
+<polyline points="596,348 781,348" stroke="#cadfd9" stroke-width="1" fill="none"/>
+<rect x="34" y="356" width="231" height="52" rx="4" fill="#ffffff" stroke="#c3aed7" stroke-width="1.4"></rect>
+<text x="48" y="378.21" fill="#714692" font-size="18" font-weight="700" text-anchor="start">Score readback</text>
+<text x="48" y="398.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="start">Full vocabulary</text>
+<rect x="328" y="358" width="188" height="48" rx="4" fill="#ffffff" stroke="#c4d1dc" stroke-width="1.3"></rect>
+<rect x="340" y="370" width="8" height="24" rx="0" fill="#f1eafa" stroke="#714692" stroke-width="1"></rect>
+<rect x="351" y="370" width="8" height="24" rx="0" fill="#f1eafa" stroke="#714692" stroke-width="1"></rect>
+<rect x="362" y="370" width="8" height="24" rx="0" fill="#714692" stroke="#714692" stroke-width="1"></rect>
+<rect x="373" y="370" width="8" height="24" rx="0" fill="#714692" stroke="#714692" stroke-width="1"></rect>
+<text x="447" y="388.21" fill="#714692" font-size="18" font-weight="700" text-anchor="middle">41 × 16</text>
+<polyline points="328,382 271.75,382" stroke="#714692" stroke-width="2.6" fill="none"/>
+<polygon points="274,386.4 265,382 274,377.6" fill="#714692"/>
+<polyline points="592,382 522.75,382" stroke="#714692" stroke-width="2.6" fill="none"/>
+<polygon points="525,386.4 516,382 525,377.6" fill="#714692"/>
+<polyline points="831,382 791.75,382" stroke="#714692" stroke-width="2.6" fill="none"/>
+<polygon points="794,386.4 785,382 794,377.6" fill="#714692"/>
+<text x="688.5" y="378.21" fill="#714692" font-size="18" font-weight="700" text-anchor="middle">Logit</text>
+<text x="688.5" y="399.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">9-bit ID + 32-bit score</text>
+<rect x="16" y="445" width="272" height="84" rx="6" fill="#fff1d9" stroke="#dbaa74" stroke-width="1.4"></rect>
+<text x="33" y="476.56" fill="#a5520b" font-size="19" font-weight="700" text-anchor="start">TCK</text>
+<text x="270" y="475.52" fill="#a5520b" font-size="16" font-weight="400" text-anchor="end">20 ns</text>
+<text x="33" y="507.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="start">JTAG TAP</text>
+<text x="270" y="506.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="end">1149.1</text>
+<polyline points="288,489 401.25,489" stroke="#a5520b" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<polygon points="399,484.6 408,489 399,493.4" fill="#a5520b"/>
+<text x="348" y="476.52" fill="#a5520b" font-size="16" font-weight="700" text-anchor="middle">Test CDC</text>
+<rect x="408" y="458" width="156" height="62" rx="5" fill="#fff1d9" stroke="#a5520b" stroke-width="1.8"></rect>
+<text x="486" y="484.21" fill="#a5520b" font-size="18" font-weight="700" text-anchor="middle">March C−</text>
+<text x="486" y="506.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">4 test banks</text>
+<polyline points="564,489 603.25,489" stroke="#056f68" stroke-width="2.3" fill="none"/>
+<polygon points="601,484.6 610,489 601,493.4" fill="#056f68"/>
+<rect x="618" y="451" width="158" height="60" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="614" y="455" width="158" height="60" rx="3" fill="#e2f5ef" stroke="#056f68" stroke-width="1.5"></rect>
+<rect x="610" y="459" width="158" height="60" rx="5" fill="#e2f5ef" stroke="#056f68" stroke-width="1.8"></rect>
+<text x="689" y="484.21" fill="#056f68" font-size="18" font-weight="700" text-anchor="middle">MBIST SRAM</text>
+<text x="689" y="506.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">16 dedicated</text>
+<rect x="826" y="458" width="102" height="62" rx="5" fill="#fff1d9" stroke="#a5520b" stroke-width="1.8"></rect>
+<text x="877" y="484.21" fill="#a5520b" font-size="18" font-weight="700" text-anchor="middle">DVFS</text>
+<text x="877" y="506.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">PVT</text>
+<polyline points="928,489 954.25,489" stroke="#a5520b" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<polygon points="952,484.6 961,489 952,493.4" fill="#a5520b"/>
+<rect x="961" y="458" width="89" height="62" rx="5" fill="#fff1d9" stroke="#a5520b" stroke-width="1.8"></rect>
+<text x="1005.5" y="484.21" fill="#a5520b" font-size="18" font-weight="700" text-anchor="middle">ICG</text>
+<text x="1005.5" y="506.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="middle">Clock</text>
+<polyline points="1005,458 1005,404.75" stroke="#a5520b" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<polygon points="1000.6,407 1005,398 1009.4,407" fill="#a5520b"/>
+</g></svg>

@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="636" viewBox="0 0 1080 636" role="img" aria-labelledby="title desc">
+<title id="title">ASAP7 | seventy-seven physical SRAM macros</title><desc id="desc">A to-scale placement from soc_macros.tsv. Weight storage lies across the top, KV banks along the bottom. Each of four separate MBIST banks spans two byte lanes and two depths.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Liberation Sans, DejaVu Sans, sans-serif" stroke-linejoin="round">
+<rect x="20" y="17" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="33.5" y="37.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">a</text>
+<text x="59" y="38.24" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Macro placement</text>
+<text x="526" y="36.87" fill="#4b6277" font-size="17" font-weight="700" text-anchor="end">1,080 × 1,080 µm</text>
+<rect x="22" y="62" width="504" height="504" rx="0" fill="#ffffff" stroke="#172f49" stroke-width="2"></rect>
+<rect x="27.04" y="67.04" width="493.9200000000001" height="493.9200000000001" rx="0" fill="#f5f8fb" stroke="#c4d1dc" stroke-width="1" stroke-dasharray="7 5"></rect>
+<rect x="33.84" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="63.58,476.15 63.58,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="74.67" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="104.4,476.15 104.4,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="156.32" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="186.05,476.15 186.05,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="197.14" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="226.87,476.15 226.87,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="278.79" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="280.09,476.15 280.09,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="319.61" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="320.91,476.15 320.91,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="401.26" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="402.56,476.15 402.56,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="442.08" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[0].width_bank[1].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="443.38,476.15 443.38,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="33.84" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram | fakeram_512x128 | MY</title></rect>
+<polyline points="63.58,446.6 63.58,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="74.67" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram | fakeram_512x128 | MY</title></rect>
+<polyline points="104.4,446.6 104.4,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="156.32" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram | fakeram_512x128 | MY</title></rect>
+<polyline points="186.05,446.6 186.05,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="197.14" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram | fakeram_512x128 | MY</title></rect>
+<polyline points="226.87,446.6 226.87,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="278.79" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram | fakeram_512x128 | R0</title></rect>
+<polyline points="280.09,446.6 280.09,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="319.61" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram | fakeram_512x128 | R0</title></rect>
+<polyline points="320.91,446.6 320.91,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="401.26" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[1].width_bank[0].ram_512x128.ram | fakeram_512x128 | R0</title></rect>
+<polyline points="402.56,446.6 402.56,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="442.08" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[1].width_bank[1].ram_512x128.ram | fakeram_512x128 | R0</title></rect>
+<polyline points="443.38,446.6 443.38,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="115.49" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="145.23,476.15 145.23,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="115.49" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[0].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram | fakeram_512x128 | MY</title></rect>
+<polyline points="145.23,446.6 145.23,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="237.96" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="267.7,476.15 267.7,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="237.96" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[1].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram | fakeram_512x128 | MY</title></rect>
+<polyline points="267.7,446.6 267.7,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="360.44" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="361.74,476.15 361.74,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="360.44" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[2].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram | fakeram_512x128 | R0</title></rect>
+<polyline points="361.74,446.6 361.74,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="482.91" y="475.15" width="31.03" height="77.75" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[0].width_bank[2].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="484.21,476.15 484.21,551.9" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="482.91" y="445.6" width="31.03" height="19.6" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"><title>u_stories260k_core.kv_group[3].gen_kv_ecc.cache.depth[1].width_bank[2].ram_512x128.ram | fakeram_512x128 | R0</title></rect>
+<polyline points="484.21,446.6 484.21,464.2" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="38.13" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[0].weights.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="67.86,75.97 67.86,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="93.57" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[0].weights.depth[1].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="123.3,75.97 123.3,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="149.01" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[1].weights.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="178.74,75.97 178.74,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="204.45" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[1].weights.depth[1].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | MY</title></rect>
+<polyline points="234.18,75.97 234.18,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="259.89" y="74.97" width="31.03" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.phases.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="261.19,75.97 261.19,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="315.33" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[2].weights.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="316.63,75.97 316.63,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="370.77" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[2].weights.depth[1].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="372.07,75.97 372.07,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="426.21" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[3].weights.depth[0].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="427.51,75.97 427.51,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="481.65" y="74.97" width="31.03" height="77.75" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[3].weights.depth[1].width_bank[0].ram_2048x128.ram | fakeram_2048x128 | R0</title></rect>
+<polyline points="482.95,75.97 482.95,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="79.46" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[0].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram | fakeram7_256x32 | MY</title></rect>
+<polyline points="82.06,134.12 82.06,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="134.9" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[0].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram | fakeram7_256x32 | MY</title></rect>
+<polyline points="137.5,134.12 137.5,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="190.34" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[1].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram | fakeram7_256x32 | MY</title></rect>
+<polyline points="192.94,134.12 192.94,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="245.78" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[1].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram | fakeram7_256x32 | MY</title></rect>
+<polyline points="248.38,134.12 248.38,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="301.22" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[2].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram | fakeram7_256x32 | R0</title></rect>
+<polyline points="302.52,134.12 302.52,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="356.66" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[2].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram | fakeram7_256x32 | R0</title></rect>
+<polyline points="357.96,134.12 357.96,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="412.1" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[3].extra.high_planes.depth[0].width_bank[0].ram_256x32.ram | fakeram7_256x32 | R0</title></rect>
+<polyline points="413.4,134.12 413.4,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="467.54" y="133.12" width="3.9" height="19.6" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"><title>u_stories260k_core.rows[3].extra.high_planes.depth[1].width_bank[0].ram_256x32.ram | fakeram7_256x32 | R0</title></rect>
+<polyline points="468.84,134.12 468.84,151.72" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="34.6" y="357.21" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[0].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="42.79,358.21 42.79,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="57.28" y="357.21" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[0].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="65.47,358.21 65.47,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="79.96" y="357.21" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[0].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="88.15,358.21 88.15,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="102.64" y="357.21" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[0].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="110.83,358.21 110.83,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="125.32" y="357.21" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[1].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="133.51,358.21 133.51,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="148" y="357.21" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[1].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="156.19,358.21 156.19,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="148" y="266.49" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[1].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="156.19,267.49 156.19,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="125.32" y="266.49" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[1].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="133.51,267.49 133.51,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="102.64" y="266.49" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[2].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="110.83,267.49 110.83,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="79.96" y="266.49" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[2].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="88.15,267.49 88.15,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="57.28" y="266.49" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[2].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="65.47,267.49 65.47,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="34.6" y="266.49" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[2].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="42.79,267.49 42.79,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="34.6" y="175.77" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[3].byte_lane[0].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="42.79,176.77 42.79,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="57.28" y="175.77" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[3].byte_lane[0].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="65.47,176.77 65.47,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="79.96" y="175.77" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[3].byte_lane[1].storage.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="88.15,176.77 88.15,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="102.64" y="175.77" width="9.49" height="77.75" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"><title>gen_mbist_sram_bank[3].byte_lane[1].storage.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="110.83,176.77 110.83,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="125.32" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.scales.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="133.51,176.77 133.51,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="148" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.scales.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | MY</title></rect>
+<polyline points="156.19,176.77 156.19,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="503.32" y="357.21" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="504.62,358.21 504.62,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="480.64" y="357.21" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[1].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="481.94,358.21 481.94,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="457.96" y="357.21" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[2].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="459.26,358.21 459.26,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="435.28" y="357.21" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[3].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="436.58,358.21 436.58,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="412.6" y="357.21" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[4].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="413.9,358.21 413.9,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="389.92" y="357.21" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[5].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="391.22,358.21 391.22,433.96" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="389.92" y="266.49" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[6].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="391.22,267.49 391.22,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="412.6" y="266.49" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[7].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="413.9,267.49 413.9,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="435.28" y="266.49" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[8].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="436.58,267.49 436.58,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="457.96" y="266.49" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[9].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="459.26,267.49 459.26,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="480.64" y="266.49" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[10].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="481.94,267.49 481.94,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="503.32" y="266.49" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[11].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="504.62,267.49 504.62,343.24" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="503.32" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[12].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="504.62,176.77 504.62,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="480.64" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[13].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="481.94,176.77 481.94,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="457.96" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[14].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="459.26,176.77 459.26,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="435.28" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.embeddings.depth[15].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="436.58,176.77 436.58,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="412.6" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.gamma.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="413.9,176.77 413.9,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<rect x="389.92" y="175.77" width="9.49" height="77.75" rx="0" fill="#714692" stroke="#714692" stroke-width="0"><title>u_stories260k_core.sigmoid.depth[0].width_bank[0].ram_2048x39.ram | fakeram7_2048x39 | R0</title></rect>
+<polyline points="391.22,176.77 391.22,252.52" stroke="#ffffff" stroke-width="1.1" fill="none"/>
+<text x="274" y="297.21" fill="#4b6277" font-size="18" font-weight="700" text-anchor="middle">Standard cells</text>
+<text x="274" y="321.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="middle">unplaced</text>
+<polyline points="36.18466666666667,574 144.18,574" stroke="#056f68" stroke-width="1.5" fill="none"/>
+<text x="90.18466666666667" y="593.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">KV 0</text>
+<polyline points="158.65666666666667,574 266.66,574" stroke="#056f68" stroke-width="1.5" fill="none"/>
+<text x="212.65666666666667" y="593.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">KV 1</text>
+<polyline points="281.1286666666667,574 389.13,574" stroke="#056f68" stroke-width="1.5" fill="none"/>
+<text x="335.1286666666667" y="593.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">KV 2</text>
+<polyline points="403.6006666666667,574 511.6,574" stroke="#056f68" stroke-width="1.5" fill="none"/>
+<text x="457.6006666666667" y="593.52" fill="#056f68" font-size="16" font-weight="700" text-anchor="middle">KV 3</text>
+<text x="22" y="620.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="start">0</text>
+<polyline points="42,615 135.33,615" stroke="#172f49" stroke-width="3" fill="none"/>
+<polyline points="42,610 42,620" stroke="#172f49" stroke-width="2" fill="none"/>
+<polyline points="135.33333333333331,610 135.33,620" stroke="#172f49" stroke-width="2" fill="none"/>
+<text x="146" y="620.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="start">200 µm</text>
+<text x="526" y="620.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="end">White edge = pin side</text>
+<rect x="564" y="17" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="577.5" y="37.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">b</text>
+<text x="603" y="38.24" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Physical inventory</text>
+<rect x="564" y="62" width="101.23" height="36" rx="0" fill="#175ca3" stroke="#175ca3" stroke-width="0"></rect>
+<text x="615.12" y="86.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">16</text>
+<rect x="564" y="116" width="16" height="16" rx="2" fill="#175ca3" stroke="#175ca3" stroke-width="0"></rect>
+<text x="590" y="129.87" fill="#175ca3" font-size="17" font-weight="700" text-anchor="start">Weights + head</text>
+<rect x="666.23" y="62" width="152.35" height="36" rx="0" fill="#056f68" stroke="#056f68" stroke-width="0"></rect>
+<text x="742.91" y="86.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">24</text>
+<rect x="810" y="116" width="16" height="16" rx="2" fill="#056f68" stroke="#056f68" stroke-width="0"></rect>
+<text x="836" y="129.87" fill="#056f68" font-size="17" font-weight="700" text-anchor="start">KV cache</text>
+<rect x="819.58" y="62" width="133.18" height="36" rx="0" fill="#714692" stroke="#714692" stroke-width="0"></rect>
+<text x="886.68" y="86.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">21</text>
+<rect x="564" y="149" width="16" height="16" rx="2" fill="#714692" stroke="#714692" stroke-width="0"></rect>
+<text x="590" y="162.87" fill="#714692" font-size="17" font-weight="700" text-anchor="start">Lookup tables</text>
+<rect x="953.77" y="62" width="101.23" height="36" rx="0" fill="#a5520b" stroke="#a5520b" stroke-width="0"></rect>
+<text x="1004.88" y="86.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">16</text>
+<rect x="810" y="149" width="16" height="16" rx="2" fill="#a5520b" stroke="#a5520b" stroke-width="0"></rect>
+<text x="836" y="162.87" fill="#a5520b" font-size="17" font-weight="700" text-anchor="start">March test</text>
+<polyline points="564,182 1056,182" stroke="#c4d1dc" stroke-width="1.5" fill="none"/>
+<text x="564" y="213.21" fill="#172f49" font-size="18" font-weight="700" text-anchor="start">61 inference macros</text>
+<text x="1056" y="213.21" fill="#a5520b" font-size="18" font-weight="700" text-anchor="end">16 dedicated to test</text>
+<rect x="564" y="251" width="27" height="27" rx="4" fill="#172f49" stroke="#172f49" stroke-width="0"></rect>
+<text x="577.5" y="271.21" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">c</text>
+<text x="603" y="272.25" fill="#172f49" font-size="21" font-weight="700" text-anchor="start">Inside one MBIST bank</text>
+<text x="1056" y="270.87" fill="#a5520b" font-size="17" font-weight="700" text-anchor="end">× 4 banks</text>
+<rect x="564" y="294" width="492" height="253" rx="6" fill="#fffbf4" stroke="#ddbd92" stroke-width="1.4"></rect>
+<text x="810" y="325.90" fill="#a5520b" font-size="20" font-weight="700" text-anchor="middle">Logical bank   ·   4,096 × 16</text>
+<text x="803" y="360.87" fill="#172f49" font-size="17" font-weight="700" text-anchor="middle">High byte</text>
+<text x="964" y="360.87" fill="#172f49" font-size="17" font-weight="700" text-anchor="middle">Low byte</text>
+<text x="581" y="392.87" fill="#4b6277" font-size="17" font-weight="700" text-anchor="start">A[11] = 0</text>
+<text x="581" y="415.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="start">0–2,047</text>
+<rect x="727" y="371" width="149" height="56" rx="4" fill="#ffffff" stroke="#a5520b" stroke-width="1.5"></rect>
+<text x="801.5" y="393.87" fill="#a5520b" font-size="17" font-weight="700" text-anchor="middle">2,048 × 39</text>
+<rect x="739" y="404" width="125" height="12" rx="1" fill="#e2e6e9" stroke="#c4d1dc" stroke-width="0"></rect>
+<rect x="739" y="404" width="25.64" height="12" rx="1" fill="#a5520b" stroke="#a5520b" stroke-width="0"></rect>
+<rect x="888" y="371" width="149" height="56" rx="4" fill="#ffffff" stroke="#a5520b" stroke-width="1.5"></rect>
+<text x="962.5" y="393.87" fill="#a5520b" font-size="17" font-weight="700" text-anchor="middle">2,048 × 39</text>
+<rect x="900" y="404" width="125" height="12" rx="1" fill="#e2e6e9" stroke="#c4d1dc" stroke-width="0"></rect>
+<rect x="900" y="404" width="25.64" height="12" rx="1" fill="#a5520b" stroke="#a5520b" stroke-width="0"></rect>
+<text x="581" y="460.87" fill="#4b6277" font-size="17" font-weight="700" text-anchor="start">A[11] = 1</text>
+<text x="581" y="483.52" fill="#4b6277" font-size="16" font-weight="400" text-anchor="start">2,048–4,095</text>
+<rect x="727" y="439" width="149" height="56" rx="4" fill="#ffffff" stroke="#a5520b" stroke-width="1.5"></rect>
+<text x="801.5" y="461.87" fill="#a5520b" font-size="17" font-weight="700" text-anchor="middle">2,048 × 39</text>
+<rect x="739" y="472" width="125" height="12" rx="1" fill="#e2e6e9" stroke="#c4d1dc" stroke-width="0"></rect>
+<rect x="739" y="472" width="25.64" height="12" rx="1" fill="#a5520b" stroke="#a5520b" stroke-width="0"></rect>
+<rect x="888" y="439" width="149" height="56" rx="4" fill="#ffffff" stroke="#a5520b" stroke-width="1.5"></rect>
+<text x="962.5" y="461.87" fill="#a5520b" font-size="17" font-weight="700" text-anchor="middle">2,048 × 39</text>
+<rect x="900" y="472" width="125" height="12" rx="1" fill="#e2e6e9" stroke="#c4d1dc" stroke-width="0"></rect>
+<rect x="900" y="472" width="25.64" height="12" rx="1" fill="#a5520b" stroke="#a5520b" stroke-width="0"></rect>
+<rect x="584" y="513" width="17" height="12" rx="1" fill="#a5520b" stroke="#a5520b" stroke-width="0"></rect>
+<text x="609" y="524.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="start">8 bits used</text>
+<rect x="761" y="513" width="17" height="12" rx="1" fill="#e2e6e9" stroke="#c4d1dc" stroke-width="1"></rect>
+<text x="786" y="524.52" fill="#172f49" font-size="16" font-weight="400" text-anchor="start">31 padding bits</text>
+<text x="564" y="583.87" fill="#4b6277" font-size="17" font-weight="400" text-anchor="start">Byte enables preserve the upper byte on partial writes.</text>
+</g></svg>
