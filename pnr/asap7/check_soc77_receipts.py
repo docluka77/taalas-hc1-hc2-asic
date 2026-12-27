@@ -75,6 +75,14 @@ def check(sources=False):
             and not entry["signoff"], "CTS entry scope")
     require(len(entry["clock_tree_reports"]) == 6 and
             entry["functional_clocks"] == ["HOST", "CORE", "TCK"], "clock tree scope")
+    stop = receipt("cts_stop")
+    require(stop["gpl_input_sha256"] == gpl["output_sha256"] and
+            stop["log_prefix_sha256"] == entry["log_prefix_sha256"] and
+            stop["job"]["start"] == entry["job"]["start"], "CTS attempt identity")
+    require(stop["job"]["stop"] == "pressure" and stop["job"]["rc"] != 0 and
+            stop["last_sample"]["avail_gib"] < stop["host_memory_floor_gib"] and
+            not stop["job"]["remaining_pids"] and not stop["cts_checkpoint_written"] and
+            stop["remaining_setup_violations"] is None, "interrupted CTS scope")
     if sources:
         expected = dict(front["source_sha256"])
         expected["uvm_tb/vcs/commercial_soc/tb_commercial_soc.sv"] = front["inputs"]["tb_sha256"]

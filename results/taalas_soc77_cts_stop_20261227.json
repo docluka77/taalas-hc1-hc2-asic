@@ -1,0 +1,59 @@
+{
+  "scope": "Interrupted CTS attempt after setup repair began. No completed CTS ODB or residual timing report.",
+  "gpl_input_sha256": {
+    "gpl.odb": "fde40b6bfdda527cffea8d7a784c7142f1ba40dcb444545658c281114410049b"
+  },
+  "log_prefix_sha256": "d57ebe673e0eb1cd3ebbd50c2d93efcf280862ee92db92fe4b16861c4902b585",
+  "log_sha256": "d57ebe673e0eb1cd3ebbd50c2d93efcf280862ee92db92fe4b16861c4902b585",
+  "job": {
+    "start": "2026-12-27T21:20:01+08:00",
+    "finished": "2026-12-27T21:38:21+08:00",
+    "elapsed_s": 1100.7,
+    "limit_mib": 14336,
+    "virtual_cap_mib_per_process": 16384,
+    "peak_group_kib": 14380920,
+    "gpu": false,
+    "pauses": [
+      {
+        "start": "2026-12-27T21:28:33+08:00",
+        "rss_kib": 13571660,
+        "resume": "2026-12-27T21:28:57+08:00"
+      },
+      {
+        "start": "2026-12-27T21:30:21+08:00",
+        "rss_kib": 13571656,
+        "resume": "2026-12-27T21:30:45+08:00"
+      },
+      {
+        "start": "2026-12-27T21:36:31+08:00",
+        "rss_kib": 14377368,
+        "resume": "2026-12-27T21:36:55+08:00"
+      }
+    ],
+    "stop": "pressure",
+    "rc": -15,
+    "remaining_pids": []
+  },
+  "logical_cpus": 1,
+  "last_sample": {
+    "at": "2026-12-27T21:38:19+08:00",
+    "disk_gib": 113781.6,
+    "load": 97.87,
+    "avail_gib": 510.1,
+    "idle": 73,
+    "io": 0,
+    "swapout": 0,
+    "mem_stall": 0.02
+  },
+  "host_memory_floor_gib": 512,
+  "last_verified_stage": "gpl",
+  "cts_checkpoint_written": false,
+  "remaining_setup_violations": null,
+  "recovery": {
+    "queue_start": "2026-12-27T21:39:34+08:00",
+    "resume_from": "gpl.odb",
+    "first_stage": "cts",
+    "policy": "one admission-controlled retry on host pressure"
+  },
+  "signoff": false
+}
