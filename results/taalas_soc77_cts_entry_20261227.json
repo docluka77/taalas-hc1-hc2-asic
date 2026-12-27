@@ -1,0 +1,125 @@
+{
+  "scope": "Intermediate CTS log prefix ending at RSZ-0099 before setup repair. No completed stage or timing closure inferred.",
+  "recorded_at": "2026-12-27T21:34:32+08:00",
+  "tool": "OpenROAD v2.0-17598-ga008522d8",
+  "top": "taalas_stories260k_soc_top",
+  "input_sha256": {
+    "gpl.odb": "fde40b6bfdda527cffea8d7a784c7142f1ba40dcb444545658c281114410049b"
+  },
+  "driver_sha256": "527ed28ada87f399fede8b7c5358372f47a980177b3a3423633702eb27815257",
+  "log_prefix_bytes": 17860,
+  "log_prefix_sha256": "d57ebe673e0eb1cd3ebbd50c2d93efcf280862ee92db92fe4b16861c4902b585",
+  "nominal_sram": true,
+  "logic_corner": "ss",
+  "parasitics": "placement estimate",
+  "functional_clocks": [
+    "HOST",
+    "CORE",
+    "TCK"
+  ],
+  "macro_count": 77,
+  "initial_design_repair": {
+    "slew_violations": 5892,
+    "fanout_violations": 62,
+    "capacitance_violations": 864,
+    "long_wires": 10340,
+    "buffers_inserted": 25065,
+    "instances_resized": 342478,
+    "nets_buffered": 12170
+  },
+  "clock_tree_reports": [
+    {
+      "net": "host_clk_i",
+      "reported_sinks": 3884,
+      "path_depth": [
+        9,
+        10
+      ]
+    },
+    {
+      "net": "core_clk_i",
+      "reported_sinks": 1
+    },
+    {
+      "net": "core_clk_i_regs",
+      "reported_sinks": 1969,
+      "path_depth": [
+        9,
+        10
+      ]
+    },
+    {
+      "net": "core_engine_clk",
+      "reported_sinks": 44142,
+      "path_depth": [
+        21,
+        22
+      ]
+    },
+    {
+      "net": "jtag_tck_i",
+      "reported_sinks": 3,
+      "path_depth": [
+        2,
+        2
+      ]
+    },
+    {
+      "net": "jtag_tck_i_regs",
+      "reported_sinks": 180,
+      "path_depth": [
+        2,
+        2
+      ]
+    }
+  ],
+  "clock_buffers_created": 3259,
+  "clock_net_repair": {
+    "long_wires": 14,
+    "buffers": 34,
+    "nets": 14
+  },
+  "warning_counts": {
+    "STA-1212": 10,
+    "RSZ-0065": 1,
+    "CTS-0041": 2
+  },
+  "setup_repair": {
+    "requested_margin_ps": 20,
+    "violating_endpoints_at_entry": 9704,
+    "selected_for_repair": 9704,
+    "remaining_after_repair": null
+  },
+  "job": {
+    "start": "2026-12-27T21:20:01+08:00",
+    "cpu_affinity_size": 1,
+    "gpu": false,
+    "sampled_rss_threshold_mib": 14336,
+    "address_space_cap_mib": 16384,
+    "pauses_through_snapshot": [
+      {
+        "start": "2026-12-27T21:28:33+08:00",
+        "rss_kib": 13571660,
+        "resume": "2026-12-27T21:28:57+08:00"
+      },
+      {
+        "start": "2026-12-27T21:30:21+08:00",
+        "rss_kib": 13571656,
+        "resume": "2026-12-27T21:30:45+08:00"
+      }
+    ],
+    "peak_group_kib_through_snapshot": 14139992,
+    "latest_sample": {
+      "at": "2026-12-27T21:34:31+08:00",
+      "disk_gib": 113784.7,
+      "load": 117.6,
+      "avail_gib": 607.4,
+      "idle": 76,
+      "io": 0,
+      "swapout": 0,
+      "mem_stall": 0.02
+    }
+  },
+  "stage_completion_claimed": false,
+  "signoff": false
+}

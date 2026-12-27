@@ -73,7 +73,7 @@ Take the first 16 output rows of the first layer's query matrix. Across 64 input
 
 | Design and process | Published checkpoint | Remaining boundary |
 |---|---|---|
-| 77-macro SoC · ASAP7 | [Real netlist, power grid and global placement](docs/taalas_soc77_20261227.md#physical-handoff) on 1.1664 mm². All 12,798 macro signal pins on track. | Placement overflow **0.099123** measures density. Routing, extracted timing, scan and equivalence remain open. |
+| 77-macro SoC · ASAP7 | [Real netlist, power grid and global placement](docs/taalas_soc77_20261227.md#physical-handoff) on 1.1664 mm². All 12,798 macro signal pins on track. | Placement overflow **0.099123** measures density. [CTS setup repair](docs/taalas_soc77_20261227.md#clock-tree-and-setup-repair-entry) began with 9,704 violating endpoints. Routing and timing closure remain open. |
 | 53-macro decoder · ASAP7 | Global route, 4,096 exact gate-level logits and 48,321 passing Formality points from mapped to GRT logic. [Report](docs/taalas_asap7_7nm_physical_signoff_20261220.md) | Estimated RC, nominal SRAM timing, negative setup or hold slack on several paths. |
 | 118-macro decoder · IHP SG13G2 | [T6 global-route baseline](results/taalas_20261218_t6_shift320_grt_baseline.json) and [routing analysis](results/taalas_20261218_fullchip_drc_forensics.json) | Full-chip detailed-route closure remains unconfirmed. |
 | MBIST controller · ASAP7 | [600 ps block](docs/taalas_mb600_20261223.md) with extracted three-corner timing, SDF tests and 247 matching Formality points | Controller-only result. Full-SoC scan and fault coverage need separate evidence. |

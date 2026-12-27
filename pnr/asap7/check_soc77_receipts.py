@@ -66,6 +66,15 @@ def check(sources=False):
         require(record["top"] == TOP and record["stage"] == step and record["completed"]
                 and not record["signoff"], "invalid physical scope")
     require(gpl["physical_inputs"] == floor["physical_inputs"], "physical inputs changed")
+    entry = receipt("cts_entry")
+    repair = entry["setup_repair"]
+    require(entry["top"] == TOP and entry["input_sha256"] == gpl["output_sha256"] and
+            entry["driver_sha256"] == gpl["driver_sha256"], "CTS handoff")
+    require(repair["violating_endpoints_at_entry"] == repair["selected_for_repair"] == 9704 and
+            repair["remaining_after_repair"] is None and not entry["stage_completion_claimed"]
+            and not entry["signoff"], "CTS entry scope")
+    require(len(entry["clock_tree_reports"]) == 6 and
+            entry["functional_clocks"] == ["HOST", "CORE", "TCK"], "clock tree scope")
     if sources:
         expected = dict(front["source_sha256"])
         expected["uvm_tb/vcs/commercial_soc/tb_commercial_soc.sv"] = front["inputs"]["tb_sha256"]
@@ -77,7 +86,7 @@ def check(sources=False):
         plan = [line.split("\t")[:2] for line in (FLOW / "soc_macros.tsv").read_text().splitlines()]
         require(len(dict(plan)) == len(plan) == 77 and Counter(dict(plan).values()) == counts,
                 "macro plan")
-    print("SOC77_RECEIPTS_PASS rtl preabc mapped floorplan gpl", "sources=" + str(sources))
+    print("SOC77_RECEIPTS_PASS rtl preabc mapped floorplan gpl cts_entry", "sources=" + str(sources))
 
 
 if __name__ == "__main__":
