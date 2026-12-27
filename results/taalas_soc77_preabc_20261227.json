@@ -1,0 +1,67 @@
+{
+  "as_of": "2026-12-27T21:00:37+08:00",
+  "run": "ict77f_map",
+  "stage": "preabc",
+  "top": "taalas_stories260k_soc_top",
+  "inventory": {
+    "instances": 77,
+    "masters": {
+      "fakeram_2048x128": 21,
+      "fakeram_512x128": 12,
+      "fakeram7_2048x39": 36,
+      "fakeram7_256x32": 8
+    },
+    "mbist_per_bank": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "missing": 0,
+    "extra": 0,
+    "ambiguous": 0
+  },
+  "icg": 1,
+  "source_sha256": {
+    "rtl_v3/taalas_reset_sync.sv": "51bbc563f8670b407ea7a91695b2048837e46eb8e1b3b4df5c5fd51ef58ee63c",
+    "rtl_v3/taalas_async_cdc_fifo.sv": "02dfa9c046c08d4709351a997dd8a4597e45cd6d601faf794571fff3c6c0aaa9",
+    "rtl_v3/taalas_sram_mbist_ctrl.sv": "c378d8af492e10139ac9a8e436bc9703adad8b050dcf3005fa460e0e78889de7",
+    "rtl_v3/taalas_jtag_tap_ctrl.sv": "af12e710f84a281bfc52de9ac8b8643938b941e196136508638c3cdad57ede1b",
+    "rtl_v3/taalas_sram_secded_ecc.sv": "fe7cd60578185356cb5f47c3016f97ffa3c04ded090b172c6695c0082c09c0ab",
+    "rtl_v3/taalas_icg_cell.sv": "c94ec5e5ad91f3da948ac5d16541694c39506fb5d88fdf2b729834cdec8ddff0",
+    "rtl_v3/taalas_dvfs_pvt_controller.sv": "76100f10f77c4c856843e91e37730a78d91abc26b2151f9076fcc9316b190438",
+    "rtl_v3/taalas_flash_decode_attention.sv": "379b03285a245c61a56ecb21686d534a6a100a6797a4d772dae858e5eea53142",
+    "rtl_v3/taalas_stories_sram.sv": "1b181378370a97e23db09d636172b29ea505ffa1ef6774507a4c6475834531a5",
+    "rtl_v3/taalas_stories260k_top.sv": "526e6be13e1e95f15d194cde86c63763da5a30ba7c5b338d6384ac6612f91d6c",
+    "rtl_v3/taalas_stories260k_soc_top.sv": "54672d8352d33945034ec4aaa296276a45aade22fee23f979222659908e8e482",
+    "pnr/asap7/asap7_dff_techmap.v": "e099ac5d1386359f2edbd5f51ebf3ecce59a7495aa6093d8c7de476f13faf987",
+    "pnr/asap7/synth_soc.py": "942d40d9510b3e36476e78a4bd4d66a168a6462147c79f64a8f7b02edcdd76ca",
+    "pnr/asap7/synth_stories.sh": "944b5bed5cc5ae0059b3691623efff3991aa3ebda5ffbf69bcf8f486ff65cd52",
+    "pnr/asap7/soc_macros.tsv": "18f531752df09781a67e36fbdc0db90b72abd59dc834b0c2fc270a0fcfbd2903"
+  },
+  "plan_sha256": "18f531752df09781a67e36fbdc0db90b72abd59dc834b0c2fc270a0fcfbd2903",
+  "abc_sha256": "b6fd8fe4cc6ee06b3635643498639a71db88c85b0138cc4ea9a6dcee3643e246",
+  "dff_sha256": "e099ac5d1386359f2edbd5f51ebf3ecce59a7495aa6093d8c7de476f13faf987",
+  "resource": {
+    "start": "2026-12-27T20:53:27+08:00",
+    "cpu": [
+      137
+    ],
+    "gpu": false,
+    "peak_group_kib": 4069880,
+    "pauses": [],
+    "resource_sample": {
+      "at": "2026-12-27T21:00:36+08:00",
+      "disk_gib": 113881.7,
+      "load": 81.13,
+      "avail_gib": 994.4,
+      "idle": 74,
+      "io": 0,
+      "swapout": 0,
+      "mem_stall": 0.0
+    },
+    "rss_guard_mib": 6144
+  },
+  "netlist_verified": false,
+  "physical_signoff": false
+}

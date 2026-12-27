@@ -294,7 +294,8 @@ module taalas_stories260k_top #(
 
     wire signed [47:0] completed[MAC_ROWS];
     for (genvar r=0;r<MAC_ROWS;r++) assign completed[r]=sums[r]+partial[r];
-    wire signed [47:0] total=completed[MAC_ROWS==1 ? 0 : int'(lane)];
+    // Explicit leading zero keeps unsigned indices positive in slang RTLIL.
+    wire signed [47:0] total=completed[MAC_ROWS==1 ? 0 : int'({1'b0, lane})];
     logic signed [47:0] total_q;
     logic signed [31:0] scale_q;
     logic signed [63:0] product_q;

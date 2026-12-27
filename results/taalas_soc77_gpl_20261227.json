@@ -1,0 +1,380 @@
+{
+  "scope": "Global placement of the mapped three-clock SoC. Placement overflow is distinct from routing overflow.",
+  "tool": "OpenROAD v2.0-17598-ga008522d8",
+  "gpl": {
+    "physical_inputs": {
+      "soc.sdc": "5e6227d2b865f5e9fab3b583efded2b2a291805f7caa4aba2be7214a2765bde6",
+      "soc_macros.tsv": "18f531752df09781a67e36fbdc0db90b72abd59dc834b0c2fc270a0fcfbd2903",
+      "stories_corners.tcl": "a03df54cf206fa7feb88b1f9668b2df7d3a8acc2617d166e9f0e1c443ec50e49",
+      "soc_floorplan.tcl": "ec601707a97f130c4e7f9cbfb7c547f36867fc761594506d62dd9c62b666a21f",
+      "soc_pdn.tcl": "098886022227f839552a8ae5fd072defef7fc262e579961a278de8d2ec893037",
+      "stories_stage.tcl": "527ed28ada87f399fede8b7c5358372f47a980177b3a3423633702eb27815257"
+    },
+    "stage": "gpl",
+    "top": "taalas_stories260k_soc_top",
+    "corner": "ss",
+    "completed": true,
+    "elapsed_s": 785.69,
+    "input_sha256": {
+      "floorplan_pdn.odb": "9456b8b81deaf7a7908baf401049f460bec9963317584a71dfd83024df549261"
+    },
+    "output_sha256": {
+      "gpl.odb": "fde40b6bfdda527cffea8d7a784c7142f1ba40dcb444545658c281114410049b"
+    },
+    "driver_sha256": "527ed28ada87f399fede8b7c5358372f47a980177b3a3423633702eb27815257",
+    "log_sha256": "c82d6443bf0540091eeefa6950d00d51b5bd84a58f46e65e9b1b4d0e73d47251",
+    "rc_estimate_only": false,
+    "signoff": false
+  },
+  "odb_bytes": 575062762,
+  "job": {
+    "start": "2026-12-27T21:05:27+08:00",
+    "finished": "2026-12-27T21:18:35+08:00",
+    "elapsed_s": 788.0,
+    "peak_group_kib": 4005576,
+    "limit_mib": 7168,
+    "virtual_cap_mib_per_process": 10240,
+    "rc": 0,
+    "gpu": false,
+    "pauses": [],
+    "logical_cpus": 1,
+    "admission": {
+      "at": "2026-12-27T21:05:27+08:00",
+      "disk_gib": 113878.6,
+      "load": 91.1,
+      "avail_gib": 1045.0,
+      "idle": 87,
+      "io": 0,
+      "swapout": 0,
+      "mem_stall": 0.0
+    },
+    "last_sample": {
+      "at": "2026-12-27T21:18:34+08:00",
+      "disk_gib": 113865.6,
+      "load": 75.58,
+      "avail_gib": 1023.8,
+      "idle": 83,
+      "io": 0,
+      "swapout": 0,
+      "mem_stall": 0.0
+    }
+  },
+  "warning_counts": {
+    "STA-1212": 10
+  },
+  "macro_lock_checks": 2,
+  "locked_macros": 77,
+  "pg_pins": 154,
+  "stats": {
+    "NumPlaceInstances": 1004169,
+    "NumNets": 1010319,
+    "NumPins": 3357068
+  },
+  "placement_target_density": 0.55,
+  "final_placement_overflow": 0.099123,
+  "nesterov_samples": [
+    {
+      "iteration": 1,
+      "overflow": 0.983,
+      "hpwl_dbu": 3407818587
+    },
+    {
+      "iteration": 10,
+      "overflow": 0.965,
+      "hpwl_dbu": 3494596927
+    },
+    {
+      "iteration": 20,
+      "overflow": 0.957,
+      "hpwl_dbu": 3711245058
+    },
+    {
+      "iteration": 30,
+      "overflow": 0.952,
+      "hpwl_dbu": 3864538465
+    },
+    {
+      "iteration": 40,
+      "overflow": 0.949,
+      "hpwl_dbu": 3964272369
+    },
+    {
+      "iteration": 50,
+      "overflow": 0.946,
+      "hpwl_dbu": 4036805630
+    },
+    {
+      "iteration": 60,
+      "overflow": 0.943,
+      "hpwl_dbu": 4081580977
+    },
+    {
+      "iteration": 70,
+      "overflow": 0.942,
+      "hpwl_dbu": 4108026647
+    },
+    {
+      "iteration": 80,
+      "overflow": 0.941,
+      "hpwl_dbu": 4117817215
+    },
+    {
+      "iteration": 90,
+      "overflow": 0.94,
+      "hpwl_dbu": 4113517315
+    },
+    {
+      "iteration": 100,
+      "overflow": 0.939,
+      "hpwl_dbu": 4106218186
+    },
+    {
+      "iteration": 110,
+      "overflow": 0.938,
+      "hpwl_dbu": 4106264134
+    },
+    {
+      "iteration": 120,
+      "overflow": 0.937,
+      "hpwl_dbu": 4117115223
+    },
+    {
+      "iteration": 130,
+      "overflow": 0.936,
+      "hpwl_dbu": 4139988609
+    },
+    {
+      "iteration": 140,
+      "overflow": 0.936,
+      "hpwl_dbu": 4175634442
+    },
+    {
+      "iteration": 150,
+      "overflow": 0.934,
+      "hpwl_dbu": 4225777072
+    },
+    {
+      "iteration": 160,
+      "overflow": 0.933,
+      "hpwl_dbu": 4294165073
+    },
+    {
+      "iteration": 170,
+      "overflow": 0.93,
+      "hpwl_dbu": 4384967990
+    },
+    {
+      "iteration": 180,
+      "overflow": 0.926,
+      "hpwl_dbu": 4505785563
+    },
+    {
+      "iteration": 190,
+      "overflow": 0.921,
+      "hpwl_dbu": 4665513488
+    },
+    {
+      "iteration": 200,
+      "overflow": 0.914,
+      "hpwl_dbu": 4877245842
+    },
+    {
+      "iteration": 210,
+      "overflow": 0.903,
+      "hpwl_dbu": 5149941229
+    },
+    {
+      "iteration": 220,
+      "overflow": 0.888,
+      "hpwl_dbu": 5474592986
+    },
+    {
+      "iteration": 230,
+      "overflow": 0.87,
+      "hpwl_dbu": 5857066317
+    },
+    {
+      "iteration": 240,
+      "overflow": 0.85,
+      "hpwl_dbu": 6351104281
+    },
+    {
+      "iteration": 250,
+      "overflow": 0.83,
+      "hpwl_dbu": 6950684799
+    },
+    {
+      "iteration": 260,
+      "overflow": 0.809,
+      "hpwl_dbu": 7468585344
+    },
+    {
+      "iteration": 270,
+      "overflow": 0.784,
+      "hpwl_dbu": 7673655234
+    },
+    {
+      "iteration": 280,
+      "overflow": 0.753,
+      "hpwl_dbu": 7893147961
+    },
+    {
+      "iteration": 290,
+      "overflow": 0.718,
+      "hpwl_dbu": 8645691623
+    },
+    {
+      "iteration": 300,
+      "overflow": 0.684,
+      "hpwl_dbu": 9407025909
+    },
+    {
+      "iteration": 310,
+      "overflow": 0.644,
+      "hpwl_dbu": 9564713952
+    },
+    {
+      "iteration": 320,
+      "overflow": 0.593,
+      "hpwl_dbu": 9648080591
+    },
+    {
+      "iteration": 330,
+      "overflow": 0.547,
+      "hpwl_dbu": 9987257500
+    },
+    {
+      "iteration": 340,
+      "overflow": 0.497,
+      "hpwl_dbu": 10123689440
+    },
+    {
+      "iteration": 350,
+      "overflow": 0.431,
+      "hpwl_dbu": 10258177502
+    },
+    {
+      "iteration": 360,
+      "overflow": 0.374,
+      "hpwl_dbu": 10217152535
+    },
+    {
+      "iteration": 370,
+      "overflow": 0.323,
+      "hpwl_dbu": 10214213671
+    },
+    {
+      "iteration": 380,
+      "overflow": 0.291,
+      "hpwl_dbu": 10023782078
+    },
+    {
+      "iteration": 390,
+      "overflow": 0.261,
+      "hpwl_dbu": 9832962640
+    },
+    {
+      "iteration": 400,
+      "overflow": 0.231,
+      "hpwl_dbu": 9687027881
+    },
+    {
+      "iteration": 410,
+      "overflow": 0.21,
+      "hpwl_dbu": 9494081006
+    },
+    {
+      "iteration": 420,
+      "overflow": 0.188,
+      "hpwl_dbu": 9347538985
+    },
+    {
+      "iteration": 430,
+      "overflow": 0.168,
+      "hpwl_dbu": 9191273486
+    },
+    {
+      "iteration": 440,
+      "overflow": 0.151,
+      "hpwl_dbu": 9052762241
+    },
+    {
+      "iteration": 450,
+      "overflow": 0.134,
+      "hpwl_dbu": 8923952827
+    },
+    {
+      "iteration": 460,
+      "overflow": 0.118,
+      "hpwl_dbu": 8807295934
+    },
+    {
+      "iteration": 470,
+      "overflow": 0.103,
+      "hpwl_dbu": 8713156830
+    }
+  ],
+  "compile_diagnostics": {
+    "Bad fd number": 1
+  },
+  "cts_handoff": {
+    "first_attempt": {
+      "start": "2026-12-27T21:18:38+08:00",
+      "finished": "2026-12-27T21:18:51+08:00",
+      "elapsed_s": 12.9,
+      "peak_group_kib": 9844968,
+      "limit_mib": 7168,
+      "virtual_cap_mib_per_process": 10240,
+      "rc": -15,
+      "gpu": false,
+      "pauses": [],
+      "logical_cpus": 1,
+      "admission": {
+        "at": "2026-12-27T21:18:37+08:00",
+        "disk_gib": 113865.3,
+        "load": 73.45,
+        "avail_gib": 1035.6,
+        "idle": 87,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      },
+      "last_sample": {
+        "at": "2026-12-27T21:18:49+08:00",
+        "disk_gib": 113865.4,
+        "load": 71.89,
+        "avail_gib": 1032.5,
+        "idle": 79,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      },
+      "stop": "group_rss_limit",
+      "remaining_at_guard_exit": 1,
+      "remaining_at_restart": 0
+    },
+    "restart": {
+      "start": "2026-12-27T21:20:01+08:00",
+      "limit_mib": 14336,
+      "virtual_cap_mib_per_process": 16384,
+      "gpu": false,
+      "logical_cpus": 1,
+      "min_available_memory_gib": 512,
+      "admission": {
+        "at": "2026-12-27T21:20:00+08:00",
+        "disk_gib": 113864.0,
+        "load": 70.4,
+        "avail_gib": 1057.7,
+        "idle": 84,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      }
+    }
+  },
+  "limits": {
+    "cts_completion_claimed": false,
+    "global_routing_claimed": false,
+    "signoff": false
+  }
+}

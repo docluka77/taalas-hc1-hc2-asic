@@ -1,0 +1,153 @@
+{
+  "scope": "real mapped SoC through floorplan and PDN, GPL entry only",
+  "time": "2026-12-27T21:06:32+08:00",
+  "tool": "OpenROAD v2.0-17598-ga008522d8",
+  "pdk": "predictive ASAP7, SS RVT, nominal SRAM",
+  "floorplan": {
+    "physical_inputs": {
+      "soc.sdc": "5e6227d2b865f5e9fab3b583efded2b2a291805f7caa4aba2be7214a2765bde6",
+      "soc_macros.tsv": "18f531752df09781a67e36fbdc0db90b72abd59dc834b0c2fc270a0fcfbd2903",
+      "stories_corners.tcl": "a03df54cf206fa7feb88b1f9668b2df7d3a8acc2617d166e9f0e1c443ec50e49",
+      "soc_floorplan.tcl": "ec601707a97f130c4e7f9cbfb7c547f36867fc761594506d62dd9c62b666a21f",
+      "soc_pdn.tcl": "098886022227f839552a8ae5fd072defef7fc262e579961a278de8d2ec893037",
+      "stories_stage.tcl": "527ed28ada87f399fede8b7c5358372f47a980177b3a3423633702eb27815257"
+    },
+    "stage": "floorplan",
+    "top": "taalas_stories260k_soc_top",
+    "corner": "ss",
+    "completed": true,
+    "elapsed_s": 68.39,
+    "input_sha256": {
+      "mapped.v": "3c6c322e03a468eeec9208a89507147b94701d8f6271c2cebd2ebfe570819f04"
+    },
+    "output_sha256": {
+      "floorplan_pdn.odb": "9456b8b81deaf7a7908baf401049f460bec9963317584a71dfd83024df549261"
+    },
+    "driver_sha256": "098886022227f839552a8ae5fd072defef7fc262e579961a278de8d2ec893037",
+    "log_sha256": "ee75b34da708b54fc0f3d2f433cf357a6551a25677884e40e43ac2432c153578",
+    "rc_estimate_only": false,
+    "signoff": false
+  },
+  "io": {
+    "inputs": 262,
+    "outputs": 45,
+    "static": 2
+  },
+  "clocks_ps": {
+    "HOST": 5000,
+    "CORE": 2500,
+    "TCK": 20000
+  },
+  "die_um": [
+    1080,
+    1080
+  ],
+  "die_mm2": 1.1664,
+  "macros": 77,
+  "signals": 12798,
+  "supply": 154,
+  "off_track": 0,
+  "warnings": [
+    {
+      "warning": "STA-1212",
+      "library": "asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib",
+      "cell": "FAx1_ASAP7_75t_R",
+      "pin": "SN",
+      "lines": [
+        13156,
+        13189,
+        13222,
+        13255,
+        13288,
+        13321,
+        13354
+      ],
+      "instances_in_mapped_netlist": 0
+    },
+    {
+      "warning": "STA-1212",
+      "library": "asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib",
+      "cell": "HAxp5_ASAP7_75t_R",
+      "pin": "SN",
+      "lines": [
+        14748,
+        14781,
+        14814
+      ],
+      "instances_in_mapped_netlist": 0
+    }
+  ],
+  "job": {
+    "run": "ict77f_floorplan",
+    "start": "2026-12-27T21:04:14+08:00",
+    "cpu": [
+      137
+    ],
+    "limit_mib": 7168,
+    "virtual_cap_mib_per_process": 10240,
+    "timeout": 21600,
+    "peak_group_kib": 2941936,
+    "gpu": false,
+    "pauses": [],
+    "rc": 0,
+    "finished": "2026-12-27T21:05:25+08:00",
+    "elapsed_s": 71.3,
+    "peak_child_kib": 2925392,
+    "remaining_pids": [],
+    "resource_sample": {
+      "at": "2026-12-27T21:05:25+08:00",
+      "disk_gib": 113878.6,
+      "load": 91.1,
+      "avail_gib": 1043.1,
+      "idle": 87,
+      "io": 0,
+      "swapout": 0,
+      "mem_stall": 0.0
+    }
+  },
+  "odb_bytes": 575062762,
+  "gpl_entry": {
+    "locked_macros": 77,
+    "pg": 154,
+    "stats": {
+      "NumPlaceInstances": 1004169,
+      "NumNets": 1010319,
+      "NumPins": 3357068
+    },
+    "job": {
+      "run": "ict77f_gpl",
+      "start": "2026-12-27T21:05:27+08:00",
+      "cpu": [
+        137
+      ],
+      "limit_mib": 7168,
+      "virtual_cap_mib_per_process": 10240,
+      "timeout": 86400,
+      "peak_group_kib": 2660692,
+      "gpu": false,
+      "pauses": [],
+      "resource_sample": {
+        "at": "2026-12-27T21:06:25+08:00",
+        "disk_gib": 113878.7,
+        "load": 86.09,
+        "avail_gib": 1045.6,
+        "idle": 81,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      }
+    }
+  },
+  "regression": {
+    "negative_geometry": 8,
+    "negative_hierarchy": 4,
+    "negative_ports": 1,
+    "stage_input_tests": 4,
+    "patch_replays": 2
+  },
+  "limits": {
+    "gpl_completion_claimed": false,
+    "extracted": false,
+    "signoff": false
+  }
+}

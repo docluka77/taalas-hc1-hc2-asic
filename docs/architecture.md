@@ -39,6 +39,8 @@ The five dual-clock FIFOs in the functional interface carry different records. T
 
 **Coverage scope.** The [combined report](../results/taalas_20261223_soc77.json) includes both the live T1–T8 test and a full-depth MBIST run. URG reports 94.46% line coverage across module definitions and 87.84% for the SoC top. VCS used tmerge and simulation wrappers for the 128-bit compute SRAMs. Both builds logged a host-shell `Bad fd number` diagnostic that remains open. These tests used no SDF.
 
+The [27 December RTL regression](taalas_soc77_20261227.md#what-actually-ran) measured 92.41% line coverage at the testbench hierarchy. Its seven-bit IRQ status register returns zero in all 25 reserved bits. The regression retains the shell diagnostic in its [receipt](../results/taalas_soc77_gpl_20261227.json).
+
 The [SDC](../pnr/asap7/soc.sdc) groups HOST, CORE and TCK as asynchronous in functional mode. The review view retains crossing paths. Clock groups by themselves cannot verify the synchronizers or the FIFO protocol.
 
 ## One token through the machine
@@ -70,6 +72,7 @@ The [SDC](../pnr/asap7/soc.sdc) groups HOST, CORE and TCK as asynchronous in fun
 
 The 53-macro raw decoder gains eight KV macros with ECC. Adding the 16 test macros gives 77. The [coordinate file](../pnr/asap7/soc_macros.tsv) uses nanometres from the lower left. Pin sides face inward. The [fixture](../pnr/asap7/soc_floorplan.tcl) tests positions and constraints. The [mapped design entry point](../pnr/asap7/soc_pdn.tcl) requires functional logic before building the power grid.
 
+- **Three-clock SoC.** The [mapped inventory](../results/taalas_soc77_mapped_20261227.json) contains all 77 SRAMs, including four per dedicated MBIST bank. The [functional design](taalas_soc77_20261227.md#physical-handoff) passed netlist link, PDN generation and global placement. The snapshot preserves the hashes connecting each of those stages.
 - **IHP.** The [four-layout sweep](../results/taalas_20261218_weight_arch_sg13g2.json) and [hardened block](../results/taalas_20261218_arch5b_full_signoff.json) use different floorplans. The hardened receipt records an earlier 272 mW estimate. The [subsequent VCD audit](../results/taalas_20261219_commercial_readiness.json) reports 35.7 mW with port-only annotation and 67.8 mW after annotating 49,228 pins. Use the latter for activity-based comparisons.
 - **ASAP7.** The [post-route receipt](../results/taalas_20261220_asap7_7nm_signoff.json) records a TT SDF activity point at 714.286 MHz. Dividing 42.9 mW by 1,024 MACs per cycle and that rate gives about 58.7 fJ/MAC at full issue. The 1 ns target still misses setup at all three logic corners. The SS check also misses recovery. A clean DRC count and functional SDF vectors do not prove timing closure at 1 GHz.
 - **Equivalence.** The 48,321-point decoder proof compares `mapped.v` to `grt_logic.v` with SRAMs treated as black boxes. A full-SoC RTL-to-routed comparison, scan coverage and extracted timing remain separate deliverables.

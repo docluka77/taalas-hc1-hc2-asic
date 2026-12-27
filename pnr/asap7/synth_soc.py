@@ -56,6 +56,8 @@ def run(script, log):
         raise SystemExit(p.returncode)
     text = Path(log).read_text(errors='replace')
     require('End of script.' in text and 'ERROR:' not in text, 'Incomplete Yosys log')
+    require('is used but has no driver' not in text and
+            not re.search(r'Found and reported [1-9][0-9]* problems', text), 'Structural check failed')
     return text
 
 
@@ -97,18 +99,18 @@ def execute(mode):
     cells = set(re.findall(r'(?m)^\s*cell\s*\(\s*"?(\w+)', (views/'ss.lib').read_text()))
     require(len(cells) == 202 and GATE in cells, 'Incomplete RVT library')
     if pilot:
-        read = f'read_slang --top {top} {RTL}/{top}.sv'
+        read = f'read_slang -j 1 --top {top} {RTL}/{top}.sv'
     else:
         write('icg.sv', f'(* blackbox *) module {GATE}(output wire GCLK, input wire ENA, SE, CLK); endmodule\n')
         files = [views/'ram39.sv', Path('icg.sv')]
         files += [pdk/'verilog'/(m+'.sv') for m in SRAM if m != 'fakeram7_2048x39']
         files += [RTL/f'taalas_{name}.sv' for name in SOURCES]
-        read = (f'read_slang --top {top} -G MAC_ROWS=4 -G HEAD_BITS=10 -G OPT_KV_ECC=1 '
+        read = (f'read_slang -j 1 --top {top} -G MAC_ROWS=4 -G HEAD_BITS=10 -G OPT_KV_ECC=1 '
                 '-G OPT_SQRT_RADIX4=1 -G MBIST_NUM_BANKS=4 -G MBIST_ADDR_W=12 '
                 '-D TAALAS_STORIES_ASAP7 ' + ' '.join(map(str, files)))
     front = read + f'\nhierarchy -check -top {top}\nflatten\n'
     front += '' if pilot else inventory('elab')
-    front += 'tee -o elaborate.rpt stat\n'
+    front += 'tee -o elaborate.rpt stat\ncheck -assert\n'
     if mode != 'elaborate':
         front += 'write_rtlil front.il\n'
     write('front.ys', front)
@@ -126,6 +128,7 @@ def execute(mode):
         # Count the captured monitors before removing non-fabrication logic.
         stage = f'read_rtlil front.il\nselect -assert-count {checks} t:$check\nchformal -remove\n'
         stage += f'''synth -top {top} -flatten -noabc
+check -assert
 dfflegalize -cell $_DFF_P_ 01 -cell $_DFF_N_ 01 -cell $_DFF_PN0_ 01 -cell $_DFF_PN1_ 01 -cell $_DFFSR_PNN_ 01
 techmap -map {FLOW}/asap7_dff_techmap.v
 opt_clean -purge
@@ -136,6 +139,8 @@ setundef -zero
 opt_clean -purge
 '''
         if not pilot:
+            stage = stage.replace("check -assert\n", "check -assert\n" + inventory("preabc"), 1)
+            stage += "write_rtlil postabc.il\n"
             stage += inventory('mapped')
         stage += '''tee -o area.rpt stat -liberty views/ss.lib
 write_verilog -noattr -noexpr -nohex -simple-lhs mapped.v

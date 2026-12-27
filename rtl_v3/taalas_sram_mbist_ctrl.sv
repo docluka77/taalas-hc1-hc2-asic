@@ -92,7 +92,8 @@ module taalas_sram_mbist_ctrl #(
     wire [DATA_W-1:0] bg0 = cb_q ? (addr_q[0] ? PAT_CB1 : PAT_CB0) : PAT_ZERO;
     wire [DATA_W-1:0] bg1 = ~bg0;
 
-    wire [DATA_W-1:0] obs_word = sram_dout_flat_i[int'(bank_q) * DATA_W +: DATA_W];
+    // Explicit leading zero keeps unsigned indices positive in slang RTLIL.
+    wire [DATA_W-1:0] obs_word = sram_dout_flat_i[int'({1'b0, bank_q}) * DATA_W +: DATA_W];
 
     // Combinational SRAM BIST port driving
     always_comb begin
@@ -273,7 +274,7 @@ module taalas_sram_mbist_ctrl #(
                 ST_M6_BM_WR1: state_q <= ST_M6_BM_RD;
                 ST_M6_BM_RD:  state_q <= ST_M6_BM_CMP;
                 ST_M6_BM_CMP: begin
-                    if (int'(bank_q) == NUM_BANKS - 1) begin
+                    if (int'({1'b0, bank_q}) == NUM_BANKS - 1) begin
                         done_q  <= 1'b1;
                         state_q <= ST_IDLE;
                     end else begin

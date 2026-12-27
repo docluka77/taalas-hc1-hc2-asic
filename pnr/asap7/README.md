@@ -1,5 +1,7 @@
 # Open ASAP7 7nm FinFET Physical Implementation & Signoff Flow
 
+For the **three-clock 77-SRAM SoC**, see the [mapped design and GPL report](../../docs/taalas_soc77_20261227.md), [SoC build sequence](../../docs/taalas_soc_map_20261224.md#build), [index regression](test_soc_indices.py) and [physical stage driver](soc_stage.py). The driver checks the parent database, top, source and physical inputs before starting each stage.
+
 For the specialized controller at 600 ps, use the [native driver](run_mb600.sh), [report and instructions](../../docs/taalas_mb600_20261223.md), [receipt](../../results/taalas_20261223_mb600.json) and [evidence checks](test_mb600.py). The original MBIST run below is the comparison baseline.
 
 Use the [post-DRT driver](run_post.py) with the original detailed-route receipt. The [MBIST validation and commands](../../docs/taalas_post_route_20261223.md) describe extracted timing, VCS, Formality, direct VCD activity and PDNSim. The [negative tests](test_post_guards.py) use private copies of the reports.

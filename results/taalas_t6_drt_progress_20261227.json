@@ -1,0 +1,40 @@
+{
+  "as_of": "2026-12-27T21:39:10+08:00",
+  "platform": "IHP SG13G2 130nm",
+  "tool": "OpenROAD v2.0-17598-ga008522d8",
+  "scope": "Two live decoder detail-route logs. Percentages refer to one optimization iteration. Counts are router markers, not foundry DRC or a completion forecast.",
+  "t6_shift320": {
+    "sram_macros": 118,
+    "completed_iteration_markers": {
+      "0": 2512094,
+      "1": 1759504,
+      "2": 1629678,
+      "3": 729430
+    },
+    "active_iteration": 4,
+    "samples": [
+      {
+        "percent": 10,
+        "markers": 713664
+      },
+      {
+        "percent": 20,
+        "markers": 689431
+      },
+      {
+        "percent": 30,
+        "markers": 679931
+      }
+    ],
+    "last_log_update": "2026-12-27T18:35:04+08:00",
+    "log_sha256_at_snapshot": "fd1c8549321c5b8287996991861ddaeb36a496132baefbf0094f377eaaea673b"
+  },
+  "earlier_balance_run": {
+    "active_iteration": 7,
+    "percent": 10,
+    "markers": 385489,
+    "last_log_update": "2026-12-27T19:35:52+08:00",
+    "log_sha256_at_snapshot": "481f4e9e7fe6dda6401f4af72bad9db5fa1f4e960be4f8cd85141cf6485f9fe7"
+  },
+  "closed": false
+}

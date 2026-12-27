@@ -317,6 +317,14 @@ module tb_commercial_soc;
         check_eq32("ILLEGAL_RD_SLVERR", {30'd0, resp}, 32'd2);
         check_eq32("ILLEGAL_RD_DATA", rdata, 32'hDEAD_BAD0);
 
+        // Reserved IRQ_STATUS bits must stay zero even after a masked W1C write.
+        axi_read(CSR_IRQ_STATUS, rdata, resp);
+        check_eq32("IRQ_RESERVED_RESET", rdata & 32'hFFFF_FF80, 32'd0);
+        axi_write(CSR_IRQ_STATUS, 32'hFFFF_FF80, 4'hF, 0, resp);
+        check_eq32("IRQ_RESERVED_WRITE_RESP", {30'd0, resp}, 32'd0);
+        axi_read(CSR_IRQ_STATUS, rdata, resp);
+        check_eq32("IRQ_RESERVED_WRITE", rdata & 32'hFFFF_FF80, 32'd0);
+
         // Enable all 7 IRQs (including IRQ[6] thermal warn/trip) & global IRQ gate
         axi_write(CSR_IRQ_ENABLE, 32'h0000_007F, 4'hF, 0, resp);
         axi_write(CSR_CTRL, 32'h0000_002D, 4'hF, 0, resp); // core_en|wdt_en|ecc_en|irq_en
@@ -361,6 +369,7 @@ module tb_commercial_soc;
             if (!irq_o) begin $display("[FAIL] MBIST pass IRQ timeout"); err_cnt++; end
         end
         axi_read(CSR_IRQ_STATUS, rdata, resp);
+        check_eq32("IRQ_RESERVED_ACTIVE", rdata & 32'hFFFF_FF80, 32'd0);
         check_eq32("MBIST_IRQ_BIT4", rdata & 32'h10, 32'h10);
         axi_write(CSR_IRQ_STATUS, 32'h10, 4'hF, 0, resp); // W1C
         axi_read(CSR_MBIST_STATUS, rdata, resp);

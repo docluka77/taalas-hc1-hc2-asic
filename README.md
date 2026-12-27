@@ -11,7 +11,8 @@ What changes when a neural network's weights become part of the circuit? This in
 | Engineering question | What the repository demonstrates | Evidence |
 |---|---|---|
 | Does the decoder match its fixed-point reference? | **0 mismatched logits** out of **1,146,880** per head precision | [INT8 and INT10 runs](results/taalas_20261218_stories260k_int8_int10.json) |
-| Can the host load the model and recover results? | **35/35** CSR offsets agree. VCS tmerge passed T1–T8, including eight reference tokens. | [SoC report](docs/taalas_soc77_20261223.md) · [Receipt](results/taalas_20261223_soc77.json) |
+| Can the host load the model and recover results? | **35/35** CSR offsets agree. VCS tmerge passed T1–T8, including eight reference tokens. | [SoC regression](docs/taalas_soc77_20261227.md#what-actually-ran) · [Receipt](results/taalas_soc77_front_20261227.json) |
+| Did the complete SoC survive synthesis? | **77/77 SRAMs** retained through ABC. OpenROAD placed the **1,004,246-cell** design with all macros locked. | [Index fix](docs/taalas_soc77_20261227.md#why-two-banks-vanished) · [Netlist counts](results/taalas_soc77_mapped_20261227.json) · [Global placement](results/taalas_soc77_gpl_20261227.json) |
 | What has been routed? | The fixed projection reached **0 detailed-route markers** on two platforms. The 53-macro decoder has a global-route checkpoint. | [IHP block](results/taalas_20261218_arch5b_full_signoff.json) · [ASAP7 blocks and decoder](results/taalas_20261220_asap7_7nm_signoff.json) |
 | How far does the KV ring scale? | The partition test exercised **64 users × 1,024 slots**, wraparound, fault isolation and row 65,535. | [UVM and induction](results/taalas_20261218_multidie4x8_depth1024.json) |
 
@@ -72,12 +73,12 @@ Take the first 16 output rows of the first layer's query matrix. Across 64 input
 
 | Design and process | Published checkpoint | Remaining boundary |
 |---|---|---|
-| 77-macro SoC · ASAP7 | RTL inference, two full MBIST sweeps, placement and three-clock constraint fixture. [Mapped-flow driver](docs/taalas_soc_map_20261224.md) | The fixture has no functional standard-cell layout. Full-chip detailed routing and extracted timing remain open. |
+| 77-macro SoC · ASAP7 | [Real netlist, power grid and global placement](docs/taalas_soc77_20261227.md#physical-handoff) on 1.1664 mm². All 12,798 macro signal pins on track. | Placement overflow **0.099123** measures density. Routing, extracted timing, scan and equivalence remain open. |
 | 53-macro decoder · ASAP7 | Global route, 4,096 exact gate-level logits and 48,321 passing Formality points from mapped to GRT logic. [Report](docs/taalas_asap7_7nm_physical_signoff_20261220.md) | Estimated RC, nominal SRAM timing, negative setup or hold slack on several paths. |
 | 118-macro decoder · IHP SG13G2 | [T6 global-route baseline](results/taalas_20261218_t6_shift320_grt_baseline.json) and [routing analysis](results/taalas_20261218_fullchip_drc_forensics.json) | Full-chip detailed-route closure remains unconfirmed. |
 | MBIST controller · ASAP7 | [600 ps block](docs/taalas_mb600_20261223.md) with extracted three-corner timing, SDF tests and 247 matching Formality points | Controller-only result. Full-SoC scan and fault coverage need separate evidence. |
 
-The [24 December synthesis and routing snapshot](results/taalas_20261224_soc_map.json) distinguishes three runs. The 53-macro decoder's `map01` completed with 964,513 cells. The 77-macro SoC had passed tool checks only. IHP T6 was partway through its second detailed-route iteration. [How stages hand off](docs/taalas_staged_route_20261223.md) · [Scan and timing evidence](docs/architecture.md#reading-the-physical-results)
+The [27 December IHP routing snapshot](results/taalas_t6_drt_progress_20261227.json) records **679,931** markers in T6 at 30% of optimization iteration 4. The earlier balance run reached 10% of iteration 7 with 385,489 markers. Both are in-progress samples. The [24 December snapshot](results/taalas_20261224_soc_map.json) preserves the separate 53-macro decoder map and the earlier state of the SoC. [Implementation stages](docs/taalas_soc_map_20261224.md#build) · [Scan and timing evidence](docs/architecture.md#reading-the-physical-results)
 
 ### Energy of the fixed projection
 

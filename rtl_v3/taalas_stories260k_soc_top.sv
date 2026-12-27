@@ -169,7 +169,8 @@ module taalas_stories260k_soc_top #(
     // -------------------------------------------------------------------------
     logic [31:0] ctrl_reg_q;       // [0]=core_en, [2]=wdt_en, [3]=ecc_en, [5]=irq_en, [6]=logit_cap_en
     logic [31:0] irq_en_q;
-    logic [31:0] irq_stat_q;
+    // Only the seven interrupt sources have storage. Reserved CSR bits read as zero.
+    logic [6:0]  irq_stat_q;
     logic [31:0] cmd_cfg_q;
     logic [31:0] dma_cfg_ctrl_q;
     logic [31:0] dma_wdata_q [0:2];
@@ -400,7 +401,7 @@ module taalas_stories260k_soc_top #(
     };
 
     wire [6:0] irq_evt_pulses_host = irq_evt_sync3_q ^ irq_evt_sync2_q;
-    assign irq_o = ctrl_reg_q[5] && (|(irq_stat_q[6:0] & irq_en_q[6:0]));
+    assign irq_o = ctrl_reg_q[5] && (|(irq_stat_q & irq_en_q[6:0]));
 
     always_ff @(posedge host_clk_i or negedge host_sync_rst_n) begin
         if (!host_sync_rst_n) begin
@@ -416,7 +417,7 @@ module taalas_stories260k_soc_top #(
             rdata_q            <= 32'd0;
             ctrl_reg_q         <= 32'h0000_000D; // core_en=1, wdt_en=1, ecc_en=1
             irq_en_q           <= 32'd0;
-            irq_stat_q         <= 32'd0;
+            irq_stat_q         <= 7'd0;
             cmd_cfg_q          <= 32'd0;
             dma_cfg_ctrl_q     <= 32'h8000_0000; // auto_inc_addr=1
             dma_wdata_q[0]     <= 32'd0;
@@ -450,7 +451,7 @@ module taalas_stories260k_soc_top #(
             core_flags_sync2_q <= core_flags_sync1_q;
 
             // Latch incoming core IRQ pulses (W1C clear handled below)
-            irq_stat_q[6:0] <= irq_stat_q[6:0] | irq_evt_pulses_host;
+            irq_stat_q <= irq_stat_q | irq_evt_pulses_host;
 
             // AXI4-Lite write response handshake
             if (bvalid_q && s_axi_bready_i) begin
@@ -480,7 +481,7 @@ module taalas_stories260k_soc_top #(
                             if (eff_wstrb[0] && eff_wdata[4]) crc_rst_tog_host_q  <= ~crc_rst_tog_host_q;
                         end
                         CSR_IRQ_ENABLE: irq_en_q <= (irq_en_q & ~wr_mask) | (eff_wdata & wr_mask);
-                        CSR_IRQ_STATUS: irq_stat_q[6:0] <= (irq_stat_q[6:0] & ~(eff_wdata[6:0] & wr_mask[6:0])) | irq_evt_pulses_host;
+                        CSR_IRQ_STATUS: irq_stat_q <= (irq_stat_q & ~(eff_wdata[6:0] & wr_mask[6:0])) | irq_evt_pulses_host;
                         CSR_CMD_CFG:    cmd_cfg_q <= (cmd_cfg_q & ~wr_mask) | (eff_wdata & wr_mask & 32'h7FFF_FFFF);
                         CSR_DMA_CFG_CTRL: dma_cfg_ctrl_q <= (dma_cfg_ctrl_q & ~wr_mask) | (eff_wdata & wr_mask);
                         CSR_DMA_WDATA0: dma_wdata_q[0] <= (dma_wdata_q[0] & ~wr_mask) | (eff_wdata & wr_mask);
@@ -533,7 +534,7 @@ module taalas_stories260k_soc_top #(
                         CSR_CTRL:           rdata_q <= ctrl_reg_q;
                         CSR_STATUS:         rdata_q <= host_status_word;
                         CSR_IRQ_ENABLE:     rdata_q <= irq_en_q;
-                        CSR_IRQ_STATUS:     rdata_q <= irq_stat_q;
+                        CSR_IRQ_STATUS:     rdata_q <= {25'd0, irq_stat_q};
                         CSR_CMD_CFG:        rdata_q <= cmd_cfg_q;
                         CSR_TOKEN_OUT:      rdata_q <= tok_out_rvalid ? {1'b1, 11'd0, tok_out_rdata} : 32'd0;
                         CSR_DMA_CFG_CTRL:   rdata_q <= dma_cfg_ctrl_q;

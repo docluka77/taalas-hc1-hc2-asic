@@ -1,0 +1,382 @@
+{
+  "scope": "RTL simulation, SAT expression checks, MBIST pilot mapping and full SoC elaboration only",
+  "recorded_at": "2026-12-27T20:56:22+08:00",
+  "base_git_commit": "2c6f83ed969faa42b0b803d1f5342529c74d8f8f",
+  "variant": {
+    "top": "taalas_stories260k_soc_top",
+    "MAC_ROWS": 4,
+    "HEAD_BITS": 10,
+    "OPT_KV_ECC": 1,
+    "OPT_SQRT_RADIX4": 1,
+    "MBIST_NUM_BANKS": 4,
+    "MBIST_ADDR_W": 12,
+    "pdk": "predictive ASAP7 RVT, single-corner fakeram"
+  },
+  "source_sha256": {
+    "rtl_v3/taalas_reset_sync.sv": "51bbc563f8670b407ea7a91695b2048837e46eb8e1b3b4df5c5fd51ef58ee63c",
+    "rtl_v3/taalas_async_cdc_fifo.sv": "02dfa9c046c08d4709351a997dd8a4597e45cd6d601faf794571fff3c6c0aaa9",
+    "rtl_v3/taalas_sram_mbist_ctrl.sv": "c378d8af492e10139ac9a8e436bc9703adad8b050dcf3005fa460e0e78889de7",
+    "rtl_v3/taalas_jtag_tap_ctrl.sv": "af12e710f84a281bfc52de9ac8b8643938b941e196136508638c3cdad57ede1b",
+    "rtl_v3/taalas_sram_secded_ecc.sv": "fe7cd60578185356cb5f47c3016f97ffa3c04ded090b172c6695c0082c09c0ab",
+    "rtl_v3/taalas_icg_cell.sv": "c94ec5e5ad91f3da948ac5d16541694c39506fb5d88fdf2b729834cdec8ddff0",
+    "rtl_v3/taalas_dvfs_pvt_controller.sv": "76100f10f77c4c856843e91e37730a78d91abc26b2151f9076fcc9316b190438",
+    "rtl_v3/taalas_flash_decode_attention.sv": "379b03285a245c61a56ecb21686d534a6a100a6797a4d772dae858e5eea53142",
+    "rtl_v3/taalas_stories_sram.sv": "1b181378370a97e23db09d636172b29ea505ffa1ef6774507a4c6475834531a5",
+    "rtl_v3/taalas_stories260k_top.sv": "526e6be13e1e95f15d194cde86c63763da5a30ba7c5b338d6384ac6612f91d6c",
+    "rtl_v3/taalas_stories260k_soc_top.sv": "54672d8352d33945034ec4aaa296276a45aade22fee23f979222659908e8e482",
+    "pnr/asap7/asap7_dff_techmap.v": "e099ac5d1386359f2edbd5f51ebf3ecce59a7495aa6093d8c7de476f13faf987",
+    "pnr/asap7/synth_soc.py": "942d40d9510b3e36476e78a4bd4d66a168a6462147c79f64a8f7b02edcdd76ca",
+    "pnr/asap7/synth_stories.sh": "944b5bed5cc5ae0059b3691623efff3991aa3ebda5ffbf69bcf8f486ff65cd52",
+    "pnr/asap7/soc_macros.tsv": "18f531752df09781a67e36fbdc0db90b72abd59dc834b0c2fc270a0fcfbd2903"
+  },
+  "patch_sha256": {
+    "changes/soc77_delta.patch": "d1a4bc5ed365609c8d324093089d3ccbca212409322a6c8bc5d1b3a694013cd3",
+    "changes/soc77_from_2c6f83e.patch": "2b89c7a86181dcbd1b16b8e2c1f048972f117cd7c854d2cf028b50d4ef7e037d"
+  },
+  "inputs": {
+    "abc_sha256": "b6fd8fe4cc6ee06b3635643498639a71db88c85b0138cc4ea9a6dcee3643e246",
+    "dff_sha256": "e099ac5d1386359f2edbd5f51ebf3ecce59a7495aa6093d8c7de476f13faf987",
+    "ss_lib_sha256": "5bc4f60aaae01e044d35c019647611bf8ed9c83c7451482590e0e1467ded38a3",
+    "tb_sha256": "e35a95b906de07ea622fee099729b5e2029eb881abb8a29687eb3af01ab92091",
+    "front_il_sha256": "49b2b7896379771588ff218a5dc53edcc635d8c4b0343a1bdd7852591870c0a5"
+  },
+  "toolchain": {
+    "vcs": "X-2025.06-SP1",
+    "yosys": "0.53+81 86282027c",
+    "frontend": "slang -j 1",
+    "abc": "1.01",
+    "openroad_probe": "v2.0-17598-ga008522d8"
+  },
+  "diagnosis": {
+    "prior": "selection contains 28 elements instead of the asserted 36: t:fakeram7_2048x39",
+    "prior_map": "ict77b_map",
+    "old_sign_replications_per_index": [
+      30,
+      30,
+      30
+    ],
+    "fixed_rtlil": [
+      "connect \\A { 30'000000000000000000000000000000 \\u_stories260k_core.lane }",
+      "connect \\A { 30'000000000000000000000000000000 \\u_sram_mbist_ctrl.bank_q }",
+      "connect \\A \\u_sram_mbist_ctrl.bank_q",
+      "connect \\B 2'11"
+    ],
+    "sat": {
+      "index_rows": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "columns": [
+        "word_ok",
+        "final_ok",
+        "mac_ok"
+      ],
+      "checks": {
+        "old": [
+          [
+            "SUCCESS",
+            "SUCCESS",
+            "SUCCESS"
+          ],
+          [
+            "SUCCESS",
+            "SUCCESS",
+            "SUCCESS"
+          ],
+          [
+            "FAIL",
+            "SUCCESS",
+            "FAIL"
+          ],
+          [
+            "FAIL",
+            "FAIL",
+            "FAIL"
+          ]
+        ],
+        "fixed": [
+          [
+            "SUCCESS",
+            "SUCCESS",
+            "SUCCESS"
+          ],
+          [
+            "SUCCESS",
+            "SUCCESS",
+            "SUCCESS"
+          ],
+          [
+            "SUCCESS",
+            "SUCCESS",
+            "SUCCESS"
+          ],
+          [
+            "SUCCESS",
+            "SUCCESS",
+            "SUCCESS"
+          ]
+        ]
+      }
+    },
+    "first_attempt": {
+      "run": "ict77d_elaborate",
+      "error": "cannot allocate memory for thread-local data",
+      "rc": 127
+    },
+    "retry": "read_slang -j 1, MALLOC_ARENA_MAX=2; unchanged virtual memory limit"
+  },
+  "simulation": {
+    "hil": {
+      "csr_consistency": {
+        "checked_registers": 35,
+        "mismatches": 0,
+        "status": "EXACT_MATCH"
+      },
+      "driver_trace_ops": 29,
+      "weight_package": {
+        "magic": "TALA",
+        "version": 1,
+        "words": 58905,
+        "ieee_crc32": "0x0f61720f"
+      },
+      "hil_vcs_pass": true,
+      "vcs_timing_violation_messages": 0,
+      "status": "HIL_BRINGUP_PASS"
+    },
+    "stimulus": "Stories260K INT10",
+    "inference_tokens": [
+      403,
+      407,
+      261,
+      378,
+      432,
+      383,
+      286,
+      261
+    ],
+    "vcs_t1_t8_errors": 0,
+    "xprop": {
+      "mode": "tmerge",
+      "instrumentable": 1274,
+      "instrumented": 1217,
+      "reported_rtl_no": 0
+    },
+    "urg": {
+      "scope": "tb_commercial_soc aggregate",
+      "tests": 2,
+      "line_pct": 92.41,
+      "cond_pct": 79.83,
+      "branch_pct": 86.38,
+      "assert_pct": 86.67
+    },
+    "hierarchy": {
+      "instances": 77,
+      "masters_by_rtl_path": {
+        "fakeram_2048x128": 21,
+        "fakeram7_2048x39": 36,
+        "fakeram_512x128": 12,
+        "fakeram7_256x32": 8
+      },
+      "extra_kv_width_banks": 8,
+      "missing": 0,
+      "extra": 0,
+      "duplicates": 0,
+      "compute_instances": 61,
+      "mbist_instances": 16,
+      "scope": "VCS hierarchy, before synthesis"
+    },
+    "sweeps": [
+      {
+        "inject": 0,
+        "reads": 81924,
+        "writes": 81928,
+        "partial": 4
+      },
+      {
+        "inject": 1,
+        "reads": 81924,
+        "writes": 81928,
+        "partial": 4
+      }
+    ]
+  },
+  "pilot": {
+    "top": "taalas_sram_mbist_ctrl",
+    "stage": "mapped",
+    "netlist_sha256": "9b4c3ef9c786582ed53f3dbd490f038954661c85f804a36c9c07043e39636f6d",
+    "cells": 728,
+    "ff_count": 93,
+    "logic_area_um2": 94.36176
+  },
+  "elaboration": {
+    "instances": 77,
+    "matched_names": 77,
+    "mbist_banks": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "types": {
+      "fakeram_2048x128": 21,
+      "fakeram_512x128": 12,
+      "fakeram7_2048x39": 36,
+      "fakeram7_256x32": 8
+    }
+  },
+  "jobs": [
+    {
+      "run": "probe27",
+      "start": "2026-12-27T20:39:40+08:00",
+      "finished": "2026-12-27T20:39:42+08:00",
+      "elapsed_s": 1.5,
+      "peak_child_kib": 61792,
+      "peak_group_kib": 3832,
+      "cpu": [
+        137
+      ],
+      "gpu": false,
+      "limit_mib": 640,
+      "rc": 0,
+      "remaining_pids": [],
+      "pauses": [],
+      "admission": {
+        "at": "2026-12-27T20:39:40+08:00",
+        "disk_gib": 113892.1,
+        "load": 129.22,
+        "avail_gib": 941.9,
+        "idle": 75,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      }
+    },
+    {
+      "run": "indices27",
+      "start": "2026-12-27T20:40:34+08:00",
+      "finished": "2026-12-27T20:40:34+08:00",
+      "elapsed_s": 0.6,
+      "peak_child_kib": 29552,
+      "peak_group_kib": 7568,
+      "cpu": [
+        137
+      ],
+      "gpu": false,
+      "limit_mib": 512,
+      "rc": 0,
+      "remaining_pids": [],
+      "pauses": [],
+      "admission": {
+        "at": "2026-12-27T20:40:33+08:00",
+        "disk_gib": 113891.8,
+        "load": 123.95,
+        "avail_gib": 936.0,
+        "idle": 70,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      }
+    },
+    {
+      "run": "soc27check",
+      "start": "2026-12-27T20:41:51+08:00",
+      "finished": "2026-12-27T20:51:07+08:00",
+      "elapsed_s": 556.1,
+      "peak_child_kib": 226668,
+      "peak_group_kib": 225228,
+      "cpu": [
+        137
+      ],
+      "gpu": false,
+      "limit_mib": 2048,
+      "rc": 0,
+      "remaining_pids": [],
+      "pauses": [
+        {
+          "start": "2026-12-27T20:42:13+08:00",
+          "rss_kib": 135712,
+          "resume": "2026-12-27T20:50:14+08:00"
+        }
+      ],
+      "admission": {
+        "at": "2026-12-27T20:41:50+08:00",
+        "disk_gib": 113891.4,
+        "load": 95.97,
+        "avail_gib": 944.7,
+        "idle": 80,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      }
+    },
+    {
+      "run": "ict77f_pilot",
+      "start": "2026-12-27T20:53:10+08:00",
+      "finished": "2026-12-27T20:53:12+08:00",
+      "elapsed_s": 2.6,
+      "peak_child_kib": 169404,
+      "peak_group_kib": 157668,
+      "cpu": [
+        137
+      ],
+      "gpu": false,
+      "limit_mib": 1024,
+      "rc": 0,
+      "remaining_pids": [],
+      "pauses": [],
+      "admission": {
+        "at": "2026-12-27T20:53:09+08:00",
+        "disk_gib": 113887.7,
+        "load": 120.53,
+        "avail_gib": 973.1,
+        "idle": 73,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      }
+    },
+    {
+      "run": "ict77f_elaborate",
+      "start": "2026-12-27T20:53:15+08:00",
+      "finished": "2026-12-27T20:53:25+08:00",
+      "elapsed_s": 10.0,
+      "peak_child_kib": 1027864,
+      "peak_group_kib": 995704,
+      "cpu": [
+        137
+      ],
+      "gpu": false,
+      "limit_mib": 2048,
+      "rc": 0,
+      "remaining_pids": [],
+      "pauses": [],
+      "admission": {
+        "at": "2026-12-27T20:53:14+08:00",
+        "disk_gib": 113887.7,
+        "load": 121.13,
+        "avail_gib": 977.5,
+        "idle": 72,
+        "io": 0,
+        "swapout": 0,
+        "mem_stall": 0.0
+      }
+    }
+  ],
+  "safeguards": {
+    "logical_cpus": 384,
+    "affinity": [
+      137
+    ],
+    "gpu": false,
+    "map_rss_sampled_mib": 6144,
+    "physical_rss_sampled_mib": 7168,
+    "min_idle_pct": 35,
+    "max_load1_exclusive": 268.8,
+    "min_mem_available_gib": 256,
+    "min_disk_gib": 80
+  },
+  "full_soc_map_verified": false,
+  "physical_signoff": false
+}
