@@ -1,6 +1,6 @@
 # Architecture guide
 
-[项目首页](../README.md) · [English overview](../README.en.md) · [Nine-page research atlas](atlas/README.md) · [Host to core](#host-to-core) · [One token](#one-token-through-the-machine) · [Physical evidence](#reading-the-physical-results) · [RTL map](#rtl-map)
+[项目首页](../README.md) · [English overview](../README.en.md) · [Fixed projection study](fixed/README.md) · [Nine-page research atlas](atlas/README.md) · [Host to core](#host-to-core) · [One token](#one-token-through-the-machine) · [Physical evidence](#reading-the-physical-results) · [RTL map](#rtl-map)
 
 ## Public design references
 
@@ -15,7 +15,7 @@ The [HC1 announcement](https://taalas.com/the-path-to-ubiquitous-ai/) describes 
 
 | Design question | This repository | Integration boundary |
 |---|---|---|
-| Where do coefficients live? | The [Stories SRAM wrapper](../rtl_v3/taalas_stories_sram.sv) accepts configuration writes. The [matrix experiment](../experiments/weight_arch_compare/) specializes one real query slice. | The decoder still loads a model image. The CSE circuit shares arithmetic terms, a different mechanism from panel a. |
+| Where do coefficients live? | The [Stories SRAM wrapper](../rtl_v3/taalas_stories_sram.sv) accepts configuration writes. The [fixed-weight study](fixed/README.md) specializes twelve independent layer-0 slices. Only Q0 has routed netlists. | The decoder still loads a model image. The CSE circuit shares arithmetic terms, a different mechanism from panel a. |
 | How are updates applied? | The [HC1 tile](../rtl_v3/taalas_hc1_layer_tile.sv) instantiates a 16-in, 16-out [overlay](../rtl_v3/taalas_lora_sram_overlay_engine.sv) with `MAX_RANK=8` and an SRAM write interface. | A rank-16 overlay on the full decoder is a future experiment. |
 | How does the system scale? | A [partition harness](../uvm_tb/vcs/hc1_multidie4x8_depth1024/) exercises a 32-tile path. A separate [HC2 top](../rtl_hc2/taalas_hc2_multichip_cluster_top.sv) models link traffic, routing and arithmetic. | Neither test determines the physical topology of a Taalas product. |
 
@@ -75,7 +75,7 @@ The 77-macro SoC reached a [saved CTS database](../results/taalas_soc77_split_ct
 The 53-macro raw decoder gains eight KV macros with ECC. Adding the 16 test macros gives 77. The [coordinate file](../pnr/asap7/soc_macros.tsv) uses nanometres from the lower left. Pin sides face inward. The [fixture](../pnr/asap7/soc_floorplan.tcl) tests positions and constraints. The [mapped design entry point](../pnr/asap7/soc_pdn.tcl) requires functional logic before building the power grid.
 
 - **Three-clock SoC.** The [mapped inventory](../results/taalas_soc77_mapped_20261227.json) contains all 77 SRAMs, including four per dedicated MBIST bank. The [functional design](taalas_soc77_20261227.md#physical-handoff) passed netlist link, PDN generation and global placement. The snapshot preserves the hashes connecting each of those stages.
-- **IHP.** The [four-layout sweep](../results/taalas_20261218_weight_arch_sg13g2.json) and [hardened block](../results/taalas_20261218_arch5b_full_signoff.json) use different floorplans. The hardened receipt records an earlier 272 mW estimate. The [subsequent VCD audit](../results/taalas_20261219_commercial_readiness.json) reports 35.7 mW with port-only annotation and 67.8 mW after annotating 49,228 pins. Use the latter for activity-based comparisons.
+- **IHP.** The [four-layout sweep](../results/taalas_20261218_weight_arch_sg13g2.json) and [18 December route](../results/taalas_20261218_arch5b_full_signoff.json) use different floorplans. The latter supplies the [density maps](fixed/layout.svg) and [bit-11 logic cone](fixed/cones.svg). Its earlier 272 mW estimate predates the hardened VCD analysis. The [subsequent VCD audit](../results/taalas_20261219_commercial_readiness.json) reports 35.7 mW with port-only annotation and 67.8 mW after annotating 49,228 pins. Use the latter for activity-based comparisons.
 - **ASAP7.** The [post-route receipt](../results/taalas_20261220_asap7_7nm_signoff.json) records a TT SDF activity point at 714.286 MHz. Dividing 42.9 mW by 1,024 MACs per cycle and that rate gives about 58.7 fJ/MAC at full issue. The 1 ns target still misses setup at all three logic corners. The SS check also misses recovery. A clean DRC count and functional SDF vectors do not prove timing closure at 1 GHz.
 - **Equivalence.** The 48,321-point decoder proof compares `mapped.v` to `grt_logic.v` with SRAMs treated as black boxes. A full-SoC RTL-to-routed comparison, scan coverage and extracted timing remain separate deliverables.
 

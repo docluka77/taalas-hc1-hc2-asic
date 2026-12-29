@@ -1,12 +1,14 @@
 # Taalas HC1 / HC2 模型专用推理芯片复现
 
-[English](README.en.md) · [九页实验图集](docs/atlas/README.md) · [下载 PDF](docs/atlas/taalas-atlas.pdf) · [架构与 RTL 索引](docs/architecture.md) · [运行示例](#复算与运行) · [实验记录](results/)
+[English](README.en.md) · [固定权重图解](docs/fixed/README.md) · [12 页微架构 PDF](docs/fixed/fixed-projections.pdf) · [九页实验图集](docs/atlas/README.md) · [架构与 RTL 索引](docs/architecture.md) · [运行示例](#复算与运行) · [实验记录](results/)
 
-**把模型权重写进电路，能省下多少计算，又牺牲了什么？** 本项目用同一份预训练 Stories260K 权重做两个实验。一条路径在 SRAM 中存储模型，运行完整的五层 Transformer。另一条路径把第一层查询矩阵中的 1,024 个系数固化为移位和加法，在同一工艺下比较面积与执行周期。
+**固定权重怎样改变 Transformer 的数据通路？** 我们用同一份预训练 Stories260K 做两组实验。[五层解码器](rtl_v3/taalas_stories260k_top.sv)从 SRAM 读取权重并生成 token。[固定权重生成器](experiments/weight_arch_compare/gen_architectures.py)把第 0 层 Q、K、V、O 的 **12,288 个系数**编译成 12 个独立的移位加法电路。两种工艺上完成详细布线的是首个查询切片 **Q0**。
 
-![同一份 Stories260K 权重分别进入可编程解码器和固定查询投影。只有上路执行完整模型。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/architecture.svg)
+![五层解码器与独立投影的实现范围，蓝色为解码器，紫色为已布线的 Q0，虚线为规划](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/projections.svg)
 
-**图 1　从一个模型到两种电路。** 蓝色路径能连续生成 token。绿色路径每拍完成一片 16 × 64 的投影，尚未接入五层解码器。[原图](docs/atlas/architecture.svg) · [可编辑图源](docs/atlas/architecture.drawio) · [解码器 RTL](rtl_v3/taalas_stories260k_top.sv) · [权重电路生成器](experiments/weight_arch_compare/gen_architectures.py)
+**图 1　投影矩阵怎样分片。** 每片取 64 个输入并产生 16 个行输出。Q 和 O 各 4 片，K 和 V 各 2 片。现有解码器执行 RoPE、KV 缓存、四组 GQA 和残差。下方虚线表示固定投影接入这些模块的计划。[原图](docs/fixed/projections.svg) · [GQA 头映射](docs/fixed/gqa.svg) · [可编辑图源](docs/fixed/architecture.drawio) · [两种电路总览](docs/atlas/architecture.svg)
+
+**逐位验证**　12 片各回放 332 个输入，**63,744 个 24 位点积全部匹配**。加入 INT8 CSD 和 CSE 对照后，共核对 74,368 个输出、297,472 个部分和。O 切片的输入来自参考模型，完整硬连线注意力尚未串接。[12 片统计](docs/fixed/coverage.svg) · [判分器](docs/fixed/replay.py) · [机器可读结果](results/taalas_fixed_projection_20261229.json)
 
 > 本项目依据 [Taalas 公开资料](https://taalas.com/the-path-to-ubiquitous-ai/)独立实现。HC1 和 HC2 是研究参照。这里的模型规模、RTL、四分区拓扑和 PPA 数据只描述本仓库的设计。[公开资料与实现边界](docs/architecture.md#public-design-references)
 
@@ -14,7 +16,7 @@
 |---|---|---|
 | 完整模型能否正确运行 | 两种词表头分别核对 1,146,880 个 logits，与定点参考逐位一致 | [解码与精度](#解码与精度) |
 | 上下文变长为何会变慢 | 511 个依赖前一答案的实测间隔，扫描增量从每位置 20 拍降至 5 拍 | [逐拍分析](#逐拍分析) |
-| 固定权重的代价 | 4 种实际详细布线方案，另有整模型 PTQ 对照 | [固定权重与量化](#固定权重与量化) |
+| 固定权重的代价 | 12 片逐位回放，Q0 在两种工艺完成详细布线 | [固定权重与量化](#固定权重与量化) |
 | 百万实例设计做到哪一步 | 77 宏 SoC 已保存 CTS，53 宏解码器已有全局布线和门级推理 | [布局与时序](#布局与时序) |
 | 多用户 KV 如何回绕 | 64 用户 × 1,024 槽，覆盖末行、纠错、隔离和清除 | [多芯片与缓存](#多芯片与缓存) |
 
@@ -57,20 +59,48 @@
 
 ## 固定权重与量化
 
-在第一层查询矩阵的前 16 行中，INT8 有 11 个零系数，混合 3/6 位编码得到 **264 个零系数**。固定电路可以删除零项，并让多行共享重复的加法子表达式。想直观看到共享项如何形成，可以查看[电路分解图](docs/figures/weights.svg)。
+[完整微架构图解](docs/fixed/README.md) · [12 页 PDF](docs/fixed/fixed-projections.pdf) · [8 页 draw.io](docs/fixed/architecture.drawio) · [重绘代码](docs/fixed/build.py)
+
+### 一个权重怎样变成移位和加法
+
+取真实权重 **W_Q[12, 34] = −0.36012733**。BOS 输入经参考模型 RMSNorm 和切片接口量化后，该列为 **+33**，补码 `00100001`。每行幅值最大的 4 个位置使用 6 位，其余 60 个使用 3 位。第 12 行的基础步长为 0.11041652，离群步长为其四分之一。这个权重落在离群位置，编码为 **−13**，补码 `110011`。[量化与裁剪](docs/fixed/quantizer.svg)
+
+![真实系数的 INT8 CSD、INT8 CSE 和混合精度 CSE 三种独立实现](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/digits.svg)
+
+**三种独立实现。** INT8 把该权重编码为 −118。规范有符号数字（CSD）用 `+2 + 8 − 128`，公共子表达式消除（CSE）用 `−128 + 5 × 2`，都得到 −3,894。混合精度改变了系数，采用 `−1 − 3 × 4`，贡献为 **−429**。Q0 有 264 个零码、731 个单项和 29 个双项，生成 789 个有符号项。综合后的门数还取决于共享与优化。[原图](docs/fixed/digits.svg) · [参考模型](uvm_tb/vcs/stories_rtl/reference.py)
+
+![输入 33 的共享三倍值 99 怎样参与六个输出行](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/reuse.svg)
+
+**一列供六行复用。** `m3[34] = (33 << 1) + 33 = 99`。第 12 行取 `−33 − (99 << 2)`。将输入换成第 34 个单位基，整行输出 `0xFFFFF3`，直接读回 −13。[原图](docs/fixed/reuse.svg)
+
+![第 12 行四组 20 位部分和与 24 位最终结果，以及 valid 信号逐拍关系](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/reduction.svg)
+
+**从第 34 列到整行。** 四个有符号部分和为 −12、−422、−1,043、+289。第三组含上面的 −429。E 沿接收输入，E+1 沿寄存分组和，E+2 沿得到 **−1,188**，即 `0xFFFB5C`。流水线填满后每拍可接收一个向量。[原图](docs/fixed/reduction.svg) · [实际门级逻辑锥](docs/fixed/cones.svg) · [布线后的输出反馈](docs/fixed/output.svg)
+
+> **验证范围**　Verilator 5.018 核对的是原始整数码。基础码与离群码点积分别为 −575、−613。现有 RTL 直接相加。若统一到离群步长，须先把基础项乘 4，得到 −2,913，再处理激活与行尺度。[尺度对齐仍属规划](docs/fixed/scales.svg)。本轮 VCS 编译成功，仿真等待许可超时。整模型 PTQ 和历史 SDF 门仿各有独立证据。
+
+### 并行度、布局与能耗
 
 ![同一查询切片的四种布线方案与独立的软件量化评测。两种混合精度设置的离群值预算不同。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/weights.svg)
 
-**图 5　用面积换取并行度。** 掩模 ROM 版占 0.6889 mm²，需要 64 拍。CSE 比较版占 2.2801 mm²，需要 1 拍。左图生成器每组保留 4 个高精度离群值，右图软件量化保留 8 个。两者不能合并成同一份面积与精度结论。[原图](docs/atlas/weights.svg) · [IHP 布线数据](results/taalas_20261218_weight_arch_sg13g2.json) · [整模型 PTQ](results/taalas_20261218_stories260k_quant_benchmark.json) · [量化实现](experiments/quant_benchmark/eval_quant_modes.py)
+**图 5　用面积换取并行度。** 掩模 ROM 版占 0.6889 mm²，每 64 拍处理一片。CSE 比较版占 2.2801 mm²，填满后每拍处理一片。左图生成器每组保留 4 个高精度离群值，右图软件量化保留 8 个。两者不能合并成同一份面积与精度结论。[原图](docs/atlas/weights.svg) · [IHP 布线数据](results/taalas_20261218_weight_arch_sg13g2.json) · [整模型 PTQ](results/taalas_20261218_stories260k_quant_benchmark.json) · [量化实现](experiments/quant_benchmark/eval_quant_modes.py)
 
-### 单个固定投影的能耗
+### 从布线位置到功耗工作点
+
+![130 nm 查询切片实际版图的实例占地和普通网走线密度](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/layout.svg)
+
+**加固前的 IHP 版图。** 对 51,270 个实例和 51,490 条普通网络按 35 µm 网格统计。实例占地峰值在左侧，走线密度峰值在右侧。中心线合计 3,298,396.605 µm，过孔 333,789 个。两图使用同一坐标系。[原图](docs/fixed/layout.svg) · [网格数据](results/taalas_fixed_ihp_grid_20261229.json) · [统计方法](docs/fixed/grid.py)
+
+![Q0 加固后两种工艺的功耗估计和目标周期下三角时序余量](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/ppa.svg)
+
+**加固后的 Q0。** 两种工艺的路由器均报告 0 个 DRC 标记，SS 复位 Recovery 均为负，IHP 还有 544 条天线问题网络。ASAP7 在 1 ns 目标下三个角的 Setup 均为负。功耗来自历史门仿活动和标准单元库，尚无硅片实测。[原图](docs/fixed/ppa.svg) · [时序、PDNSim 与等价性](docs/fixed/README.md)
 
 | 平台 | 加固后裸片面积 | TT 时序门仿活动对应的功耗估计 | 每 MAC 能量 |
 |---|---:|---:|---:|
 | [IHP SG13G2，130 nm](results/taalas_20261219_commercial_readiness.json) | 2.3716 mm² | 67.8 mW @ 50 MHz | 1.324 pJ |
 | [ASAP7，预测性 7 nm](results/taalas_20261220_asap7_7nm_signoff.json) | 0.020612 mm² | 42.9 mW @ 714 MHz | 58.7 fJ |
 
-两行均使用 SDF 门仿产生的 VCD 活动，分别覆盖 49,228 和 41,717 个引脚。能量按功耗除以频率和每拍 1,024 次 MAC 计算。ASAP7 在 1 ns 目标下 TT Setup 仍为 −346 ps。以上结果限于该投影块，整模型生成一个 token 还要执行其他操作。[功耗与时序条件](docs/architecture.md#reading-the-physical-results)
+两行均使用 SDF 门仿产生的 VCD 活动，分别覆盖 49,228 和 41,717 个引脚。能量按功耗除以频率和每拍 1,024 次 MAC 计算。以上结果限于该投影块，整模型生成一个 token 还要执行其他操作。[功耗与时序条件](docs/architecture.md#reading-the-physical-results)
 
 ## 布局与时序
 
@@ -131,6 +161,6 @@ make hil-bringup
 | 验证、扫描与等价性 | [Formal 驱动](formal/run_p1_formal.sh) · [DFT 证据](docs/taalas_commercial_readiness_audit_20261219.md) · [门级与提取](docs/taalas_post_route_20261223.md) |
 | 物理实现 | [ASAP7](pnr/asap7/README.md) · [IHP SG13G2](pnr/ihp-sg13g2/stories/README.md) · [SoC 构建步骤](docs/taalas_soc_map_20261224.md#build) |
 
-**下一步**　先让 77 宏 SoC 完成全局布线并复查三角时序，再推进详细布线、寄生提取、门级推理和等价性检查。架构侧仍需把固定投影扩展为完整 Transformer 层，用相同的模型和量化规则重新验证精度与能耗。
+**下一步**　先让 77 宏 SoC 完成全局布线并复查三角时序，再推进详细布线、寄生提取、门级推理和等价性检查。架构侧先对齐基础码与离群码的尺度，再把固定投影接入完整 Transformer 层，用相同的模型和量化规则重新验证精度与能耗。
 
 [MIT 许可证](LICENSE) · [编译器](compiler/) · [历史工程汇总](https://github.com/docluka77/taalas-hc1-hc2-asic/blob/2c6f83ed969faa42b0b803d1f5342529c74d8f8f/README.md) · [历史稿件](paper/taalas_hc1_arch_verif.pdf)

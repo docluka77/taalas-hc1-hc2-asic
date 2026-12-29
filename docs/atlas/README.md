@@ -1,5 +1,5 @@
 # 从权重到布线 · 实验图集
-[项目首页](../../README.md) · [Architecture guide](../architecture.md) · [九页 PDF](taalas-atlas.pdf) · [三页 draw.io 图源](architecture.drawio) · [绘图程序](build.py)
+[项目首页](../../README.md) · [固定权重专题与 12 页图册](../fixed/README.md) · [Architecture guide](../architecture.md) · [九页 PDF](taalas-atlas.pdf) · [三页 draw.io 图源](architecture.drawio) · [绘图程序](build.py)
 
 每页回答一个可以回到代码或实验记录核对的问题。页码与 PDF 一致。图中的 GHz、面积和能耗必须与对应电路、工艺、工作负载一起读。ASAP7 是预测性平台，IHP SG13G2 使用开放代工工艺库，两者的结果都来自设计工具。
 

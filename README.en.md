@@ -1,14 +1,16 @@
 # Taalas HC1 / HC2 · Model-specific inference hardware
 
-[简体中文](README.md) · [Research atlas](docs/atlas/README.md) · [Nine-page PDF](docs/atlas/taalas-atlas.pdf) · [Editable schematics](docs/atlas/architecture.drawio) · [Build the plots](docs/atlas/build.py)
+[简体中文](README.md) · [Fixed-weight study](docs/fixed/README.md) · [12-page PDF](docs/fixed/fixed-projections.pdf) · [Research atlas](docs/atlas/README.md) · [Nine-page PDF](docs/atlas/taalas-atlas.pdf) · [Editable schematics](docs/atlas/architecture.drawio) · [Build the plots](docs/atlas/build.py)
 
 **[Run a check](#quick-start) · [Trace a token](#inside-the-decoder) · [Compare weight circuits](#fixed-weight-compute) · [Inspect the floorplan](#physical-implementation) · [Explore multi-die RTL](#multi-die-experiments) · [Architecture guide](docs/architecture.md)**
 
-What changes when a neural network's weights become part of the circuit? This independent SystemVerilog project studies that question at two scales. A **five-layer Stories260K decoder** runs a pretrained model from SRAM. A separate **fixed-weight circuit** implements 1,024 coefficients from its first query projection. Both have physical implementation results, at different stages of completion.
+**What changes when weights become wires?** A [five-layer Stories260K decoder](rtl_v3/taalas_stories260k_top.sv) reads weights from SRAM and generates tokens. Using the same pretrained checkpoint, a [second flow](experiments/weight_arch_compare/gen_architectures.py) specializes **12,288 coefficients** from layer 0 into twelve independent Q, K, V and O circuits. The first query slice, **Q0**, also has detailed routes on two process platforms.
 
-![The same pretrained parameters drive a five-layer decoder and a separate constant-coefficient query projection.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/architecture.svg)
+![The SRAM decoder, the twelve separately tested constant-coefficient slices and the proposed attention integration.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/projections.svg)
 
-**Figure 1 · Two circuits from one checkpoint.** Only the upper path generates tokens. The lower path computes 16 dot products on a single 64-element vector. [Original SVG](docs/atlas/architecture.svg) · [Source of the fixed-weight arithmetic](experiments/weight_arch_compare/gen_architectures.py)
+**Figure 1 · Projection boundaries.** A tile takes 64 inputs and computes 16 rows. Q and O each use four tiles, K and V each use two. The decoder already runs RoPE, the KV cache, four GQA groups and residual addition. Dashed paths show where fixed slices would connect. [Original SVG](docs/fixed/projections.svg) · [Head mapping](docs/fixed/gqa.svg) · [Editable diagrams](docs/fixed/architecture.drawio) · [Two builds](docs/atlas/architecture.svg)
+
+**Bit checks.** All **63,744 signed 24-bit dots** matched across 332 inputs per slice. Including two INT8 controls brings the total to 74,368 outputs and 297,472 partial sums. O takes an independent reference trace. Running the fixed projections as a connected attention layer remains future work. [Coverage](docs/fixed/coverage.svg) · [Replay](docs/fixed/replay.py) · [Receipt](results/taalas_fixed_projection_20261229.json)
 
 | Engineering question | What the repository demonstrates | Evidence |
 |---|---|---|
@@ -75,11 +77,31 @@ The INT10 run also shared a 235-token prefix with FP32 in a separate 512-positio
 
 ## Fixed-weight compute
 
-Take the first 16 output rows of the first layer's query matrix. Across 64 inputs, the mixed 3/6-bit encoding produces **264 zero coefficients**, compared with 11 for INT8. Fixed zeros remove arithmetic. Repeated terms can share an adder through common subexpression elimination (CSE).
+[Microarchitecture study](docs/fixed/README.md) · [Twelve-page PDF](docs/fixed/fixed-projections.pdf) · [Eight editable schematics](docs/fixed/architecture.drawio) · [Plot source](docs/fixed/build.py)
+
+### Follow one trained coefficient
+
+**W_Q[12, 34] = −0.36012733.** At BOS, reference RMSNorm followed by input quantization gives **+33** (`00100001`). Four weights per row receive six bits and the other sixty receive three. The base step for this row is 0.11041652. The outlier step is one quarter of that. The selected weight receives code **−13** (`110011`). [Rank selection and clipping](docs/fixed/quantizer.svg)
+
+![Three independent circuits for the same trained coefficient, with the product of each signed term.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/digits.svg)
+
+**Three builds.** INT8 rounds the weight to −118. Canonical signed digits (CSD) give `2 + 8 − 128`. Common subexpression elimination (CSE) gives `−128 + 5 × 2`. Both produce −3,894. The mixed code uses `−1 − 3 × 4` and contributes **−429**. Q0 has 264 zeros, 731 single terms and 29 two-term coefficients. This gives 789 signed contributions before synthesis. [Original SVG](docs/fixed/digits.svg) · [Reference](uvm_tb/vcs/stories_rtl/reference.py)
+
+![The threefold multiple of column 34 fans out to six rows.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/reuse.svg)
+
+**Sharing within a column.** Six rows consume `m3[34] = (33 << 1) + 33 = 99`. Row 12 contributes `−33 − (99 << 2)`. Driving only column 34 with a one recovers the signed coefficient directly as `0xFFFFF3`. [Original SVG](docs/fixed/reuse.svg)
+
+![Four signed 20-bit partials at E plus one, and a signed 24-bit dot at E plus two.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/reduction.svg)
+
+**Reduction.** At E+1 the four partial registers hold −12, −422, −1,043 and +289. The third includes the −429 term. At E+2 row 12 emits **−1,188** (`0xFFFB5C`). The pipeline accepts a new vector every cycle. [Original SVG](docs/fixed/reduction.svg) · [Routed cones](docs/fixed/cones.svg) · [Last gate and feedback](docs/fixed/output.svg)
+
+> **Arithmetic scope.** Verilator 5.018 checked raw integer sums. The base and outlier dots are −575 and −613. The RTL adds them directly. In quarter-step units, a [future scale-aware implementation](docs/fixed/scales.svg) would compute `4 × (−575) − 613 = −2,913` before applying row and activation scales. VCS compiled the new fixtures but timed out waiting for a runtime license. The archived timing simulations use separate tests.
+
+### Layout comparison
 
 ![The real 16 by 64 matrix shape, an illustrative shared sum and a chart of die area and cycles for four detailed-routed IHP designs.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/weights.svg)
 
-**Figure 3 · Area versus cycles.** Four IHP implementations evaluate the same shape with different encodings and schedules. The fixed circuit takes one cycle per slice, the mask ROM design takes 64. Panel b uses a teaching example. Panel c uses the [original comparison run](results/taalas_20261218_weight_arch_sg13g2.json). Its 2.2801 mm² CSE floorplan precedes the 2.3716 mm² hardened design. [Generator](experiments/weight_arch_compare/gen_architectures.py) · [Original SVG](docs/figures/weights.svg) · [Editable figure](docs/figures/weights.drawio)
+**Figure 3 · Area versus cycles.** Four IHP implementations evaluate the same shape with different encodings and schedules. The fixed pipeline accepts one slice per cycle, the mask ROM design one per 64 cycles. Panel b uses a teaching example. Panel c uses the [original comparison run](results/taalas_20261218_weight_arch_sg13g2.json). Its 2.2801 mm² CSE floorplan precedes the 2.3716 mm² hardened design. [Generator](experiments/weight_arch_compare/gen_architectures.py) · [Original SVG](docs/figures/weights.svg) · [Editable figure](docs/figures/weights.drawio)
 
 ### Two different outlier budgets
 
@@ -117,6 +139,14 @@ The 53-macro decoder uses estimated wire RC and the same nominal memory Liberty 
 The [29 December IHP snapshot](results/taalas_t6_drt_progress_20261229.json) records **457,530** router markers at 70% of T6 optimization iteration 5. The earlier layout has 305,466 at 80% of iteration 8. Each percentage refers to one iteration. [Routing traces](docs/atlas/routing.svg) · [Previous snapshot](results/taalas_t6_drt_progress_20261227.json) · [Implementation stages](docs/taalas_soc_map_20261224.md#build) · [Scan and timing evidence](docs/architecture.md#reading-the-physical-results)
 
 ### Energy of the fixed projection
+
+![Footprint and centerline density within the same routed IHP die, before hardening.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/layout.svg)
+
+**Before hardening.** The 35 µm grid covers 51,270 instances and 51,490 ordinary nets. The peak instance footprint occurs on the left and the peak routed density on the right. The database contains 3,298,396.605 µm of routed centerlines and 333,789 vias. [Original SVG](docs/fixed/layout.svg) · [Grid](results/taalas_fixed_ihp_grid_20261229.json) · [Extraction](docs/fixed/grid.py)
+
+![Power operating points alongside three-corner setup slack at the target periods.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@c5de8334c08f473f8b0c76c3518698b32f72cd17/docs/fixed/ppa.svg)
+
+**Hardened Q0.** Both detailed routers report zero DRC markers. Both designs miss SS recovery. IHP still reports 544 antenna nets, and ASAP7 misses the 1 ns setup target at all three corners. [Original SVG](docs/fixed/ppa.svg) · [Timing, PDNSim and equivalence](docs/fixed/README.md)
 
 | Platform | Routed die area | TT SDF activity point | Energy per MAC |
 |---|---:|---:|---:|
