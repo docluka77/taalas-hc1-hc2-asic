@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1200pt" height="620pt" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>ppa</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>ppa</dc:title>
+    <dc:description>IHP uses a foundry PDK. ASAP7 is predictive. Energy assumes full utilization. Power estimates use simulation activity.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 620
+L 1200 620
+L 1200 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 32 454
+L 609 454
+L 609 500
+L 32 500
+z
+" clip-path="url(#p17081d9c65)" style="fill: #f3f7fa; stroke: #f3f7fa; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 683 260
+L 864 260
+L 864 304
+L 683 304
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 979 260
+L 1167 260
+L 1167 304
+L 979 304
+z
+" clip-path="url(#p17081d9c65)" style="fill: #fdece8; stroke: #a33f31; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 683 326
+L 864 326
+L 864 370
+L 683 370
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 979 326
+L 1167 326
+L 1167 370
+L 979 370
+z
+" clip-path="url(#p17081d9c65)" style="fill: #fdece8; stroke: #a33f31; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 683 392
+L 864 392
+L 864 436
+L 683 436
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 979 392
+L 1167 392
+L 1167 436
+L 979 436
+z
+" clip-path="url(#p17081d9c65)" style="fill: #fdece8; stroke: #a33f31; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32 140
+L 1168 140
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 633 157
+L 633 541
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.25"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 32 563
+L 1168 563
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #165d9b; font: 700 16px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="33.415" transform="rotate(-0 32 33.415)">10    /    HARDENED Q0   /   TWO PDKS</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #466176; font: 700 15px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="33.139063" transform="rotate(-0 1168 33.139063)">STORIES260K    /    FIXED WEIGHTS     •     LAYER 0</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #162f49; font: 700 32px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="31" y="83.705" transform="rotate(-0 31 83.705)">Energy and timing belong to different tests</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #466176; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="118.242813" transform="rotate(-0 32 118.242813)">Same 1,024 slots. TT power uses SDF gate activity. Both designs have zero detailed-route DRC markers.</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="181.794688" transform="rotate(-0 32 181.794688)">a    Full-netlist VCD power</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="670" y="181.712656" transform="rotate(-0 670 181.712656)">b    Register setup slack at target</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #165d9b; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="316" y="226.242813" transform="rotate(-0 316 226.242813)">IHP 130 nm</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #704893; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="532" y="226.242813" transform="rotate(-0 532 226.242813)">ASAP7</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #162f49; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="42" y="273.966875" transform="rotate(-0 42 273.966875)">Die (mm²)</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #165d9b; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="316" y="274.51875" transform="rotate(-0 316 274.51875)">2.3716</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #704893; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="532" y="274.51875" transform="rotate(-0 532 274.51875)">0.020612</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #162f49; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="42" y="325.966875" transform="rotate(-0 42 325.966875)">TT clock (MHz)</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #165d9b; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="316" y="326.51875" transform="rotate(-0 316 326.51875)">50</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #704893; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="532" y="326.51875" transform="rotate(-0 532 326.51875)">714.286</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #162f49; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="42" y="377.966875" transform="rotate(-0 42 377.966875)">Pins annotated</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #165d9b; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="316" y="378.51875" transform="rotate(-0 316 378.51875)">49,228</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #704893; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="532" y="378.51875" transform="rotate(-0 532 378.51875)">41,717</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #162f49; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="42" y="429.966875" transform="rotate(-0 42 429.966875)">Power (mW)</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #165d9b; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="316" y="430.51875" transform="rotate(-0 316 430.51875)">67.8</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #704893; font: 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="532" y="430.51875" transform="rotate(-0 532 430.51875)">42.9</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #162f49; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="42" y="481.966875" transform="rotate(-0 42 481.966875)">fJ / MAC</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="316" y="482.51875" transform="rotate(-0 316 482.51875)">1,324</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: #704893; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="532" y="482.51875" transform="rotate(-0 532 482.51875)">58.65</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="685" y="229.966875" transform="rotate(-0 685 229.966875)">IHP   ·   20 ns</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #704893; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="229.966875" transform="rotate(-0 1168 229.966875)">ASAP7   ·   1 ns</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="773.5" y="286.966875" transform="rotate(-0 773.5 286.966875)">+2.4909 ns</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #162f49; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="919" y="286.966875" transform="rotate(-0 919 286.966875)">SS</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #a33f31; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1073" y="286.966875" transform="rotate(-0 1073 286.966875)">−0.9856 ns</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="773.5" y="352.966875" transform="rotate(-0 773.5 352.966875)">+8.9174 ns</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: #162f49; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="919" y="352.966875" transform="rotate(-0 919 352.966875)">TT</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: #a33f31; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1073" y="352.966875" transform="rotate(-0 1073 352.966875)">−0.3461 ns</text>
+   </g>
+   <g id="text_32">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="773.5" y="418.966875" transform="rotate(-0 773.5 418.966875)">+12.6636 ns</text>
+   </g>
+   <g id="text_33">
+    <text style="fill: #162f49; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="919" y="418.966875" transform="rotate(-0 919 418.966875)">FF</text>
+   </g>
+   <g id="text_34">
+    <text style="fill: #a33f31; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1073" y="418.966875" transform="rotate(-0 1073 418.966875)">−0.0180 ns</text>
+   </g>
+   <g id="text_35">
+    <text style="fill: #a33f31; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="670" y="482.896562" transform="rotate(-0 670 482.896562)">SS recovery is negative on both designs.</text>
+   </g>
+   <g id="text_36">
+    <text style="fill: #466176; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="670" y="520.966875" transform="rotate(-0 670 520.966875)">IHP still reports 544 antenna nets.</text>
+   </g>
+   <g id="text_37">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="596.690938" transform="rotate(-0 32 596.690938)">IHP uses a foundry PDK. ASAP7 is predictive. Energy assumes full utilization. Power estimates use simulation activity.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p17081d9c65">
+   <rect x="0" y="0" width="1200" height="620"/>
+  </clipPath>
+ </defs>
+</svg>

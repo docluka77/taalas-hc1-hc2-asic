@@ -1,0 +1,2448 @@
+{
+  "checkpoint_sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+  "generator_sha256": "14d083e4dbe55f02f796cdff65cbbadaa69820f3a3efb5d42ab6e65e1a9c859c",
+  "reference_sha256": "2791ced68ee9600a539f7bf2eb3050be102447c50d46f01ea3fa7d381afebdac",
+  "stimulus": {
+    "token_inputs": [
+      1,
+      403,
+      407,
+      261,
+      378,
+      432,
+      383,
+      286
+    ],
+    "per_block": 332,
+    "reference_inputs": 8,
+    "directed": 4,
+    "basis": 64,
+    "random": 256,
+    "pcg64_seed": 260,
+    "activation_rule": "rint(127 * a / max(1, max(abs(a)))) on each signed reference vector",
+    "qkv_source": "layer 0 attention RMSNorm",
+    "o_source": "layer 0 attention output before O",
+    "feedback": "INT10 head fixed-point reference, greedy from BOS 1"
+  },
+  "projections": {
+    "q": {
+      "shape": [
+        64,
+        64
+      ],
+      "slices": 4,
+      "slots": 4096,
+      "outliers": 256,
+      "zero": 917,
+      "terms": 3324
+    },
+    "k": {
+      "shape": [
+        32,
+        64
+      ],
+      "slices": 2,
+      "slots": 2048,
+      "outliers": 128,
+      "zero": 378,
+      "terms": 1717
+    },
+    "v": {
+      "shape": [
+        32,
+        64
+      ],
+      "slices": 2,
+      "slots": 2048,
+      "outliers": 128,
+      "zero": 623,
+      "terms": 1494
+    },
+    "o": {
+      "shape": [
+        64,
+        64
+      ],
+      "slices": 4,
+      "slots": 4096,
+      "outliers": 256,
+      "zero": 994,
+      "terms": 3252
+    }
+  },
+  "blocks": [
+    {
+      "key": "q0",
+      "encoding": "3b6b",
+      "top": "arch5b_hc1_3b6b_cse",
+      "source": "qkv",
+      "rtl_sha256": "ed0731ed3fe52b93f6fcf9748d1b0cd028ed1e545db0a87f073e70680058f310",
+      "oracle_sha256": "e898f8f781c8ac718c02e1bed3d240a3639f9d1945671068e46fe713792355d6",
+      "zero": 264,
+      "single": 731,
+      "double": 29,
+      "csd_terms": 912,
+      "cse_terms": 789,
+      "lane_generators": {
+        "1": 64,
+        "3": 45,
+        "5": 0,
+        "7": 13
+      },
+      "uses": {
+        "1": 666,
+        "3": 106,
+        "5": 0,
+        "7": 17
+      }
+    },
+    {
+      "key": "q1",
+      "encoding": "3b6b",
+      "top": "block_q1",
+      "source": "qkv",
+      "rtl_sha256": "67da10ef67d07f0c8610b96817f845534dc0cb3a878a329dea4fc03c38af831b",
+      "oracle_sha256": "a792ced0987398eaaf0edeaa826051e300241c321fee88992496b0634f2ceac9",
+      "zero": 211,
+      "single": 770,
+      "double": 43,
+      "csd_terms": 983,
+      "cse_terms": 856,
+      "lane_generators": {
+        "1": 64,
+        "3": 48,
+        "5": 2,
+        "7": 4
+      },
+      "uses": {
+        "1": 729,
+        "3": 121,
+        "5": 2,
+        "7": 4
+      }
+    },
+    {
+      "key": "q2",
+      "encoding": "3b6b",
+      "top": "block_q2",
+      "source": "qkv",
+      "rtl_sha256": "1210269a68687ccbdcb34440cf00aefc4fec1e273bead14d99d22ef0e674b779",
+      "oracle_sha256": "fe502b2f1d368db5263637d80d5f2125702ac4f4388a9a2d81203b840b49de27",
+      "zero": 245,
+      "single": 748,
+      "double": 31,
+      "csd_terms": 940,
+      "cse_terms": 810,
+      "lane_generators": {
+        "1": 64,
+        "3": 47,
+        "5": 5,
+        "7": 11
+      },
+      "uses": {
+        "1": 680,
+        "3": 111,
+        "5": 5,
+        "7": 14
+      }
+    },
+    {
+      "key": "q3",
+      "encoding": "3b6b",
+      "top": "block_q3",
+      "source": "qkv",
+      "rtl_sha256": "ba183e87cbfd997a2b7edeaeb7d7b553d72b5d3006b3f97548d2ce7393f348a8",
+      "oracle_sha256": "95d59a8375f6c5831487574af4ad154dd99f639e6c4d94ba954448031862f70f",
+      "zero": 197,
+      "single": 785,
+      "double": 42,
+      "csd_terms": 1004,
+      "cse_terms": 869,
+      "lane_generators": {
+        "1": 64,
+        "3": 51,
+        "5": 5,
+        "7": 10
+      },
+      "uses": {
+        "1": 734,
+        "3": 119,
+        "5": 5,
+        "7": 11
+      }
+    },
+    {
+      "key": "k0",
+      "encoding": "3b6b",
+      "top": "block_k0",
+      "source": "qkv",
+      "rtl_sha256": "49b6ee419936fc848ab6e6abaa471b6c3f25ea05541d4cd73d7989715dbada63",
+      "oracle_sha256": "2b9be17ee6a017c55f7d4dea5e03055f173ae029449543b3b6e31935b4bc1d4a",
+      "zero": 187,
+      "single": 813,
+      "double": 24,
+      "csd_terms": 1012,
+      "cse_terms": 861,
+      "lane_generators": {
+        "1": 64,
+        "3": 54,
+        "5": 0,
+        "7": 15
+      },
+      "uses": {
+        "1": 710,
+        "3": 133,
+        "5": 0,
+        "7": 18
+      }
+    },
+    {
+      "key": "k1",
+      "encoding": "3b6b",
+      "top": "block_k1",
+      "source": "qkv",
+      "rtl_sha256": "5570d9171918069a4c8e7dcef27f6e53d2350f48bd171812ecc455a011590f06",
+      "oracle_sha256": "79255db352e8a69e153a729ac1bf28d48623843233a64fb590c9b34c6367b142",
+      "zero": 191,
+      "single": 810,
+      "double": 23,
+      "csd_terms": 986,
+      "cse_terms": 856,
+      "lane_generators": {
+        "1": 64,
+        "3": 53,
+        "5": 0,
+        "7": 10
+      },
+      "uses": {
+        "1": 726,
+        "3": 119,
+        "5": 0,
+        "7": 11
+      }
+    },
+    {
+      "key": "v0",
+      "encoding": "3b6b",
+      "top": "block_v0",
+      "source": "qkv",
+      "rtl_sha256": "66ee16d4ef79f95b4269bdfda43ef739efc7b00d5928ab2d5a84ed97ed623262",
+      "oracle_sha256": "65ef66ea41ef8d2512ee1a2013e0de6bb5adcf7902cbdaecd2193defbce23d05",
+      "zero": 326,
+      "single": 667,
+      "double": 31,
+      "csd_terms": 828,
+      "cse_terms": 729,
+      "lane_generators": {
+        "1": 63,
+        "3": 43,
+        "5": 2,
+        "7": 12
+      },
+      "uses": {
+        "1": 630,
+        "3": 80,
+        "5": 2,
+        "7": 17
+      }
+    },
+    {
+      "key": "v1",
+      "encoding": "3b6b",
+      "top": "block_v1",
+      "source": "qkv",
+      "rtl_sha256": "6cdce850a6553972ee266f1534b030675dd45f0be032bcb13a0cd5e011c9cd2e",
+      "oracle_sha256": "e387aa5b2a6f874d36e178fd39c8de51b2e615217a15e613b6c95d5282e82201",
+      "zero": 297,
+      "single": 689,
+      "double": 38,
+      "csd_terms": 869,
+      "cse_terms": 765,
+      "lane_generators": {
+        "1": 64,
+        "3": 43,
+        "5": 3,
+        "7": 8
+      },
+      "uses": {
+        "1": 661,
+        "3": 92,
+        "5": 3,
+        "7": 9
+      }
+    },
+    {
+      "key": "o0",
+      "encoding": "3b6b",
+      "top": "block_o0",
+      "source": "o",
+      "rtl_sha256": "7ccf0648349343ad668df5c6b142330404699076d1613307d3dc7814bc0b7b10",
+      "oracle_sha256": "d30d2512cefeae605f72d93bbc687fbedaca4300498db337a0fa7c3db38d8cb4",
+      "zero": 239,
+      "single": 747,
+      "double": 38,
+      "csd_terms": 957,
+      "cse_terms": 823,
+      "lane_generators": {
+        "1": 64,
+        "3": 53,
+        "5": 3,
+        "7": 14
+      },
+      "uses": {
+        "1": 689,
+        "3": 116,
+        "5": 3,
+        "7": 15
+      }
+    },
+    {
+      "key": "o1",
+      "encoding": "3b6b",
+      "top": "block_o1",
+      "source": "o",
+      "rtl_sha256": "8d01d3d59e50c259cf89c2d068e5c246d625325ea574fba10ebf297c76b01871",
+      "oracle_sha256": "9a128dcf6c260537f3a002632cf2f480f02aec8900acdb07604ce6a82bb8b3b8",
+      "zero": 248,
+      "single": 741,
+      "double": 35,
+      "csd_terms": 940,
+      "cse_terms": 811,
+      "lane_generators": {
+        "1": 64,
+        "3": 51,
+        "5": 3,
+        "7": 10
+      },
+      "uses": {
+        "1": 682,
+        "3": 116,
+        "5": 3,
+        "7": 10
+      }
+    },
+    {
+      "key": "o2",
+      "encoding": "3b6b",
+      "top": "block_o2",
+      "source": "o",
+      "rtl_sha256": "002219c6b5472e4636a6e0d3f3c03a0c66449db83a89086f92218a4dd99b3dad",
+      "oracle_sha256": "c94a53fc8c46196a2c7ea78e00a8b65112e4130d5b592987f87c0a4ef37c7952",
+      "zero": 261,
+      "single": 723,
+      "double": 40,
+      "csd_terms": 919,
+      "cse_terms": 803,
+      "lane_generators": {
+        "1": 64,
+        "3": 52,
+        "5": 2,
+        "7": 4
+      },
+      "uses": {
+        "1": 687,
+        "3": 108,
+        "5": 2,
+        "7": 6
+      }
+    },
+    {
+      "key": "o3",
+      "encoding": "3b6b",
+      "top": "block_o3",
+      "source": "o",
+      "rtl_sha256": "bc573fe78650c9b250b3ef95ea2916f419eefe3cdd120013f15baabcb6ba3071",
+      "oracle_sha256": "b8402a8cb97ba987fd3ffda4e8843cd2a378ddbf565ce2a64a651ff2493c4db7",
+      "zero": 246,
+      "single": 741,
+      "double": 37,
+      "csd_terms": 918,
+      "cse_terms": 815,
+      "lane_generators": {
+        "1": 64,
+        "3": 49,
+        "5": 4,
+        "7": 11
+      },
+      "uses": {
+        "1": 712,
+        "3": 88,
+        "5": 4,
+        "7": 11
+      }
+    },
+    {
+      "key": "csd",
+      "encoding": "int8",
+      "top": "arch4_hardwired_csd",
+      "source": "qkv",
+      "rtl_sha256": "a3c6a18e67f5ea8f0d227ddeba7ebe4de9864060e26146ebb8761aaa1f50a2c5",
+      "oracle_sha256": "bc346e9b6696a673ac934f650e1ce1f91d853980dc9e7a42aaf8c5e897f499d5",
+      "zero": 11,
+      "single": 316,
+      "double": 697,
+      "csd_terms": 2528,
+      "cse_terms": 1710,
+      "lane_generators": {
+        "1": 64,
+        "3": 64,
+        "5": 64,
+        "7": 54
+      },
+      "uses": {
+        "1": 886,
+        "3": 453,
+        "5": 249,
+        "7": 122
+      }
+    },
+    {
+      "key": "cse",
+      "encoding": "int8",
+      "top": "arch5_hardwired_cse",
+      "source": "qkv",
+      "rtl_sha256": "c397e2ea100ba890866b52e037c174480bdb69733abd8f2c742a9ea07475f26d",
+      "oracle_sha256": "bc346e9b6696a673ac934f650e1ce1f91d853980dc9e7a42aaf8c5e897f499d5",
+      "zero": 11,
+      "single": 316,
+      "double": 697,
+      "csd_terms": 2528,
+      "cse_terms": 1710,
+      "lane_generators": {
+        "1": 64,
+        "3": 64,
+        "5": 64,
+        "7": 54
+      },
+      "uses": {
+        "1": 886,
+        "3": 453,
+        "5": 249,
+        "7": 122
+      }
+    }
+  ],
+  "example": {
+    "input_index": 0,
+    "row": 12,
+    "column": 34,
+    "activation": 33,
+    "activation_bits": "00100001",
+    "fp32": -0.360127329826355,
+    "base_scale": 0.11041652162869771,
+    "outlier_scale": 0.027604130407174427,
+    "base_peak": 0.33124956488609314,
+    "int8_step": 0.0030638277530670166,
+    "int8": {
+      "coefficient": -118,
+      "product": -3894,
+      "csd": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          -1,
+          7
+        ]
+      ],
+      "csd_products": [
+        66,
+        264,
+        -4224
+      ],
+      "cse": [
+        [
+          -1,
+          1,
+          7
+        ],
+        [
+          1,
+          5,
+          1
+        ]
+      ],
+      "cse_products": [
+        -4224,
+        330
+      ]
+    },
+    "mixed": {
+      "coefficient": -13,
+      "product": -429,
+      "csd": [
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          -1,
+          4
+        ]
+      ],
+      "csd_products": [
+        -33,
+        132,
+        -528
+      ],
+      "cse": [
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          -1,
+          3,
+          2
+        ]
+      ],
+      "cse_products": [
+        -33,
+        -396
+      ]
+    },
+    "shared_multiple": 3,
+    "other_rows": [
+      {
+        "row": 1,
+        "coefficient": -13,
+        "product": -429,
+        "csd": [
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            -1,
+            4
+          ]
+        ],
+        "csd_products": [
+          -33,
+          132,
+          -528
+        ],
+        "cse": [
+          [
+            -1,
+            1,
+            0
+          ],
+          [
+            -1,
+            3,
+            2
+          ]
+        ],
+        "cse_products": [
+          -33,
+          -396
+        ]
+      },
+      {
+        "row": 5,
+        "coefficient": -3,
+        "product": -99,
+        "csd": [
+          [
+            1,
+            0
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        "csd_products": [
+          33,
+          -132
+        ],
+        "cse": [
+          [
+            -1,
+            3,
+            0
+          ]
+        ],
+        "cse_products": [
+          -99
+        ]
+      },
+      {
+        "row": 6,
+        "coefficient": -12,
+        "product": -396,
+        "csd": [
+          [
+            1,
+            2
+          ],
+          [
+            -1,
+            4
+          ]
+        ],
+        "csd_products": [
+          132,
+          -528
+        ],
+        "cse": [
+          [
+            -1,
+            3,
+            2
+          ]
+        ],
+        "cse_products": [
+          -396
+        ]
+      },
+      {
+        "row": 7,
+        "coefficient": -3,
+        "product": -99,
+        "csd": [
+          [
+            1,
+            0
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        "csd_products": [
+          33,
+          -132
+        ],
+        "cse": [
+          [
+            -1,
+            3,
+            0
+          ]
+        ],
+        "cse_products": [
+          -99
+        ]
+      },
+      {
+        "row": 14,
+        "coefficient": 3,
+        "product": 99,
+        "csd": [
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "csd_products": [
+          -33,
+          132
+        ],
+        "cse": [
+          [
+            1,
+            3,
+            0
+          ]
+        ],
+        "cse_products": [
+          99
+        ]
+      }
+    ],
+    "groups": [
+      -12,
+      -422,
+      -1043,
+      289
+    ],
+    "group_hex": [
+      "ffff4",
+      "ffe5a",
+      "ffbed",
+      "00121"
+    ],
+    "sum": -1188,
+    "sum_hex": "fffb5c",
+    "base_dot": -575,
+    "outlier_dot": -613,
+    "aligned_quarter_units": -2913,
+    "example_onehot_result": -13,
+    "selected_outputs": [
+      -951,
+      -822,
+      310,
+      -351
+    ],
+    "group_terms": [
+      9,
+      16,
+      12,
+      9
+    ]
+  },
+  "row12_cones": {
+    "tail": {
+      "gate": "a21oi",
+      "data": "xnor2",
+      "hold": "nor2",
+      "enable": "v_s2_q",
+      "data_inputs": [
+        "a21oi",
+        "nand2"
+      ],
+      "feedback": "out_q[299]"
+    },
+    "output_alias": {
+      "310": 311,
+      "311": 311
+    },
+    "unconnected_clock_loads": 308,
+    "netlist_sha256": "44e2f038e8cca16fc472b708709cd46382887e4eb417ba3f01bf46d7c94e8837",
+    "row": 12,
+    "stage": "pre-hardening routed IHP SG13G2",
+    "scope": "Union of all combinational fan-ins to the selected D pins, including self-hold, control and buffers. Stop at every Q. Count each cell once per cone. No delay model.",
+    "sub_s2_group_ffs": [
+      20,
+      20,
+      20,
+      20
+    ],
+    "sub_s2_groups": [
+      {
+        "cells": 728,
+        "levels": 32,
+        "cells_by_level": [
+          80,
+          65,
+          79,
+          70,
+          48,
+          46,
+          37,
+          31,
+          25,
+          19,
+          24,
+          24,
+          20,
+          15,
+          21,
+          20,
+          18,
+          16,
+          10,
+          11,
+          8,
+          7,
+          4,
+          3,
+          3,
+          2,
+          3,
+          4,
+          3,
+          3,
+          3,
+          6
+        ],
+        "types": {
+          "a21o": 8,
+          "a21oi": 42,
+          "and2": 21,
+          "and3": 1,
+          "buf": 183,
+          "inv": 29,
+          "mux2": 10,
+          "nand2": 52,
+          "nand2b": 20,
+          "nand3": 20,
+          "nor2": 42,
+          "nor2b": 42,
+          "nor3": 8,
+          "nor4": 5,
+          "o21ai": 34,
+          "or2": 9,
+          "or3": 5,
+          "xnor2": 136,
+          "xor2": 61
+        },
+        "source_ffs": {
+          "sub_s2_q": 20,
+          "v_s1_q": 1,
+          "x_q": 72
+        },
+        "group_bits": [
+          20,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "cells": 1153,
+        "levels": 33,
+        "cells_by_level": [
+          115,
+          129,
+          101,
+          84,
+          81,
+          76,
+          59,
+          56,
+          42,
+          45,
+          40,
+          33,
+          24,
+          23,
+          22,
+          23,
+          20,
+          25,
+          26,
+          22,
+          22,
+          16,
+          14,
+          11,
+          14,
+          7,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4
+        ],
+        "types": {
+          "a21o": 19,
+          "a21oi": 89,
+          "a221oi": 5,
+          "a22oi": 4,
+          "and2": 44,
+          "and3": 3,
+          "and4": 1,
+          "buf": 222,
+          "inv": 42,
+          "mux2": 18,
+          "nand2": 73,
+          "nand2b": 36,
+          "nand3": 14,
+          "nor2": 85,
+          "nor2b": 60,
+          "nor3": 11,
+          "nor4": 4,
+          "o21ai": 60,
+          "or2": 13,
+          "or3": 7,
+          "xnor2": 200,
+          "xor2": 143
+        },
+        "source_ffs": {
+          "sub_s2_q": 20,
+          "v_s1_q": 1,
+          "x_q": 112
+        },
+        "group_bits": [
+          0,
+          20,
+          0,
+          0
+        ]
+      },
+      {
+        "cells": 1002,
+        "levels": 33,
+        "cells_by_level": [
+          104,
+          116,
+          88,
+          66,
+          58,
+          62,
+          54,
+          45,
+          42,
+          37,
+          34,
+          32,
+          28,
+          24,
+          28,
+          19,
+          24,
+          18,
+          16,
+          18,
+          17,
+          11,
+          13,
+          8,
+          9,
+          7,
+          4,
+          4,
+          4,
+          3,
+          2,
+          2,
+          5
+        ],
+        "types": {
+          "a21o": 21,
+          "a21oi": 54,
+          "a221oi": 5,
+          "a22oi": 4,
+          "and2": 24,
+          "and3": 3,
+          "buf": 220,
+          "inv": 38,
+          "mux2": 7,
+          "nand2": 64,
+          "nand2b": 48,
+          "nand3": 25,
+          "nand3b": 2,
+          "nor2": 71,
+          "nor2b": 54,
+          "nor3": 10,
+          "nor4": 4,
+          "o21ai": 59,
+          "or2": 15,
+          "or3": 11,
+          "xnor2": 184,
+          "xor2": 79
+        },
+        "source_ffs": {
+          "sub_s2_q": 20,
+          "v_s1_q": 1,
+          "x_q": 88
+        },
+        "group_bits": [
+          0,
+          0,
+          20,
+          0
+        ]
+      },
+      {
+        "cells": 755,
+        "levels": 32,
+        "cells_by_level": [
+          82,
+          90,
+          69,
+          54,
+          43,
+          33,
+          28,
+          26,
+          24,
+          21,
+          25,
+          24,
+          23,
+          23,
+          25,
+          19,
+          18,
+          18,
+          19,
+          16,
+          15,
+          13,
+          9,
+          9,
+          5,
+          4,
+          4,
+          4,
+          3,
+          3,
+          2,
+          4
+        ],
+        "types": {
+          "a21o": 18,
+          "a21oi": 55,
+          "a22oi": 2,
+          "and2": 23,
+          "and3": 6,
+          "buf": 161,
+          "inv": 47,
+          "mux2": 5,
+          "nand2": 35,
+          "nand2b": 22,
+          "nand3": 11,
+          "nand3b": 2,
+          "nor2": 50,
+          "nor2b": 37,
+          "nor3": 12,
+          "nor4": 2,
+          "o21ai": 49,
+          "or2": 9,
+          "or3": 12,
+          "or4": 1,
+          "xnor2": 128,
+          "xor2": 68
+        },
+        "source_ffs": {
+          "sub_s2_q": 20,
+          "v_s1_q": 1,
+          "x_q": 72
+        },
+        "group_bits": [
+          0,
+          0,
+          0,
+          20
+        ]
+      }
+    ],
+    "sub_s2_all": {
+      "cells": 3598,
+      "levels": 33,
+      "cells_by_level": [
+        378,
+        390,
+        321,
+        263,
+        230,
+        217,
+        178,
+        158,
+        133,
+        122,
+        123,
+        113,
+        95,
+        85,
+        96,
+        81,
+        80,
+        77,
+        71,
+        67,
+        62,
+        47,
+        40,
+        31,
+        31,
+        20,
+        14,
+        15,
+        13,
+        12,
+        10,
+        16,
+        9
+      ],
+      "types": {
+        "a21o": 66,
+        "a21oi": 240,
+        "a221oi": 10,
+        "a22oi": 10,
+        "and2": 112,
+        "and3": 13,
+        "and4": 1,
+        "buf": 749,
+        "inv": 153,
+        "mux2": 40,
+        "nand2": 224,
+        "nand2b": 126,
+        "nand3": 70,
+        "nand3b": 4,
+        "nor2": 248,
+        "nor2b": 193,
+        "nor3": 41,
+        "nor4": 15,
+        "o21ai": 202,
+        "or2": 46,
+        "or3": 35,
+        "or4": 1,
+        "xnor2": 648,
+        "xor2": 351
+      },
+      "source_ffs": {
+        "sub_s2_q": 80,
+        "v_s1_q": 1,
+        "x_q": 344
+      },
+      "group_bits": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "output_ff_bits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      23
+    ],
+    "out_all": {
+      "cells": 332,
+      "levels": 31,
+      "cells_by_level": [
+        44,
+        47,
+        47,
+        36,
+        40,
+        38,
+        18,
+        3,
+        2,
+        3,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        3,
+        2,
+        2,
+        3,
+        2,
+        1
+      ],
+      "types": {
+        "a21o": 18,
+        "a21oi": 40,
+        "and2": 14,
+        "and3": 5,
+        "buf": 16,
+        "inv": 7,
+        "mux2": 16,
+        "nand2": 55,
+        "nand2b": 9,
+        "nand3": 29,
+        "nor2": 9,
+        "nor2b": 15,
+        "nor3": 3,
+        "o21ai": 7,
+        "xnor2": 57,
+        "xor2": 32
+      },
+      "source_ffs": {
+        "out_q": 23,
+        "sub_s2_q": 80,
+        "v_s2_q": 1
+      },
+      "group_bits": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "out_individual": {
+      "0": {
+        "cells": 11,
+        "levels": 5,
+        "cells_by_level": [
+          3,
+          3,
+          3,
+          1,
+          1
+        ],
+        "types": {
+          "a21oi": 1,
+          "buf": 5,
+          "inv": 1,
+          "nor2": 1,
+          "xnor2": 2,
+          "xor2": 1
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 4,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "1": {
+        "cells": 15,
+        "levels": 6,
+        "cells_by_level": [
+          5,
+          4,
+          3,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21oi": 1,
+          "and2": 1,
+          "buf": 3,
+          "inv": 1,
+          "mux2": 1,
+          "nor2": 1,
+          "xnor2": 4,
+          "xor2": 3
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 8,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "2": {
+        "cells": 27,
+        "levels": 8,
+        "cells_by_level": [
+          7,
+          6,
+          4,
+          4,
+          3,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21oi": 3,
+          "and2": 2,
+          "buf": 3,
+          "inv": 2,
+          "mux2": 1,
+          "nand2": 1,
+          "nand2b": 1,
+          "nand3": 1,
+          "nor2": 1,
+          "nor3": 1,
+          "xnor2": 6,
+          "xor2": 5
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 12,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "3": {
+        "cells": 38,
+        "levels": 8,
+        "cells_by_level": [
+          9,
+          8,
+          6,
+          6,
+          5,
+          2,
+          1,
+          1
+        ],
+        "types": {
+          "a21oi": 5,
+          "and2": 2,
+          "buf": 3,
+          "inv": 2,
+          "mux2": 1,
+          "nand2": 4,
+          "nand3": 2,
+          "nor2": 1,
+          "nor2b": 1,
+          "nor3": 1,
+          "o21ai": 1,
+          "xnor2": 9,
+          "xor2": 6
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 16,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "4": {
+        "cells": 54,
+        "levels": 10,
+        "cells_by_level": [
+          11,
+          10,
+          8,
+          8,
+          7,
+          5,
+          2,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 1,
+          "a21oi": 6,
+          "and2": 3,
+          "buf": 3,
+          "inv": 3,
+          "mux2": 1,
+          "nand2": 8,
+          "nand2b": 3,
+          "nand3": 4,
+          "nor2": 1,
+          "nor2b": 1,
+          "nor3": 1,
+          "o21ai": 1,
+          "xnor2": 11,
+          "xor2": 7
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 20,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "5": {
+        "cells": 66,
+        "levels": 11,
+        "cells_by_level": [
+          13,
+          12,
+          10,
+          9,
+          9,
+          7,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 1,
+          "a21oi": 9,
+          "and2": 3,
+          "buf": 3,
+          "inv": 3,
+          "mux2": 1,
+          "nand2": 11,
+          "nand2b": 2,
+          "nand3": 6,
+          "nor2": 1,
+          "nor2b": 3,
+          "nor3": 1,
+          "o21ai": 1,
+          "xnor2": 13,
+          "xor2": 8
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 24,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "6": {
+        "cells": 81,
+        "levels": 13,
+        "cells_by_level": [
+          15,
+          14,
+          12,
+          11,
+          11,
+          9,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 2,
+          "a21oi": 10,
+          "and2": 4,
+          "buf": 3,
+          "inv": 4,
+          "mux2": 1,
+          "nand2": 14,
+          "nand2b": 5,
+          "nand3": 8,
+          "nor2": 1,
+          "nor2b": 3,
+          "nor3": 1,
+          "o21ai": 1,
+          "xnor2": 15,
+          "xor2": 9
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 28,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "7": {
+        "cells": 93,
+        "levels": 14,
+        "cells_by_level": [
+          17,
+          16,
+          14,
+          12,
+          13,
+          11,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 3,
+          "a21oi": 12,
+          "and2": 5,
+          "and3": 1,
+          "buf": 3,
+          "inv": 4,
+          "mux2": 1,
+          "nand2": 17,
+          "nand2b": 4,
+          "nand3": 9,
+          "nor2": 2,
+          "nor2b": 3,
+          "nor3": 1,
+          "o21ai": 1,
+          "xnor2": 17,
+          "xor2": 10
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 32,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "8": {
+        "cells": 109,
+        "levels": 15,
+        "cells_by_level": [
+          19,
+          18,
+          16,
+          15,
+          16,
+          13,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 3,
+          "a21oi": 14,
+          "and2": 5,
+          "and3": 1,
+          "buf": 4,
+          "inv": 6,
+          "nand2": 21,
+          "nand2b": 4,
+          "nand3": 11,
+          "nor2": 1,
+          "nor2b": 5,
+          "nor3": 1,
+          "o21ai": 3,
+          "xnor2": 19,
+          "xor2": 11
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 36,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "9": {
+        "cells": 118,
+        "levels": 16,
+        "cells_by_level": [
+          21,
+          20,
+          18,
+          15,
+          16,
+          15,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 4,
+          "a21oi": 16,
+          "and2": 6,
+          "and3": 1,
+          "buf": 3,
+          "inv": 5,
+          "mux2": 1,
+          "nand2": 22,
+          "nand2b": 6,
+          "nand3": 12,
+          "nor2": 1,
+          "nor2b": 5,
+          "nor3": 1,
+          "o21ai": 2,
+          "xnor2": 21,
+          "xor2": 12
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 40,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "10": {
+        "cells": 129,
+        "levels": 17,
+        "cells_by_level": [
+          23,
+          22,
+          20,
+          17,
+          17,
+          16,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 5,
+          "a21oi": 18,
+          "and2": 6,
+          "and3": 1,
+          "buf": 3,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 24,
+          "nand2b": 6,
+          "nand3": 13,
+          "nor2": 1,
+          "nor2b": 5,
+          "nor3": 1,
+          "o21ai": 2,
+          "xnor2": 22,
+          "xor2": 15
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 44,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "11": {
+        "cells": 146,
+        "levels": 18,
+        "cells_by_level": [
+          25,
+          25,
+          23,
+          19,
+          19,
+          19,
+          5,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 7,
+          "a21oi": 20,
+          "and2": 7,
+          "and3": 1,
+          "buf": 5,
+          "inv": 6,
+          "nand2": 28,
+          "nand2b": 6,
+          "nand3": 15,
+          "nor2": 3,
+          "nor2b": 5,
+          "nor3": 1,
+          "o21ai": 2,
+          "xnor2": 25,
+          "xor2": 15
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 48,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "12": {
+        "cells": 155,
+        "levels": 19,
+        "cells_by_level": [
+          27,
+          26,
+          24,
+          19,
+          21,
+          21,
+          5,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 8,
+          "a21oi": 21,
+          "and2": 8,
+          "and3": 2,
+          "buf": 3,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 30,
+          "nand2b": 6,
+          "nand3": 16,
+          "nor2": 2,
+          "nor2b": 6,
+          "nor3": 1,
+          "o21ai": 2,
+          "xnor2": 26,
+          "xor2": 17
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 52,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "13": {
+        "cells": 170,
+        "levels": 20,
+        "cells_by_level": [
+          29,
+          28,
+          26,
+          22,
+          24,
+          23,
+          5,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 10,
+          "a21oi": 22,
+          "and2": 9,
+          "and3": 2,
+          "buf": 4,
+          "inv": 7,
+          "nand2": 35,
+          "nand2b": 6,
+          "nand3": 18,
+          "nor2": 2,
+          "nor2b": 5,
+          "nor3": 1,
+          "o21ai": 3,
+          "xnor2": 29,
+          "xor2": 17
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 56,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          14,
+          14,
+          14,
+          14
+        ]
+      },
+      "14": {
+        "cells": 179,
+        "levels": 21,
+        "cells_by_level": [
+          31,
+          30,
+          28,
+          21,
+          25,
+          25,
+          5,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 11,
+          "a21oi": 24,
+          "and2": 10,
+          "and3": 3,
+          "buf": 3,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 36,
+          "nand2b": 6,
+          "nand3": 19,
+          "nor2": 2,
+          "nor2b": 6,
+          "nor3": 1,
+          "o21ai": 2,
+          "xnor2": 30,
+          "xor2": 19
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 60,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "15": {
+        "cells": 194,
+        "levels": 22,
+        "cells_by_level": [
+          33,
+          32,
+          30,
+          24,
+          28,
+          27,
+          5,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 13,
+          "a21oi": 25,
+          "and2": 11,
+          "and3": 3,
+          "buf": 4,
+          "inv": 7,
+          "nand2": 41,
+          "nand2b": 6,
+          "nand3": 21,
+          "nor2": 2,
+          "nor2b": 5,
+          "nor3": 1,
+          "o21ai": 3,
+          "xnor2": 33,
+          "xor2": 19
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 64,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          16,
+          16,
+          16,
+          16
+        ]
+      },
+      "16": {
+        "cells": 202,
+        "levels": 23,
+        "cells_by_level": [
+          35,
+          34,
+          31,
+          23,
+          29,
+          29,
+          5,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 13,
+          "a21oi": 28,
+          "and2": 11,
+          "and3": 4,
+          "buf": 2,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 42,
+          "nand2b": 6,
+          "nand3": 22,
+          "nor2": 2,
+          "nor2b": 7,
+          "nor3": 1,
+          "o21ai": 2,
+          "xnor2": 34,
+          "xor2": 21
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 68,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          17,
+          17,
+          17,
+          17
+        ]
+      },
+      "17": {
+        "cells": 212,
+        "levels": 24,
+        "cells_by_level": [
+          37,
+          36,
+          33,
+          25,
+          30,
+          30,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 14,
+          "a21oi": 30,
+          "and2": 12,
+          "and3": 4,
+          "buf": 2,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 44,
+          "nand2b": 6,
+          "nand3": 23,
+          "nor2": 2,
+          "nor2b": 6,
+          "nor3": 1,
+          "o21ai": 2,
+          "xnor2": 37,
+          "xor2": 22
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 72,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          18,
+          18,
+          18,
+          18
+        ]
+      },
+      "18": {
+        "cells": 225,
+        "levels": 26,
+        "cells_by_level": [
+          39,
+          38,
+          35,
+          26,
+          32,
+          31,
+          5,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 15,
+          "a21oi": 32,
+          "and2": 12,
+          "and3": 4,
+          "buf": 2,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 47,
+          "nand2b": 6,
+          "nand3": 25,
+          "nor2": 2,
+          "nor2b": 8,
+          "nor3": 1,
+          "o21ai": 3,
+          "xnor2": 38,
+          "xor2": 23
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 76,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          19,
+          19,
+          19,
+          19
+        ]
+      },
+      "19": {
+        "cells": 236,
+        "levels": 27,
+        "cells_by_level": [
+          42,
+          40,
+          37,
+          28,
+          33,
+          32,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 15,
+          "a21oi": 35,
+          "and2": 12,
+          "and3": 4,
+          "buf": 3,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 49,
+          "nand2b": 6,
+          "nand3": 26,
+          "nor2": 2,
+          "nor2b": 8,
+          "nor3": 1,
+          "o21ai": 3,
+          "xnor2": 41,
+          "xor2": 24
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 80,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          20,
+          20,
+          20,
+          20
+        ]
+      },
+      "20": {
+        "cells": 243,
+        "levels": 29,
+        "cells_by_level": [
+          44,
+          41,
+          38,
+          29,
+          34,
+          31,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 17,
+          "a21oi": 36,
+          "and2": 13,
+          "and3": 4,
+          "buf": 3,
+          "inv": 6,
+          "mux2": 1,
+          "nand2": 49,
+          "nand2b": 6,
+          "nand3": 26,
+          "nor2": 2,
+          "nor2b": 8,
+          "nor3": 2,
+          "o21ai": 4,
+          "xnor2": 42,
+          "xor2": 24
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 80,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          20,
+          20,
+          20,
+          20
+        ]
+      },
+      "21": {
+        "cells": 252,
+        "levels": 30,
+        "cells_by_level": [
+          44,
+          44,
+          41,
+          30,
+          35,
+          31,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 17,
+          "a21oi": 38,
+          "and2": 13,
+          "and3": 5,
+          "buf": 6,
+          "inv": 6,
+          "nand2": 49,
+          "nand2b": 6,
+          "nand3": 26,
+          "nor2": 4,
+          "nor2b": 10,
+          "nor3": 2,
+          "o21ai": 4,
+          "xnor2": 42,
+          "xor2": 24
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 80,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          20,
+          20,
+          20,
+          20
+        ]
+      },
+      "23": {
+        "cells": 251,
+        "levels": 31,
+        "cells_by_level": [
+          44,
+          43,
+          40,
+          30,
+          35,
+          31,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "types": {
+          "a21o": 18,
+          "a21oi": 37,
+          "and2": 13,
+          "and3": 5,
+          "buf": 5,
+          "inv": 7,
+          "nand2": 49,
+          "nand2b": 6,
+          "nand3": 26,
+          "nor2": 3,
+          "nor2b": 10,
+          "nor3": 3,
+          "o21ai": 4,
+          "xnor2": 42,
+          "xor2": 23
+        },
+        "source_ffs": {
+          "out_q": 1,
+          "sub_s2_q": 80,
+          "v_s2_q": 1
+        },
+        "group_bits": [
+          20,
+          20,
+          20,
+          20
+        ]
+      }
+    }
+  },
+  "bos_row0": {
+    "q": {
+      "hex": "fffc49",
+      "signed": -951
+    },
+    "k": {
+      "hex": "fff9d4",
+      "signed": -1580
+    },
+    "v": {
+      "hex": "fffc40",
+      "signed": -960
+    },
+    "o": {
+      "hex": "fffa7f",
+      "signed": -1409
+    }
+  },
+  "testbench_sha256": "2e4f8319098dc1a87ee295195ccd9f5249e9c198f8405a61a8a35c3ba1510795",
+  "stimuli_sha256": {
+    "qkv": "2f79de7f20626a31145896694a6e5a68e9f209032e5e5d649aea3c0b2036fb14",
+    "o": "25d2ebd1ce4c845301e4de8a733aff0afe2889f9d93a8da79efe9380ab520907"
+  },
+  "scope": "Layer 0, standalone RTL fixtures. Raw integer code dots. No weight scale alignment, attention feedback or model accuracy claim.",
+  "q0_source_check": "Byte equality to archived IHP and ASAP7 arch5b source. No physical run on the other 11 slices.",
+  "runtime": {
+    "host_class": "remote Linux x86-64 CPU",
+    "affinity_logical_cpus": 1,
+    "build_jobs": 1,
+    "threads": 1,
+    "virtual_memory_limit_mib": 4096,
+    "torch": "2.4.1+cu121 (CPU only)",
+    "numpy": "1.24.4",
+    "python": "3.8.8",
+    "initial_host": {
+      "online_logical_cpus": 64,
+      "available_gib": 33,
+      "free_disk_gib": 706,
+      "idle_pct_sample": 89
+    },
+    "reservation": "CPU affinity applies only to this study. No exclusive reservation."
+  },
+  "results": {
+    "verilator_5_018": {
+      "status": "PASS",
+      "stdout": [
+        "INPUT edge=0 x34=21 m3=00063",
+        "PART edge=1 groups=ffff4,ffe5a,ffbed,00121",
+        "OUTPUT edge=2 row12=fffb5c",
+        "BASIS column=34 row12=fffff3",
+        "FIXED_PASS vectors=332 blocks=14 dots=74368 groups=297472 cycles=355"
+      ],
+      "peak_sim_kib": 6772
+    },
+    "controls": "INT8 CSD and INT8 CSE on Q0",
+    "mixed_blocks": 12,
+    "mixed_dots": 63744,
+    "control_dots": 10624,
+    "all_outputs_24b": 74368,
+    "all_partial_sums_20b": 297472,
+    "output_comparison_bits": 1784832,
+    "partial_comparison_bits": 5949440,
+    "mixed_output_bits": 1529856,
+    "valid_samples": 4970,
+    "mismatches": 0,
+    "vcs_X_2025_06_SP1": {
+      "compile": "success",
+      "simulation": "no result, runtime license unavailable"
+    }
+  }
+}

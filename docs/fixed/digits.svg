@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1200pt" height="620pt" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>digits</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>digits</dc:title>
+    <dc:description>Counts refer to signed contributions before synthesis. The two INT8 builds share one numerical oracle. Only arch5b changes precision.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 620
+L 1200 620
+L 1200 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 32 204
+L 282 204
+L 282 282
+L 32 282
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 32 301
+L 282 301
+L 282 379
+L 32 379
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 32 398
+L 282 398
+L 282 476
+L 32 476
+z
+" clip-path="url(#p17081d9c65)" style="fill: #f2ecf9; stroke: #704893; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32 140
+L 1168 140
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 282 243
+L 312 243
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #165d9b; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 687 243
+L 728 243
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #165d9b; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 282 340
+L 312 340
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #006f65; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 687 340
+L 728 340
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #006f65; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 282 437
+L 312 437
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #704893; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 687 437
+L 728 437
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #704893; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 32 495
+L 1168 495
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.25"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 32 563
+L 1168 563
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #165d9b; font: 700 16px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="33.415" transform="rotate(-0 32 33.415)">03    /    CONSTANT MULTIPLICATION</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #466176; font: 700 15px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="33.139063" transform="rotate(-0 1168 33.139063)">STORIES260K    /    FIXED WEIGHTS     •     LAYER 0</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #162f49; font: 700 32px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="31" y="83.83" transform="rotate(-0 31 83.83)">Three circuits for the same FP32 coefficient</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #466176; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="118.242813" transform="rotate(-0 32 118.242813)">At Q[12, 34], the input is +33 (00100001). The INT8 and mixed encoders assign different integer coefficients.</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #162f49; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="182.242813" transform="rotate(-0 32 182.242813)">Implementation</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #162f49; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="328" y="182.168594" transform="rotate(-0 328 182.168594)">Signed terms</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #162f49; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="763" y="182.242813" transform="rotate(-0 763 182.242813)">Products at x = 33</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #162f49; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="182.242813" transform="rotate(-0 1168 182.242813)">Sum</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="157" y="234.51875" transform="rotate(-0 157 234.51875)">arch4  ·  INT8 CSD</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="157" y="262.690938" transform="rotate(-0 157 262.690938)">−118   /   10001010</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 319 243
+L 308 248.4
+L 308 237.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #165d9b; stroke: #165d9b; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_11">
+    <text style="fill: #165d9b; font: 700 23px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="330" y="233.346563" transform="rotate(-0 330 233.346563)">+2¹  +  2³  −  2⁷</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="330" y="264.690938" transform="rotate(-0 330 264.690938)">non-adjacent signed digits</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 735 243
+L 724 248.4
+L 724 237.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #165d9b; stroke: #165d9b; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_13">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="763" y="248.794688" transform="rotate(-0 763 248.794688)">66 + 264 − 4,224</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #165d9b; font: 700 24px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="249.6225" transform="rotate(-0 1168 249.6225)">−3,894</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #006f65; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="157" y="331.51875" transform="rotate(-0 157 331.51875)">arch5  ·  INT8 CSE</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="157" y="359.690938" transform="rotate(-0 157 359.690938)">−118   /   10001010</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 319 340
+L 308 345.4
+L 308 334.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #006f65; stroke: #006f65; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_17">
+    <text style="fill: #006f65; font: 700 23px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="330" y="330.346563" transform="rotate(-0 330 330.346563)">−2⁷  +  5 × 2¹</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="330" y="361.690938" transform="rotate(-0 330 361.690938)">5x = (x &lt;&lt; 2) + x</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 735 340
+L 724 345.4
+L 724 334.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #006f65; stroke: #006f65; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_19">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="763" y="345.794688" transform="rotate(-0 763 345.794688)">−4,224 + 330</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #006f65; font: 700 24px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="346.6225" transform="rotate(-0 1168 346.6225)">−3,894</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #704893; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="157" y="428.51875" transform="rotate(-0 157 428.51875)">arch5b  ·  3b + 6b</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="157" y="456.690938" transform="rotate(-0 157 456.690938)">−13   /   110011</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 319 437
+L 308 442.4
+L 308 431.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #704893; stroke: #704893; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_23">
+    <text style="fill: #704893; font: 700 23px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="330" y="427.346563" transform="rotate(-0 330 427.346563)">−1  −  3 × 2²</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="330" y="458.690938" transform="rotate(-0 330 458.690938)">3x = (x &lt;&lt; 1) + x</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 735 437
+L 724 442.4
+L 724 431.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #704893; stroke: #704893; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_25">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="763" y="442.794688" transform="rotate(-0 763 442.794688)">−33 − 396</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #704893; font: 700 24px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="443.6225" transform="rotate(-0 1168 443.6225)">−429</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #162f49; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="532.966875" transform="rotate(-0 32 532.966875)">Terms per Q0 slice</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #165d9b; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="296" y="533.242813" transform="rotate(-0 296 533.242813)">2,528   INT8 CSD</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: #006f65; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="570" y="533.242813" transform="rotate(-0 570 533.242813)">1,710   INT8 CSE</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: #704893; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="862" y="533.242813" transform="rotate(-0 862 533.242813)">789   mixed CSE</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="596.690938" transform="rotate(-0 32 596.690938)">Counts refer to signed contributions before synthesis. The two INT8 builds share one numerical oracle. Only arch5b changes precision.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p17081d9c65">
+   <rect x="0" y="0" width="1200" height="620"/>
+  </clipPath>
+ </defs>
+</svg>

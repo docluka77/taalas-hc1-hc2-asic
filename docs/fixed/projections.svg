@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1200pt" height="620pt" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>projections</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>projections</dc:title>
+    <dc:description>Blue   decoder RTL      •      Teal   isolated circuits      •      Purple   routed Q0      •      Dashed links   future integration</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 620
+L 1200 620
+L 1200 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 32 194
+L 199 194
+L 199 268
+L 32 268
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 238 194
+L 416 194
+L 416 268
+L 238 268
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 455 194
+L 653 194
+L 653 268
+L 455 268
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 692 194
+L 870 194
+L 870 268
+L 692 268
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 909 194
+L 1168 194
+L 1168 268
+L 909 268
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 70 344
+L 130 344
+L 130 384
+L 70 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #f2ecf9; stroke: #704893; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 140 344
+L 200 344
+L 200 384
+L 140 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 210 344
+L 270 344
+L 270 384
+L 210 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 280 344
+L 340 344
+L 340 384
+L 280 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 428 344
+L 488 344
+L 488 384
+L 428 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 498 344
+L 558 344
+L 558 384
+L 498 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 658 344
+L 718 344
+L 718 384
+L 658 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 728 344
+L 788 344
+L 788 384
+L 728 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 888 344
+L 948 344
+L 948 384
+L 888 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 958 344
+L 1018 344
+L 1018 384
+L 958 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 1028 344
+L 1088 344
+L 1088 384
+L 1028 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 1098 344
+L 1158 344
+L 1158 384
+L 1098 384
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 176 493
+L 372 493
+L 372 537
+L 176 537
+z
+" clip-path="url(#p17081d9c65)" style="fill: #fff0d8; stroke: #995109; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 432 493
+L 610 493
+L 610 537
+L 432 537
+z
+" clip-path="url(#p17081d9c65)" style="fill: #fff0d8; stroke: #995109; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 670 493
+L 935 493
+L 935 537
+L 670 537
+z
+" clip-path="url(#p17081d9c65)" style="fill: #fff0d8; stroke: #995109; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 995 493
+L 1168 493
+L 1168 537
+L 995 537
+z
+" clip-path="url(#p17081d9c65)" style="fill: #fff0d8; stroke: #995109; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32 140
+L 1168 140
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 199 231
+L 231 231
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #162f49; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 416 231
+L 448 231
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #162f49; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 653 231
+L 685 231
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #162f49; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 870 231
+L 902 231
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #162f49; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 32 291
+L 1168 291
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.25"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 32 473
+L 1168 473
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.25"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 372 515
+L 425 515
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke-dasharray: 7.77,3.36; stroke-dashoffset: 0; stroke: #995109; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 610 515
+L 663 515
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke-dasharray: 7.77,3.36; stroke-dashoffset: 0; stroke: #995109; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 935 515
+L 988 515
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke-dasharray: 7.77,3.36; stroke-dashoffset: 0; stroke: #995109; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 32 563
+L 1168 563
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #165d9b; font: 700 16px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="33.415" transform="rotate(-0 32 33.415)">01    /    TRANSFORMER ATTENTION</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #466176; font: 700 15px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="33.139063" transform="rotate(-0 1168 33.139063)">STORIES260K    /    FIXED WEIGHTS     •     LAYER 0</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #162f49; font: 700 32px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="31" y="83.705" transform="rotate(-0 31 83.705)">Where can fixed weights replace a matrix read?</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #466176; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="118.242813" transform="rotate(-0 32 118.242813)">Layer 0 has eight query heads, four key/value heads and 8 channels per head. Each tile has 16 output rows.</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="173.712656" transform="rotate(-0 32 173.712656)">a    Executable decoder   /   SRAM weights</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="115.5" y="222.51875" transform="rotate(-0 115.5 222.51875)">RMSNorm</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="115.5" y="250.690938" transform="rotate(-0 115.5 250.690938)">64 channels</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="327" y="222.51875" transform="rotate(-0 327 222.51875)">Q  /  K  /  V</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="327" y="250.690938" transform="rotate(-0 327 250.690938)">64  /  32  /  32</text>
+   </g>
+   <g id="patch_23">
+    <path d="M 238 231
+L 227 236.4
+L 227 225.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #162f49; stroke: #162f49; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_10">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="554" y="222.51875" transform="rotate(-0 554 222.51875)">RoPE + KV</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="554" y="250.690938" transform="rotate(-0 554 250.690938)">rotate Q, K</text>
+   </g>
+   <g id="patch_24">
+    <path d="M 455 231
+L 444 236.4
+L 444 225.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #162f49; stroke: #162f49; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_12">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="781" y="222.51875" transform="rotate(-0 781 222.51875)">Attention</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="781" y="250.690938" transform="rotate(-0 781 250.690938)">4 GQA groups</text>
+   </g>
+   <g id="patch_25">
+    <path d="M 692 231
+L 681 236.4
+L 681 225.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #162f49; stroke: #162f49; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_14">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1038.5" y="222.51875" transform="rotate(-0 1038.5 222.51875)">O + residual</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1038.5" y="250.690938" transform="rotate(-0 1038.5 250.690938)">64 channels → FFN</text>
+   </g>
+   <g id="patch_26">
+    <path d="M 909 231
+L 898 236.4
+L 898 225.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #162f49; stroke: #162f49; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_16">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="326.712656" transform="rotate(-0 32 326.712656)">b    Fixed-weight RTL   /   independent row slices</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="325.966875" transform="rotate(-0 1168 325.966875)">One tile = 16 × 64</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #162f49; font: 700 23px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="369.346563" transform="rotate(-0 32 369.346563)">Q</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #704893; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="100" y="368.966875" transform="rotate(-0 100 368.966875)">Q0</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="170" y="368.966875" transform="rotate(-0 170 368.966875)">Q1</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="240" y="368.966875" transform="rotate(-0 240 368.966875)">Q2</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="310" y="368.966875" transform="rotate(-0 310 368.966875)">Q3</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="414.690938" transform="rotate(-0 32 414.690938)">RMSNorm trace</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #162f49; font: 700 23px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="390" y="369.346563" transform="rotate(-0 390 369.346563)">K</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="458" y="368.966875" transform="rotate(-0 458 368.966875)">K0</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="528" y="368.966875" transform="rotate(-0 528 368.966875)">K1</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="390" y="414.690938" transform="rotate(-0 390 414.690938)">Same input</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #162f49; font: 700 23px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="620" y="369.346563" transform="rotate(-0 620 369.346563)">V</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="688" y="368.966875" transform="rotate(-0 688 368.966875)">V0</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="758" y="368.966875" transform="rotate(-0 758 368.966875)">V1</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="620" y="414.690938" transform="rotate(-0 620 414.690938)">Same input</text>
+   </g>
+   <g id="text_32">
+    <text style="fill: #162f49; font: 700 23px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="850" y="369.346563" transform="rotate(-0 850 369.346563)">O</text>
+   </g>
+   <g id="text_33">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="918" y="368.966875" transform="rotate(-0 918 368.966875)">O0</text>
+   </g>
+   <g id="text_34">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="988" y="368.966875" transform="rotate(-0 988 368.966875)">O1</text>
+   </g>
+   <g id="text_35">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1058" y="368.966875" transform="rotate(-0 1058 368.966875)">O2</text>
+   </g>
+   <g id="text_36">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1128" y="368.966875" transform="rotate(-0 1128 368.966875)">O3</text>
+   </g>
+   <g id="text_37">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="850" y="414.690938" transform="rotate(-0 850 414.690938)">Pre-O attention trace</text>
+   </g>
+   <g id="text_38">
+    <text style="fill: #704893; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="453.966875" transform="rotate(-0 32 453.966875)">Q0</text>
+   </g>
+   <g id="text_39">
+    <text style="fill: #162f49; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="76" y="453.966875" transform="rotate(-0 76 453.966875)">RTL + routed netlists</text>
+   </g>
+   <g id="text_40">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="387" y="453.966875" transform="rotate(-0 387 453.966875)">11 other slices</text>
+   </g>
+   <g id="text_41">
+    <text style="fill: #162f49; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="553" y="453.966875" transform="rotate(-0 553 453.966875)">Isolated RTL tests</text>
+   </g>
+   <g id="text_42">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="453.690938" transform="rotate(-0 1168 453.690938)">Separate input streams</text>
+   </g>
+   <g id="text_43">
+    <text style="fill: #995109; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="519.690938" transform="rotate(-0 32 519.690938)">PROPOSED</text>
+   </g>
+   <g id="text_44">
+    <text style="fill: #995109; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="274" y="519.966875" transform="rotate(-0 274 519.966875)">Fixed Q / K / V</text>
+   </g>
+   <g id="text_45">
+    <text style="fill: #995109; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="521" y="519.896562" transform="rotate(-0 521 519.896562)">Align scales</text>
+   </g>
+   <g id="patch_27">
+    <path d="M 432 515
+L 421 520.4
+L 421 509.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #995109; stroke: #995109; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_46">
+    <text style="fill: #995109; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="802.5" y="519.966875" transform="rotate(-0 802.5 519.966875)">RoPE · cache · attention</text>
+   </g>
+   <g id="patch_28">
+    <path d="M 670 515
+L 659 520.4
+L 659 509.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #995109; stroke: #995109; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_47">
+    <text style="fill: #995109; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1081.5" y="519.966875" transform="rotate(-0 1081.5 519.966875)">Fixed O</text>
+   </g>
+   <g id="patch_29">
+    <path d="M 995 515
+L 984 520.4
+L 984 509.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #995109; stroke: #995109; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_48">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="596.690938" transform="rotate(-0 32 596.690938)">Blue   decoder RTL      •      Teal   isolated circuits      •      Purple   routed Q0      •      Dashed links   future integration</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p17081d9c65">
+   <rect x="0" y="0" width="1200" height="620"/>
+  </clipPath>
+ </defs>
+</svg>

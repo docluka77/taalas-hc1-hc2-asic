@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1200pt" height="620pt" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>output</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>output</dc:title>
+    <dc:description>Active-low reset and clock pins omitted. The Boolean labels use + for OR, · for AND and ¬ for inversion.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 620
+L 1200 620
+L 1200 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 32 222
+L 205 222
+L 205 270
+L 32 270
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 32 296
+L 205 296
+L 205 344
+L 32 344
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 295 239
+L 472 239
+L 472 327
+L 295 327
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e7f1fb; stroke: #165d9b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 295 387
+L 472 387
+L 472 464
+L 295 464
+z
+" clip-path="url(#p17081d9c65)" style="fill: #f2ecf9; stroke: #704893; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 32 376
+L 205 376
+L 205 422
+L 32 422
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 634 215
+L 854 215
+L 854 344
+L 634 344
+z
+" clip-path="url(#p17081d9c65)" style="fill: #f3f7fa; stroke: #162f49; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 943 228
+L 1168 228
+L 1168 330
+L 943 330
+z
+" clip-path="url(#p17081d9c65)" style="fill: #e1f3ed; stroke: #006f65; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32 140
+L 1168 140
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 205 246
+L 248 246
+L 248 265
+L 288 265
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #165d9b; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 205 320
+L 248 320
+L 248 302
+L 288 302
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #165d9b; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 205 399
+L 288 399
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #006f65; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 227 399
+L 227 363
+L 562 363
+L 562 276
+L 627 276
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #006f65; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 472 283
+L 521 283
+L 521 238
+L 627 238
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #165d9b; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 472 426
+L 608 426
+L 608 319
+L 627 319
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #704893; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 854 279
+L 936 279
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #162f49; stroke-width: 2.1"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 1055 330
+L 1055 479
+L 254 479
+L 254 447
+L 288 447
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #704893; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 32 563
+L 1168 563
+" clip-path="url(#p17081d9c65)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #165d9b; font: 700 16px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="33.415" transform="rotate(-0 32 33.415)">12    /    IHP SG13G2   /   OUTPUT GATE CONE</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #466176; font: 700 15px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="33.139063" transform="rotate(-0 1168 33.139063)">STORIES260K    /    FIXED WEIGHTS     •     LAYER 0</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #162f49; font: 700 32px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="31" y="83.705" transform="rotate(-0 31 83.705)">How does the last gate hold an output bit?</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #466176; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="117.978594" transform="rotate(-0 32 117.978594)">Q0 row 12, bit 11 maps to out_vec_o[299]. The end of the routed cone selects a new sum or holds the previous bit.</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="178.794688" transform="rotate(-0 32 178.794688)">a    Actual cell functions at the end of the 146-cell cone</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="118.5" y="250.966875" transform="rotate(-0 118.5 250.966875)">AOI21</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="118.5" y="324.966875" transform="rotate(-0 118.5 324.966875)">NAND2</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 295 265
+L 284 270.4
+L 284 259.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #165d9b; stroke: #165d9b; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 295 302
+L 284 307.4
+L 284 296.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #165d9b; stroke: #165d9b; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_8">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="383.5" y="274.51875" transform="rotate(-0 383.5 274.51875)">XNOR2</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="383.5" y="302.690938" transform="rotate(-0 383.5 302.690938)">n = ¬sum</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #704893; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="383.5" y="417.01875" transform="rotate(-0 383.5 417.01875)">NOR2</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="383.5" y="445.190938" transform="rotate(-0 383.5 445.190938)">h = ¬(v + q)</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="118.5" y="403.557656" transform="rotate(-0 118.5 403.557656)">v_s2_q</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 295 399
+L 284 404.4
+L 284 393.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #006f65; stroke: #006f65; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 634 276
+L 623 281.4
+L 623 270.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #006f65; stroke: #006f65; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 634 238
+L 623 243.4
+L 623 232.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #165d9b; stroke: #165d9b; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 634 319
+L 623 324.4
+L 623 313.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #704893; stroke: #704893; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_13">
+    <text style="fill: #162f49; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="744" y="271.01875" transform="rotate(-0 744 271.01875)">AOI21</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="744" y="299.190938" transform="rotate(-0 744 299.190938)">¬((v · n) + h)</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 943 279
+L 932 284.4
+L 932 273.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #162f49; stroke: #162f49; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_15">
+    <text style="fill: #006f65; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1055.5" y="270.51875" transform="rotate(-0 1055.5 270.51875)">D flip-flop</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #162f49; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1055.5" y="298.454531" transform="rotate(-0 1055.5 298.454531)">out_q[299]</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 295 447
+L 284 452.4
+L 284 441.6
+z
+" clip-path="url(#p17081d9c65)" style="fill: #704893; stroke: #704893; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_17">
+    <text style="fill: #704893; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="843" y="458.624531" transform="rotate(-0 843 458.624531)">registered q</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #704893; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="531.51875" transform="rotate(-0 32 531.51875)">v = 0    →    D = q</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #165d9b; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="420" y="531.51875" transform="rotate(-0 420 531.51875)">v = 1    →    D = sum</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="530.690938" transform="rotate(-0 1168 530.690938)">Buffers collapsed for clarity</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="596.690938" transform="rotate(-0 32 596.690938)">Active-low reset and clock pins omitted. The Boolean labels use + for OR, · for AND and ¬ for inversion.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p17081d9c65">
+   <rect x="0" y="0" width="1200" height="620"/>
+  </clipPath>
+ </defs>
+</svg>
