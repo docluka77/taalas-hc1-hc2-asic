@@ -1,6 +1,6 @@
 # Architecture guide
 
-[Project overview](../README.md) · [Host to core](#host-to-core) · [One token](#one-token-through-the-machine) · [Physical evidence](#reading-the-physical-results) · [RTL map](#rtl-map)
+[项目首页](../README.md) · [English overview](../README.en.md) · [Nine-page research atlas](atlas/README.md) · [Host to core](#host-to-core) · [One token](#one-token-through-the-machine) · [Physical evidence](#reading-the-physical-results) · [RTL map](#rtl-map)
 
 ## Public design references
 
@@ -60,6 +60,8 @@ The [SDC](../pnr/asap7/soc.sdc) groups HOST, CORE and TCK as asynchronous in fun
 **Accuracy.** Compare the [RTL runs](../results/taalas_20261218_stories260k_int8_int10.json) against the matching fixed-point model. The [five-format study](../results/taalas_20261218_stories260k_quant_benchmark.json) is a separate software experiment. On its 1,536 positions, mixed 3/6-bit PTQ matched FP32 top-1 on 1,218 positions (79.30%). The high agreement of the INT10-head decoder cannot be assigned to the low-bit kernel.
 
 ## Reading the physical results
+
+The 77-macro SoC reached a [saved CTS database](../results/taalas_soc77_split_cts_20261228.json) on the first legalized setup repair. The [comparison](atlas/repair.svg) explains why the candidate with six fewer failing endpoints was rejected. The first FF global route stopped under the memory guard before it produced a guide. The [29 December IHP traces](atlas/routing.svg) concern two separate 130 nm decoder layouts.
 
 [Open the floorplan](figures/memory.svg) · [Open the weight study](figures/weights.svg) · [Implementation stages](taalas_soc_map_20261224.md)
 

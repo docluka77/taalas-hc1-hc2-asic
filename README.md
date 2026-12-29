@@ -1,107 +1,136 @@
-# Taalas HC1 / HC2 · Model-specific AI hardware
+# Taalas HC1 / HC2 模型专用推理芯片复现
 
-**[Run a check](#quick-start) · [Trace a token](#inside-the-decoder) · [Compare weight circuits](#fixed-weight-compute) · [Inspect the floorplan](#physical-implementation) · [Explore multi-die RTL](#multi-die-experiments) · [Architecture guide](docs/architecture.md)**
+[English](README.en.md) · [九页实验图集](docs/atlas/README.md) · [下载 PDF](docs/atlas/taalas-atlas.pdf) · [架构与 RTL 索引](docs/architecture.md) · [运行示例](#复算与运行) · [实验记录](results/)
 
-What changes when a neural network's weights become part of the circuit? This independent SystemVerilog project studies that question at two scales. A **five-layer Stories260K decoder** runs a pretrained model from SRAM. A separate **fixed-weight circuit** implements 1,024 coefficients from its first query projection. Both have physical implementation results, at different stages of completion.
+**把模型权重写进电路，能省下多少计算，又牺牲了什么？** 本项目用同一份预训练 Stories260K 权重做两个实验。一条路径在 SRAM 中存储模型，运行完整的五层 Transformer。另一条路径把第一层查询矩阵中的 1,024 个系数固化为移位和加法，在同一工艺下比较面积与执行周期。
 
-![Three-clock SoC. Three asynchronous FIFOs carry weights, commands and prompt tokens to a gated decoder. Two return token records and logits. JTAG can start the dedicated memory test.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/soc.svg)
+![同一份 Stories260K 权重分别进入可编程解码器和固定查询投影。只有上路执行完整模型。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/architecture.svg)
 
-**Figure 1 · Inside the 77-macro SoC.** Blue arrows carry inputs and purple arrows carry results. Each FIFO label gives the width in bits and depth in entries. Dashed orange arrows show selected test and clock controls. Periods are [SDC targets](pnr/asap7/soc.sdc). [SoC RTL](rtl_v3/taalas_stories260k_soc_top.sv) · [Signal guide](docs/architecture.md#host-to-core) · [Original SVG](docs/figures/soc.svg) · [Editable figure](docs/figures/soc.drawio)
+**图 1　从一个模型到两种电路。** 蓝色路径能连续生成 token。绿色路径每拍完成一片 16 × 64 的投影，尚未接入五层解码器。[原图](docs/atlas/architecture.svg) · [可编辑图源](docs/atlas/architecture.drawio) · [解码器 RTL](rtl_v3/taalas_stories260k_top.sv) · [权重电路生成器](experiments/weight_arch_compare/gen_architectures.py)
 
-| Engineering question | What the repository demonstrates | Evidence |
+> 本项目依据 [Taalas 公开资料](https://taalas.com/the-path-to-ubiquitous-ai/)独立实现。HC1 和 HC2 是研究参照。这里的模型规模、RTL、四分区拓扑和 PPA 数据只描述本仓库的设计。[公开资料与实现边界](docs/architecture.md#public-design-references)
+
+| 想了解什么 | 已取得的证据 | 从这里开始 |
 |---|---|---|
-| Does the decoder match its fixed-point reference? | **0 mismatched logits** out of **1,146,880** per head precision | [INT8 and INT10 runs](results/taalas_20261218_stories260k_int8_int10.json) |
-| Can the host load the model and recover results? | **35/35** CSR offsets agree. VCS tmerge passed T1–T8, including eight reference tokens. | [SoC regression](docs/taalas_soc77_20261227.md#what-actually-ran) · [Receipt](results/taalas_soc77_front_20261227.json) |
-| Did the complete SoC survive synthesis? | **77/77 SRAMs** retained through ABC. OpenROAD placed the **1,004,246-cell** design with all macros locked. | [Index fix](docs/taalas_soc77_20261227.md#why-two-banks-vanished) · [Netlist counts](results/taalas_soc77_mapped_20261227.json) · [Global placement](results/taalas_soc77_gpl_20261227.json) |
-| What has been routed? | The fixed projection reached **0 detailed-route markers** on two platforms. The 53-macro decoder has a global-route checkpoint. | [IHP block](results/taalas_20261218_arch5b_full_signoff.json) · [ASAP7 blocks and decoder](results/taalas_20261220_asap7_7nm_signoff.json) |
-| How far does the KV ring scale? | The partition test exercised **64 users × 1,024 slots**, wraparound, fault isolation and row 65,535. | [UVM and induction](results/taalas_20261218_multidie4x8_depth1024.json) |
+| 完整模型能否正确运行 | 两种词表头分别核对 1,146,880 个 logits，与定点参考逐位一致 | [解码与精度](#解码与精度) |
+| 上下文变长为何会变慢 | 511 个依赖前一答案的实测间隔，扫描增量从每位置 20 拍降至 5 拍 | [逐拍分析](#逐拍分析) |
+| 固定权重的代价 | 4 种实际详细布线方案，另有整模型 PTQ 对照 | [固定权重与量化](#固定权重与量化) |
+| 百万实例设计做到哪一步 | 77 宏 SoC 已保存 CTS，53 宏解码器已有全局布线和门级推理 | [布局与时序](#布局与时序) |
+| 多用户 KV 如何回绕 | 64 用户 × 1,024 槽，覆盖末行、纠错、隔离和清除 | [多芯片与缓存](#多芯片与缓存) |
 
-**Scope.** Taalas describes a hardwired Llama 3.1 8B with mixed 3-bit and 6-bit parameters and LoRA support in its [HC1 launch article and board photograph](https://taalas.com/the-path-to-ubiquitous-ai/). Here, HC1 and HC2 name independent architecture experiments. The repository does not reproduce a commercial netlist, establish the vendor's die topology or claim measured silicon performance.
+## 解码与精度
 
-## Quick start
+### 从主机装载到八个返回值
 
-Read the [portable setup guide](docs/portability.md) for tool overrides, model paths and historical receipts. Run the host checks from the repository root with Python 3 and GNU Make. The first check regenerates `sw/taalas_regs.h` and uses a scripted transport. It needs no model download, PDK or commercial simulator.
+在 [77 宏 SoC 的 VCS 实验](results/taalas_soc77_front_20261227.json)中，主机写入 **58,905 个 128 位字**，CRC-32 为 `0x0f61720f`。返回的八个 token ID 依次为 **403、407、261、378、432、383、286、261**。主机可以分别暂停读取 token 和 logits。
+
+![三条输入 FIFO 和两条返回 FIFO 跨越主机与核心时钟域，图下方给出真实收据中的返回顺序。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/transactions.svg)
+
+**图 2　一次推理如何跨时钟域。** 每条 DMA 记录占 163 位，含 128 位数据、16 位地址、3 位空间选择和两组 8 位 SECDED。异步 TCK 单独负责测试控制。[原图](docs/atlas/transactions.svg) · [完整 SoC 框图](docs/figures/soc.svg) · [顶层 RTL](rtl_v3/taalas_stories260k_soc_top.sv) · [驱动](sw/taalas_driver.py)
+
+功能仿真采用 VCS tmerge，T1–T8 通过，35 个 CSR 偏移量与软件一致。两项测试合并后，URG 在测试平台层级报告 **92.41% 行覆盖率**。报告保留了编译期间的宿主 shell 诊断，覆盖率分母、X-Prop 插桩范围和无 SDF 的测试条件见[验证说明](docs/taalas_soc77_20261227.md#what-actually-ran)。
+
+### 走完一层 Transformer
+
+![从 RMSNorm 到 QKV、RoPE、四路 Flash Decode、残差与 SwiGLU，再通过词表输出反馈。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/decoder.svg)
+
+**图 3　层内依赖与硬件复用。** 四行 MAC 每拍各取 16 个激活值。Q 有 64 个分量，K、V 各 32 个。四组 Flash Decode 各服务两个查询头。前馈层的 172 个有效值补零至 176 个，便于 16 路读取。[原图](docs/figures/decoder.svg) · [可编辑图源](docs/figures/decoder.drawio) · [Flash Decode RTL](rtl_v3/taalas_flash_decode_attention.sv) · [状态机与数据形状](docs/architecture.md#one-token-through-the-machine)
+
+切换 INT8 和 INT10 时，只改变词表输出头的精度。Transformer 内部矩阵均为 INT8。逐位比较检验 RTL 是否忠实执行定点算法。与 FP32 对照则衡量量化对选词的影响。
+
+| 校验口径 | INT8 词表头 | INT10 词表头 |
+|---|---:|---:|
+| 定点参考，logit 错误数 | 0 / 1,146,880 | 0 / 1,146,880 |
+| 全部四组测试，FP32 首选词一致 | 2,215 / 2,240（98.88%） | 2,221 / 2,240（99.15%） |
+| 其中 quality 子集，FP32 首选词一致 | 1,523 / 1,536（99.15%） | 1,529 / 1,536（99.54%） |
+| quality 子集，logit RMSE | 0.07908 | 0.07249 |
+
+每种精度还核对了 11,200 份层输出和 13,950,720 个内部通道值。独立的 512 位置自回归实验从 BOS 开始，INT10 与 FP32 的共同前缀为 **235 个 token**。[双精度记录](results/taalas_20261218_stories260k_int8_int10.json) · [评测方法](docs/taalas_engineering_closure_20261218.md) · [反馈验证](docs/stories_feedback.md)
+
+## 逐拍分析
+
+四组 KV 并行读数，每拍提供 4 × 256 = 1,024 位。五层依次执行时，历史每增加一个位置，只需多扫描 5 拍。并行版首次输出多花 7 拍，之后每个位置节省的周期随历史长度增长。
+
+![早期与并行 KV 扫描在 511 个位置上的间隔，最后一个间隔分别为 22355 拍和 14697 拍。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/cycles.svg)
+
+**图 4　同频比较。** 位置 p 的间隔从 `12,135 + 20p` 降至 `12,142 + 5p`。位置 511 节省 **7,658 拍**。全部 511 个间隔按总周期计算加速 **1.286 倍**。测量关闭提前停止，主机持续接收结果，排除装载时间。[原图](docs/atlas/cycles.svg) · [原始 CSV](docs/benchmark_data/stories_pipeline_cycles.csv) · [复算程序](docs/atlas/README.md#03-第-511-个间隔省下多少拍) · [流水线实验](docs/stories_pipeline.md)
+
+## 固定权重与量化
+
+在第一层查询矩阵的前 16 行中，INT8 有 11 个零系数，混合 3/6 位编码得到 **264 个零系数**。固定电路可以删除零项，并让多行共享重复的加法子表达式。想直观看到共享项如何形成，可以查看[电路分解图](docs/figures/weights.svg)。
+
+![同一查询切片的四种布线方案与独立的软件量化评测。两种混合精度设置的离群值预算不同。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/weights.svg)
+
+**图 5　用面积换取并行度。** 掩模 ROM 版占 0.6889 mm²，需要 64 拍。CSE 比较版占 2.2801 mm²，需要 1 拍。左图生成器每组保留 4 个高精度离群值，右图软件量化保留 8 个。两者不能合并成同一份面积与精度结论。[原图](docs/atlas/weights.svg) · [IHP 布线数据](results/taalas_20261218_weight_arch_sg13g2.json) · [整模型 PTQ](results/taalas_20261218_stories260k_quant_benchmark.json) · [量化实现](experiments/quant_benchmark/eval_quant_modes.py)
+
+### 单个固定投影的能耗
+
+| 平台 | 加固后裸片面积 | TT 时序门仿活动对应的功耗估计 | 每 MAC 能量 |
+|---|---:|---:|---:|
+| [IHP SG13G2，130 nm](results/taalas_20261219_commercial_readiness.json) | 2.3716 mm² | 67.8 mW @ 50 MHz | 1.324 pJ |
+| [ASAP7，预测性 7 nm](results/taalas_20261220_asap7_7nm_signoff.json) | 0.020612 mm² | 42.9 mW @ 714 MHz | 58.7 fJ |
+
+两行均使用 SDF 门仿产生的 VCD 活动，分别覆盖 49,228 和 41,717 个引脚。能量按功耗除以频率和每拍 1,024 次 MAC 计算。ASAP7 在 1 ns 目标下 TT Setup 仍为 −346 ps。以上结果限于该投影块，整模型生成一个 token 还要执行其他操作。[功耗与时序条件](docs/architecture.md#reading-the-physical-results)
+
+## 布局与时序
+
+三套顶层有不同的 SRAM 数量、接口和验证范围。下表按各自可复核的检查点列出。截至 12 月 29 日的记录，**三个顶层均未取得全片详细布线零违例及完整签核证据**。
+
+| 顶层与工艺 | 已完成 | 尚待验证 |
+|---|---|---|
+| [77 宏 SoC · ASAP7](results/taalas_soc77_split_cts_20261228.json) | 真实映射、供电网、全局布局、CTS、Setup 修复与合法化 | 首次 GRT 触发内存保护，未保存路由数据库 |
+| [53 宏解码器 · ASAP7](docs/taalas_asap7_7nm_physical_signoff_20261220.md) | GRT 后网表 8/8 token、4,096 logits 一致。mapped 到 GRT 逻辑等价通过 48,321 点 | 寄生仍是估算，多组路径有负裕量 |
+| [118 宏解码器 · IHP SG13G2](results/taalas_20261218_t6_shift320_grt_baseline.json) | T6 全局布线及三角 STA | 详细布线第 5 轮 70% 时仍有 457,530 个标记 |
+
+### 77 块 SRAM 怎样排布
+
+![1080 微米见方的预测性芯片上，77 块 SRAM 按真实坐标排布。右侧为 Nesterov 全局布局密度收敛曲线。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/placement.svg)
+
+**图 6　宏位置和密度收敛。** 映射网表包含 1,004,246 个单元。77 块固定宏中，61 块供推理使用，其余 16 块单独运行 March C−。后者没有覆盖全部推理 SRAM。布局结束的 0.099123 衡量单元密度，走线拥塞需另行测量。[原图](docs/atlas/placement.svg) · [宏坐标](pnr/asap7/soc_macros.tsv) · [索引修复与 12 项 SAT 检查](docs/taalas_soc77_20261227.md#why-two-banks-vanished) · [映射收据](results/taalas_soc77_mapped_20261227.json) · [布局收据](results/taalas_soc77_gpl_20261227.json)
+
+### 为什么第二轮少了六个违例却没被采用
+
+![77 宏 SoC 建立时间修复前后对比，第二轮改善最差路径但总负裕量变差。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/repair.svg)
+
+**图 7　优化目标与验收标准。** 优化器在 +20 ps 裕量目标下选中 9,704 个端点。零裕量 STA 的基线和第一轮均有 9,238 个负裕量端点。第二轮降至 9,232 个，但总负裕量恶化了 29.77 ns。于是保留第一轮的合法化 ODB。其 SS Setup WNS 仍为 −3,002.06 ps。[原图](docs/atlas/repair.svg) · [三时钟约束](pnr/asap7/soc.sdc) · [新 CTS 收据](results/taalas_soc77_split_cts_20261228.json) · [选择规则与 GRT 退出原因](docs/atlas/README.md#06-为什么保留第一轮修复)
+
+### 从全局布线到提取时序
+
+![左侧是 53 宏解码器的内部建立和保持时间，右侧是独立 MBIST 控制器提取后的建立和复位移除时序。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/timing.svg)
+
+**图 8　区分顶层、路径组和寄生模型。** 53 宏解码器在 2,500 ps 下使用全局布线估算 RC。独立 MBIST 控制器在 600 ps 下完成 OpenRCX 提取，SS 数据保持为 +12.44 ps，复位移除为 +10.08 ps。后者通过 247 个 Formality 比较点。ASAP7 三个逻辑角共用一套标称 SRAM 视图。[原图](docs/atlas/timing.svg) · [MBIST 报告](docs/taalas_mb600_20261223.md) · [提取、SDF 和等价证据](results/taalas_20261223_mb600.json)
+
+IHP 的两项全片实验分别采用不同布局。T6 当前快照为第 5 轮 70%，另一布局为第 8 轮 80%、305,466 个标记。百分比表示该轮进度。[两条详细布线曲线](docs/atlas/routing.svg) · [12 月 29 日数据](results/taalas_t6_drt_progress_20261229.json) · [布线分析](results/taalas_20261218_fullchip_drc_forensics.json)
+
+## 多芯片与缓存
+
+**第 65,535 行写满后，下一次应该写哪里？** 用户 63 的基址为 63 × 1,024 = 64,512。前四个槽保存注意力起始位置，因此地址回绕到第 **64,516** 行。
+
+![用户 63 从槽位 1023 回绕到槽位 4。四个分区各有八个层级，三条链路分别完成 1105 次传输。](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@ebb85cd4bc55f5e35f90a4583075fe548c5552d8/docs/atlas/ring.svg)
+
+**图 9　一次边界地址验证。** 四分区测试共退休 1,105 个 token，完成 35,360 次层操作。末行故障注入验证了单比特纠正、双比特错误隔离和邻近用户不受影响。HC2 的链路、路由和算术是独立测试对象。这里没有测量物理 SerDes，也没有跨四颗芯片运行完整 Stories260K。[原图](docs/atlas/ring.svg) · [地址 RTL](rtl_v3/taalas_kv_cache_manager.sv) · [UVM 与形式证明](results/taalas_20261218_multidie4x8_depth1024.json) · [HC2 集群](rtl_hc2/taalas_hc2_multichip_cluster_top.sv) · [两种拓扑图](docs/figures/fabric.svg)
+
+## 复算与运行
+
+先用 Python 3 和 GNU Make 检查仓库中的证据和主机接口，无需下载模型或 PDK。
 
 ```sh
 git clone --branch rgsver/token-ring-wrap https://github.com/docluka77/taalas-hc1-hc2-asic.git
 cd taalas-hc1-hc2-asic
+python3 -B pnr/asap7/check_soc77_receipts.py --sources
 make hil-bringup
 ```
 
-Look for `EXACT_MATCH` on 35 registers and `HIL_BRINGUP_PASS`. A null `hil_vcs_pass` means that no simulator ran. With Verilator installed, use `make lint-commercial` to lint the eight selected infrastructure and link sources.
+第一项检查覆盖 12 月 27 日归档的 RTL 到 CTS 入口。第二项会重新生成寄存器头文件，预期打印 `EXACT_MATCH` 和 `HIL_BRINGUP_PASS`。默认使用脚本传输，`hil_vcs_pass` 为空表示没有启动仿真器。另可用 `make lint-commercial` 对八个基础设施和链路模块运行 Verilator 检查。
 
-| To go further | Start here | What to supply |
-|---|---|---|
-| Run a pretrained model | [Decoder testbench](uvm_tb/vcs/stories_rtl/README.md) · [VCS suites](uvm_tb/vcs/README.md) | Stories260K checkpoint, matching tokenizer, test corpus and simulator |
-| Run the host against RTL | [Host guide](sw/README.md) · [SoC runner](pnr/asap7/check_soc_asap7.sh) | Compiled VCS simulation or the inputs to build it, model image and reference tokens |
-| Inspect proofs | [P1 formal driver](formal/run_p1_formal.sh) · [KV fault review](docs/kv_clear_and_ecc_review.md) | Yosys, the specified front end and solver |
-| Rebuild physical results | [ASAP7](pnr/asap7/README.md) · [IHP SG13G2](pnr/ihp-sg13g2/stories/README.md) | Matching external platform, cell views, tools and an out-of-tree build directory |
+| 继续复现 | 所需输入与入口 |
+|---|---|
+| 重新生成本页实测图 | [图集与命令](docs/atlas/README.md#rebuild-the-figures) · [绘图程序](docs/atlas/build.py) · [原六张架构图](docs/figures/README.md) |
+| 真实模型推理 | [VCS 测试平台](uvm_tb/vcs/stories_rtl/README.md) · [参考模型](golden_model/) · [模型文件与环境变量](docs/portability.md) |
+| 主机与 RTL 联调 | [软件栈](sw/README.md) · [ASAP7 仿真入口](pnr/asap7/check_soc_asap7.sh) |
+| 验证、扫描与等价性 | [Formal 驱动](formal/run_p1_formal.sh) · [DFT 证据](docs/taalas_commercial_readiness_audit_20261219.md) · [门级与提取](docs/taalas_post_route_20261223.md) |
+| 物理实现 | [ASAP7](pnr/asap7/README.md) · [IHP SG13G2](pnr/ihp-sg13g2/stories/README.md) · [SoC 构建步骤](docs/taalas_soc_map_20261224.md#build) |
 
-## Inside the decoder
+**下一步**　先让 77 宏 SoC 完成全局布线并复查三角时序，再推进详细布线、寄生提取、门级推理和等价性检查。架构侧仍需把固定投影扩展为完整 Transformer 层，用相同的模型和量化规则重新验证精度与能耗。
 
-The host loads the model once, then submits a length command and prompt IDs. One datapath visits all five layers. Four MAC rows each consume 16 activations per beat. During greedy generation, the selected token goes straight back to the embedding lookup. The host can stall the result streams without supplying the next answer.
-
-![Decoder layer with Q, K and V projections, RoPE on Q and K, four Flash Decode groups, two residual paths and a second panel showing internal token feedback.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/decoder.svg)
-
-**Figure 2 · From prompt to next token.** The upper panel follows mathematical dependencies. The lower panel shows hardware reuse. Only the vocabulary head changes precision. The Transformer matrices stay INT8. [Decoder RTL](rtl_v3/taalas_stories260k_top.sv) · [Flash Decode](rtl_v3/taalas_flash_decode_attention.sv) · [Pipeline](docs/stories_pipeline.md) · [Original SVG](docs/figures/decoder.svg) · [Editable figure](docs/figures/decoder.drawio)
-
-### Numerical agreement
-
-The RTL is compared bit for bit with the fixed-point reference. Agreement with FP32 is a separate accuracy measurement.
-
-| Experiment | INT8 head | INT10 head |
-|---|---:|---:|
-| Fixed-point logit mismatches, 2,240 positions | 0 / 1,146,880 | 0 / 1,146,880 |
-| FP32 top-1 matches, all four suites | 2,215 / 2,240 (98.88%) | 2,221 / 2,240 (99.15%) |
-| FP32 top-1 matches, quality subset | 1,523 / 1,536 (99.15%) | 1,529 / 1,536 (99.54%) |
-
-The INT10 run also shared a 235-token prefix with FP32 in a separate 512-position autoregressive test. The [verification report](docs/taalas_engineering_closure_20261218.md) separates these runs from the [five-format software quantization study](results/taalas_20261218_stories260k_quant_benchmark.json).
-
-## Fixed-weight compute
-
-Take the first 16 output rows of the first layer's query matrix. Across 64 inputs, the mixed 3/6-bit encoding produces **264 zero coefficients**, compared with 11 for INT8. Fixed zeros remove arithmetic. Repeated terms can share an adder through common subexpression elimination (CSE).
-
-![The real 16 by 64 matrix shape, an illustrative shared sum and a chart of die area and cycles for four detailed-routed IHP designs.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/weights.svg)
-
-**Figure 3 · Area versus cycles.** Four IHP implementations evaluate the same shape with different encodings and schedules. The fixed circuit takes one cycle per slice, the mask ROM design takes 64. Panel b uses a teaching example. Panel c uses the [original comparison run](results/taalas_20261218_weight_arch_sg13g2.json). Its 2.2801 mm² CSE floorplan precedes the 2.3716 mm² hardened design. [Generator](experiments/weight_arch_compare/gen_architectures.py) · [Original SVG](docs/figures/weights.svg) · [Editable figure](docs/figures/weights.drawio)
-
-## Physical implementation
-
-![Measured macro coordinates on a square 1,080 micrometre die, a count breakdown and the byte-lane and depth mapping of one dedicated MBIST bank.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/memory.svg)
-
-**Figure 4 · The 77-macro plan.** The floorplan uses the [checked coordinates](pnr/asap7/soc_macros.tsv). The upper-right strip counts instances, independent of area. The 16 dedicated test macros exercise March C− and byte writes. They do **not** test the 61 inference macros through a production test mux. [Full placement](docs/taalas_soc77_20261223.svg) · [MBIST mapping](docs/taalas_soc77_20261223.md) · [Original SVG](docs/figures/memory.svg) · [Editable figure](docs/figures/memory.drawio)
-
-| Design and process | Published checkpoint | Remaining boundary |
-|---|---|---|
-| 77-macro SoC · ASAP7 | [Real netlist, power grid and global placement](docs/taalas_soc77_20261227.md#physical-handoff) on 1.1664 mm². All 12,798 macro signal pins on track. | Placement overflow **0.099123** measures density. [CTS setup repair](docs/taalas_soc77_20261227.md#clock-tree-and-setup-repair-entry) began with 9,704 violating endpoints. A [memory guard](results/taalas_soc77_cts_stop_20261227.json) stopped that attempt before the CTS checkpoint. Routing and timing closure remain open. |
-| 53-macro decoder · ASAP7 | Global route, 4,096 exact gate-level logits and 48,321 passing Formality points from mapped to GRT logic. [Report](docs/taalas_asap7_7nm_physical_signoff_20261220.md) | Estimated RC, nominal SRAM timing, negative setup or hold slack on several paths. |
-| 118-macro decoder · IHP SG13G2 | [T6 global-route baseline](results/taalas_20261218_t6_shift320_grt_baseline.json) and [routing analysis](results/taalas_20261218_fullchip_drc_forensics.json) | Full-chip detailed-route closure remains unconfirmed. |
-| MBIST controller · ASAP7 | [600 ps block](docs/taalas_mb600_20261223.md) with extracted three-corner timing, SDF tests and 247 matching Formality points | Controller-only result. Full-SoC scan and fault coverage need separate evidence. |
-
-The [27 December IHP routing snapshot](results/taalas_t6_drt_progress_20261227.json) records **679,931** markers in T6 at 30% of optimization iteration 4. The earlier balance run reached 10% of iteration 7 with 385,489 markers. Both are in-progress samples. The [24 December snapshot](results/taalas_20261224_soc_map.json) preserves the separate 53-macro decoder map and the earlier state of the SoC. [Implementation stages](docs/taalas_soc_map_20261224.md#build) · [Scan and timing evidence](docs/architecture.md#reading-the-physical-results)
-
-### Energy of the fixed projection
-
-| Platform | Routed die area | TT SDF activity point | Energy per MAC |
-|---|---:|---:|---:|
-| [IHP SG13G2, 130 nm](results/taalas_20261219_commercial_readiness.json) | 2.3716 mm² | 67.8 mW at 50 MHz | 1.324 pJ |
-| [ASAP7, predictive 7 nm](results/taalas_20261220_asap7_7nm_signoff.json) | 0.020612 mm² | 42.9 mW at 714 MHz | 58.7 fJ |
-
-These are simulation-based power estimates using annotated switching activity for **one 1,024-MAC block**. The IHP analysis covers 49,228 pins, the ASAP7 analysis 41,717. See the [power and timing notes](docs/architecture.md#reading-the-physical-results) for the measurement conditions. The ASAP7 block has negative setup slack at its 1 ns target, including −346 ps at TT. Neither row measures energy per generated token. The ASAP7 SRAM views use a single nominal corner across the three logic corners.
-
-## Multi-die experiments
-
-![The HC1 partition test with four groups of eight tiles, KV wrap at slot four and the separately instantiated HC2 hop with replay, SRAM, routing and arithmetic side paths.](https://cdn.jsdelivr.net/gh/docluka77/taalas-hc1-hc2-asic@50fd06ac96985e5506636020cb09818c64f15545/docs/figures/fabric.svg)
-
-**Figure 5 · Two independent RTL experiments.** The HC1 test retired 1,105 live tokens across four partitions. The HC2 model forwards a 64-bit payload and exposes arithmetic results separately. These digital tests do not establish physical SerDes performance or an end-to-end four-die Stories260K implementation. [Partition test](uvm_tb/vcs/hc1_multidie4x8_depth1024/) · [HC2 top](rtl_hc2/taalas_hc2_multichip_cluster_top.sv) · [Original SVG](docs/figures/fabric.svg) · [Editable figure](docs/figures/fabric.drawio)
-
-## Engineering index
-
-- [Architecture guide and module map](docs/architecture.md) · [Figure sources and design references](docs/figures/README.md)
-- [Verification and DFT audit](docs/taalas_commercial_readiness_audit_20261219.md) · [Commercial front end](docs/taalas_commercial_front_20261223.md) · [Post-route checks](docs/taalas_post_route_20261223.md)
-- [Compiler](compiler/) · [Golden models](golden_model/) · [Host HAL](sw/) · [Formal](formal/) · [All machine-readable results](results/)
-- [Earlier engineering compendium](https://github.com/docluka77/taalas-hc1-hc2-asic/blob/2c6f83ed969faa42b0b803d1f5342529c74d8f8f/README.md) · [Historical manuscript](paper/taalas_hc1_arch_verif.pdf)
-
-**Next milestones.** First, take the decoder and SoC through detailed routing, extracted timing, gate-level inference and RTL-to-route equivalence. Then integrate a complete fixed-weight layer into the decoder and repeat those checks.
-
-[MIT license](LICENSE) for the project. Obtain external weights, process libraries and commercial tools separately.
+[MIT 许可证](LICENSE) · [编译器](compiler/) · [历史工程汇总](https://github.com/docluka77/taalas-hc1-hc2-asic/blob/2c6f83ed969faa42b0b803d1f5342529c74d8f8f/README.md) · [历史稿件](paper/taalas_hc1_arch_verif.pdf)
