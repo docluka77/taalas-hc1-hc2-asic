@@ -1,0 +1,163 @@
+{
+  "schema": "soc77-checkpoint-v1",
+  "scope": "ASAP7 predictive, single nominal SRAM view, placement RC for SS timing. Only receipt and log hashes checked at publication, ODB digests as recorded by the run.",
+  "tool": "OpenROAD v2.0-17598-ga008522d8",
+  "top": "taalas_stories260k_soc_top",
+  "logical_cpus": 1,
+  "gpu": false,
+  "group_limit_mib": 14336,
+  "per_process_as_mib": 16384,
+  "selection": "Pass 2 requires nondegrading setup WNS, setup TNS and negative endpoint count vs pass 1.",
+  "selected": "legal1",
+  "setup_margin_ps": 20,
+  "signoff": false,
+  "stages": {
+    "initial_legal": {
+      "elapsed_s": 70,
+      "peak_group_kib": 10388560,
+      "rc": 0,
+      "stage_sha256": "967471b0c1b65e0c0193092445cfb047928edfd2826c4676b63cc7fe0f68cab6"
+    },
+    "design": {
+      "elapsed_s": 2052.1,
+      "peak_group_kib": 4117916,
+      "rc": 0,
+      "stage_sha256": "7f0236dc373cc2acd0b9e473e81440e61379bce8fae9bff5e4528c76e8428511"
+    },
+    "design_legal": {
+      "elapsed_s": 80.3,
+      "peak_group_kib": 10411596,
+      "rc": 0,
+      "stage_sha256": "9dda0910f4e3a26e935ed42604ba91bebfa5d029c2bea352abda54a4b59bf8a6"
+    },
+    "tree": {
+      "elapsed_s": 308.5,
+      "peak_group_kib": 3963456,
+      "rc": 0,
+      "stage_sha256": "e9a7fa9a1cdc4101d2199861e413f41b226a221ed0956fea56b97a27d6d4f1e9",
+      "output_sha256": {
+        "tree.odb": "3571d12885e38061710e1bf1a508fadbd131ccb79b88c00eb993c66075478806",
+        "cts.rpt": "829dfc6073c3f3e3051be1f49a3113c47f96e3c20e3adfeeea9ce66913561536"
+      }
+    },
+    "tree_legal": {
+      "elapsed_s": 46.3,
+      "peak_group_kib": 10415684,
+      "rc": 0,
+      "stage_sha256": "27aa483d154a0fd92b2d47ffbd1089708556d15e6e8bf7376b8090d55c3336fe"
+    },
+    "baseline": {
+      "elapsed_s": 219,
+      "peak_group_kib": 4047420,
+      "rc": 0,
+      "stage_sha256": "fecf0eee679f99df3c13ffe5e075741919e9c6ad53f23ec78f989a7a17cb22d5",
+      "metrics": {
+        "setup_wns_ps": -3063.304688,
+        "hold_wns_ps": -1440.862305,
+        "setup_tns_ps": -6077238,
+        "max_negative_endpoints": 9238,
+        "max_count_method": "sta::endpoint_violation_count",
+        "min_negative_endpoints": 4767,
+        "min_count_method": "sta::endpoint_violation_count"
+      }
+    },
+    "repair1": {
+      "elapsed_s": 573.5,
+      "peak_group_kib": 4491728,
+      "rc": 0,
+      "stage_sha256": "ede40547464ef179c07296de972937489f73622a9ae666cf3b77572a1ba396df",
+      "repair_start_endpoints": 9704,
+      "repair_incomplete": true
+    },
+    "legal1": {
+      "elapsed_s": 37.7,
+      "peak_group_kib": 10416380,
+      "rc": 0,
+      "stage_sha256": "dcc243c26206de4b5752c2e3bd56f62338fe79e744926d2ea914af3b60dad7e3",
+      "output_sha256": {
+        "legal1.odb": "a4742d5a379030b316b28de749e46d97d6063756420a6138bc5731559d713aac"
+      }
+    },
+    "score1": {
+      "elapsed_s": 210.6,
+      "peak_group_kib": 4046960,
+      "rc": 0,
+      "stage_sha256": "423a14ce9fc8b371383fbabcfcfe56e8d98dde2b0eeb08264732a4aa6d7e79a1",
+      "metrics": {
+        "setup_wns_ps": -3002.063965,
+        "hold_wns_ps": -1440.862305,
+        "setup_tns_ps": -5894120.5,
+        "max_negative_endpoints": 9238,
+        "max_count_method": "sta::endpoint_violation_count",
+        "min_negative_endpoints": 4767,
+        "min_count_method": "sta::endpoint_violation_count"
+      }
+    },
+    "repair2": {
+      "elapsed_s": 497.7,
+      "peak_group_kib": 4177636,
+      "rc": 0,
+      "stage_sha256": "422d18ae13c799fec0fd17439634a576a1590665b0c2ae08114882e65e5850c6",
+      "repair_start_endpoints": 9704,
+      "repair_incomplete": true
+    },
+    "legal2": {
+      "elapsed_s": 59.1,
+      "peak_group_kib": 10416228,
+      "rc": 0,
+      "stage_sha256": "8865ccfb91635a01c9aa9c4f27e279bb1cc491734a30db0903a4865957200122",
+      "output_sha256": {
+        "legal2.odb": "8dc7df67458130cd14cc84572df17d400493fc5f0d69268109d125132e42a8a7"
+      }
+    },
+    "score2": {
+      "elapsed_s": 236.8,
+      "peak_group_kib": 4047292,
+      "rc": 0,
+      "stage_sha256": "b6f9039c9cef4b02246231d6ce0b0d7c0330388fac7e8569c301b20aaf0cc7a6",
+      "metrics": {
+        "setup_wns_ps": -2962.948486,
+        "hold_wns_ps": -1440.862305,
+        "setup_tns_ps": -5923888.5,
+        "max_negative_endpoints": 9232,
+        "max_count_method": "sta::endpoint_violation_count",
+        "min_negative_endpoints": 4767,
+        "min_count_method": "sta::endpoint_violation_count"
+      }
+    },
+    "cts": {
+      "elapsed_s": 4.4,
+      "peak_group_kib": 17952,
+      "rc": 0,
+      "stage_sha256": "6813fc44c14c2c5d12a503214b6dd77dd5350bd920dd7b810f84ea0d314fa2e8",
+      "finished": "2026-12-28T05:07:31+08:00",
+      "output_sha256": {
+        "placed_cts.odb": "a4742d5a379030b316b28de749e46d97d6063756420a6138bc5731559d713aac",
+        "cts.rpt": "829dfc6073c3f3e3051be1f49a3113c47f96e3c20e3adfeeea9ce66913561536"
+      },
+      "physical_inputs": {
+        "soc.sdc": "5e6227d2b865f5e9fab3b583efded2b2a291805f7caa4aba2be7214a2765bde6",
+        "soc_macros.tsv": "18f531752df09781a67e36fbdc0db90b72abd59dc834b0c2fc270a0fcfbd2903",
+        "stories_corners.tcl": "a03df54cf206fa7feb88b1f9668b2df7d3a8acc2617d166e9f0e1c443ec50e49",
+        "soc_floorplan.tcl": "ec601707a97f130c4e7f9cbfb7c547f36867fc761594506d62dd9c62b666a21f",
+        "soc_pdn.tcl": "098886022227f839552a8ae5fd072defef7fc262e579961a278de8d2ec893037",
+        "stories_stage.tcl": "527ed28ada87f399fede8b7c5358372f47a980177b3a3423633702eb27815257"
+      },
+      "assembly_only": true
+    },
+    "route1": {
+      "elapsed_s": 189.6,
+      "peak_group_kib": 14680308,
+      "rc": -15,
+      "stop": "group_rss_limit",
+      "finished": "2026-12-28T05:11:17+08:00",
+      "openroad_log_sha256": "b66d4da169bf89c4ca28d1ef3c6401d4223cdead52276b6f036b367a1bcc1868",
+      "completed": false,
+      "remaining_processes": 0,
+      "last_message": "GRT-0101 Running extra iterations to remove overflow.",
+      "guide_saved": false,
+      "odb_saved": false
+    }
+  },
+  "gpl_sha256": "fde40b6bfdda527cffea8d7a784c7142f1ba40dcb444545658c281114410049b"
+}

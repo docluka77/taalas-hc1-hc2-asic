@@ -1,0 +1,99 @@
+{
+  "platform": "IHP SG13G2 130nm",
+  "scope": "Two independent detailed routing runs. Percentages measure the active optimization iteration only. Markers are router diagnostics.",
+  "as_of": "2026-12-29T15:25:47+08:00",
+  "closed": false,
+  "t6_shift320": {
+    "completed_iteration_markers": {
+      "0": 2512094,
+      "1": 1759504,
+      "2": 1629678,
+      "3": 729430,
+      "4": 523404
+    },
+    "active_iteration": 5,
+    "samples": [
+      {
+        "percent": 10,
+        "markers": 515280
+      },
+      {
+        "percent": 20,
+        "markers": 504797
+      },
+      {
+        "percent": 30,
+        "markers": 501111
+      },
+      {
+        "percent": 40,
+        "markers": 487197
+      },
+      {
+        "percent": 50,
+        "markers": 477816
+      },
+      {
+        "percent": 60,
+        "markers": 469070
+      },
+      {
+        "percent": 70,
+        "markers": 457530
+      }
+    ],
+    "last_log_update": "2026-12-29T14:47:42+08:00",
+    "log_bytes": 148511,
+    "log_sha256_at_snapshot": "654aef67066f621b6d31e763a029b2ad8d0027e16a4372bd8b168b824992997f"
+  },
+  "earlier_balance_run": {
+    "completed_iteration_markers": {
+      "0": 2304809,
+      "1": 1722087,
+      "2": 1599435,
+      "3": 785827,
+      "4": 565817,
+      "5": 457822,
+      "6": 389433,
+      "7": 344079
+    },
+    "active_iteration": 8,
+    "samples": [
+      {
+        "percent": 10,
+        "markers": 340186
+      },
+      {
+        "percent": 20,
+        "markers": 335993
+      },
+      {
+        "percent": 30,
+        "markers": 331278
+      },
+      {
+        "percent": 40,
+        "markers": 325870
+      },
+      {
+        "percent": 50,
+        "markers": 320980
+      },
+      {
+        "percent": 60,
+        "markers": 317896
+      },
+      {
+        "percent": 70,
+        "markers": 310793
+      },
+      {
+        "percent": 80,
+        "markers": 305466
+      }
+    ],
+    "last_log_update": "2026-12-29T12:59:57+08:00",
+    "log_bytes": 155754,
+    "log_sha256_at_snapshot": "576f22358f367b2dfadafaaa0159d0cded03b2f3942d1248dc85726dd74410f5"
+  }
+}

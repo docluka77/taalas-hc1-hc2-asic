@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1200pt" height="620pt" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>weights</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>weights</dc:title>
+    <dc:description>Sources    weight_arch_sg13g2  •  stories260k_quant_benchmark  •  original comparison run, before hardening</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 620
+L 1200 620
+L 1200 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 158 257
+L 374 257
+L 374 281
+L 158 281
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 158 257
+L 200.514971 257
+L 200.514971 281
+L 158 281
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #466176"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 158 321
+L 374 321
+L 374 345
+L 158 345
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 158 321
+L 254.428571 321
+L 254.428571 345
+L 158 345
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #165d9b"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 158 385
+L 374 385
+L 374 409
+L 158 409
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 158 385
+L 298.714743 385
+L 298.714743 409
+L 158 409
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #006f65"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 158 449
+L 374 449
+L 374 473
+L 158 473
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 158 449
+L 362.4224 449
+L 362.4224 473
+L 158 473
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #466176"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 751 257
+L 967 257
+L 967 281
+L 751 281
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 751 257
+L 965.596 257
+L 965.596 281
+L 751 281
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #165d9b"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 751 321
+L 967 321
+L 967 345
+L 751 345
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 751 321
+L 965.0344 321
+L 965.0344 345
+L 751 345
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #165d9b"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 751 385
+L 967 385
+L 967 409
+L 751 409
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 751 385
+L 922.288 385
+L 922.288 409
+L 751 409
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #995109"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 751 449
+L 967 449
+L 967 473
+L 751 473
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #f3f7fa"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 751 449
+L 929.4592 449
+L 929.4592 473
+L 751 473
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #704893"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32 140
+L 1168 140
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 596 171
+L 596 531
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.2"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 32 563
+L 1168 563
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #165d9b; font: 700 16px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="33.415" transform="rotate(-0 32 33.415)">04    /    SPECIALIZATION</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #466176; font: 700 15px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="33.139063" transform="rotate(-0 1168 33.139063)">TAALAS    /    HC1 + HC2     •     INDEPENDENT STUDY</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #162f49; font: 700 32px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="31" y="83.705" transform="rotate(-0 31 83.705)">What does one cycle per projection cost?</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #466176; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="118.242813" transform="rotate(-0 32 118.242813)">The routed slice and the full-model quantization study use different outlier budgets. Read each panel separately.</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="181.794688" transform="rotate(-0 32 181.794688)">a   /   Routed 16 × 64 slice</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="625" y="181.794688" transform="rotate(-0 625 181.794688)">b   /   Software model on 1,536 positions</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #466176; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="217.966875" transform="rotate(-0 32 217.966875)">IHP SG13G2   ·   die area in mm²</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #466176; font: 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="625" y="217.966875" transform="rotate(-0 625 217.966875)">Agreement with FP32 top-1   ·   percent</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="273.690938" transform="rotate(-0 32 273.690938)">ROM</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #466176; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="455" y="273.966875" transform="rotate(-0 455 273.966875)">0.6889</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="574" y="273.690938" transform="rotate(-0 574 273.690938)">64 cyc</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="337.690938" transform="rotate(-0 32 337.690938)">LUT × 4</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="455" y="337.966875" transform="rotate(-0 455 337.966875)">1.5625</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="574" y="337.690938" transform="rotate(-0 574 337.690938)">16 cyc</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="401.690938" transform="rotate(-0 32 401.690938)">3/6 CSE</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="455" y="401.966875" transform="rotate(-0 455 401.966875)">2.2801</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="574" y="401.690938" transform="rotate(-0 574 401.690938)">1 cyc</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="465.690938" transform="rotate(-0 32 465.690938)">SRAM</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #466176; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="455" y="465.966875" transform="rotate(-0 455 465.966875)">3.3124</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="574" y="465.690938" transform="rotate(-0 574 465.690938)">64 cyc</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="625" y="273.690938" transform="rotate(-0 625 273.690938)">INT10 head</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1048" y="273.966875" transform="rotate(-0 1048 273.966875)">99.35</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1167" y="273.690938" transform="rotate(-0 1167 273.690938)">1526 hits</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="625" y="337.690938" transform="rotate(-0 625 337.690938)">INT8</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #165d9b; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1048" y="337.966875" transform="rotate(-0 1048 337.966875)">99.09</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1167" y="337.690938" transform="rotate(-0 1167 337.690938)">1522 hits</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="625" y="401.690938" transform="rotate(-0 625 401.690938)">3/6 PTQ</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #995109; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1048" y="401.966875" transform="rotate(-0 1048 401.966875)">79.30</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1167" y="401.690938" transform="rotate(-0 1167 401.690938)">1218 hits</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: #162f49; font: 700 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="625" y="465.690938" transform="rotate(-0 625 465.690938)">MXFP4</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: #704893; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1048" y="465.966875" transform="rotate(-0 1048 465.966875)">82.62</text>
+   </g>
+   <g id="text_32">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1167" y="465.690938" transform="rotate(-0 1167 465.690938)">1269 hits</text>
+   </g>
+   <g id="text_33">
+    <text style="fill: #006f65; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="527.896562" transform="rotate(-0 32 527.896562)">CSE generator   ·   4 outliers per 64 weights</text>
+   </g>
+   <g id="text_34">
+    <text style="fill: #995109; font: 700 18px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="625" y="527.896562" transform="rotate(-0 625 527.896562)">3/6 PTQ   ·   8 outliers per 64 weights</text>
+   </g>
+   <g id="text_35">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="596.454531" transform="rotate(-0 32 596.454531)">Sources    weight_arch_sg13g2  •  stories260k_quant_benchmark  •  original comparison run, before hardening</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6271e3dce3">
+   <rect x="0" y="0" width="1200" height="620"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1200pt" height="620pt" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>repair</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>repair</dc:title>
+    <dc:description>Source    split CTS receipts  •  9,704 repair candidates at +20 ps  •  endpoint counts above use zero slack</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 620
+L 1200 620
+L 1200 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 689 161
+L 909 161
+L 909 485
+L 689 485
+z
+" clip-path="url(#p6271e3dce3)" style="fill: #e1f3ed"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32 140
+L 1168 140
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 32 222
+L 1168 222
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 32 274
+L 1168 274
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 32 326
+L 1168 326
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 32 378
+L 1168 378
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 32 430
+L 1168 430
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 32 563
+L 1168 563
+" clip-path="url(#p6271e3dce3)" style="fill: none; stroke: #c7d6e1; stroke-width: 1.4"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #165d9b; font: 700 16px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="33.415" transform="rotate(-0 32 33.415)">06    /    TIMING REPAIR</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #466176; font: 700 15px 'DejaVu Sans', Arial, sans-serif; text-anchor: end" x="1168" y="33.139063" transform="rotate(-0 1168 33.139063)">TAALAS    /    HC1 + HC2     •     INDEPENDENT STUDY</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #162f49; font: 700 32px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="31" y="83.705" transform="rotate(-0 31 83.705)">Why keep the first setup repair?</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #466176; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="118.242813" transform="rotate(-0 32 118.242813)">77-macro SoC  /  SS logic, nominal memory and placement RC. Each column follows a fresh timing analysis.</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="552" y="199.794688" transform="rotate(-0 552 199.794688)">Baseline</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #006f65; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="799" y="199.794688" transform="rotate(-0 799 199.794688)">Pass 1  /  kept</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #162f49; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1046" y="199.794688" transform="rotate(-0 1046 199.794688)">Pass 2</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #162f49; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="37" y="253.242813" transform="rotate(-0 37 253.242813)">Setup WNS    (ps)</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="552" y="253.794688" transform="rotate(-0 552 253.794688)">−3,063.30</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #006f65; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="799" y="253.794688" transform="rotate(-0 799 253.794688)">−3,002.06</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1046" y="253.794688" transform="rotate(-0 1046 253.794688)">−2,962.95</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #162f49; font: 700 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="37" y="305.242813" transform="rotate(-0 37 305.242813)">Setup TNS    (ns)</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="552" y="305.794688" transform="rotate(-0 552 305.794688)">−6,077.24</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #006f65; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="799" y="305.794688" transform="rotate(-0 799 305.794688)">−5,894.12</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #a33f31; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1046" y="305.794688" transform="rotate(-0 1046 305.794688)">−5,923.89</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #162f49; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="37" y="357.242813" transform="rotate(-0 37 357.242813)">Negative setup endpoints</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="552" y="357.794688" transform="rotate(-0 552 357.794688)">9,238</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #006f65; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="799" y="357.794688" transform="rotate(-0 799 357.794688)">9,238</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1046" y="357.794688" transform="rotate(-0 1046 357.794688)">9,232</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #162f49; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="37" y="409.242813" transform="rotate(-0 37 409.242813)">Hold WNS    (ps)</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="552" y="409.794688" transform="rotate(-0 552 409.794688)">−1,440.86</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #006f65; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="799" y="409.794688" transform="rotate(-0 799 409.794688)">−1,440.86</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1046" y="409.794688" transform="rotate(-0 1046 409.794688)">−1,440.86</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #162f49; font: 19px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="37" y="461.242813" transform="rotate(-0 37 461.242813)">Negative hold endpoints</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="552" y="461.794688" transform="rotate(-0 552 461.794688)">4,767</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #006f65; font: 700 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="799" y="461.794688" transform="rotate(-0 799 461.794688)">4,767</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #162f49; font: 21px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="1046" y="461.794688" transform="rotate(-0 1046 461.794688)">4,767</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #162f49; font: 700 20px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="529.440625" transform="rotate(-0 32 529.440625)">Pass 2 improves the worst setup path by 39.12 ps, but adds 29.77 ns of aggregate setup deficit.</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: #466176; font: 17px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="32" y="596.690938" transform="rotate(-0 32 596.690938)">Source    split CTS receipts  •  9,704 repair candidates at +20 ps  •  endpoint counts above use zero slack</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6271e3dce3">
+   <rect x="0" y="0" width="1200" height="620"/>
+  </clipPath>
+ </defs>
+</svg>
