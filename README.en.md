@@ -173,3 +173,7 @@ User 63 starts at row `63 × 1,024 = 64,512`. After writing row 65,535 the next 
 **Next milestones.** First, take the decoder and SoC through detailed routing, extracted timing, gate-level inference and RTL-to-route equivalence. Then integrate a complete fixed-weight layer into the decoder and repeat those checks.
 
 [MIT license](LICENSE) for the project. Obtain external weights, process libraries and commercial tools separately.
+
+## Citing this implementation
+
+Use [CITATION.cff](CITATION.cff) and record the commit, RTL generation, model input and quantization precision. See [third-party notices](THIRD_PARTY_NOTICES.md) for the checkpoint, corpus, library and publication sources.

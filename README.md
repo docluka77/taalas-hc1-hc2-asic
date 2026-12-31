@@ -164,3 +164,7 @@ make hil-bringup
 **下一步**　先让 77 宏 SoC 完成全局布线并复查三角时序，再推进详细布线、寄生提取、门级推理和等价性检查。架构侧先对齐基础码与离群码的尺度，再把固定投影接入完整 Transformer 层，用相同的模型和量化规则重新验证精度与能耗。
 
 [MIT 许可证](LICENSE) · [编译器](compiler/) · [历史工程汇总](https://github.com/docluka77/taalas-hc1-hc2-asic/blob/2c6f83ed969faa42b0b803d1f5342529c74d8f8f/README.md) · [历史稿件](paper/taalas_hc1_arch_verif.pdf)
+
+## 引用本实现
+
+使用[引用信息](CITATION.cff)记录本项目，并注明提交号、RTL 版本、模型输入与量化精度。模型、语料、工艺库和资料出处见[第三方声明](THIRD_PARTY_NOTICES.md)。
